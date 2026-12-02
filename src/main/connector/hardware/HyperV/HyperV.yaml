@@ -69,6 +69,7 @@ monitors:
           id: $1
         metrics:
           hw.vm.power_ratio: computePowerShareRatio($2)
+          hw.vm.vcpu.count: $2
           hw.power_state{hw.type="vm"}: $3
 translations:
   stateTranslationTable:

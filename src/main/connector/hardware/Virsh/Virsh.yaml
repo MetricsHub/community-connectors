@@ -74,6 +74,7 @@ monitors:
         metrics:
           hw.power_state{hw.type="vm"}: $2
           hw.vm.power_ratio: computePowerShareRatio($3)
+          hw.vm.vcpu.count: $3
 translations:
   stateTranslationTable:
     running: "on"
