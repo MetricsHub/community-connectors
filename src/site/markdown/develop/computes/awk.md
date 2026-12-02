@@ -98,6 +98,8 @@ For the input row `disk0`, `100` (a table row, or the text line `disk0 100`) and
 
 To access another source's table, add a variable such as `aTable: ${source::monitors.disk.discovery.sources.raw}` and read `aTable[0][0]` for its first cell or `length(aTable)` for its row count. Ensure that source has already run. The compute still receives its current source result as normal AWK input; variables provide additional data. See the [source-table example and empty-source behavior](../sources/awk.html#variables).
 
+The constants, the connector variables and the text sources of the job that ran before the script are variables too, read by their name without a `variables` entry. See [Connector Values in AWK](../references-and-expressions.html#connector-values-in-awk), and review the script against the [AWK Review Checklist](../references-and-expressions.html#awk-review-checklist).
+
 ## Functions
 
 Besides the POSIX AWK functions (`length`, `substr`, `split`, `sprintf`, `tolower`...), a script can call:
@@ -120,7 +122,7 @@ Besides the POSIX AWK functions (`length`, `substr`, `split`, `sprintf`, `tolowe
 
 The names of the gawk functions are reserved: a script cannot name a variable or a function `asort`, `asorti`, `gensub`, `patsplit`, `strtonum`, `systime`, `mktime`, `strftime`, `typeof`, `isarray`, `mkbool`, `bindtextdomain`, `dcgettext` or `dcngettext`.
 
-An [`awk` source](../sources/awk.html) can also run sources and convert JSON: `executeHttpRequest`, `json2Table(json, entryKey, properties, rows)`, `getVariable`...
+An [`awk` source](../sources/awk.html) can also run sources and convert JSON: `executeHttpRequest`, `json2Table(json, entryKey, properties, rows)`...
 
 ## Table Transformation Example
 

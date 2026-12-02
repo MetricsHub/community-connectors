@@ -1,5 +1,5 @@
-keywords: references, expressions, source reference, translation reference, protocol reference
-description: Complete reference syntax for source/file/translation/constants/protocol expressions used in MetricsHub connector YAML.
+keywords: references, expressions, source reference, translation reference, protocol reference, mapping expression, awk variables, awk review checklist, rate, fakeCounter
+description: Complete reference syntax for source/file/translation/constants/protocol expressions used in MetricsHub connector YAML, mapping expressions (`= ...`), connector values in AWK, and the AWK review checklist.
 
 # References and Expressions
 
@@ -13,7 +13,7 @@ Connectors use references to wire data across sections and runtime contexts.
 | --- | --- | --- |
 | Load-time substitutions | `${constant::}`, `${var::}` | Inlined once, when the connector is parsed and loaded. |
 | Job-time references | `${source::}`, `${file::}`, `${translation::}`, `$1`/`$2` column refs, `${attribute::}`, `${protocol::}`, `${resource.attribute::}`, `${awk::}` | Evaluated during job execution — e.g. `${source::...}` yields the referenced source's current output for that cycle. Relative `${source::}` paths are normalized to their absolute form at load time. |
-| No reference | An AWK script | MetricsHub replaces no `${source::}`, `${attribute::}` or other reference written in a script. A `${file::}` written in a script does not give the text of the file: inside a script that is an embedded file, it stays as text; anywhere in an inline script, it makes MetricsHub run that file as the whole script instead of the inline text. Give the script a `${source::}`, `${attribute::}`, `${file::}` or other value through its `variables`, see [Compilation](sources/awk.html#compilation). |
+| No reference | An AWK script or a mapping expression (`= ...`) | MetricsHub replaces no `${source::}`, `${attribute::}`, `${constant::}` or other reference written there: both read the constants, connector variables and text sources by name, see [Connector Values in AWK](#connector-values-in-awk). A `${file::}` written in a script does not give the text of the file: inside a script that is an embedded file, it stays as text; anywhere in an inline script, it makes MetricsHub run that file as the whole script instead of the inline text. Give the script a `${source::}`, `${attribute::}`, `${file::}` or other value through its `variables`, see [Compilation](sources/awk.html#compilation). |
 | Runtime credential macros | `%{USERNAME}`, `%{PASSWORD}`, `%{BASIC_AUTH_BASE64}`, ... | At execution time, per request, from the resource's configured credentials. |
 
 ## Source References
@@ -87,6 +87,8 @@ Use `${constant::<constantName>}` for reusable literal values.
 hw.parent.id: ${constant::_DEVICE_ID}
 ```
 
+Not inside a `= ...` expression or an AWK script: write the name of the constant there (see [Connector Values in AWK](#connector-values-in-awk)).
+
 ## Connector Variable References
 
 Use `${var::<variableName>}` for user-configurable values declared under `connector.variables` (each with a `description` and a `defaultValue`):
@@ -95,7 +97,7 @@ Use `${var::<variableName>}` for user-configurable values declared under `connec
 commandLine: /usr/bin/ps -e -o comm,args | grep -E "${var::matchName}"
 ```
 
-Variables are substituted at connector load time, from the `defaultValue` or from the user's `additionalConnectors` configuration. Always declare a `defaultValue`: with neither a default nor a configured value, the literal `${var::name}` survives unresolved. See [Reuse and Configuration](reuse-and-configuration.html) for declaration and configuration details.
+Variables are substituted at connector load time, from the `defaultValue` or from the user's `additionalConnectors` configuration. Always declare a `defaultValue`: with neither a default nor a configured value, the literal `${var::name}` survives unresolved. Not inside a `= ...` expression or an AWK script: write the name of the variable there (see [Connector Values in AWK](#connector-values-in-awk)). See [Reuse and Configuration](reuse-and-configuration.html) for declaration and configuration details.
 
 ## Protocol and Resource Attribute References
 
@@ -133,6 +135,158 @@ Use `${awk::...}` for concise expression-level formatting.
 ```yaml
 name: ${awk::sprintf("%s (%s)", $2, $3)}
 ```
+
+## Mapping Expressions
+
+A mapping value that starts with `=` is one AWK expression, evaluated for each row. Any other value keeps the existing mapping syntax (`$n` columns, `${...}` references, `rate(...)`, `megaBit2Bit(...)`...), and anything else in it is used as written.
+
+```yaml
+mapping:
+  source: ${source::adapters}
+  attributes:
+    id: $1
+    name: = $2 " (" $3 ")"
+  metrics:
+    hw.network.bandwidth.limit: = megaBit2Byte($4)
+    hw.network.io{direction="receive"}: = fakeCounter($5, "in") * 1024
+```
+
+- The mapping functions (`megaBit2Bit`, `percent2Ratio`, `lookup`, `rate`, `fakeCounter`...) are functions of the expression, and can sit inside a larger one.
+- A value has no value when a function cannot answer, the arithmetic meets an unassigned name or a text that is not a number, or the result is not a finite number. A key attribute without a value skips the row, a metric without a value is not collected, and a `conditionalCollection` entry without a value is empty.
+- The values and rows of one table share the AWK global variables: a name that one value assigns, the later values and rows read.
+- MetricsHub does not check the expressions when it loads the connector. An expression that does not compile has no value, and a WARN in the log says so, once per run of the job. The review checks them: see the [AWK Review Checklist](#awk-review-checklist).
+
+## Connector Values in AWK
+
+The constants, the connector variables (`connector.variables`) and the text sources of the job are AWK variables. Mapping expressions and every AWK script (`awk` sources and computes) read them by their name, without `${...}` and without a `variables` entry:
+
+```yaml
+constants:
+  BLOCK_SIZE: 512
+monitors:
+  disk:
+    simple:
+      sources:
+        vendor:
+          type: commandLine
+          commandLine: /opt/acme/bin/acmecli vendor
+        disks:
+          type: commandLine
+          commandLine: /opt/acme/bin/acmecli disk list
+          computes:
+          - type: awk
+            output: table
+            script: |
+              { print $1, $2 * BLOCK_SIZE }
+      mapping:
+        source: ${source::disks}
+        attributes:
+          id: $1
+          vendor: = vendor
+```
+
+- A name must be an AWK identifier that AWK does not reserve. A text source is its text without its final line feeds. A table source is not a variable: pass it through `variables`.
+- A script sees only the text sources that ran before it in this run of the job.
+- When two of them share a name, a text source wins over a connector variable, which wins over a constant. An explicit `variables` entry of the script wins over all of them.
+- A constant whose value holds a reference (`${file::...}`, `${source::...}`) is not a variable.
+- A script variable that has the name of a connector value starts with that value.
+
+## AWK Review Checklist
+
+MetricsHub does not check the AWK code of a connector when it loads it. The review of every mapping expression and every AWK script checks the items below. A broken rule rarely stops the connector: most give a wrong or empty value, with no error.
+
+### Expressions
+
+- **A value for every key.** A key without a value (`name:` and nothing after it) is neither a text nor an expression, and the mapping of the job fails on it. Write a text, or `=` and an expression, or remove the key.
+- **An expression that compiles.** An expression that does not compile has no value on any row. Look for a syntax error, a misspelled function (names are case-sensitive), a wrong number of arguments, or a command or a file, which the [sandbox](sources/awk.html#sandbox) refuses. A plain text with no mapping syntax is written without `=`, and a text that starts with `=` is written `= "=text"`.
+
+  ```yaml
+  # Wrong: an unknown function, no value
+  hw.cpu.speed: = megahertz2Hertz($4)
+  # Right
+  hw.cpu.speed: = megaHertz2Hertz($4)
+  ```
+
+- **Monitor functions under `metrics` only.** `rate`, `fakeCounter`, `accumulate`, `legacyLedStatus` and `legacyPowerSupplyUtilization` read or write the monitor. Under `attributes`, `conditionalCollection` or `legacyTextParameters`, the expression does not compile and has no value.
+- **Names, not references.** An expression that holds a reference (`${source::...}`, `${constant::...}`, `${var::...}`...) has no value: MetricsHub replaces none there. Write the name of the constant, the connector variable or the text source.
+
+  ```yaml
+  # Wrong: no value
+  name: = ${source::model} " " $2
+  # Right
+  name: = model " " $2
+  ```
+
+- **Only known names.** A name in an expression is a constant, a connector variable, a text source of the job, an AWK special variable (`NF`, `NR`, `RSTART`...), or a name that a value of the mapping assigns (this value or another, for example the array that `split` fills). Any other name is an empty AWK variable: as a text it is empty, and in arithmetic the value has none, with no WARN. So is a table source, a source of another job (a collect does not read the sources of its discovery) or of `beforeAll`, and a key of the mapping (`= name` does not read the `name` attribute). Check the spelling, or write a text in quotes.
+
+  ```yaml
+  # Wrong: a typo gives an empty model, and blockSize leaves the size without a value
+  model: = diskModle
+  hw.physical_disk.size: = $3 * blockSize
+  # Right: the text source diskModel and the constant BLOCK_SIZE
+  model: = diskModel
+  hw.physical_disk.size: = $3 * BLOCK_SIZE
+  ```
+
+### Names
+
+- **No reserved name.** Name no constant or connector variable after an AWK keyword, built-in function or special variable (`FS`, `NR`, `length`, `index`, `log`...). Such a name is not a variable: in AWK, `FS` is the field separator and `log` the function. Only `${constant::}` or `${var::}` reach its value.
+- **No constant that holds a reference, read by its name.** A constant such as `QUERY: ${file::query.sql}` is not a variable: read by its name, it is empty. Write `${constant::QUERY}` in a text, or in a `variables` entry of the script.
+- **A connector value is never an array.** A constant, a connector variable or a text source is a text. A program that uses its name as an array (`BLOCK_SIZE[1] = 2`) fails when it starts: the expression has no value, the script fails. Rename the array.
+- **No function named like a connector value.** A script function named like a constant, a connector variable or a text source hides that value: the script cannot read it, and a reader takes one for the other. Rename the function.
+- **No `variables` entry named like a connector value.** The entry wins over the connector value of that name, silently. Remove the entry, since the script already has the name, or rename it.
+
+### State Ids
+
+`rate(value, id)`, `fakeCounter(rate, id)` and `accumulate(delta, id)` keep a state on the monitor under their id, the key of the metric when the id is omitted.
+
+- **An id in quotes.** Write the id as a text in quotes, made of letters, digits, `_`, `.` and `-`: `rate($3, "in")`. An id read from a cell or a variable changes with the data: the state is lost when it changes, and it can meet the id of another metric.
+- **One id per call.** In a monitor (its discovery and its collect), each call of a function takes its own id. Two calls of the same function with the same id in one value: the whole value has none. In two values: both share one state and give wrong results, with no error. Each function keeps its own states, so `rate` and `fakeCounter` may use the same id. A value without `=` such as `rate($2)` takes its key as id: an expression must not reuse it.
+
+  ```yaml
+  # Wrong: the two counters share the state "io"
+  hw.network.io{direction="receive"}: = fakeCounter($3, "io")
+  hw.network.io{direction="transmit"}: = fakeCounter($4, "io")
+  # Right: one id each, or no id
+  hw.network.io{direction="receive"}: = fakeCounter($3, "in")
+  hw.network.io{direction="transmit"}: = fakeCounter($4, "out")
+  ```
+
+### Scripts and Text Sources
+
+- **A text source that ran before the script.** A script sees only the text sources of its job (or of its `beforeAll`, `afterAll` or tool) that ran before it in this run. A text source that runs after the script, or the source of the script itself, is an empty variable there. Declare the text source before the source of the script: sources with no reference between them run in the order they are declared. Use `executionOrder` only as a last resort, see [Source Ordering Within a Job](sources/index.html#source-ordering-within-a-job).
+
+  ```yaml
+  sources:
+    # Wrong: model runs after inventory, so the script reads an empty model
+    inventory:
+      type: commandLine
+      commandLine: /opt/acme/bin/acmecli inventory
+      computes:
+      - type: awk
+        output: table
+        script: |
+          { print $1, model }
+    model:
+      type: commandLine
+      commandLine: /opt/acme/bin/acmecli model
+  ```
+
+  ```yaml
+  sources:
+    # Right: model is declared first, so it runs first
+    model:
+      type: commandLine
+      commandLine: /opt/acme/bin/acmecli model
+    inventory:
+      type: commandLine
+      commandLine: /opt/acme/bin/acmecli inventory
+      computes:
+      - type: awk
+        output: table
+        script: |
+          { print $1, model }
+  ```
 
 ## References in Compute Attributes
 
