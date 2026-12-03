@@ -1,5 +1,5 @@
 {
-  "total" : 21,
+  "total" : 22,
   "monitors" : [
     {
     "metrics" : {
@@ -1470,6 +1470,72 @@
   },
     {
     "metrics" : {
+      "db.server.clickhouse.disk.keep_free" : {
+        "name" : "db.server.clickhouse.disk.keep_free",
+        "collectTime" : 1793875501376,
+        "previousCollectTime" : 1793875501019,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.0,
+        "previousValue" : 0.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "db.server.storage.encrypted" : {
+        "name" : "db.server.storage.encrypted",
+        "collectTime" : 1793875501376,
+        "previousCollectTime" : 1793875501019,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.0,
+        "previousValue" : 0.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "db.server.storage.status" : {
+        "name" : "db.server.storage.status",
+        "collectTime" : 1793875501376,
+        "previousCollectTime" : 1793875501019,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : "degraded",
+        "previousValue" : "degraded",
+        "stateSet" : [ "failed", "ok", "degraded" ],
+        "type" : "StateSetMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "db.clickhouse.disk.read_only" : "1",
+      "db.clickhouse.disk.path" : "/var/lib/clickhouse/read-only/",
+      "db.server.storage.id" : "read_only",
+      "connector_id" : "ClickHouse",
+      "db.system.name" : "clickhouse",
+      "db.clickhouse.server.uuid" : "d1965f14-b794-4177-beb8-3f5822d8e91b",
+      "db.server.name" : "clickhouse-01",
+      "db.server.storage.type" : "Local",
+      "db.clickhouse.disk.remote" : "0",
+      "db.clickhouse.disk.write_once" : "0"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1793875501376,
+    "type" : "clickhouse_disk",
+    "id" : "ClickHouse_clickhouse_disk_read_only",
+    "identifyingAttributeKeys" : [ "db.server.storage.id" ],
+    "connector" : false,
+    "endpointHost" : false,
+    "endpoint" : false,
+    "is_endpoint" : false
+  },
+    {
+    "metrics" : {
       "db.server.clickhouse.parts.per_partition.max" : {
         "name" : "db.server.clickhouse.parts.per_partition.max",
         "collectTime" : 1793875501376,
@@ -1580,6 +1646,7 @@
     "attributes" : {
       "db.collection.name" : "mh_mutation_test",
       "db.clickhouse.table.engine" : "MergeTree",
+      "db.clickhouse.replica.zookeeper_path" : "",
       "connector_id" : "ClickHouse",
       "db.system.name" : "clickhouse",
       "db.clickhouse.server.uuid" : "d1965f14-b794-4177-beb8-3f5822d8e91b",
@@ -1655,8 +1722,8 @@
         "attributes" : { },
         "resetMetricTime" : false,
         "metricType" : "Gauge",
-        "value" : 0.0,
-        "previousValue" : 0.0,
+        "value" : 2.0,
+        "previousValue" : 2.0,
         "rate" : null,
         "type" : "NumberMetric",
         "updated" : true
@@ -1723,6 +1790,7 @@
     "attributes" : {
       "db.collection.name" : "mh_queue_all",
       "db.clickhouse.table.engine" : "Distributed",
+      "db.clickhouse.replica.zookeeper_path" : "",
       "connector_id" : "ClickHouse",
       "db.system.name" : "clickhouse",
       "db.clickhouse.server.uuid" : "d1965f14-b794-4177-beb8-3f5822d8e91b",
@@ -1866,6 +1934,7 @@
     "attributes" : {
       "db.collection.name" : "mh_queue_blocked",
       "db.clickhouse.table.engine" : "Distributed",
+      "db.clickhouse.replica.zookeeper_path" : "",
       "connector_id" : "ClickHouse",
       "db.system.name" : "clickhouse",
       "db.clickhouse.server.uuid" : "d1965f14-b794-4177-beb8-3f5822d8e91b",
@@ -2009,6 +2078,7 @@
     "attributes" : {
       "db.collection.name" : "mh_queue_broken",
       "db.clickhouse.table.engine" : "Distributed",
+      "db.clickhouse.replica.zookeeper_path" : "",
       "connector_id" : "ClickHouse",
       "db.system.name" : "clickhouse",
       "db.clickhouse.server.uuid" : "d1965f14-b794-4177-beb8-3f5822d8e91b",
@@ -2165,6 +2235,7 @@
     "attributes" : {
       "db.collection.name" : "mh_queue_error",
       "db.clickhouse.table.engine" : "Distributed",
+      "db.clickhouse.replica.zookeeper_path" : "",
       "connector_id" : "ClickHouse",
       "db.system.name" : "clickhouse",
       "db.clickhouse.server.uuid" : "d1965f14-b794-4177-beb8-3f5822d8e91b",
@@ -2285,6 +2356,7 @@
     "attributes" : {
       "db.collection.name" : "mh_queue_local",
       "db.clickhouse.table.engine" : "MergeTree",
+      "db.clickhouse.replica.zookeeper_path" : "",
       "connector_id" : "ClickHouse",
       "db.system.name" : "clickhouse",
       "db.clickhouse.server.uuid" : "d1965f14-b794-4177-beb8-3f5822d8e91b",
@@ -2549,6 +2621,7 @@
     "attributes" : {
       "db.collection.name" : "shard_events_all",
       "db.clickhouse.table.engine" : "Distributed",
+      "db.clickhouse.replica.zookeeper_path" : "",
       "connector_id" : "ClickHouse",
       "db.system.name" : "clickhouse",
       "db.clickhouse.server.uuid" : "d1965f14-b794-4177-beb8-3f5822d8e91b",
@@ -2669,6 +2742,7 @@
     "attributes" : {
       "db.collection.name" : "shard_events_local",
       "db.clickhouse.table.engine" : "MergeTree",
+      "db.clickhouse.replica.zookeeper_path" : "",
       "connector_id" : "ClickHouse",
       "db.system.name" : "clickhouse",
       "db.clickhouse.server.uuid" : "d1965f14-b794-4177-beb8-3f5822d8e91b",

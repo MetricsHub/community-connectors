@@ -6,7 +6,7 @@ image:
     SELECT
       currentDatabase() AS db_namespace, -- $1 retained to keep the leading column stable; deliberately not mapped
       version(), hostName(), uptime(), -- $2-$4
-      (SELECT count() FROM system.databases WHERE name NOT IN ('system', 'information_schema', 'INFORMATION_SCHEMA')), -- $5
+      (SELECT count() FROM system.databases WHERE name NOT IN ('system', 'information_schema', 'INFORMATION_SCHEMA') AND engine NOT IN ('MySQL','PostgreSQL','DataLakeCatalog')), -- $5
       (SELECT maxIf(value, metric = 'TotalBytesOfMergeTreeTables') FROM system.asynchronous_metrics), -- $6
       m.current_queries, m.current_connections, m.memory_usage, m.current_merges, m.readonly_replicas, m.replicated_fetches, m.replicated_sends, -- $7-$13
       greatest(toInt64(e.queries) - toInt64(e.select_queries) - toInt64(e.insert_queries), 0), -- $14 other accepted
@@ -101,16 +101,16 @@ image:
         sumIf(total_bytes_uncompressed,engine LIKE '%MergeTree') AS uncompressed_bytes
       FROM system.tables
       WHERE database NOT IN ('system','information_schema','INFORMATION_SCHEMA')
-        AND database NOT IN (SELECT name FROM system.databases WHERE engine IN ('MySQL','PostgreSQL'))
+        AND database NOT IN (SELECT name FROM system.databases WHERE engine IN ('MySQL','PostgreSQL','DataLakeCatalog'))
       GROUP BY database
     ) AS t ON t.database=d.name
     WHERE d.name NOT IN ('system','information_schema','INFORMATION_SCHEMA')
-      AND d.engine NOT IN ('MySQL','PostgreSQL');
+      AND d.engine NOT IN ('MySQL','PostgreSQL','DataLakeCatalog');
   response: 96720570-59c9-47a2-9db4-d272a51dae7c.csv
 - query: |
     SELECT
       r.database, r.table, r.replica_name,
-      multiIf(r.is_session_expired=1,'failed',r.is_readonly=1 OR (r.last_queue_update_exception!='' AND r.queue_size>0) OR r.parts_to_check>0 OR ifNull(q.persistent_failures,0)>0,'degraded','ok'),
+      multiIf(r.is_session_expired=1,'failed',r.is_readonly=1 OR r.parts_to_check>0 OR ifNull(q.persistent_failures,0)>0,'degraded','ok'),
       r.inserts_in_queue, r.merges_in_queue, r.part_mutations_in_queue,
       greatest(toInt64(r.queue_size)-toInt64(r.inserts_in_queue)-toInt64(r.merges_in_queue)-toInt64(r.part_mutations_in_queue),0),
       r.absolute_delay, r.future_parts, r.parts_to_check,
@@ -142,7 +142,7 @@ image:
       if(is_broken OR (is_read_only AND type = 'Local'),NULL,nullIf(free_space,toUInt64(-1))),
       if(is_broken OR (is_read_only AND type = 'Local'),NULL,nullIf(total_space,toUInt64(-1))-nullIf(free_space,toUInt64(-1))),
       if(is_broken OR (is_read_only AND type = 'Local'),NULL,nullIf(unreserved_space,toUInt64(-1))),
-      keep_free_space, if(is_broken=1,'failed','ok'), is_read_only, is_write_once, is_remote, is_encrypted,
+      keep_free_space, multiIf(is_broken=1,'failed',is_read_only=1 AND type='Local','degraded','ok'), is_read_only, is_write_once, is_remote, is_encrypted,
       hostName(), toString(serverUUID())
     FROM system.disks;
   response: 0c90dde3-e451-4101-a619-fedd4854a2d7.csv
@@ -156,7 +156,7 @@ image:
       if(t.engine LIKE '%MergeTree',ifNull(mu.pending_mutations,0),NULL),
       if(t.engine LIKE '%MergeTree',ifNull(mu.mutation_parts_to_do,0),NULL),
       if(t.engine LIKE '%MergeTree',mu.oldest_mutation_age,NULL),
-      if(t.engine='Distributed',multiIf(ifNull(dq.broken_files,0)>0,'failed',ifNull(dq.blocked_destinations,0)>0 OR ifNull(dq.error_score,0)>0,'degraded','ok'),NULL),
+      if(t.engine='Distributed',multiIf(ifNull(dq.broken_files,0)>0,'failed',ifNull(dq.blocked_destinations,0)>0 OR ifNull(dq.failing_destinations,0)>0,'degraded','ok'),NULL),
       if(t.engine='Distributed',ifNull(dq.pending_files,0),NULL),
       if(t.engine='Distributed',ifNull(dq.pending_bytes,0),NULL),
       if(t.engine='Distributed',ifNull(dq.broken_files,0),NULL),
@@ -183,7 +183,7 @@ image:
     LEFT JOIN (
       SELECT database,table,sum(data_files) AS pending_files,sum(data_compressed_bytes) AS pending_bytes,
         sum(broken_data_files) AS broken_files,sum(broken_data_compressed_bytes) AS broken_bytes,
-        sum(error_count) AS error_score,countIf(is_blocked=1) AS blocked_destinations,
+        sum(error_count) AS error_score,countIf(last_exception!='') AS failing_destinations,countIf(is_blocked=1) AS blocked_destinations,
         countIf(is_blocked=0) AS unblocked_destinations,
         if(max(last_exception_time)=toDateTime(0),NULL,dateDiff('second',max(last_exception_time),now())) AS last_exception_age
       FROM system.distribution_queue GROUP BY database,table
@@ -191,7 +191,7 @@ image:
     LEFT JOIN (SELECT database,table,zookeeper_path FROM system.replicas) AS r
       ON r.database=t.database AND r.table=t.name
     WHERE t.database NOT IN ('system','information_schema','INFORMATION_SCHEMA')
-      AND t.database NOT IN (SELECT name FROM system.databases WHERE engine IN ('MySQL','PostgreSQL'))
+      AND t.database NOT IN (SELECT name FROM system.databases WHERE engine IN ('MySQL','PostgreSQL','DataLakeCatalog'))
       AND (t.engine LIKE '%MergeTree' OR t.engine='Distributed')
     SETTINGS join_use_nulls = 1;
   response: 58a8772d-c3d4-4219-a612-a73600ce0ce0.csv
