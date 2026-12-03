@@ -13,7 +13,7 @@ Connectors use references to wire data across sections and runtime contexts.
 | --- | --- | --- |
 | Load-time substitutions | `${constant::}`, `${var::}` | Inlined once, when the connector is parsed and loaded. |
 | Job-time references | `${source::}`, `${file::}`, `${translation::}`, `$1`/`$2` column refs, `${attribute::}`, `${protocol::}`, `${resource.attribute::}`, `${awk::}` | Evaluated during job execution — e.g. `${source::...}` yields the referenced source's current output for that cycle. Relative `${source::}` paths are normalized to their absolute form at load time. |
-| No reference | An AWK script or a mapping expression (`= ...`) | MetricsHub replaces no `${source::}`, `${attribute::}`, `${constant::}` or other reference written there: both read the constants, connector variables and text sources by name, see [Connector Values in AWK](#connector-values-in-awk). A `${file::}` written in a script does not give the text of the file: inside a script that is an embedded file, it stays as text; anywhere in an inline script, it makes MetricsHub run that file as the whole script instead of the inline text. Give the script a `${source::}`, `${attribute::}`, `${file::}` or other value through its `variables`, see [Compilation](sources/awk.html#compilation). |
+| No reference | An AWK script or a mapping expression (`= ...`) | MetricsHub replaces no `${source::}`, `${attribute::}`, `${constant::}` or other reference written there: both read the constants, connector variables and sources by name, see [Connector Values in AWK](#connector-values-in-awk). A `${file::}` written in a script does not give the text of the file: inside a script that is an embedded file, it stays as text; anywhere in an inline script, it makes MetricsHub run that file as the whole script instead of the inline text. Give the script a `${source::}`, `${attribute::}`, `${file::}` or other value through its `variables`, see [Compilation](sources/awk.html#compilation). |
 | Runtime credential macros | `%{USERNAME}`, `%{PASSWORD}`, `%{BASIC_AUTH_BASE64}`, ... | At execution time, per request, from the resource's configured credentials. |
 
 ## Source References
@@ -158,7 +158,7 @@ mapping:
 
 ## Connector Values in AWK
 
-The constants, the connector variables (`connector.variables`) and the text sources of the job are AWK variables. Mapping expressions and every AWK script (`awk` sources and computes) read them by their name, without `${...}` and without a `variables` entry:
+The constants, the connector variables (`connector.variables`) and the sources of the job are AWK variables. Mapping expressions and every AWK script (`awk` sources and computes) read them by their name, without `${...}` and without a `variables` entry:
 
 ```yaml
 constants:
@@ -185,9 +185,9 @@ monitors:
           vendor: = vendor
 ```
 
-- A name must be an AWK identifier. A text source is its text without its final line feeds. A table source is not a variable: pass it through `variables`.
-- A script sees only the text sources that ran before it in this run of the job.
-- When two of them share a name, a text source wins over a connector variable, which wins over a constant. An explicit `variables` entry of the script wins over all of them.
+- A name must be an AWK identifier. A text source is its text without its final line feeds. A table source is an array of rows, `name[row][column]` with zero-based indexes, as a source reference in `variables` gives it: `length(name)` is its row count.
+- A script sees only the sources that ran before it in this run of the job. A mapping sees every source of its job. Reading a source by its name does not change the order in which the sources run, see [Scripts and Sources](#scripts-and-sources).
+- When two of them share a name, a source wins over a connector variable, which wins over a constant. An explicit `variables` entry of the script wins over all of them.
 - A constant whose value holds a reference (`${source::...}`, `${attribute::...}`) gives the reference as written: AWK does not resolve it. A constant that names an embedded file (`${file::...}`) is not a variable.
 - A script variable that has the name of a connector value starts with that value.
 
@@ -208,7 +208,7 @@ MetricsHub does not check the AWK code of a connector when it loads it. The revi
   ```
 
 - **Monitor functions under `metrics` only.** `rate`, `fakeCounter`, `accumulate`, `legacyLedStatus` and `legacyPowerSupplyUtilization` read or write the monitor. Under `attributes`, `conditionalCollection` or `legacyTextParameters`, they have no value, so the whole value has none, and a WARN in the log says so.
-- **Names, not references.** An expression that holds a reference (`${source::...}`, `${constant::...}`, `${var::...}`...) has no value: MetricsHub replaces none there. Write the name of the constant, the connector variable or the text source.
+- **Names, not references.** An expression that holds a reference (`${source::...}`, `${constant::...}`, `${var::...}`...) has no value: MetricsHub replaces none there. Write the name of the constant, the connector variable or the source.
 
   ```yaml
   # Wrong: no value
@@ -217,7 +217,7 @@ MetricsHub does not check the AWK code of a connector when it loads it. The revi
   name: = model " " $2
   ```
 
-- **Only known names.** A name in an expression is a constant, a connector variable, a text source of the job, an AWK special variable (`NF`, `NR`, `RSTART`...), or a name that a value of the mapping assigns (this value or another, for example the array that `split` fills). Any other name is an empty AWK variable: as a text it is empty, and in arithmetic the value has none, with no WARN. So is a table source, a source of another job (a collect does not read the sources of its discovery) or of `beforeAll`, and a key of the mapping (`= name` does not read the `name` attribute). Check the spelling, or write a text in quotes.
+- **Only known names.** A name in an expression is a constant, a connector variable, a source of the job, an AWK special variable (`NF`, `NR`, `RSTART`...), or a name that a value of the mapping assigns (this value or another, for example the array that `split` fills). Any other name is an empty AWK variable: as a text it is empty, and in arithmetic the value has none, with no WARN. So is a source of another job (a collect does not read the sources of its discovery) or of `beforeAll`, and a key of the mapping (`= name` does not read the `name` attribute). Check the spelling, or write a text in quotes.
 
   ```yaml
   # Wrong: a typo gives an empty model, and blockSize leaves the size without a value
@@ -232,8 +232,9 @@ MetricsHub does not check the AWK code of a connector when it loads it. The revi
 
 - **No reserved name.** Name no constant or connector variable after an AWK keyword, built-in function or special variable (`FS`, `NR`, `length`, `index`, `log`...). In AWK, `log` stays the function, so the value cannot be read, and a constant named `FS` or `NR` replaces the special variable in every expression and script that reads it. Rename the constant or the connector variable.
 - **No constant that holds a reference, read by its name.** A constant such as `QUERY: ${file::query.sql}` is not a variable: read by its name, it is empty. A constant that holds another reference gives the reference as written, unresolved. Write `${constant::QUERY}` in a text, or pass it to a script through a `variables` entry of another name (`query: ${constant::QUERY}`).
-- **A connector value is never an array.** A constant, a connector variable or a text source is a text. A program that uses its name as an array (`BLOCK_SIZE[1] = 2`) fails when it starts: the expression has no value, the script fails. Rename the array.
-- **No function named like a connector value.** A script function named like a constant, a connector variable or a text source hides that value: the script cannot read it, and a reader takes one for the other. Rename the function.
+- **A text is not an array, a table is not a text.** A constant, a connector variable or a text source is a text: a program that uses its name as an array (`BLOCK_SIZE[1] = 2`) fails when it starts. A table source is an array: a program that reads it or assigns it as a text (`print disks`, `disks = $1`) fails when it gets there. The expression has no value, the script fails.
+- **No program variable named like a source of the job.** A variable of the program that has the name of a source that ran before it starts with that source: a scalar assigned over a table source fails, as above, and an array of the program that is named like a table source starts with its rows, which the program then reads back as its own (`for (k in pools)`). Rename the variable.
+- **No function named like a connector value.** A script function named like a constant, a connector variable or a source hides that value: the script cannot read it, and a reader takes one for the other. Rename the function.
 - **No `variables` entry named like a connector value.** The entry wins over the connector value of that name, silently. Remove the entry, since the script already has the name, or rename it. A constant that holds a reference is the exception: pass its resolved value under another name, as above.
 
 ### State Ids
@@ -252,9 +253,9 @@ MetricsHub does not check the AWK code of a connector when it loads it. The revi
   hw.network.io{direction="transmit"}: = fakeCounter($4, "out")
   ```
 
-### Scripts and Text Sources
+### Scripts and Sources
 
-- **A text source that ran before the script.** A script sees only the text sources of its job (or of its `beforeAll`, `afterAll` or tool) that ran before it in this run. A text source that runs after the script, or the source of the script itself, is an empty variable there. Declare the text source before the source of the script: sources with no reference between them run in the order they are declared. Use `executionOrder` only as a last resort, see [Source Ordering Within a Job](sources/index.html#source-ordering-within-a-job).
+- **A source that ran before the script.** A script sees only the sources of its job (or of its `beforeAll`, `afterAll` or tool) that ran before it in this run. A source that runs after the script, or the source of the script itself, is an empty variable there. Reading a source by its name does not make it run first: a `${source::}` reference orders the sources, a name does not. Declare the source before the source of the script: sources with no reference between them run in the order they are declared, and a source that references another runs after it. When the source read by name references sources that the source of the script does not, pass it through a `variables` entry of another name instead (`rawRows: ${source::raw}`), which makes it run first. Use `executionOrder` only as a last resort, see [Source Ordering Within a Job](sources/index.html#source-ordering-within-a-job).
 
   ```yaml
   sources:

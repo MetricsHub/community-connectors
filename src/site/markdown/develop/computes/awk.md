@@ -96,9 +96,9 @@ computes:
 
 For the input row `disk0`, `100` (a table row, or the text line `disk0 100`) and hostname `server01`, the result row holds `disk0`, `200`, and `server01`: with `output: table`, each argument of `print` is one cell (see [Table Input And Output](#table-input-and-output)).
 
-To access another source's table, add a variable such as `aTable: ${source::monitors.disk.discovery.sources.raw}` and read `aTable[0][0]` for its first cell or `length(aTable)` for its row count. Ensure that source has already run. The compute still receives its current source result as normal AWK input; variables provide additional data. See the [source-table example and empty-source behavior](../sources/awk.html#variables).
+To access the table of another source of the job that ran before the script, read it by its name: the source `raw` is the array `raw[row][column]`, `raw[0][0]` for its first cell and `length(raw)` for its row count. A source of another job, such as a `beforeAll` source, takes a variable: `aTable: ${source::beforeAll.raw}`. The compute still receives its current source result as normal AWK input; the other sources provide additional data. See the [source-table example and empty-source behavior](../sources/awk.html#variables).
 
-The constants, the connector variables and the text sources of the job that ran before the script are variables too, read by their name without a `variables` entry. See [Connector Values in AWK](../references-and-expressions.html#connector-values-in-awk), and review the script against the [AWK Review Checklist](../references-and-expressions.html#awk-review-checklist).
+The constants, the connector variables and the sources of the job that ran before the script are variables too, read by their name without a `variables` entry: a text source as its text, a table source as an array of rows. See [Connector Values in AWK](../references-and-expressions.html#connector-values-in-awk), and review the script against the [AWK Review Checklist](../references-and-expressions.html#awk-review-checklist).
 
 ## Functions
 
