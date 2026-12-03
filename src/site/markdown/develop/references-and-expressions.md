@@ -230,11 +230,11 @@ MetricsHub does not check the AWK code of a connector when it loads it. The revi
 
 ### Names
 
-- **No reserved name.** Name no constant or connector variable after an AWK keyword, built-in function or special variable (`FS`, `NR`, `length`, `index`, `log`...). In AWK, `log` stays the function, so the value cannot be read, and a constant named `FS` or `NR` replaces the special variable in every expression and script that reads it. Only `${constant::}` or `${var::}` reach such a value safely.
-- **No constant that holds a reference, read by its name.** A constant such as `QUERY: ${file::query.sql}` is not a variable: read by its name, it is empty. A constant that holds another reference gives the reference as written, unresolved. Write `${constant::QUERY}` in a text, or in a `variables` entry of the script.
+- **No reserved name.** Name no constant or connector variable after an AWK keyword, built-in function or special variable (`FS`, `NR`, `length`, `index`, `log`...). In AWK, `log` stays the function, so the value cannot be read, and a constant named `FS` or `NR` replaces the special variable in every expression and script that reads it. Rename the constant or the connector variable.
+- **No constant that holds a reference, read by its name.** A constant such as `QUERY: ${file::query.sql}` is not a variable: read by its name, it is empty. A constant that holds another reference gives the reference as written, unresolved. Write `${constant::QUERY}` in a text, or pass it to a script through a `variables` entry of another name (`query: ${constant::QUERY}`).
 - **A connector value is never an array.** A constant, a connector variable or a text source is a text. A program that uses its name as an array (`BLOCK_SIZE[1] = 2`) fails when it starts: the expression has no value, the script fails. Rename the array.
 - **No function named like a connector value.** A script function named like a constant, a connector variable or a text source hides that value: the script cannot read it, and a reader takes one for the other. Rename the function.
-- **No `variables` entry named like a connector value.** The entry wins over the connector value of that name, silently. Remove the entry, since the script already has the name, or rename it.
+- **No `variables` entry named like a connector value.** The entry wins over the connector value of that name, silently. Remove the entry, since the script already has the name, or rename it. A constant that holds a reference is the exception: pass its resolved value under another name, as above.
 
 ### State Ids
 
