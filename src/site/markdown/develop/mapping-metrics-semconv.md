@@ -161,6 +161,18 @@ metrics:
   hw.network.bandwidth.limit: megaBit2Byte($18)
 ```
 
+## Virtual Machine Power
+
+Map the number of virtual CPUs of each `vm` monitor to `hw.vm.vcpu.count`. The hardware extension shares the power of the host (or of the parent monitor that reports the VMs' power) among its online VMs by vCPU count, and collects `hw.vm.power_ratio` and `hw.power{hw.type="vm"}` itself:
+
+```yaml
+metrics:
+  hw.vm.vcpu.count: $2
+  hw.power_state{hw.type="vm"}: $3
+```
+
+Map `hw.vm.power_ratio` or `hw.power{hw.type="vm"}` only when the platform reports the real value: it then replaces the estimate.
+
 ## Labeling and Attribute Discipline
 
 - Keep labels stable and semantically meaningful.
