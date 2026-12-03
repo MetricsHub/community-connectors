@@ -152,7 +152,7 @@ mapping:
 ```
 
 - The mapping functions (`megaBit2Bit`, `percent2Ratio`, `lookup`, `rate`, `fakeCounter`...) are functions of the expression, and can sit inside a larger one.
-- A value has no value when a function cannot answer, the arithmetic meets an unassigned name or a text that is not a number, or the result is not a finite number. A key attribute without a value skips the row, a metric without a value is not collected, and a `conditionalCollection` entry without a value is empty.
+- A value has no value when a function cannot answer, the arithmetic meets an unassigned name or a text that is not a number, or the result is not a finite number. A number is written as `print` writes it in a script: an integer without decimals, any other number with 15 significant digits. A key attribute without a value skips the row, a metric without a value is not collected, and a `conditionalCollection` entry without a value is empty.
 - The values and rows of one table share the AWK global variables: a name that one value assigns, the later values and rows read.
 - MetricsHub does not check the expressions when it loads the connector. An expression that does not compile has no value, and a WARN in the log says so, once per run of the job. The review checks them: see the [AWK Review Checklist](#awk-review-checklist).
 
@@ -185,10 +185,10 @@ monitors:
           vendor: = vendor
 ```
 
-- A name must be an AWK identifier that AWK does not reserve. A text source is its text without its final line feeds. A table source is not a variable: pass it through `variables`.
+- A name must be an AWK identifier. A text source is its text without its final line feeds. A table source is not a variable: pass it through `variables`.
 - A script sees only the text sources that ran before it in this run of the job.
 - When two of them share a name, a text source wins over a connector variable, which wins over a constant. An explicit `variables` entry of the script wins over all of them.
-- A constant whose value holds a reference (`${file::...}`, `${source::...}`) is not a variable.
+- A constant whose value holds a reference (`${source::...}`, `${attribute::...}`) gives the reference as written: AWK does not resolve it. A constant that names an embedded file (`${file::...}`) is not a variable.
 - A script variable that has the name of a connector value starts with that value.
 
 ## AWK Review Checklist
@@ -207,7 +207,7 @@ MetricsHub does not check the AWK code of a connector when it loads it. The revi
   hw.cpu.speed: = megaHertz2Hertz($4)
   ```
 
-- **Monitor functions under `metrics` only.** `rate`, `fakeCounter`, `accumulate`, `legacyLedStatus` and `legacyPowerSupplyUtilization` read or write the monitor. Under `attributes`, `conditionalCollection` or `legacyTextParameters`, the expression does not compile and has no value.
+- **Monitor functions under `metrics` only.** `rate`, `fakeCounter`, `accumulate`, `legacyLedStatus` and `legacyPowerSupplyUtilization` read or write the monitor. Under `attributes`, `conditionalCollection` or `legacyTextParameters`, they have no value, so the whole value has none, and a WARN in the log says so.
 - **Names, not references.** An expression that holds a reference (`${source::...}`, `${constant::...}`, `${var::...}`...) has no value: MetricsHub replaces none there. Write the name of the constant, the connector variable or the text source.
 
   ```yaml
@@ -230,8 +230,8 @@ MetricsHub does not check the AWK code of a connector when it loads it. The revi
 
 ### Names
 
-- **No reserved name.** Name no constant or connector variable after an AWK keyword, built-in function or special variable (`FS`, `NR`, `length`, `index`, `log`...). Such a name is not a variable: in AWK, `FS` is the field separator and `log` the function. Only `${constant::}` or `${var::}` reach its value.
-- **No constant that holds a reference, read by its name.** A constant such as `QUERY: ${file::query.sql}` is not a variable: read by its name, it is empty. Write `${constant::QUERY}` in a text, or in a `variables` entry of the script.
+- **No reserved name.** Name no constant or connector variable after an AWK keyword, built-in function or special variable (`FS`, `NR`, `length`, `index`, `log`...). In AWK, `log` stays the function, so the value cannot be read, and a constant named `FS` or `NR` replaces the special variable in every expression and script that reads it. Only `${constant::}` or `${var::}` reach such a value safely.
+- **No constant that holds a reference, read by its name.** A constant such as `QUERY: ${file::query.sql}` is not a variable: read by its name, it is empty. A constant that holds another reference gives the reference as written, unresolved. Write `${constant::QUERY}` in a text, or in a `variables` entry of the script.
 - **A connector value is never an array.** A constant, a connector variable or a text source is a text. A program that uses its name as an array (`BLOCK_SIZE[1] = 2`) fails when it starts: the expression has no value, the script fails. Rename the array.
 - **No function named like a connector value.** A script function named like a constant, a connector variable or a text source hides that value: the script cannot read it, and a reader takes one for the other. Rename the function.
 - **No `variables` entry named like a connector value.** The entry wins over the connector value of that name, silently. Remove the entry, since the script already has the name, or rename it.
