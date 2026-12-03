@@ -414,12 +414,12 @@ tools:
               if (($2 in second) && time2 > time1) cpu = (second[$2] - first[$2]) * 100 / (time2 - time1)
               if (cpu < 0) cpu = 0
               workingSet = $4 / 1024; privateKiB = $5 / 1024
-              memory = 0
-              if (totalKiB > 0) memory = workingSet * 100 / totalKiB
+              memoryPercent = 0
+              if (totalKiB > 0) memoryPercent = workingSet * 100 / totalKiB
               # To the second: 2026-11-03T10:15:30.123456+01:00 (WinRM) keeps its offset, seconds since 1970 (WMI) shown in UTC
               started = $8
               if (started ~ /^[0-9]+$/) started = iso(started) "Z"; else sub(/\.[0-9]*/, "", started)
-              print $2, $3, sprintf("%.1f", cpu), sprintf("%.1f", memory), sprintf("%.0f", workingSet), sprintf("%.0f", privateKiB), $6, $7, started, command, (sortBy == "memory" ? privateKiB : cpu)
+              print $2, $3, sprintf("%.1f", cpu), sprintf("%.1f", memoryPercent), sprintf("%.0f", workingSet), sprintf("%.0f", privateKiB), $6, $7, started, command, (sortBy == "memory" ? privateKiB : cpu)
             }
         - type: sort
           column: 11
@@ -616,23 +616,23 @@ tools:
               return reference
             }
             $1 == "S" {
-              service = tolower($2)
+              serviceName = tolower($2)
               for (i = 1; i <= 10; i++) value[i] = $(i + 1)
               text = $12
               next
             }
-            $1 == "Y" { delayed = $2; next }
+            $1 == "Y" { delayedStart = $2; next }
             $1 == "D" { n++; antecedent[n] = nameOf($2); dependent[n] = nameOf($3); next }
             $1 == "B" { state[tolower($2)] = $3 }
             END {
-              if (service == "") { print "Error", "No such service"; exit }
+              if (serviceName == "") { print "Error", "No such service"; exit }
               for (i = 1; i <= 10; i++) {
                 show(names[i], value[i])
-                if (names[i] == "StartMode" && delayed != "") show("DelayedAutoStart", delayed)
+                if (names[i] == "StartMode" && delayedStart != "") show("DelayedAutoStart", delayedStart)
               }
               show("Description", text)
-              for (k = 1; k <= n; k++) if (tolower(dependent[k]) == service) print "Depends on", antecedent[k] " (" state[tolower(antecedent[k])] ")"
-              for (k = 1; k <= n; k++) if (tolower(antecedent[k]) == service) print "Depended on by", dependent[k] " (" state[tolower(dependent[k])] ")"
+              for (k = 1; k <= n; k++) if (tolower(dependent[k]) == serviceName) print "Depends on", antecedent[k] " (" state[tolower(antecedent[k])] ")"
+              for (k = 1; k <= n; k++) if (tolower(antecedent[k]) == serviceName) print "Depended on by", dependent[k] " (" state[tolower(dependent[k])] ")"
             }
       recovery:
         type: commandLine
@@ -1171,8 +1171,8 @@ tools:
             # 2026-11-03T17:53:00.469+01:00 (WinRM), or seconds since 1970 (WMI) and the offset to UTC in minutes
             $1 !~ /^[0-9]+$/ { print "Local time: " $1; next }
             {
-              offset = $2 < 0 ? -$2 : $2
-              print sprintf("Local time: %s%s%02d:%02d", iso($1 + $2 * 60), ($2 < 0 ? "-" : "+"), int(offset / 60), offset % 60)
+              utcOffset = $2 < 0 ? -$2 : $2
+              print sprintf("Local time: %s%s%02d:%02d", iso($1 + $2 * 60), ($2 < 0 ? "-" : "+"), int(utcOffset / 60), utcOffset % 60)
             }
       zone:
         type: wmi
