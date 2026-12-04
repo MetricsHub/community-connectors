@@ -26,7 +26,7 @@ connector:
 
 metrics:
   db.server.clickhouse.databases:
-    description: The number of non-system databases on the ClickHouse server.
+    description: The number of non-system databases on the ClickHouse server, excluding MySQL, PostgreSQL and DataLakeCatalog engine databases.
     type: Gauge
     unit: "{database}"
   db.server.clickhouse.current_operations:
@@ -102,7 +102,7 @@ metrics:
     type: Gauge
     unit: By
   db.server.clickhouse.keeper.sessions:
-    description: The number of client sessions connected to Keeper or ZooKeeper.
+    description: The number of sessions this server holds to Keeper or ZooKeeper (normally 0 or 1).
     type: Gauge
     unit: "{session}"
   db.server.clickhouse.keeper.requests:
@@ -193,7 +193,7 @@ metrics:
     type: Gauge
     unit: By
   db.server.clickhouse.distributed.queue.error_score:
-    description: The retry back-off error score, incremented on failed sends and halved periodically after recovery.
+    description: The retry back-off error score, incremented on each failed send and halved at most every 5 minutes while queued files are sent successfully. It can remain nonzero after the queue drains; use distributed.queue.status for the current state.
     type: Gauge
     unit: "{error}"
   db.server.clickhouse.distributed.queue.destinations:
@@ -217,7 +217,7 @@ metrics:
     type: Gauge
     unit: "{slowdown}"
   db.server.clickhouse.cluster.replica.recovery_time:
-    description: The estimated time until a configured remote replica is retried.
+    description: The estimated time until the connection-pool error and slowdown counts of a configured remote replica decay to zero.
     type: Gauge
     unit: s
 
@@ -570,9 +570,13 @@ monitors:
             ) AS p ON p.database=t.database AND p.table=t.name
             LEFT JOIN (
               SELECT database,table,count() AS pending_mutations,
-                countIf(latest_fail_reason!='' AND (latest_failed_part='all_parts' OR has(parts_to_do_names,latest_failed_part))) AS failing_mutations,
+                countIf(failing) AS failing_mutations,
                 sum(parts_to_do) AS mutation_parts_to_do,max(dateDiff('second',create_time,now())) AS oldest_mutation_age
-              FROM system.mutations WHERE is_done=0 GROUP BY database,table
+              FROM (
+                SELECT database,table,mutation_id,any(parts_to_do) AS parts_to_do,any(create_time) AS create_time,
+                  max(latest_fail_reason!='' AND has(parts_to_do_names,latest_failed_part)) AS failing
+                FROM system.mutations WHERE is_done=0 GROUP BY database,table,mutation_id)
+              GROUP BY database,table
             ) AS mu ON mu.database=t.database AND mu.table=t.name
             LEFT JOIN (
               SELECT database,table,sum(data_files) AS pending_files,sum(data_compressed_bytes) AS pending_bytes,

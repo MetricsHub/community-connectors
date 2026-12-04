@@ -176,9 +176,13 @@ image:
     ) AS p ON p.database=t.database AND p.table=t.name
     LEFT JOIN (
       SELECT database,table,count() AS pending_mutations,
-        countIf(latest_fail_reason!='' AND (latest_failed_part='all_parts' OR has(parts_to_do_names,latest_failed_part))) AS failing_mutations,
+        countIf(failing) AS failing_mutations,
         sum(parts_to_do) AS mutation_parts_to_do,max(dateDiff('second',create_time,now())) AS oldest_mutation_age
-      FROM system.mutations WHERE is_done=0 GROUP BY database,table
+      FROM (
+        SELECT database,table,mutation_id,any(parts_to_do) AS parts_to_do,any(create_time) AS create_time,
+          max(latest_fail_reason!='' AND has(parts_to_do_names,latest_failed_part)) AS failing
+        FROM system.mutations WHERE is_done=0 GROUP BY database,table,mutation_id)
+      GROUP BY database,table
     ) AS mu ON mu.database=t.database AND mu.table=t.name
     LEFT JOIN (
       SELECT database,table,sum(data_files) AS pending_files,sum(data_compressed_bytes) AS pending_bytes,
