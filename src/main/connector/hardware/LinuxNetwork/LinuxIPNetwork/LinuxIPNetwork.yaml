@@ -1,16 +1,44 @@
 ---
+# MetricsHub Community Connector
+#
+# Proposed replacement for:
+#   src/main/connector/hardware/LinuxNetwork/LinuxIPNetwork/LinuxIPNetwork.yaml
+#
+# Difference from the upstream connector:
+# - physical interfaces are still discovered through /sys/class/net/*/device;
+# - IPsec/XFRM, kernel WireGuard and OpenVPN DCO links are discovered by kind;
+# - classic OpenVPN is covered by discovering Linux TUN/TAP devices, which
+#   can also be used by other software (the kernel does not identify the VPN);
+# - normalize iproute2's display-only @parent suffix before the shared AWK
+#   scripts see it, so both sides of the discovery join use the same name;
+# - keep the existing network mappings, counters and collection pipeline.
+
 extends:
 - ../../../semconv/Hardware
 - ../LinuxNetwork-header/LinuxNetwork-header
+
 constants:
-  GLOBAL_COMMAND_LINE: /sbin/ip a
-  COLLECT_COMMAND_LINE: /sbin/ip -s link show dev ${attribute::id}
+  # "ipsec1@eth0:" is an iproute2 display name, not a sysfs name. Rewrite
+  # only link header lines; leave addresses, flags and counters untouched.
+  GLOBAL_COMMAND_LINE: >-
+    output=$(LC_ALL=C /sbin/ip address show) || exit $?;
+    printf '%s\n' "$output" |
+    sed -E 's/^([0-9]+:[[:blank:]]+[^[:space:]@:]+)@[^[:space:]:]+:/\1:/'
+  # Use the same ID in the stats table and in the inherited ethtool join.
+  # The kernel link state is not a VPN peer or handshake health check.
+  COLLECT_COMMAND_LINE: >-
+    output=$(LC_ALL=C /sbin/ip -s link show dev '${attribute::id}') || exit $?;
+    printf '%s\n' "$output" |
+    sed -E 's/^([0-9]+:[[:blank:]]+[^[:space:]@:]+)@[^[:space:]:]+:/\1:/'
+
 connector:
   displayName: Linux - Network (ip)
   platforms: Linux
   reliesOn: Linux system commands (ip)
-  version: 1.0
-  information: This connector enables the monitoring of active network cards on all Linux systems using ip command.
+  version: 1.2
+  information: >
+    Monitors physical Linux network cards, IPsec/XFRM, WireGuard, OpenVPN DCO
+    and generic TUN/TAP interfaces with the same network attributes and metrics.
   detection:
     connectionTypes:
     - remote
@@ -20,3 +48,97 @@ connector:
     supersedes:
     - LinuxIfConfigNetwork
     tags: [ hardware, linux ]
+
+# LinuxNetwork-header normally keeps only interfaces backed by a physical
+# device. Extend that selection without looking at VPN configuration, keys
+# or processes. The inherited discovery join keeps its active-interface filter.
+monitors:
+  network:
+    discovery:
+      sources:
+        source(2):
+          commandLine: |-
+            {
+              # tun_flags is exposed by the Linux TUN/TAP driver for both
+              # device modes, even with custom interface names.
+              for path in /sys/class/net/*; do
+                if test -e "$path/device"; then
+                  printf '%s\n' "${path##*/}"
+                elif test -r "$path/tun_flags"; then
+                  printf '%s\n' "${path##*/}" |
+                    awk '/^[A-Za-z0-9_][A-Za-z0-9_.-]*$/'
+                fi
+              done
+              # Query each kind independently so an unavailable kind does
+              # not block discovery of the others. ovpn is the newer
+              # in-kernel DCO driver; ovpn-dco is the older link kind.
+              for kind in xfrm wireguard ovpn ovpn-dco; do
+                LC_ALL=C /sbin/ip -o link show type "$kind" 2>/dev/null |
+                  awk -F': ' '$1 ~ /^[0-9]+$/ {
+                    name=$2;
+                    sub(/@.*/, "", name);
+                    if (name ~ /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/) print name
+                  }'
+              done
+            } | awk 'NF && !seen[$0]++'
+
+# Tools an AI assistant runs through the MetricsHub MCP server
+tools:
+
+  interfaceDetails:
+    description: Shows a network interface in detail, with its state, addresses, packet and error counters and, through ethtool, its speed, duplex, link detection and the driver counters that are not zero. Use it when a link is down, slow or drops packets.
+    parameters:
+      interface:
+        description: The interface name, e.g. eth0, ipsec1, wg0 or tun0
+        required: true
+        # The default pattern, but not empty: ip and ethtool without an
+        # interface show them all or their usage.
+        pattern: '[A-Za-z0-9_][A-Za-z0-9_.@:-]*'
+    sources:
+      details:
+        type: commandLine
+        commandLine: |
+          /sbin/ip -s -s link show dev ${param::interface} 2>&1
+          /sbin/ip addr show dev ${param::interface} 2>&1
+          %{SUDO:ethtool} /usr/sbin/ethtool ${param::interface} 2>&1
+      counters:
+        type: commandLine
+        commandLine: "%{SUDO:ethtool} /usr/sbin/ethtool -S ${param::interface} 2>&1"
+        exclude: ': 0$'
+      interface:
+        type: textUnion
+        texts:
+        - ${source::details}
+        - ${source::counters}
+    result:
+      source: ${source::interface}
+
+  routes:
+    description: Shows the IPv4 and IPv6 routing tables, all of them (main, local and those of policy routing and VRFs), the routing policy rules and the neighbor (ARP and NDP) table. Use it when the host cannot reach a network, or reaches it through the wrong gateway or interface.
+    sources:
+      routes:
+        type: commandLine
+        commandLine: |
+          /sbin/ip route show table all 2>&1
+          /sbin/ip -6 route show table all 2>&1
+          /sbin/ip rule 2>&1
+          /sbin/ip -6 rule 2>&1
+          /sbin/ip neigh 2>&1
+    result:
+      source: ${source::routes}
+
+  ping:
+    description: Pings a host or an address 4 times from the monitored host, and returns the packet loss and the round-trip times. Use it to check whether the monitored host reaches its gateway, a DNS server or a peer.
+    parameters:
+      target:
+        description: Host name or IP address, e.g. 10.0.0.1, db-01.example.com, or fe80::1%eth0 for an IPv6 link-local address
+        required: true
+        # The default pattern, with a leading : (::1) and an IPv6 scope after
+        # % (never followed by {, so no macro).
+        pattern: '[A-Za-z0-9_:][A-Za-z0-9_.@:-]*(%[A-Za-z0-9_.-]+)?'
+    sources:
+      ping:
+        type: commandLine
+        commandLine: ping -c 4 -W 2 -- ${param::target} 2>&1
+    result:
+      source: ${source::ping}
