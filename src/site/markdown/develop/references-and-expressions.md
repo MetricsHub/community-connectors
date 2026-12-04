@@ -207,7 +207,7 @@ MetricsHub does not check the AWK code of a connector when it loads it. The revi
   hw.cpu.speed: = megaHertz2Hertz($4)
   ```
 
-- **Monitor functions under `metrics` only.** `rate`, `fakeCounter`, `accumulate`, `legacyLedStatus` and `legacyPowerSupplyUtilization` read or write the monitor. Under `attributes`, `conditionalCollection` or `legacyTextParameters`, they have no value, so the whole value has none, and a WARN in the log says so.
+- **Monitor functions under `metrics` only.** `rate`, `fakeCounter`, `accumulate` and `legacyLedStatus` read or write the monitor. Under `attributes`, `conditionalCollection` or `legacyTextParameters`, they have no value, so the whole value has none, and a WARN in the log says so.
 - **Names, not references.** An expression that holds a reference (`${source::...}`, `${constant::...}`, `${var::...}`...) has no value: MetricsHub replaces none there. Write the name of the constant, the connector variable or the source.
 
   ```yaml
