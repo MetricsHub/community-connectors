@@ -809,7 +809,7 @@ tools:
                 e = substr(a[i], p + 1)
                 gsub(/^\[|\]$/, "", e)
                 m = split(e, nodes, ", ")
-                for (j = 1; j <= m; j++) schema[nodes[j]] = version
+                for (j = 1; j <= m; j++) schemaOf[nodes[j]] = version
               }
             }
             END {
@@ -817,8 +817,8 @@ tools:
                 status = (node in live) ? "UP" : ((node in down) ? "DOWN" : "")
                 state = (node in joining) ? "JOINING" : ((node in leaving) ? "LEAVING" : ((node in moving) ? "MOVING" : "NORMAL"))
                 # Only the local node has an operation mode: the rows of the other nodes stop after schemaVersion
-                if (hostId[node] == localHostId && mode != "") print node, status, state, load[node], hostId[node], schema[node], mode
-                else print node, status, state, load[node], hostId[node], schema[node]
+                if (hostId[node] == localHostId && mode != "") print node, status, state, load[node], hostId[node], schemaOf[node], mode
+                else print node, status, state, load[node], hostId[node], schemaOf[node]
               }
               if (!answered) print "No cluster MBean on this node", "", "", "", "", ""
             }

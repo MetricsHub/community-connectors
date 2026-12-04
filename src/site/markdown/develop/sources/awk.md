@@ -59,6 +59,8 @@ Both AWK sources and [AWK computes](../computes/awk.html#variables) accept a `va
 | A YAML list | An array indexed from 0: `aList[0]`, `length(aList)`. See [Lists And Maps](#lists-and-maps). |
 | A YAML map | An array indexed by its keys: `aMap["key"]`, `for (key in aMap)`. See [Lists And Maps](#lists-and-maps). |
 
+The constants, the connector variables and the sources of the job that ran before the script are variables too, read by their name without a `variables` entry: a text source as its text, a table source as an array of rows, like a source reference above. See [Connector Values in AWK](../references-and-expressions.html#connector-values-in-awk), and review the script against the [AWK Review Checklist](../references-and-expressions.html#awk-review-checklist).
+
 ### Read A Source Table
 
 Assuming `monitors.disk.discovery.sources.raw` has already run and contains at least three columns:
@@ -147,7 +149,6 @@ A source script can also query the monitored resource. Each `execute...` functio
 | `executeWbemRequest(args)` | A [wbem](./wbem.html) source: `args["query"]`, `args["namespace"]`. |
 | `executeWmiRequest(args)` | A [wmi](./wmi.html) source: `args["query"]`, `args["namespace"]`. |
 | `executeIpmiRequest()` | An [ipmi](./ipmi.html) source. |
-| `getVariable(name)` | The value of a connector variable. |
 | `json2Table(json, entryKey, properties, rows)` | Fills `rows` with the entries of a JSON document, and returns their number. See [Read JSON](#read-json). |
 | `json2List(json, list)` | Fills `list` with every value of a JSON document, indexed by its path, and returns their number. See [Read JSON](#read-json). |
 
