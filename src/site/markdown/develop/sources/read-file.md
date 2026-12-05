@@ -44,7 +44,7 @@ sources:
 
 A text, with LF line endings (a CRLF becomes LF). Convert it with an [awk](../computes/awk.html) compute (`output: table`) or a [toTable](../computes/to-table.html) where a table is read.
 
-- A file that does not exist gives an empty text, not a failure. The source fails only when the host cannot be reached, or with a wrong `path` or `encoding`.
+- A file that does not exist gives an empty text, not a failure. The source fails when the host cannot be reached, with a wrong `path` or `encoding`, or when the file exists but cannot be read (access denied, locked by its writer). With `executeForEachEntryOf`, one such file fails the whole source, unless the source has `continueOnFailure: true`: then that file is skipped and the others are returned.
 - The NUL characters at the end of the data are dropped (a log file preallocated with zeros ends where its text ends).
 - With `log: false`, a file larger than `maxSize` gives its last `maxSize` bytes, from the first line that starts in them: no partial line.
 
@@ -87,7 +87,7 @@ A `readFile` source with `log: true` is incremental, like [eventLog](./event-log
 
 ## Recommended Pattern
 
-- Read the files that [listFiles](./list-files.html) returns, with `executeForEachEntryOf` and `concatMethod: list`: the texts of the files are joined, and the computes run once on all of them.
+- Read the files that [listFiles](./list-files.html) returns, with `executeForEachEntryOf` and `concatMethod: list`: the texts of the files are joined, and the computes run once on all of them. Set `continueOnFailure: true` on the `readFile` source: one file that cannot be read (access denied, locked) must not stop the count of the others. That file is skipped and its cursor does not move. The source then counts as not answered, which costs nothing: a job that reads `log: true` never removes its instances. Keep the `listFiles` source of the job without `continueOnFailure`, so that a failed listing (host unreachable) stops the job instead of reporting `0` files.
 - Count with an [awk](../computes/awk.html) compute whose `END` block prints the totals, so that a poll without any new line still gives `0`. Map the counts with `accumulate()`, which turns the counts of each poll into counters.
 - Pass the regular expressions to the script through its `variables`, never in its text: a `/`, a `"` or a `\` in the expression would break the script.
 - Leave `encoding: auto`: UTF-8 and the UTF-16 logs of Windows (with their byte order mark) need nothing more.
@@ -116,6 +116,7 @@ monitors:
           type: readFile
           path: $1
           log: true
+          continueOnFailure: true
           executeForEachEntryOf:
             source: ${source::files}
             concatMethod: list

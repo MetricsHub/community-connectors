@@ -88,6 +88,7 @@ One connection is opened for a run of the source, and shared by all its `execute
 - A relative path, or a Windows path with `/`: the pattern is skipped.
 - `recursive: true` on a wide directory (`/`, `C:\`): every directory below is walked, up to `maxDepth`.
 - A monitor instance per file built from a job that also reads a [readFile](./read-file.html) source with `log: true`: that job never removes the instances of the files that are gone (see [When Instances Are Removed](../monitors-and-jobs.html#when-instances-are-removed)). Map the instances from `listFiles` alone.
+- Expecting the instances to go when no file matches any more: a job that maps no instance removes none (see [When Instances Are Removed](../monitors-and-jobs.html#when-instances-are-removed)), so the last instances stay, no longer updated, until a file matches again.
 
 ## Examples
 
