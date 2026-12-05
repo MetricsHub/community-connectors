@@ -14,8 +14,9 @@
 # not lost; never the older or compressed copies (app.log.2, *.gz).
 #
 # The first poll starts each file at its end: the lines already written are not counted. A file found later (a new
-# log) is read from its start, at most 5 MB per poll. Then each poll reads the new complete lines only. The positions
-# are kept in memory: after a restart of the agent, the first poll starts each file at its end again.
+# log) is read from its start on Windows (at most 5 MB per poll), where its creation time is known, else from its
+# last 5 MB. Then each poll reads the new complete lines only. The positions are kept in memory: after a restart of
+# the agent, the first poll starts each file at its end again.
 #
 # Each additionalConnector lists its files and reports them in its own file monitors: two additionalConnectors on the
 # same files (here, one per pattern) report each file twice.
@@ -77,10 +78,10 @@ connector:
       description: "Encoding of the files; auto reads the byte order mark (UTF-8, UTF-16LE, UTF-16BE), UTF-8 without; or the name of a Java charset (ISO-8859-1, windows-1252)."
       defaultValue: auto
     recursive:
-      description: "true to also match the last segment of matchPath in the directories below (at most 5 levels)."
+      description: "true to also match the last segment of matchPath in the directories below (down to 4 levels of subdirectories)."
       defaultValue: "false"
     modifiedSince:
-      description: "Only the files modified since this duration (2d, 12h); empty for every file. For dated files (app-2026-12-05.log)."
+      description: "Only the files modified since this duration (2d, 12h); empty for every file. For dated files (app-2026-12-05.log). Measured on the clock of MetricsHub: keep it generous (2d rather than 1h)."
       defaultValue: ""
 
 beforeAll:

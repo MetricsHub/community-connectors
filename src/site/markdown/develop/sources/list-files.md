@@ -58,7 +58,7 @@ A table, one row per regular file, sorted by path. The columns come in this orde
 An empty cell is an unknown value.
 
 - **Regular files only.** Directories and devices are not listed.
-- **Links.** Links, junctions and other reparse points to directories are never descended into, so a loop of links cannot run forever. Only a literal directory of the pattern is followed.
+- **Links.** Links, junctions and other reparse points to directories are never descended into, so a loop of links cannot run forever. Only a literal directory of the pattern is followed; through WinRM, only the directories before its first wildcard (`logs` in `C:\Apps\*\logs\*.log` is not followed when it is a junction).
 - **No duplicate.** A file that several patterns match is listed once. On Windows, paths are compared case-insensitively.
 - **No file is not an error.** A pattern that matches nothing, a directory that does not exist or cannot be read, gives no row. The source fails only when the host cannot be reached.
 
