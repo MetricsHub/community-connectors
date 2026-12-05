@@ -35,7 +35,7 @@ sources:
 | `path` | Yes | None | One or more absolute path patterns: a YAML list, or a comma-separated string (a connector variable). `*` and `?` match within one segment, in any segment, directory or file name (`/var/log/*/app-*.log`); `**` is not supported. A pattern that ends with the delimiter (`/var/log/app/`, `C:\App\Logs\`) lists all the files of the directory. Windows paths start with a drive (`C:\`) or a UNC share (`\\server\share\`, whose server and share are always literal) and use `\`. A pattern that is not absolute is skipped, with a WARN. |
 | `recursive` | No | `false` | `true` to also match the last segment of each pattern in the directories below, up to `maxDepth`. |
 | `maxDepth` | No | `5` | With `recursive: true`, the depth of the deepest file: `1` for the files of the directory itself. |
-| `modifiedSince` | No | None | Only the files modified since this duration before the poll (`30m`, `12h`, `2d`), measured on the clock of MetricsHub. `""` and `0` mean all the files, so that a connector variable can leave it unset. |
+| `modifiedSince` | No | None | Only the files modified since this duration before the poll (`30m`, `12h`, `2d`), measured on the clock of MetricsHub and compared with the modification times of the host: a host clock ahead or behind shifts the limit, so leave a generous margin (`2d` rather than `1h`). `""` and `0` mean all the files, so that a connector variable can leave it unset. |
 | `executeForEachEntryOf` | No | None | Fan-out execution context (see [executeForEachEntryOf](./index.html#fan-out-with-executeforeachentryof)). |
 | `computes` | No | `[]` | Post-processing computes. |
 | `forceSerialization` | No | `false` | Serialize execution via a per-connector, per-host lock (see the Sources overview). Default `false`. |
@@ -78,9 +78,9 @@ One connection is opened for a run of the source, and shared by all its `execute
 
 ## Recommended Pattern
 
-- Match only the live files (`app.log`), never the rotated copies (`app.log.1`, `*.gz`).
+- Match the live files (`app.log`) and, for the files read with `readFile` and `log: true`, the first rotated copy (`app.log.1`), so that the lines written just before a rotation are read (see [Rotation](./read-file.html#rotation)). Never the older copies (`app.log.2`) nor the compressed ones (`*.gz`).
 - Narrow the patterns with literal directories: `/opt/app/logs/*.log` lists one directory, `/opt/*/logs/*.log` lists every directory of `/opt`.
-- Use `modifiedSince` for dated files (`app-2026-12-05.log`): the files of the past days drop out of the list.
+- Use `modifiedSince` for dated files (`app-2026-12-05.log`): the files of the past days drop out of the list. Keep it generous (`2d`): it is measured on the clock of MetricsHub, and a host clock that differs shifts it.
 - Put the list in `beforeAll` when several monitors read it: the files are listed once per poll.
 
 ## Common Mistakes
