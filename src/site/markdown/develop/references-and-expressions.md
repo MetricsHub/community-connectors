@@ -166,9 +166,9 @@ The expressions of a row run in this order: `attributes`, `conditionalCollection
 mapping:
   source: ${source::disks}
   attributes:
-    id: = gsub(/"/, "", $1) ? $1 : $1  # removes the quotes from the cell
-    name: = "Disk " $1                 # runs after id: the cell without its quotes
-    serial_number: $1                  # no =: the cell with its quotes
+    id: '= gsub(/"/, "", $1) ? $1 : $1'  # removes the quotes from the cell
+    name: = "Disk " $1                   # runs after id: the cell without its quotes
+    serial_number: $1                    # no =: the cell with its quotes
 ```
 
 ## Connector Values in AWK
