@@ -1,0 +1,159 @@
+keywords: readFile source, log files, tail, rotation, encoding, UTF-16
+description: Reference for the readFile source, which reads the text of a file, or only the lines appended to a log since the previous poll.
+
+# readFile (Source)
+
+<!-- MACRO{toc|fromDepth=2|toDepth=3|id=toc} -->
+
+## When To Use
+
+Use `readFile` to read the text of one file:
+
+- with `log: true`, the complete lines appended to a log file since the previous poll, to count errors or other events;
+- with `log: false` (the default), the whole file, or its end, to parse a small file that the application rewrites (a status file, a configuration file).
+
+To read several files, list them with [listFiles](./list-files.html), and read each with `executeForEachEntryOf` (see [Examples](#examples)). `readFile` runs no command on the host: MetricsHub reads the file itself, on the host of MetricsHub, through SSH (SFTP) or through WinRM (see [Where Files Are Read](./list-files.html#where-files-are-read)).
+
+## Syntax
+
+```yaml
+sources:
+  newLines:
+    type: readFile
+    path: /opt/app/logs/app.log
+    log: true
+    encoding: auto
+    maxSize: 5MB
+```
+
+## Properties
+
+| Property | Required | Default | Description |
+| --- | --- | --- | --- |
+| `type` | Yes | None | `readFile`. |
+| `path` | Yes | None | The absolute path of one file, never a pattern (`*` and `?` are part of the name). With `executeForEachEntryOf` over a [listFiles](./list-files.html) table: `$1`. Windows paths use `\` (`C:\App\Logs\app.log`). A path that is not absolute makes the source fail. |
+| `log` | No | `false` | `true`: only the complete lines appended since the previous poll (see [Log Files](#log-files)). `false`: the whole file, at most its last `maxSize` bytes. |
+| `encoding` | No | `auto` | `auto` reads the byte order mark at the start of the file: UTF-8, UTF-16LE or UTF-16BE, and UTF-8 without one. Otherwise the name of a Java charset: `ISO-8859-1`, `windows-1252`, `UTF-16` (the byte order mark, big-endian without). A charset that Java does not know makes the source fail. Invalid bytes are replaced with `�`. |
+| `maxSize` | No | `5MB` | The most bytes read from the file by one poll: `512KB`, `5MB`, `1GB`, a plain number in megabytes, or `unlimited` (`-1`). `0` and `""` mean the default. |
+| `executeForEachEntryOf` | No | None | Fan-out execution context (see [executeForEachEntryOf](./index.html#fan-out-with-executeforeachentryof)). |
+| `computes` | No | `[]` | Post-processing computes. |
+| `forceSerialization` | No | `false` | Serialize execution via a per-connector, per-host lock (see the Sources overview). Default `false`. |
+| `continueOnFailure` | No | `false` | `true` to go on with the empty result of the source when it fails, instead of stopping the job or the tool (see [continueOnFailure](./index.html#continueonfailure)). |
+
+## Result
+
+A text, with LF line endings (a CRLF becomes LF). Convert it with an [awk](../computes/awk.html) compute (`output: table`) or a [toTable](../computes/to-table.html) where a table is read.
+
+- A file that does not exist gives an empty text, not a failure. The source fails only when the host cannot be reached, or with a wrong `path` or `encoding`.
+- The NUL characters at the end of the data are dropped (a log file preallocated with zeros ends where its text ends).
+- With `log: false`, a file larger than `maxSize` gives its last `maxSize` bytes, from the first line that starts in them: no partial line.
+
+## Log Files
+
+With `log: true`, MetricsHub keeps a cursor for each file of the source: the offset after the last line it returned. Each poll returns the complete lines written since, and moves the cursor after them.
+
+### First Poll
+
+- The first poll of the source starts each file at its end: it returns nothing, and the next polls return the new lines. The existing content of a log is never read as if it were new.
+- A file found by a later poll (a new log, a file that `listFiles` returns for the first time) is read from its start when it was created after the previous poll, so that the first lines of a new log are not lost. The creation time is known on Windows (through WinRM and on a Windows localhost). Otherwise the file is read from its last `maxSize` bytes.
+
+### Complete Lines
+
+- Only complete lines are returned: a last line without its line feed waits for the next poll. A line is never cut in two, nor counted twice.
+- Lines are found on the characters of the encoding, so a character is never split between two polls, also in UTF-16.
+- A poll reads at most `maxSize` bytes per file. A file that grows faster is read over several polls, from where the previous one stopped: nothing is skipped. A line longer than `maxSize` is returned in pieces of `maxSize` bytes.
+
+### Rotation
+
+MetricsHub keeps the last 64 bytes before the cursor, and compares them with the file at each poll. The file is **replaced** when it is smaller than the cursor, or when these bytes differ:
+
+- **Renamed** (logrotate's default, log4j and logback rolling): the file that now has the old content (`app.log.1`) takes over the cursor of the old name, if the source lists it, and goes on from there; the new `app.log` is read from its start. No line is lost or counted twice.
+- **Truncated** (`copytruncate`, an application that empties its log): the file is read from its start. The copy (`app.log.1`), if the source lists it, takes over the cursor like a renamed file. When bytes written before the truncation could not be read, a WARN in the log tells how many.
+
+A rotated copy that no pattern matches is no longer read: the lines written to `app.log` between the last poll and the rename are lost. List the first rotated copy too (`/var/log/app.log,/var/log/app.log.1`) when they matter, never the compressed copies (`*.gz`), which are binary.
+
+### Cursors
+
+- The cursors are kept in memory: after a restart of MetricsHub, the first poll starts each file at its end again. They are kept when the configuration of the resource is reloaded, as long as the host, the connector and the source are the same.
+- A poll whose job fails is rolled back: its cursors are put back, and the next poll reads the same lines again.
+- The cursor of a file that is gone is dropped 24 hours after the last poll that found it.
+
+### Incremental Source
+
+A `readFile` source with `log: true` is incremental, like [eventLog](./event-log.html) and [ipmiSel](./ipmi-sel.html):
+
+- An empty result is normal (nothing was written): the source is not retried.
+- A `discovery` or `simple` job that reads it, directly or through `${source::...}` references, never removes its instances: the source returns only what is new, so a missing row does not mean a missing entity (see [When Instances Are Removed](../monitors-and-jobs.html#when-instances-are-removed)). Build the instances of the files from [listFiles](./list-files.html) in another job, and count the lines on one instance (see [Examples](#examples)).
+
+## Recommended Pattern
+
+- Read the files that [listFiles](./list-files.html) returns, with `executeForEachEntryOf` and `concatMethod: list`: the texts of the files are joined, and the computes run once on all of them.
+- Count with an [awk](../computes/awk.html) compute whose `END` block prints the totals, so that a poll without any new line still gives `0`. Map the counts with `accumulate()`, which turns the counts of each poll into counters.
+- Pass the regular expressions to the script through its `variables`, never in its text: a `/`, a `"` or a `\` in the expression would break the script.
+- Leave `encoding: auto`: UTF-8 and the UTF-16 logs of Windows (with their byte order mark) need nothing more.
+
+## Common Mistakes
+
+- `log: true` on a file that the application rewrites from its start at each update: each rewrite is a replacement, read whole. Use `log: false`.
+- Instances of files mapped in the job that reads `log: true`: they are never removed.
+- Expecting the first poll to count the existing lines: it starts at the end of each file.
+- Computes that expect the lines of each file apart: with `executeForEachEntryOf`, the computes run once, on the joined texts of all the files, and cannot tell which file a line comes from.
+
+## Examples
+
+Count the new lines and the error lines of all the logs of a directory, on one instance:
+
+```yaml
+monitors:
+  log_files:
+    simple:
+      sources:
+        files:
+          type: listFiles
+          path: /opt/app/logs/*.log
+        # The new lines of each file, then lineCount;errorCount;fileCount
+        newLines:
+          type: readFile
+          path: $1
+          log: true
+          executeForEachEntryOf:
+            source: ${source::files}
+            concatMethod: list
+          computes:
+          - type: awk
+            output: table
+            variables:
+              pattern: 'error|fatal'
+              files: ${source::files}
+            script: |
+              BEGIN { IGNORECASE = 1 }
+              { lineCount++ }
+              $0 ~ pattern { errorCount++ }
+              END { print lineCount + 0, errorCount + 0, length(files) }
+      mapping:
+        source: ${source::newLines}
+        attributes:
+          id: /opt/app/logs/*.log
+          system.file.path: /opt/app/logs/*.log
+        metrics:
+          system.file.lines: accumulate($1)
+          system.file.keywords: accumulate($2)
+          system.files: $3
+```
+
+Parse a small status file, read whole at each poll:
+
+```yaml
+sources:
+  status:
+    type: readFile
+    path: /var/run/app/status.txt
+    computes:
+    - type: awk
+      output: table
+      script: |
+        BEGIN { FS = "=" }
+        $1 == "state" { print $2 }
+```
+
+Community connector: [LogFiles](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/system/LogFiles/LogFiles.yaml), which counts the lines of any set of log files on any system, with `contentPattern`, `excludePattern` and `modifiedSince` as connector variables.

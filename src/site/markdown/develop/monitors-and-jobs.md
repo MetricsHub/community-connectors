@@ -297,7 +297,7 @@ A run is trusted only when all of these hold:
 - **At least one instance was mapped.** A job whose table is empty, or whose rows all lack the `keys` attributes, removes nothing.
 - **The connector status is OK.**
 - **The run finished in time**: no job timeout (`jobTimeout`), no interruption, and every job of the parallel pool completed.
-- **No source is incremental**: a job that reads an [`eventLog`](sources/event-log.html) source or a [`file`](sources/file.html) source in `LOG` mode, directly, through its mapping source, or through source references, never removes its instances.
+- **No source is incremental**: a job that reads an [`eventLog`](sources/event-log.html) source, an [`ipmiSel`](sources/ipmi-sel.html) source or a [`readFile`](sources/read-file.html) source with `log: true`, directly, through its mapping source, or through source references, never removes its instances. These sources return only what is new, so a missing row does not mean a missing entity. Map the instances in another job, from a source that lists the entities: the files of a [`listFiles`](sources/list-files.html) source, for instance, while the job that reads the new lines counts them on one instance.
 
 Otherwise the run only creates and refreshes instances, as before: a source that has just stopped answering, a job that maps nothing, a failing or stopped connector, or a timed-out run never removes anything. Neither does a monitor type excluded from the resource's monitors, since its job does not run.
 
