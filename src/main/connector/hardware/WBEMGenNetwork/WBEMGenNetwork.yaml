@@ -102,13 +102,13 @@ monitors:
         # InstanceTable = Source(3)
         source: ${source::source(3)}
         attributes:
-          id: $4
-          model: $2
-          physical_address: $1
+          id: = $4
+          model: = $2
+          physical_address: = $1
           physical_address_type: MAC
-          info: $3
+          info: = $3
           hw.parent.type: enclosure
-          name: ${awk::sprintf("%s (%s)", $4, $2)}
+          name: = sprintf("%s (%s)", $4, $2)
     collect:
       # Collect type is multi-instance
       type: multiInstance
@@ -283,18 +283,18 @@ monitors:
         # And here is the ValueTable (at last!)
         source: ${source::source(15)}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          hw.status{hw.type="network"}: $4
-          hw.network.up: legacyLinkStatus($2)
-          hw.network.bandwidth.limit: megaBit2Byte($7)
-          hw.errors{hw.type="network"}: $13
-          hw.network.packets{direction="transmit"}: $9
-          hw.network.packets{direction="receive"}: $11
-          hw.network.io{direction="receive"}: $17
-          hw.network.io{direction="transmit"}: $18
+          hw.status{hw.type="network"}: = $4
+          hw.network.up: = legacyLinkStatus($2)
+          hw.network.bandwidth.limit: = megaBit2Byte($7)
+          hw.errors{hw.type="network"}: = $13
+          hw.network.packets{direction="transmit"}: = $9
+          hw.network.packets{direction="receive"}: = $11
+          hw.network.io{direction="receive"}: = $17
+          hw.network.io{direction="transmit"}: = $18
         legacyTextParameters:
-          StatusInformation: $5
+          StatusInformation: = $5
 translations:
   GenericStatusTranslationTable:
     "0": ok

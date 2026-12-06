@@ -47,9 +47,9 @@ monitors:
         attributes:
           id: PC
           type: Computer
-          vendor: $1
-          model: $2
-          name: "${awk::sprintf(\"Computer: (%s %s)\", $1, $2)}"
+          vendor: = $1
+          model: = $2
+          name: '= sprintf("Computer: (%s %s)", $1, $2)'
   voltage:
     keys:
     - id
@@ -80,12 +80,12 @@ monitors:
         # SensorIdentifier, SensorName, SensorParent, SensorValue, HardwareIdentifier, HardwareName, HardwareType
         source: ${source::source(2)}
         attributes:
-          id: $1
-          __display_id: $6
-          sensor_location: $2
+          id: = $1
+          __display_id: = $6
+          sensor_location: = $2
           hw.parent.type: enclosure
           hw.parent.id: PC
-          name: ${awk::sprintf("%s (%s)", $6, $2)}
+          name: = sprintf("%s (%s)", $6, $2)
     collect:
       type: multiInstance
       sources:
@@ -108,9 +108,9 @@ monitors:
         # Identifier, Value
         source: ${source::source(1)}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          hw.voltage: milliVolt2Volt($2)
+          hw.voltage: = milliVolt2Volt($2)
   temperature:
     keys:
     - id
@@ -142,15 +142,15 @@ monitors:
         # SensorId;Name;WarningThreshold;AlarmThreshold;
         source: ${source::source(2)}
         attributes:
-          id: $1
-          __display_id: $1
-          sensor_location: $2
+          id: = $1
+          __display_id: = $1
+          sensor_location: = $2
           hw.parent.type: enclosure
           hw.parent.id: PC
-          name: ${awk::sprintf("%s (%s)", $1, $2)}
+          name: = sprintf("%s (%s)", $1, $2)
         metrics:
-          hw.temperature.limit{limit_type="high.degraded"}: $3
-          hw.temperature.limit{limit_type="high.critical"}: $4
+          hw.temperature.limit{limit_type="high.degraded"}: = $3
+          hw.temperature.limit{limit_type="high.critical"}: = $4
     collect:
       type: multiInstance
       sources:
@@ -165,9 +165,9 @@ monitors:
         # Identifier, Value
         source: ${source::source(1)}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          hw.temperature: $2
+          hw.temperature: = $2
   physical_disk:
     keys:
     - id
@@ -204,12 +204,12 @@ monitors:
         # Identifier, Name, HardwareType
         source: ${source::source(3)}
         attributes:
-          id: $1
-          __display_id: $1
-          vendor: $2
+          id: = $1
+          __display_id: = $1
+          vendor: = $2
           hw.parent.type: enclosure
           hw.parent.id: PC
-          name: ${awk::sprintf("%s (%s)", $1, $2)}
+          name: = sprintf("%s (%s)", $1, $2)
     collect:
       # Collect
       type: multiInstance
@@ -236,9 +236,9 @@ monitors:
         # SensorIdentifier, SensorParent, SensorValue, SensorName, HardwareIdentifier,  HardwareName, HardwareType
         source: ${source::source(2)}
         attributes:
-          id: $2
+          id: = $2
         metrics:
-          hw.physical_disk.endurance_utilization{state="remaining"}: percent2Ratio($3)
+          hw.physical_disk.endurance_utilization{state="remaining"}: = percent2Ratio($3)
   fan:
     keys:
     - id
@@ -278,11 +278,11 @@ monitors:
         # SensorIdentifier, SensorName, SensorParent, HardwareIdentifier, HardwareName, HardwareType
         source: ${source::source(2)}
         attributes:
-          id: $1
-          __display_id: $6
+          id: = $1
+          __display_id: = $6
           hw.parent.type: enclosure
           hw.parent.id: PC
-          name: $6
+          name: = $6
     collect:
       type: multiInstance
       sources:
@@ -297,9 +297,9 @@ monitors:
         # Identifier, Value
         source: ${source::source(1)}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          hw.fan.speed: $2
+          hw.fan.speed: = $2
   cpu:
     keys:
     - id
@@ -350,14 +350,14 @@ monitors:
         # HardwareIdentifier, HardwareName, HardwareType, Name, Parent, CPUPowerConsumption
         source: ${source::source(3)}
         attributes:
-          id: $1
-          __display_id: $1
-          model: $2
+          id: = $1
+          __display_id: = $1
+          model: = $2
           hw.parent.type: enclosure
           hw.parent.id: PC
-          name: ${awk::sprintf("%s (%s)", $1, $2)}
+          name: = sprintf("%s (%s)", $1, $2)
         conditionalCollection:
-          hw.power{hw.type="cpu"}: $6
+          hw.power{hw.type="cpu"}: = $6
     collect:
       type: multiInstance
       sources:
@@ -396,11 +396,11 @@ monitors:
         # CpuDeviceID;AverageClock;SensorName;CpuDeviceID;CPUPowerConsumption
         source: ${source::source(3)}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          hw.cpu.speed: megaHertz2Hertz($2)
-          hw.power{hw.type="cpu"}: $5
-          hw.energy{hw.type="cpu"}: fakeCounter($5)
+          hw.cpu.speed: = megaHertz2Hertz($2)
+          hw.power{hw.type="cpu"}: = $5
+          hw.energy{hw.type="cpu"}: = fakeCounter($5)
   memory:
     discovery:
       sources:
@@ -471,13 +471,13 @@ monitors:
         # Identifier, Name, HardwareType, Parent, MemorySize; MemoryUsed
         source: ${source::source(6)}
         attributes:
-          id: $1
-          __display_id: $2
+          id: = $1
+          __display_id: = $2
           hw.parent.type: enclosure
           hw.parent.id: PC
-          name: ${awk::sprintf("%s (%s MB)", $2, $5)}
+          name: = sprintf("%s (%s MB)", $2, $5)
         metrics:
-          hw.memory.limit: mebiByte2Byte($5)
+          hw.memory.limit: = mebiByte2Byte($5)
   gpu:
     keys:
     - id
@@ -525,14 +525,14 @@ monitors:
         # Identifier, Name, HardwareType, ParentSensor, SensorName, MemorySize
         source: ${source::source(3)}
         attributes:
-          id: $1
-          __display_id: $2
-          vendor: $3
+          id: = $1
+          __display_id: = $2
+          vendor: = $3
           hw.parent.type: enclosure
           hw.parent.id: PC
-          name: ${awk::sprintf("%s (%s - %s)", $2, $3, mebiBytes2HumanFormat($6))}
+          name: = sprintf("%s (%s - %s)", $2, $3, mebiBytes2HumanFormat($6))
         metrics:
-          hw.gpu.memory.limit: mebiByte2Byte($6)
+          hw.gpu.memory.limit: = mebiByte2Byte($6)
     collect:
       type: multiInstance
       sources:
@@ -552,13 +552,13 @@ monitors:
         # gpuID, VideoDecode, VideoEncode, Memory, PowerConsumption, ReveivedBytes, TransmittedBytes, UsedTimePercent
         source: ${source::source(1)}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          hw.gpu.utilization{task="decoder"}: percent2Ratio($2)
-          hw.gpu.utilization{task="encoder"}: percent2Ratio($3)
-          hw.gpu.memory.utilization: percent2Ratio($4)
-          hw.power{hw.type="gpu"}: $5
-          hw.energy{hw.type="gpu"}: fakeCounter($5)
-          hw.gpu.io{direction="receive"}: fakeCounter($6)
-          hw.gpu.io{direction="transmit"}: fakeCounter($7)
-          hw.gpu.utilization{task="general"}: percent2Ratio($8)
+          hw.gpu.utilization{task="decoder"}: = percent2Ratio($2)
+          hw.gpu.utilization{task="encoder"}: = percent2Ratio($3)
+          hw.gpu.memory.utilization: = percent2Ratio($4)
+          hw.power{hw.type="gpu"}: = $5
+          hw.energy{hw.type="gpu"}: = fakeCounter($5)
+          hw.gpu.io{direction="receive"}: = fakeCounter($6)
+          hw.gpu.io{direction="transmit"}: = fakeCounter($7)
+          hw.gpu.utilization{task="general"}: = percent2Ratio($8)

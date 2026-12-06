@@ -52,11 +52,11 @@ Good mapping is mostly straightforward column assignment.
 mapping:
   source: ${source::sensors}
   attributes:
-    id: $1
-    name: $2
+    id: = $1
+    name: = $2
   metrics:
-    hw.status{hw.type="fan"}: $3
-    hw.fan.speed: $4
+    hw.status{hw.type="fan"}: = $3
+    hw.fan.speed: = $4
 ```
 
 If mapping is doing heavy parsing, push that logic back into computes.
@@ -189,7 +189,7 @@ A `${source::...}` reference to a source the connector does not have is rejected
 | `UNRESOLVED_REFERENCE` | reference an existing source | A reference to a source the connector does not have. |
 | `TABLE_MAPPING_WITHOUT_SOURCE` | set the source, or write type: simple | A mapping of the default type `table` without `source` (see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping)). |
 | `SOURCE_IN_SIMPLE_MAPPING` | remove the source, or the type: simple | A `type: simple` mapping with a `source`. |
-| `COLUMN_IN_SIMPLE_MAPPING` | write a table mapping with a source, or reference a text source | A column (`$1`, also inside `${awk::...}` or a function, or a value that is `$0`) in a `type: simple` mapping. |
+| `COLUMN_IN_SIMPLE_MAPPING` | write a table mapping with a source, or reference a text source | A column (`$1` or `$0`) in a text value, not an `=` expression, of a `type: simple` mapping. |
 | `MIXED_MAPPING_TYPES` | give every mapping of the job the same type | A job whose mappings (`discovery`, `collect`) do not all have the same `type`. |
 | `KEYS_WITH_SIMPLE_MAPPING` | remove the keys | `keys` on a monitor whose job has a `type: simple` mapping, which has no key attributes. |
 | `DEPRECATED_SYNTAX` | remove or rename it | The `json2Csv` or `json2csv` compute type (rename it `json2Table`), the `parsingMode` property of a `json2Table` compute, the `input`, `keep`, `exclude`, `separators` and `selectColumns` properties of an `awk` compute, and the `inputFormat` and `separators` properties of an `awk` source (remove them). See [Legacy and Compatibility](legacy-and-compatibility.html). |

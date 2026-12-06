@@ -26,12 +26,12 @@ monitors:
       mapping:
         source: ${source::source(1)}
         attributes:
-          id: $4
-          vendor: $1
-          model: $2
+          id: = $4
+          vendor: = $1
+          model: = $2
           type: UPS
-          info: $3
-          name: "${awk::sprintf(\"Enclosure: (%s %s)\", $1, $2)}"
+          info: = $3
+          name: '= sprintf("Enclosure: (%s %s)", $1, $2)'
     collect:
       sources:
         source(1):
@@ -85,11 +85,11 @@ monitors:
       mapping:
         source: ${source::source(5)}
         metrics:
-          hw.status{hw.type="enclosure"}: $2
-          hw.enclosure.power: $4
-          hw.enclosure.energy: fakeCounter($4)
+          hw.status{hw.type="enclosure"}: = $2
+          hw.enclosure.power: = $4
+          hw.enclosure.energy: = fakeCounter($4)
         legacyTextParameters:
-          StatusInformation: $6
+          StatusInformation: = $6
   battery:
     discovery:
       sources:
@@ -104,7 +104,7 @@ monitors:
           __display_id: UPS Battery
           type: UPS
           hw.parent.type: enclosure
-          name: "${awk::sprintf(\"%s (%s)\", \"UPS Battery\", \"UPS\")}"
+          name: = sprintf("%s (%s)", "UPS Battery", "UPS")
     collect:
       sources:
         source(1):
@@ -166,11 +166,11 @@ monitors:
         attributes:
           id: UPS Battery
         metrics:
-          hw.status{hw.type="battery"}: $2
-          hw.battery.charge: percent2Ratio($5)
-          hw.battery.time_left: $7
+          hw.status{hw.type="battery"}: = $2
+          hw.battery.charge: = percent2Ratio($5)
+          hw.battery.time_left: = $7
         legacyTextParameters:
-          StatusInformation: $3
+          StatusInformation: = $3
   voltage:
     keys:
     - id
@@ -260,14 +260,14 @@ monitors:
         # ID;Voltage;UpperThreshold;LowerThreshold;
         source: ${source::source(7)}
         attributes:
-          id: $1
-          __display_id: $1
+          id: = $1
+          __display_id: = $1
           sensor_location: UPS
           hw.parent.type: enclosure
-          name: "${awk::sprintf(\"%s (%s)\", $1, \"UPS\")}"
+          name: = sprintf("%s (%s)", $1, "UPS")
         metrics:
-          hw.voltage.limit{limit_type="high.critical"}: milliVolt2Volt($3)
-          hw.voltage.limit{limit_type="low.critical"}: milliVolt2Volt($4)
+          hw.voltage.limit{limit_type="high.critical"}: = milliVolt2Volt($3)
+          hw.voltage.limit{limit_type="low.critical"}: = milliVolt2Volt($4)
     collect:
       # Voltage Collect
       type: multiInstance
@@ -334,9 +334,9 @@ monitors:
         # ID;Voltage;
         source: ${source::source(5)}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          hw.voltage: milliVolt2Volt($2)
+          hw.voltage: = milliVolt2Volt($2)
   temperature:
     keys:
     - id
@@ -353,7 +353,7 @@ monitors:
           __display_id: UPS Battery Temperature
           sensor_location: battery
           hw.parent.type: enclosure
-          name: ${awk::sprintf("%s (%s)", "UPS Battery Temperature", "battery")}
+          name: = sprintf("%s (%s)", "UPS Battery Temperature", "battery")
         metrics:
           hw.temperature.limit{limit_type="high.degraded"}: 35
           hw.temperature.limit{limit_type="high.critical"}: 45
@@ -370,7 +370,7 @@ monitors:
         attributes:
           id: UPS Battery Temperature
         metrics:
-          hw.temperature: $1
+          hw.temperature: = $1
 translations:
   BatteryStatusInformationTranslationTable:
     "1": Unknown

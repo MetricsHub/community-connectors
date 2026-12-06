@@ -44,13 +44,13 @@ monitors:
         source: ${source::source(4)}
         attributes:
           id: ${constant::_DEVICE_ID}
-          __display_id: $2
-          vendor: $8
-          model: $9
-          serial_number: $7
-          bios_version: $5
+          __display_id: = $2
+          vendor: = $8
+          model: = $9
+          serial_number: = $7
+          bios_version: = $5
           type: ${constant::_ENCLOSURE_TYPE}
-          name: "${awk::sprintf(\"Enclosure: %s (%s %s)\", $2, $8, $9)}"
+          name: '= sprintf("Enclosure: %s (%s %s)", $2, $8, $9)'
     collect:
       sources:
         source(1):
@@ -111,23 +111,23 @@ monitors:
         # Instance Table
         source: ${source::source(1)}
         attributes:
-          id: $11
-          __display_id: $2
+          id: = $11
+          __display_id: = $2
           hw.parent.type: enclosure
           hw.parent.id: ${constant::_DEVICE_ID}
-          name: $2
+          name: = $2
     collect:
       # Collect type = multi-instance
       type: multiInstance
       mapping:
         source: ${source::monitors.enclosure.collect.sources.source(2)}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          hw.temperature: $4
-          hw.status{hw.type="temperature"}: $5
+          hw.temperature: = $4
+          hw.status{hw.type="temperature"}: = $5
         legacyTextParameters:
-          StatusInformation: $6
+          StatusInformation: = $6
   voltage:
     keys:
     - id
@@ -146,12 +146,12 @@ monitors:
         # InstanceTable = Source(1)
         source: ${source::source(1)}
         attributes:
-          id: $11
-          __display_id: $2
-          sensor_location: $2
+          id: = $11
+          __display_id: = $2
+          sensor_location: = $2
           hw.parent.type: enclosure
           hw.parent.id: ${constant::_DEVICE_ID}
-          name: ${awk::sprintf("%s (%s)", $2, $2)}
+          name: = sprintf("%s (%s)", $2, $2)
     collect:
       # Collect type = multi-instance
       type: multiInstance
@@ -168,12 +168,12 @@ monitors:
         # Value Table
         source: ${source::source(1)}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          hw.voltage: milliVolt2Volt($4)
-          hw.status{hw.type="voltage"}: $5
+          hw.voltage: = milliVolt2Volt($4)
+          hw.status{hw.type="voltage"}: = $5
         legacyTextParameters:
-          StatusInformation: $6
+          StatusInformation: = $6
   fan:
     keys:
     - id
@@ -212,10 +212,10 @@ monitors:
         source: ${source::source(2)}
         attributes:
           # fan-info.awk outputs ID;name;info
-          id: $1
-          __display_id: $2
-          name: $2
-          info: $3
+          id: = $1
+          __display_id: = $2
+          name: = $2
+          info: = $3
           hw.parent.type: enclosure
           hw.parent.id: ${constant::_DEVICE_ID}
     collect:
@@ -234,12 +234,12 @@ monitors:
         # ValueTable = Enclosure.Collect.Source(1)
         source: ${source::source(1)}
         attributes:
-          id: $14
+          id: = $14
         metrics:
-          hw.fan.speed: $4
-          hw.status{hw.type="fan"}: $5
+          hw.fan.speed: = $4
+          hw.status{hw.type="fan"}: = $5
         legacyTextParameters:
-          StatusInformation: $6
+          StatusInformation: = $6
 translations:
   SensorStatusTranslationTable:
     "1": ok

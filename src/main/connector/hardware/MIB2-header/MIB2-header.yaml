@@ -61,7 +61,7 @@ monitors:
         # PortID;Description;TypeCode;MacAddress;AdminStatus;bandwidth;ID;Name;Alias;
         source: ${source::source(3)}
         conditionalCollection:
-          hw.network.bandwidth.limit: $6
+          hw.network.bandwidth.limit: = $6
 
     collect:
       # Collect type = multi-instance
@@ -171,21 +171,21 @@ monitors:
         # ValueTable = Source(6)
         source: ${source::source(6)}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          hw.status{hw.type="network"}: $4
-          hw.network.up: legacyLinkStatus($6)
+          hw.status{hw.type="network"}: = $4
+          hw.network.up: = legacyLinkStatus($6)
           # ifHighSpeed (SpeedMBs, Mbit/s), or else the 32-bit ifSpeed (Speed, bit/s), in bytes/s; neither reported: no limit
-          hw.network.bandwidth.limit: '${awk::$18 != "" ? $18 * 125000 : ($3 == "" ? "" : $3 / 8)}'
-          hw.errors{hw.type="network"}: $10
-          hw.network.packets{direction="receive"}: $8
-          hw.network.packets{direction="transmit"}: $12
-          hw.network.io{direction="receive"}: $7
-          hw.network.io{direction="transmit"}: $11
-          hw.network.dropped{network.io.direction="receive"}: $15
-          hw.network.dropped{network.io.direction="transmit"}: $16
+          hw.network.bandwidth.limit: '= $18 != "" ? $18 * 125000 : ($3 == "" ? "" : $3 / 8)'
+          hw.errors{hw.type="network"}: = $10
+          hw.network.packets{direction="receive"}: = $8
+          hw.network.packets{direction="transmit"}: = $12
+          hw.network.io{direction="receive"}: = $7
+          hw.network.io{direction="transmit"}: = $11
+          hw.network.dropped{network.io.direction="receive"}: = $15
+          hw.network.dropped{network.io.direction="transmit"}: = $16
         legacyTextParameters:
-          StatusInformation: $5
+          StatusInformation: = $5
 translations:
   PortLinkStatusInformationTranslationTable:
     "2": degraded

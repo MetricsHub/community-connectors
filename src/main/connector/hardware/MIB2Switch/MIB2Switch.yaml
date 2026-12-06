@@ -51,15 +51,15 @@ monitors:
         # PortID;OperationalStatus;PortID;Description;TypeCode;MacAddress;AdminStatus;bandwidth;ID;Name;Alias;
         source: ${source::source(5)}
         attributes:
-          id: $1
-          __display_id: $10
-          physical_address: $6
+          id: = $1
+          __display_id: = $10
+          physical_address: = $6
           physical_address_type: MAC
-          device_type: $5
+          device_type: = $5
           hw.parent.type: enclosure
           hw.parent.id: ${constant::_DEVICE_ID}
-          name: ${awk::sprintf("%s (%s)", $9, $5)}
-          hw.network.name: $10
-          hw.network.alias: $11
+          name: = sprintf("%s (%s)", $9, $5)
+          hw.network.name: = $10
+          hw.network.alias: = $11
         conditionalCollection:
-          hw.network.bandwidth.limit: $8
+          hw.network.bandwidth.limit: = $8
