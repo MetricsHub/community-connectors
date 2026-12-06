@@ -32,9 +32,9 @@ monitors:
         source: ${source::source(1)}
         attributes:
           id: EthernetSwitch
-          __display_id: $1
+          __display_id: = $1
           type: Switch
-          name: "${awk::sprintf(\"Switch: %s\", $1)}"
+          name: '= sprintf("Switch: %s", $1)'
   network:
     discovery:
       sources:
@@ -61,13 +61,13 @@ monitors:
         # PortID;OperationalStatus;PortID;Description;TypeCode;MacAddress;AdminStatus;Bandwidth;ID;Name;Alias;
         source: ${source::source(5)}
         attributes:
-          id: $1
-          __display_id: $9
-          physical_address: $6
+          id: = $1
+          __display_id: = $9
+          physical_address: = $6
           physical_address_type: MAC
-          device_type: $5
+          device_type: = $5
           hw.parent.type: enclosure
           hw.parent.id: EthernetSwitch
-          name: ${awk::sprintf("%s (%s)", $9, $5)}
-          hw.network.name: $10
-          hw.network.alias: $11
+          name: = sprintf("%s (%s)", $9, $5)
+          hw.network.name: = $10
+          hw.network.alias: = $11

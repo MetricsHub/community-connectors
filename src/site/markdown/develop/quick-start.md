@@ -173,14 +173,15 @@ monitors:
         source: ${source::inventory}
         # Attributes attached to each resource
         # (json2Table prepends an entry column, so the first property is $2)
+        # A value that starts with = is an AWK expression, evaluated for each row
         attributes:
-          id: $2
-          name: $3
-          model: $4
-          serial_number: $5
+          id: = $2
+          name: = $3
+          model: = $4
+          serial_number: = $5
         # Metrics attached to the resource
         metrics:
-          hw.status{hw.type="enclosure"}: $6
+          hw.status{hw.type="enclosure"}: = $6
 
 # This is executed after monitor jobs in a discovery or collect cycle
 # Useful for session close and cleanup
@@ -205,7 +206,7 @@ This keeps mapping declarative and easier to review.
 
 Your `mapping.source` references a table. For each row, MetricsHub creates one monitor instance, and that instance is exported as one OpenTelemetry Resource.
 
-Within that row, columns are referenced by position:
+Within that row, a mapping expression (`= ...`) references the columns by position:
 
 - `$1` = first column
 - `$2` = second column
@@ -231,11 +232,11 @@ Then mapping like:
 mapping:
   source: ${source::sensors}
   attributes:
-    id: $1
-    name: $2
+    id: = $1
+    name: = $2
   metrics:
-    hw.status{hw.type="fan"}: $3
-    hw.fan.speed: $4
+    hw.status{hw.type="fan"}: = $3
+    hw.fan.speed: = $4
 ```
 
 produces two fan instances (`fan01`, `fan02`), one per row. For each row, the mapping reads `$1`, `$2`, `$3`, and `$4` from that row only, exports the mapped attributes on the corresponding OpenTelemetry Resource, and attaches the mapped metrics to that Resource.

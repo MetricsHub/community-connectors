@@ -109,19 +109,19 @@ monitors:
         # Active;AdapterID;UniquePortId;PortSpeed;PortWWN-Decimal;PortWWN-Hex;PortType;AdapterID;Manufacturer;Model;Serial;InstanceName;TxFrames;RxFrames;ErrorCount;
         source: ${source::source(5)}
         attributes:
-          id: $5
-          vendor: $9
-          model: $10
-          bandwidth: $4
-          physical_address: $6
+          id: = $5
+          vendor: = $9
+          model: = $10
+          bandwidth: = $4
+          physical_address: = $6
           physical_address_type: WWN
-          device_type: $7
+          device_type: = $7
           hw.parent.type: enclosure
-          name: ${awk::sprintf("%s (%s - %s - %s)", $5, $7, $9, $10)}
+          name: = sprintf("%s (%s - %s - %s)", $5, $7, $9, $10)
         conditionalCollection:
-          hw.errors{hw.type="network"}: $15
-          hw.network.packets{direction="transmit"}: $13
-          hw.network.packets{direction="receive"}: $14
+          hw.errors{hw.type="network"}: = $15
+          hw.network.packets{direction="transmit"}: = $13
+          hw.network.packets{direction="receive"}: = $14
     collect:
       # Collect type is multi-instance
       type: multiInstance
@@ -183,16 +183,16 @@ monitors:
         # AdapterID;Status;StatusInformation;LinkStatus;PortSpeed;PortWWN-Decimal;InstanceName;TxFrames;RxFrames;ErrorCount;
         source: ${source::source(3)}
         attributes:
-          id: $6
+          id: = $6
         metrics:
-          hw.status{hw.type="network"}: $2
-          hw.network.up: legacyLinkStatus($4)
-          hw.network.bandwidth.limit: megaBit2Byte($5)
-          hw.errors{hw.type="network"}: $10
-          hw.network.packets{direction="transmit"}: $8
-          hw.network.packets{direction="receive"}: $9
+          hw.status{hw.type="network"}: = $2
+          hw.network.up: = legacyLinkStatus($4)
+          hw.network.bandwidth.limit: = megaBit2Byte($5)
+          hw.errors{hw.type="network"}: = $10
+          hw.network.packets{direction="transmit"}: = $8
+          hw.network.packets{direction="receive"}: = $9
         legacyTextParameters:
-          StatusInformation: $3
+          StatusInformation: = $3
 translations:
   PortStateToLinkStatusTranslationTable:
     "2": ok

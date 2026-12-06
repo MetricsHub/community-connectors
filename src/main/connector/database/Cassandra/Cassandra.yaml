@@ -257,30 +257,30 @@ monitors:
           db.cluster.name: ${source::beforeAll.dbClusterName}
         metrics:
           # Storage and hints
-          db.server.cassandra.hints: $1
-          db.server.storage.size: $2
+          db.server.cassandra.hints: = $1
+          db.server.storage.size: = $2
           
           # Read metrics
-          db.server.operations{db.io.direction="read"}: $3
+          db.server.operations{db.io.direction="read"}: = $3
           
           # Write metrics
-          db.server.operations{db.io.direction="write"}: $4
+          db.server.operations{db.io.direction="write"}: = $4
           
           # Storage I/O
-          db.server.storage.io{db.io.direction="write"}: $5
-          db.server.pending_operations{db.operation.type="compaction"}: $6
-          db.server.cache.usage{db.cache.state="on_heap", db.cassandra.cache.type="memtable"}: $7
-          db.server.cache.usage{db.cache.state="off_heap", db.cassandra.cache.type="memtable"}: $8
+          db.server.storage.io{db.io.direction="write"}: = $5
+          db.server.pending_operations{db.operation.type="compaction"}: = $6
+          db.server.cache.usage{db.cache.state="on_heap", db.cassandra.cache.type="memtable"}: = $7
+          db.server.cache.usage{db.cache.state="off_heap", db.cassandra.cache.type="memtable"}: = $8
           
           # Error metrics
-          db.server.errors{error.type="read_timeout"}: $9
-          db.server.errors{error.type="write_timeout"}: $10
-          db.server.errors{error.type="read_unavailable"}: $11
-          db.server.errors{error.type="write_unavailable"}: $12
+          db.server.errors{error.type="read_timeout"}: = $9
+          db.server.errors{error.type="write_timeout"}: = $10
+          db.server.errors{error.type="read_unavailable"}: = $11
+          db.server.errors{error.type="write_unavailable"}: = $12
           
           # DB Server uptime and connections
-          db.server.uptime: $13
-          db.server.current_connections: $14
+          db.server.uptime: = $13
+          db.server.current_connections: = $14
 
   cache:
     keys: [ db.cassandra.cache.type ]
@@ -374,15 +374,15 @@ monitors:
         source: ${source::cacheMetrics}
         attributes:
           db.system.name: cassandra
-          db.cassandra.cache.type: $1
+          db.cassandra.cache.type: = $1
           db.server.name: ${source::beforeAll.dbServerName}
           db.version: ${source::beforeAll.dbReleaseVersion}
           db.cluster.name: ${source::beforeAll.dbClusterName}
         metrics:
-          db.server.cache.size: $2
-          db.server.cache.operations{db.cache.state="hit"}: $3
-          db.server.cache.operations{db.cache.state="miss"}: $4
-          db.server.cache.requests: $5
+          db.server.cache.size: = $2
+          db.server.cache.operations{db.cache.state="hit"}: = $3
+          db.server.cache.operations{db.cache.state="miss"}: = $4
+          db.server.cache.requests: = $5
 
   thread:
     keys: [ db.cassandra.thread.role ]
@@ -447,15 +447,15 @@ monitors:
         source: ${source::threadMetrics}
         attributes:
           db.system.name: cassandra
-          db.cassandra.thread.role: $1
-          db.thread.pool: $2
+          db.cassandra.thread.role: = $1
+          db.thread.pool: = $2
           db.server.name: ${source::beforeAll.dbServerName}
           db.version: ${source::beforeAll.dbReleaseVersion}
           db.cluster.name: ${source::beforeAll.dbClusterName}
         metrics:
-          db.server.threads{db.thread.state="pending"}: $3
-          db.server.threads{db.thread.state="active"}: $4
-          db.server.threads{db.thread.state="blocked"}: $5
+          db.server.threads{db.thread.state="pending"}: = $3
+          db.server.threads{db.thread.state="active"}: = $4
+          db.server.threads{db.thread.state="blocked"}: = $5
 
   # Additional monitor for cluster-level metrics
   cassandra_cluster:
@@ -488,11 +488,11 @@ monitors:
           db.version: ${source::beforeAll.dbReleaseVersion}
           db.cluster.name: ${source::beforeAll.dbClusterName}
         metrics:
-          db.server.cassandra.nodes{db.node.state="live"}: $1
-          db.server.cassandra.nodes{db.node.state="unreachable"}: $2
-          db.server.cassandra.nodes{db.node.state="joining"}: $3
-          db.server.cassandra.nodes{db.node.state="leaving"}: $4
-          db.server.cassandra.nodes{db.node.state="moving"}: $5
+          db.server.cassandra.nodes{db.node.state="live"}: = $1
+          db.server.cassandra.nodes{db.node.state="unreachable"}: = $2
+          db.server.cassandra.nodes{db.node.state="joining"}: = $3
+          db.server.cassandra.nodes{db.node.state="leaving"}: = $4
+          db.server.cassandra.nodes{db.node.state="moving"}: = $5
 
 tools:
 

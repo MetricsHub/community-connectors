@@ -146,20 +146,20 @@ monitors:
       mapping:
         source: ${source::cpuInfo}
         attributes:
-          id: $1
-          name: ${awk::sprintf("%s %s", "cpu", $1)}
-          system.cpu.logical_number: $1
+          id: = $1
+          name: = sprintf("%s %s", "cpu", $1)
+          system.cpu.logical_number: = $1
         metrics:
-          system.cpu.utilization{system.cpu.state="user"}: rate($2)
-          system.cpu.utilization{system.cpu.state="nice"}: rate($3)
-          system.cpu.utilization{system.cpu.state="system"}: rate($4)
-          system.cpu.utilization{system.cpu.state="idle"}: rate($5)
-          system.cpu.utilization{system.cpu.state="io_wait"}: rate($6)
-          system.cpu.time{system.cpu.state="user"}: $2
-          system.cpu.time{system.cpu.state="nice"}: $3
-          system.cpu.time{system.cpu.state="system"}: $4
-          system.cpu.time{system.cpu.state="idle"}: $5
-          system.cpu.time{system.cpu.state="io_wait"}: $6
+          system.cpu.utilization{system.cpu.state="user"}: = rate($2)
+          system.cpu.utilization{system.cpu.state="nice"}: = rate($3)
+          system.cpu.utilization{system.cpu.state="system"}: = rate($4)
+          system.cpu.utilization{system.cpu.state="idle"}: = rate($5)
+          system.cpu.utilization{system.cpu.state="io_wait"}: = rate($6)
+          system.cpu.time{system.cpu.state="user"}: = $2
+          system.cpu.time{system.cpu.state="nice"}: = $3
+          system.cpu.time{system.cpu.state="system"}: = $4
+          system.cpu.time{system.cpu.state="idle"}: = $5
+          system.cpu.time{system.cpu.state="io_wait"}: = $6
 
   # Memory
   memory:
@@ -178,15 +178,15 @@ monitors:
         attributes:
           id: memory_usage
         metrics:
-          system.memory.limit: $1
-          system.memory.usage{system.memory.state="free"}: $2
-          system.memory.usage{system.memory.state="used"}: $3
-          system.memory.usage{system.memory.state="buffers"}: $4
-          system.memory.usage{system.memory.state="cached"}: $5
-          system.memory.utilization{system.memory.state="free"}: $6
-          system.memory.utilization{system.memory.state="used"}: $7
-          system.memory.utilization{system.memory.state="buffers"}: $8
-          system.memory.utilization{system.memory.state="cached"}: $9
+          system.memory.limit: = $1
+          system.memory.usage{system.memory.state="free"}: = $2
+          system.memory.usage{system.memory.state="used"}: = $3
+          system.memory.usage{system.memory.state="buffers"}: = $4
+          system.memory.usage{system.memory.state="cached"}: = $5
+          system.memory.utilization{system.memory.state="free"}: = $6
+          system.memory.utilization{system.memory.state="used"}: = $7
+          system.memory.utilization{system.memory.state="buffers"}: = $8
+          system.memory.utilization{system.memory.state="cached"}: = $9
 
   # Swap (paging)
   paging:
@@ -205,13 +205,13 @@ monitors:
       mapping:
         source: ${source::swaps}
         attributes:
-          id: $1
-          system.device: $1
+          id: = $1
+          system.device: = $1
         metrics:
-          system.paging.usage{system.paging.state="free"}: $2
-          system.paging.usage{system.paging.state="used"}: $3
-          system.paging.utilization{system.paging.state="free"}: $4
-          system.paging.utilization{system.paging.state="used"}: $5
+          system.paging.usage{system.paging.state="free"}: = $2
+          system.paging.usage{system.paging.state="used"}: = $3
+          system.paging.utilization{system.paging.state="free"}: = $4
+          system.paging.utilization{system.paging.state="used"}: = $5
 
   # More swap (activity)
   paging_activity:
@@ -231,10 +231,10 @@ monitors:
         attributes:
           id: swap
         metrics:
-          system.paging.faults{system.paging.type="minor"}: $1
-          system.paging.faults{system.paging.type="major"}: $2
-          system.paging.operations{system.paging.direction="in"}: $3
-          system.paging.operations{system.paging.direction="out"}: $4
+          system.paging.faults{system.paging.type="minor"}: = $1
+          system.paging.faults{system.paging.type="major"}: = $2
+          system.paging.operations{system.paging.direction="in"}: = $3
+          system.paging.operations{system.paging.direction="out"}: = $4
 
   # Network
   network:
@@ -302,18 +302,18 @@ monitors:
       mapping:
         source: ${source::networkAll}
         attributes:
-          id: $1
-          network.interface.name: $1
+          id: = $1
+          network.interface.name: = $1
         metrics:
-          system.network.dropped{network.io.direction="transmit"}: $13
-          system.network.dropped{network.io.direction="receive"}: $7
-          system.network.packets{network.io.direction="transmit"}: $11
-          system.network.packets{network.io.direction="receive"}: $5
-          system.network.errors{network.io.direction="transmit"}: $12
-          system.network.errors{network.io.direction="receive"}: $6
-          system.network.io{network.io.direction="transmit"}: $10
-          system.network.io{network.io.direction="receive"}: $4
-          system.network.bandwidth.limit: $18
+          system.network.dropped{network.io.direction="transmit"}: = $13
+          system.network.dropped{network.io.direction="receive"}: = $7
+          system.network.packets{network.io.direction="transmit"}: = $11
+          system.network.packets{network.io.direction="receive"}: = $5
+          system.network.errors{network.io.direction="transmit"}: = $12
+          system.network.errors{network.io.direction="receive"}: = $6
+          system.network.io{network.io.direction="transmit"}: = $10
+          system.network.io{network.io.direction="receive"}: = $4
+          system.network.bandwidth.limit: = $18
 
   # Physical disks
   physical_disk:
@@ -336,18 +336,18 @@ monitors:
       mapping:
         source: ${source::physicalDiskActivity}
         attributes:
-          id: $1
-          system.device: $1
+          id: = $1
+          system.device: = $1
         metrics:
-          system.disk.io{disk.io.direction="read"}: $2
-          system.disk.io{disk.io.direction="write"}: $3
-          system.disk.operations{disk.io.direction="read"}: $4
-          system.disk.operations{disk.io.direction="write"}: $5
-          system.disk.merged{disk.io.direction="read"}: $6
-          system.disk.merged{disk.io.direction="write"}: $7
-          system.disk.operation_time{disk.io.direction="read"}: $8
-          system.disk.operation_time{disk.io.direction="write"}: $9
-          system.disk.io_time: $10
+          system.disk.io{disk.io.direction="read"}: = $2
+          system.disk.io{disk.io.direction="write"}: = $3
+          system.disk.operations{disk.io.direction="read"}: = $4
+          system.disk.operations{disk.io.direction="write"}: = $5
+          system.disk.merged{disk.io.direction="read"}: = $6
+          system.disk.merged{disk.io.direction="write"}: = $7
+          system.disk.operation_time{disk.io.direction="read"}: = $8
+          system.disk.operation_time{disk.io.direction="write"}: = $9
+          system.disk.io_time: = $10
 
   # Filesystems
   file_system:
@@ -375,17 +375,17 @@ monitors:
       mapping:
         source: ${source::fileSystemInfo}
         attributes:
-          id: $1
-          system.device: $1
-          system.filesystem.mountpoint: $2
-          system.filesystem.type: $3
+          id: = $1
+          system.device: = $1
+          system.filesystem.mountpoint: = $2
+          system.filesystem.type: = $3
         metrics:
-          system.filesystem.usage{system.filesystem.state="used"}: $4
-          system.filesystem.usage{system.filesystem.state="free"}: $5
-          system.filesystem.usage{system.filesystem.state="reserved"}: $8
-          system.filesystem.utilization{system.filesystem.state="used"}: $6
-          system.filesystem.utilization{system.filesystem.state="free"}: $7
-          system.filesystem.utilization{system.filesystem.state="reserved"}: $9
+          system.filesystem.usage{system.filesystem.state="used"}: = $4
+          system.filesystem.usage{system.filesystem.state="free"}: = $5
+          system.filesystem.usage{system.filesystem.state="reserved"}: = $8
+          system.filesystem.utilization{system.filesystem.state="used"}: = $6
+          system.filesystem.utilization{system.filesystem.state="free"}: = $7
+          system.filesystem.utilization{system.filesystem.state="reserved"}: = $9
 
   # Some system information, including uptime
   system:
@@ -406,12 +406,12 @@ monitors:
       mapping:
         source: ${source::osInformation}
         attributes:
-          id: $3
-          name: $1
-          version: $2
-          os_version: $3
+          id: = $3
+          name: = $1
+          version: = $2
+          os_version: = $3
         metrics:
-          system.uptime: $4
+          system.uptime: = $4
 
 # Tools an AI assistant runs through the MetricsHub MCP server
 tools:

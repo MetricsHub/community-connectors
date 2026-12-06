@@ -130,29 +130,29 @@ monitors:
       mapping:
         source: ${source::postgresqlDatabase}
         attributes:
-          db.namespace: $1
+          db.namespace: = $1
           db.system.name: postgresql
         metrics:
-          db.server.commits: $2
-          db.server.rollbacks: $3
-          db.server.errors{error.type="deadlocks"}: $4
-          db.server.row_operations{db.row_operation.type="update"}: $6
-          db.server.row_operations{db.row_operation.type="read"}: $7
-          db.server.postgresql.index.row_operations{db.row_operation.type="fetch"}: $8
-          db.server.row_operations{db.row_operation.type="insert"}: $9
-          db.server.row_operations{db.row_operation.type="delete"}: $10
-          db.server.cache.io{db.io.direction="read", db.cache.state="hit", db.postgresql.cache.type="shared_buffer"}: $11
-          db.server.cache.io{db.io.direction="read", db.cache.state="miss", db.postgresql.cache.type="shared_buffer"}: $12
-          db.server.size: $13
-          db.server.operation_time{db.operation.type="sql"}: $14
-          db.server.postgresql.session_time: $15
-          db.server.postgresql.transaction_time{db.transaction.state="idle"}: $16
-          db.server.sessions: $17
-          db.server.errors{error.type="session_abandoned"}: $18
-          db.server.errors{error.type="session_fatal_error"}: $19
-          db.server.errors{error.type="session_killed"}: $20
-          db.server.current_connections{db.connection.state="active"}: $21
-          db.server.current_connections{db.connection.state="idle"}: $22
+          db.server.commits: = $2
+          db.server.rollbacks: = $3
+          db.server.errors{error.type="deadlocks"}: = $4
+          db.server.row_operations{db.row_operation.type="update"}: = $6
+          db.server.row_operations{db.row_operation.type="read"}: = $7
+          db.server.postgresql.index.row_operations{db.row_operation.type="fetch"}: = $8
+          db.server.row_operations{db.row_operation.type="insert"}: = $9
+          db.server.row_operations{db.row_operation.type="delete"}: = $10
+          db.server.cache.io{db.io.direction="read", db.cache.state="hit", db.postgresql.cache.type="shared_buffer"}: = $11
+          db.server.cache.io{db.io.direction="read", db.cache.state="miss", db.postgresql.cache.type="shared_buffer"}: = $12
+          db.server.size: = $13
+          db.server.operation_time{db.operation.type="sql"}: = $14
+          db.server.postgresql.session_time: = $15
+          db.server.postgresql.transaction_time{db.transaction.state="idle"}: = $16
+          db.server.sessions: = $17
+          db.server.errors{error.type="session_abandoned"}: = $18
+          db.server.errors{error.type="session_fatal_error"}: = $19
+          db.server.errors{error.type="session_killed"}: = $20
+          db.server.current_connections{db.connection.state="active"}: = $21
+          db.server.current_connections{db.connection.state="idle"}: = $22
 
   #Postgresql
   postgresql:
@@ -190,24 +190,24 @@ monitors:
         source: ${source::postgresqlInfo}
         attributes:
           db.system.name: postgresql
-          id: $1
-          db.namespace: $1
-          db.version: $2
+          id: = $1
+          db.namespace: = $1
+          db.version: = $2
         metrics:
-          db.server.connections.limit: $3
-          db.server.uptime: $4
-          db.server.connections: $5
-          db.server.postgresql.bgwriter.buffers{db.buffer.state="allocated"}: $6
-          db.server.postgresql.bgwriter.buffers{db.buffer.state="clean"}: $7
-          db.server.postgresql.bgwriter.clean_stops: $8
-          db.server.postgresql.checkpointer.buffers: $9
-          db.server.postgresql.checkpointer.operations{db.operation.trigger_type="requested"}: $10
-          db.server.postgresql.checkpointer.operations{db.operation.trigger_type="scheduled"}: $11
-          db.server.postgresql.checkpointer.write_time: $12
-          db.server.postgresql.checkpointer.sync_time: $13
-          db.server.cache.operations{db.io.direction="write", db.cache.state="miss", db.postgresql.cache.type="wal_buffer"}: $14
-          db.server.postgresql.wal.io{db.io.direction="write"}: $15
-          db.server.cache.size{db.postgresql.cache.type="shared_buffer"}: $16
+          db.server.connections.limit: = $3
+          db.server.uptime: = $4
+          db.server.connections: = $5
+          db.server.postgresql.bgwriter.buffers{db.buffer.state="allocated"}: = $6
+          db.server.postgresql.bgwriter.buffers{db.buffer.state="clean"}: = $7
+          db.server.postgresql.bgwriter.clean_stops: = $8
+          db.server.postgresql.checkpointer.buffers: = $9
+          db.server.postgresql.checkpointer.operations{db.operation.trigger_type="requested"}: = $10
+          db.server.postgresql.checkpointer.operations{db.operation.trigger_type="scheduled"}: = $11
+          db.server.postgresql.checkpointer.write_time: = $12
+          db.server.postgresql.checkpointer.sync_time: = $13
+          db.server.cache.operations{db.io.direction="write", db.cache.state="miss", db.postgresql.cache.type="wal_buffer"}: = $14
+          db.server.postgresql.wal.io{db.io.direction="write"}: = $15
+          db.server.cache.size{db.postgresql.cache.type="shared_buffer"}: = $16
 
   #Replication
   replication:
@@ -235,16 +235,16 @@ monitors:
         source: ${source::replication}
         attributes:
           db.system.name: postgresql
-          db.user.name: $1
-          db.server.application_name: $2
-          db.replication.host.name: $3
-          db.replication.host.id: $4
+          db.user.name: = $1
+          db.server.application_name: = $2
+          db.replication.host.name: = $3
+          db.replication.host.id: = $4
         metrics:
-          db.server.postgresql.replication.write_lag.time: $5
-          db.server.postgresql.replication.flush_lag.time: $6
-          db.server.postgresql.replication.replay_lag.time: $7
-          db.server.postgresql.replication.lag: $8
-          db.server.postgresql.replication.status: $9
+          db.server.postgresql.replication.write_lag.time: = $5
+          db.server.postgresql.replication.flush_lag.time: = $6
+          db.server.postgresql.replication.replay_lag.time: = $7
+          db.server.postgresql.replication.lag: = $8
+          db.server.postgresql.replication.status: = $9
 
   #Postgresql locks
   postgresql_lock:
@@ -265,11 +265,11 @@ monitors:
         source: ${source::postgresqlLock}
         attributes:
           db.system.name: postgresql
-          db.namespace: $1
-          db.server.lock.relation: $2
-          db.server.lock.type: $3
+          db.namespace: = $1
+          db.server.lock.relation: = $2
+          db.server.lock.type: = $3
         metrics:
-          db.server.locks: $4
+          db.server.locks: = $4
 
 tools:
 

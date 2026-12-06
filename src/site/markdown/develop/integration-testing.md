@@ -176,6 +176,8 @@ Run your connector's test alone with:
 mvn verify -DfailIfNoTests=false -Dit.test=MyConnectorIT
 ```
 
+`mvn verify` without `-Dit.test` also runs `ConnectorLibraryIT` on the whole library, which refuses a mapping value in the [legacy syntax](references-and-expressions.html#legacy-syntax) and names the file, the location and the expression to write. Run it alone with `-Dit.test=ConnectorLibraryIT`.
+
 ## 6. Debugging and Troubleshooting
 
 > [!TIP]

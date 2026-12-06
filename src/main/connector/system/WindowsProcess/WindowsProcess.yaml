@@ -132,23 +132,23 @@ monitors:
       mapping:
         source: ${source::joinedProcessAndLoggedOnUser}
         attributes:
-          id: $1 # The process id is the monitor id
-          process.id: $1
-          process.name: $2
-          process.parent.id: $3
+          id: = $1 # The process id is the monitor id
+          process.id: = $1
+          process.name: = $2
+          process.parent.id: = $3
           process.match.name: ${var::matchName}
           process.match.command: ${var::matchCommand}
           process.match.domain: ${var::matchDomain}
           process.match.user: ${var::matchUser}
         metrics:
-          process.thread.count: $4 # integer
-          process.paging.faults: $5 # integer
-          process.disk.operations{disk.io.direction="read"}: $6 # integer
-          process.disk.operations{disk.io.direction="write"}: $8 # integer
-          process.disk.io{disk.io.direction="read"}: $7 # bytes
-          process.disk.io{disk.io.direction="write"}: $9 # bytes
-          process.memory.usage: $11 # bytes
-          process.memory.virtual: $12 # bytes
-          process.cpu.time: $13 # seconds
-          process.cpu.utilization: rate($13) # ratio
-          process.handle.count: $15 # integer
+          process.thread.count: = $4 # integer
+          process.paging.faults: = $5 # integer
+          process.disk.operations{disk.io.direction="read"}: = $6 # integer
+          process.disk.operations{disk.io.direction="write"}: = $8 # integer
+          process.disk.io{disk.io.direction="read"}: = $7 # bytes
+          process.disk.io{disk.io.direction="write"}: = $9 # bytes
+          process.memory.usage: = $11 # bytes
+          process.memory.virtual: = $12 # bytes
+          process.cpu.time: = $13 # seconds
+          process.cpu.utilization: = rate($13) # ratio
+          process.handle.count: = $15 # integer
