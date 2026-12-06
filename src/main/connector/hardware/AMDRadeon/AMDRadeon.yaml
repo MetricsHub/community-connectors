@@ -76,7 +76,7 @@ monitors:
           id: = $1
           hw.parent.type: enclosure
           sensor_location: = $2
-          name: = sprintf("%s (%s)", $1, $2)
+          name: = $1 " (" $2 ")"
         metrics:
           hw.temperature: = $3
   voltage:
@@ -87,7 +87,7 @@ monitors:
           id: = $1
           hw.parent.type: enclosure
           sensor_location: gpu
-          name: = sprintf("%s (%s)", $1, "gpu")
+          name: = $1 " (gpu)"
         metrics:
           hw.voltage: = milliVolt2Volt($12)
   fan:
@@ -107,6 +107,6 @@ monitors:
           id: = $1
           sensor_location: gpu
           hw.parent.type: enclosure
-          name: = sprintf("%s (%s)", $1, "gpu")
+          name: = $1 " (gpu)"
         metrics:
           hw.fan.speed_ratio: = percent2Ratio($2)

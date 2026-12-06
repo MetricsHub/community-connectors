@@ -117,7 +117,7 @@ monitors:
           physical_address_type: WWN
           device_type: = $7
           hw.parent.type: enclosure
-          name: = sprintf("%s (%s - %s - %s)", $5, $7, $9, $10)
+          name: = $5 " (" $7 " - " $9 " - " $10 ")"
         conditionalCollection:
           hw.errors{hw.type="network"}: = $15
           hw.network.packets{direction="transmit"}: = $13

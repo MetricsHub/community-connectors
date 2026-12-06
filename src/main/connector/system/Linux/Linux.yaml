@@ -147,7 +147,7 @@ monitors:
         source: ${source::cpuInfo}
         attributes:
           id: = $1
-          name: = sprintf("%s %s", "cpu", $1)
+          name: = "cpu " $1
           system.cpu.logical_number: = $1
         metrics:
           system.cpu.utilization{system.cpu.state="user"}: = rate($2)

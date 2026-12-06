@@ -134,7 +134,7 @@ monitors:
           sensor_location: Planar
           hw.parent.type: enclosure
           hw.parent.id: Computer
-          name: = sprintf("%s (%s)", $1, "Planar")
+          name: = $1 " (Planar)"
         metrics:
           hw.voltage.limit{limit_type="low.critical"}: = milliVolt2Volt($4)
           hw.voltage.limit{limit_type="high.critical"}: = milliVolt2Volt($5)
@@ -180,7 +180,7 @@ monitors:
           sensor_location: Planar
           hw.parent.type: enclosure
           hw.parent.id: Computer
-          name: = sprintf("%s (%s)", $1, "Planar")
+          name: = $1 " (Planar)"
         metrics:
           # fanN_min is the speed below which lm-sensors raises its alarm (fanN_max is a speed, fanN_alarm a flag)
           hw.fan.speed.limit{limit_type="low.critical"}: = $3

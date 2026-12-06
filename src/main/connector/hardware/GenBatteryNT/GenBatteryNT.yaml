@@ -50,7 +50,7 @@ monitors:
           vendor: ""
           model: = $3
           hw.parent.type: enclosure
-          name: = sprintf("%s (%s %s)", $2, "", $3)
+          name: = $2 " ( " $3 ")"
     collect:
       # COLLECT
       type: multiInstance

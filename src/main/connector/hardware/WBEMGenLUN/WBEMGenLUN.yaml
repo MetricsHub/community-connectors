@@ -161,7 +161,7 @@ monitors:
           __display_id: = $3
           local_device_name: = $1
           hw.parent.type: enclosure
-          name: = sprintf("%s (%s)", $3, $1)
+          name: = $3 " (" $1 ")"
     collect:
       # Collect type is multi-instance
       type: multiInstance

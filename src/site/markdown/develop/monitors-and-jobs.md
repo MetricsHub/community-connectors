@@ -92,13 +92,13 @@ monitors:
           vendor: = $1
           model: = $2
           type: UPS
-          name: '= sprintf("Enclosure: (%s %s)", $1, $2)'
+          name: '= "Enclosure: (" $1 " " $2 ")"'
 ```
 
 Conventions observed across the connector library:
 
 - `id` is the stable technical identifier (serial number, device index, WWN) — it must not change between cycles.
-- `name` is the human-facing label, often built with `= sprintf(...)`.
+- `name` is the human-facing label, often texts and columns joined together: `= $1 " (" $2 ")"`.
 - A value that starts with `=` is an AWK expression, evaluated for each row (`= $4` is the fourth column); any other value is a text, used as written (`UPS`). See [Mapping Expressions](references-and-expressions.html#mapping-expressions).
 - `hw.parent.type` (and `hw.parent.id` when needed) attach the instance to its parent in the hardware topology; omit for top-level monitors like `enclosure`.
 - Attributes starting with `__` (e.g. `__display_id`, `__device_type_option`) are internal: they are available to later jobs via `${attribute::...}` but are not exported.

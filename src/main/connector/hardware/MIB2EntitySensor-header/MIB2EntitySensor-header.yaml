@@ -50,7 +50,7 @@ monitors:
           serial_number: = $7
           bios_version: = $5
           type: ${constant::_ENCLOSURE_TYPE}
-          name: '= sprintf("Enclosure: %s (%s %s)", $2, $8, $9)'
+          name: '= "Enclosure: " $2 " (" $8 " " $9 ")"'
     collect:
       sources:
         source(1):
@@ -151,7 +151,7 @@ monitors:
           sensor_location: = $2
           hw.parent.type: enclosure
           hw.parent.id: ${constant::_DEVICE_ID}
-          name: = sprintf("%s (%s)", $2, $2)
+          name: = $2 " (" $2 ")"
     collect:
       # Collect type = multi-instance
       type: multiInstance

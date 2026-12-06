@@ -174,7 +174,7 @@ monitors:
           id: = $1
           sensor_location: Harddisk
           hw.parent.type: enclosure
-          name: = sprintf("%s (%s)", $1, "Harddisk")
+          name: = $1 " (Harddisk)"
           __device_type_option: = $3
         metrics:
           hw.temperature.limit{limit_type="high.degraded"}: = $2

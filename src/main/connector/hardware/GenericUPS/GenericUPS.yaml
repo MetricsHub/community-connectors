@@ -31,7 +31,7 @@ monitors:
           model: = $2
           type: UPS
           info: = $3
-          name: '= sprintf("Enclosure: (%s %s)", $1, $2)'
+          name: '= "Enclosure: (" $1 " " $2 ")"'
     collect:
       sources:
         source(1):
@@ -104,7 +104,7 @@ monitors:
           __display_id: UPS Battery
           type: UPS
           hw.parent.type: enclosure
-          name: = sprintf("%s (%s)", "UPS Battery", "UPS")
+          name: UPS Battery (UPS)
     collect:
       sources:
         source(1):
@@ -264,7 +264,7 @@ monitors:
           __display_id: = $1
           sensor_location: UPS
           hw.parent.type: enclosure
-          name: = sprintf("%s (%s)", $1, "UPS")
+          name: = $1 " (UPS)"
         metrics:
           hw.voltage.limit{limit_type="high.critical"}: = milliVolt2Volt($3)
           hw.voltage.limit{limit_type="low.critical"}: = milliVolt2Volt($4)
@@ -353,7 +353,7 @@ monitors:
           __display_id: UPS Battery Temperature
           sensor_location: battery
           hw.parent.type: enclosure
-          name: = sprintf("%s (%s)", "UPS Battery Temperature", "battery")
+          name: UPS Battery Temperature (battery)
         metrics:
           hw.temperature.limit{limit_type="high.degraded"}: 35
           hw.temperature.limit{limit_type="high.critical"}: 45

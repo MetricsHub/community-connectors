@@ -60,7 +60,7 @@ monitors:
           firmware_version: = $19
           info: = join(" ", $16, $18)
           hw.parent.type: enclosure
-          name: = sprintf("%s (%s - %s - %s)", $2, "NVIDIA", $14, mebiBytes2HumanFormat($20))
+          name: = $2 " (NVIDIA - " $14 " - " mebiBytes2HumanFormat($20) ")"
         metrics:
           hw.gpu.memory.limit: = mebiByte2Byte($20)
           # Only alert when the memory is completely full: inference engines (e.g. vLLM) pre-allocate most of the GPU memory
@@ -115,7 +115,7 @@ monitors:
           __display_id: = $2
           sensor_location: gpu
           hw.parent.type: enclosure
-          name: = sprintf("%s (%s)", $2, "gpu")
+          name: = $2 " (gpu)"
         metrics:
           hw.temperature.limit{limit_type="high.degraded"}: = $4
           hw.temperature.limit{limit_type="high.critical"}: = $5
@@ -161,7 +161,7 @@ monitors:
           __display_id: = $2
           sensor_location: gpu
           hw.parent.type: enclosure
-          name: = sprintf("%s (%s)", $2, "gpu")
+          name: = $2 " (gpu)"
     collect:
       type: multiInstance
       sources:

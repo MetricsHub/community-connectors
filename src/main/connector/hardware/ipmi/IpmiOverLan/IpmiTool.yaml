@@ -253,7 +253,7 @@ monitors:
           sensor_location: = $4
           hw.parent.type: enclosure
           hw.parent.id: IPMI
-          name: = sprintf("%s (%s)", $3, $4)
+          name: = $3 " (" $4 ")"
         metrics:
           hw.temperature.limit{limit_type="high.degraded"}: = $6
           hw.temperature.limit{limit_type="high.critical"}: = $7
@@ -304,7 +304,7 @@ monitors:
           sensor_location: = $4
           hw.parent.type: enclosure
           hw.parent.id: IPMI
-          name: = sprintf("%s (%s)", $3, $4)
+          name: = $3 " (" $4 ")"
         metrics:
           hw.voltage.limit{limit_type="low.critical"}: = milliVolt2Volt($6)
           hw.voltage.limit{limit_type="high.critical"}: = milliVolt2Volt($7)
@@ -501,7 +501,7 @@ monitors:
           info: = $10
           hw.parent.type: enclosure
           hw.parent.id: IPMI
-          name: = sprintf("%s (%s)", $3, $15)
+          name: = $3 " (" $15 ")"
         metrics:
           hw.memory.limit: = mebiByte2Byte($11)
     collect:
@@ -617,7 +617,7 @@ monitors:
           __blinking_status: = $8
           hw.parent.type: enclosure
           hw.parent.id: IPMI
-          name: = sprintf("%s (%s)", $3, $5)
+          name: = $3 " (" $5 ")"
         metrics:
           hw.status{hw.type="led"}: = legacyLedStatus($9)
         legacyTextParameters:
@@ -704,7 +704,7 @@ monitors:
           info: = $9
           hw.parent.type: enclosure
           hw.parent.id: IPMI
-          name: = sprintf("%s (%s)", $2, $5)
+          name: = $2 " (" $5 ")"
     collect:
       # Collect type is: multi-instance
       type: multiInstance

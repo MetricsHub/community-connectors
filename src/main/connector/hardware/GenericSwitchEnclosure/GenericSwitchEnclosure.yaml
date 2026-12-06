@@ -34,7 +34,7 @@ monitors:
           id: EthernetSwitch
           __display_id: = $1
           type: Switch
-          name: '= sprintf("Switch: %s", $1)'
+          name: '= "Switch: " $1'
   network:
     discovery:
       sources:
@@ -68,6 +68,6 @@ monitors:
           device_type: = $5
           hw.parent.type: enclosure
           hw.parent.id: EthernetSwitch
-          name: = sprintf("%s (%s)", $9, $5)
+          name: = $9 " (" $5 ")"
           hw.network.name: = $10
           hw.network.alias: = $11

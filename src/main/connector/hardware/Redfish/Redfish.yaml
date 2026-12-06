@@ -160,7 +160,7 @@ monitors:
           vendor: = $6
           model: = $7
           type: enclosure
-          name: '= sprintf("Enclosure: %s (%s %s)", $3, $6, $7)'
+          name: '= "Enclosure: " $3 " (" $6 " " $7 ")"'
     collect:
       # Collection Type
       type: multiInstance
@@ -285,7 +285,7 @@ monitors:
           __display_id: = $4
           hw.parent.type: enclosure
           hw.parent.id: = $2
-          name: = sprintf("%s (%s - %s - %s)", $4, $5, $6, megaHertz2HumanFormat($7))
+          name: = $4 " (" $5 " - " $6 " - " megaHertz2HumanFormat($7) ")"
         metrics:
           hw.cpu.speed.limit{limit_type="max"}: = megaHertz2Hertz($7)
     collect:
@@ -385,7 +385,7 @@ monitors:
           type: = $9
           hw.parent.type: enclosure
           hw.parent.id: = $2
-          name: = sprintf("%s (%s - %s - %s MB)", $4, $6, $9, $5)
+          name: = $4 " (" $6 " - " $9 " - " $5 " MB)"
         metrics:
           hw.memory.limit: = mebiByte2Byte($5)
     collect:
@@ -602,7 +602,7 @@ monitors:
           model: = $5
           hw.parent.type: enclosure
           hw.parent.id: = $2
-          name: = sprintf("%s (%s)", $3, $4)
+          name: = $3 " (" $4 ")"
     collect:
       # Collection
       type: multiInstance
@@ -718,7 +718,7 @@ monitors:
           info: = join(" ", $8, $9, $10)
           hw.parent.type: enclosure
           hw.parent.id: = $2
-          name: = sprintf("%s (%s - %s W)", $4, $6, $7)
+          name: = $4 " (" $6 " - " $7 " W)"
         metrics:
           hw.power_supply.limit: = $7
     collect:

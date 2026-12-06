@@ -141,14 +141,14 @@ mapping:
   attributes:
     id: = $1
     name: = $2 " (" $3 ")"
-    info: '= sprintf("Adapter: %s", $2)'
+    info: '= "Adapter: " $2'
     hw.parent.type: enclosure
   metrics:
     hw.network.bandwidth.limit: = megaBit2Byte($4)
     hw.network.io{direction="receive"}: = fakeCounter($5, "in") * 1024
 ```
 
-- A value that holds `: ` must be quoted in YAML. Single quotes are simplest: `name: '= sprintf("Switch: %s", $1)'`.
+- A value that holds `: ` must be quoted in YAML. Single quotes are simplest: `name: '= "Switch: " $1'`.
 - The mapping functions (`megaBit2Bit`, `percent2Ratio`, `lookup`, `rate`, `fakeCounter`...) are functions of the expression, and can sit inside a larger one. Their names are case-sensitive, and their text arguments are written in double quotes.
 - A value has no value when a function cannot answer, the arithmetic meets an unassigned name or a text that is not a number, or the result is not a finite number. A number is written as `print` writes it in a script: an integer without decimals, any other number with 15 significant digits. A key attribute without a value skips the row, a metric without a value is not collected, and a `conditionalCollection` entry without a value is empty.
 - The values and rows of one table share the AWK global variables: a name that one value assigns, the later values and rows read.
@@ -177,7 +177,7 @@ The earlier syntax of the mapping values is deprecated, and the next version of 
 | `$3` | `= $3` |
 | `cpu $1` | `= "cpu " $1` |
 | `$3/$1` | `= $3 "/" $1` |
-| `${awk::sprintf("%s (%s)", $1, $2)}` | `= sprintf("%s (%s)", $1, $2)` |
+| `${awk::sprintf("%s (%s)", $1, $2)}` | `= $1 " (" $2 ")"` |
 | `${awk::$1 * ${constant::BLOCK_SIZE}}` | `= $1 * BLOCK_SIZE` |
 | `rate($3)` | `= rate($3)` |
 | `megabit2byte($4)` | `= megaBit2Byte($4)` |

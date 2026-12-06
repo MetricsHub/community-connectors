@@ -55,7 +55,7 @@ monitors:
           raid_level: = $4
           info: = join(" ", $5, $8)
           hw.parent.type: enclosure
-          name: = sprintf("%s (%s - %s)", $2, $4, bytes2HumanFormatBase2($6))
+          name: = $2 " (" $4 " - " bytes2HumanFormatBase2($6) ")"
         metrics:
           hw.logical_disk.limit: = $6
     collect:

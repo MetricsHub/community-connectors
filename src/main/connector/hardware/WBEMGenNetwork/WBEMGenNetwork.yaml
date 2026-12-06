@@ -108,7 +108,7 @@ monitors:
           physical_address_type: MAC
           info: = $3
           hw.parent.type: enclosure
-          name: = sprintf("%s (%s)", $4, $2)
+          name: = $4 " (" $2 ")"
     collect:
       # Collect type is multi-instance
       type: multiInstance

@@ -40,6 +40,6 @@ monitors:
           physical_address_type: MAC
           device_type: = $3
           hw.parent.type: enclosure
-          name: = sprintf("%s (%s)", $7, $3)
+          name: = $7 " (" $3 ")"
           hw.network.name: = $8
           hw.network.alias: = $9
