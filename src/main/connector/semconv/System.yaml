@@ -209,8 +209,12 @@ metrics:
   system.files:
     description: Number of files matching the monitoring criteria.
     type: Gauge
-    unit: "{files}"
-  system.file.keywords:
-    description: Count of keywords found in file content matching the pattern.
+    unit: "{file}"
+  system.file.lines:
+    description: Number of lines read.
     type: Counter
-    unit: "{matches}"
+    unit: "{line}"
+  system.file.keywords:
+    description: Number of lines read that match the pattern.
+    type: Counter
+    unit: "{line}"

@@ -1,0 +1,152 @@
+# Log Files: counts the lines appended to log files, and the lines that match a pattern, on any host whose files
+# MetricsHub reads: the host of the agent itself (configured with any protocol that runs commands, for the detection
+# command), a host reached through SSH (with the SFTP subsystem: Linux, UNIX, Windows OpenSSH), or a Windows host
+# reached through WinRM. WMI does not read files.
+#
+# One additionalConnector = one set of files (matchPath) and one pattern (contentPattern):
+# - the log_files monitor (one instance) counts the lines appended to all the files since the previous poll, and
+#   the lines that match contentPattern. Its counters go on across rotations and new dated files. A file that cannot
+#   be read (access denied, locked) is skipped, and the other files are still counted.
+# - the file monitor (one instance per file) reports the size and the modification time of each file. When no file
+#   matches any more, the last instances stay, no longer updated, until a file matches again.
+#
+# List the live logs and the first rotated copy (app.log.1), so that the lines written just before a rotation are
+# not lost; never the older or compressed copies (app.log.2, *.gz).
+#
+# The first poll starts each file at its end: the lines already written are not counted. A file found later (a new
+# log) is read from its start on Windows (at most 5 MB per poll), where its creation time is known, else from its
+# last 5 MB. Then each poll reads the new complete lines only. The positions are kept in memory: after a restart of
+# the agent, the first poll starts each file at its end again.
+#
+# Each additionalConnector lists its files and reports them in its own file monitors: two additionalConnectors on the
+# same files (here, one per pattern) report each file twice.
+#
+# resources:
+#   my-host:
+#     additionalConnectors:
+#       superAppErrors:
+#         uses: LogFiles
+#         variables:
+#           matchPath: /opt/superApp/logs/*.log,/opt/superApp/logs/*.log.1
+#           contentPattern: 'error|fatal'
+#       superAppWarnings:
+#         uses: LogFiles
+#         variables:
+#           matchPath: /opt/superApp/logs/*.log,/opt/superApp/logs/*.log.1
+#           contentPattern: 'warn'
+extends:
+- ../../semconv/System
+connector:
+  displayName: Log Files
+  platforms:
+  - Linux
+  - Microsoft Windows
+  - HP-UX
+  - IBM AIX
+  - Oracle Solaris
+  reliesOn: Files read by MetricsHub (locally, through SSH and SFTP, or through WinRM)
+  information: Counts the lines appended to the files that match `matchPath`, and the lines that match `contentPattern`, and reports the size of each file.
+  detection:
+    connectionTypes:
+    - local
+    - remote
+    appliesTo:
+    - linux
+    - nt
+    - solaris
+    - hpux
+    - aix
+    disableAutoDetection: true
+    criteria:
+    # Never depends on the files, which may not exist yet: a command that answers on every system
+    - type: commandLine
+      commandLine: echo LogFiles
+      expectedResult: LogFiles
+      errorMessage: The host does not run commands.
+    tags: [ system ]
+  variables:
+    matchPath:
+      description: "Comma-separated absolute paths of the live log files; * and ? match within one directory or file name (/var/log/app/*.log,/opt/app/logs/app.log or C:\\App\\Logs\\*.log). Add the first rotated copy (app.log.1) to keep the lines written just before a rotation; never the older or compressed copies (app.log.2, *.gz)."
+      defaultValue: ""
+    contentPattern:
+      description: "Java regular expression; the lines that match it are counted (system.file.keywords). Case-insensitive; starts with (?-i) to make it case-sensitive. Empty, no line is counted."
+      defaultValue: error|critical|fatal
+    excludePattern:
+      description: "Java regular expression (case-insensitive); the lines that match it are never counted as matching contentPattern (for example: 0 errors). Empty, none is excluded."
+      defaultValue: ""
+    encoding:
+      description: "Encoding of the files; auto reads the byte order mark (UTF-8, UTF-16LE, UTF-16BE), UTF-8 without; or the name of a Java charset (ISO-8859-1, windows-1252)."
+      defaultValue: auto
+    recursive:
+      description: "true to also match the last segment of matchPath in the directories below (down to 4 levels of subdirectories)."
+      defaultValue: "false"
+    modifiedSince:
+      description: "Only the files modified since this duration (2d, 12h); empty for every file. For dated files (app-2026-12-05.log). Measured on the clock of MetricsHub: keep it generous (2d rather than 1h)."
+      defaultValue: ""
+
+beforeAll:
+  # path;name;size;lastModified;lastAccessed;creationTime;readOnly
+  files:
+    type: listFiles
+    path: ${var::matchPath}
+    recursive: ${var::recursive}
+    modifiedSince: ${var::modifiedSince}
+
+monitors:
+  log_files:
+    simple:
+      sources:
+        # Stops the job when the listing failed (host unreachable): newLines, which continues on failure, would then
+        # report 0 files
+        files:
+          type: copy
+          from: ${source::beforeAll.files}
+        # The new lines of each file, then lineCount;matchCount;fileCount. A file that cannot be read (access denied,
+        # locked) is skipped: its cursor stays, and the other files are still counted
+        newLines:
+          type: readFile
+          path: $1
+          log: true
+          encoding: ${var::encoding}
+          continueOnFailure: true
+          executeForEachEntryOf:
+            source: ${source::files}
+            concatMethod: list
+          computes:
+          - type: awk
+            output: table
+            variables:
+              pattern: ${var::contentPattern}
+              exclude: ${var::excludePattern}
+              files: ${source::files}
+            script: |
+              BEGIN { IGNORECASE = 1 }
+              { lineCount++ }
+              exclude != "" && $0 ~ exclude { next }
+              pattern != "" && $0 ~ pattern { matchCount++ }
+              END { print lineCount + 0, matchCount + 0, length(files) }
+      mapping:
+        source: ${source::newLines}
+        attributes:
+          # Constant: this job never removes instances, so an id built from matchPath would leave the old instance
+          # behind when matchPath is changed
+          id: log_files
+          system.file.path: ${var::matchPath}
+          system.file.keyword: ${var::contentPattern}
+        metrics:
+          system.file.lines: accumulate($1)
+          system.file.keywords: accumulate($2)
+          system.files: $3
+  file:
+    # Reads only the list of files (never the new lines), so that the instance of a file that is gone is removed
+    simple:
+      mapping:
+        # path;name;size;lastModified;lastAccessed;creationTime;readOnly
+        source: ${source::beforeAll.files}
+        attributes:
+          id: $1
+          system.file.path: $1
+          system.file.name: $2
+        metrics:
+          system.file.size: $3
+          system.file.mtime: $4
