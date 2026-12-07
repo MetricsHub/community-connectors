@@ -63,11 +63,11 @@ monitors:
       mapping:
         source: ${source::fans}
         attributes:
-          id: $2
-          name: $3
+          id: = $2
+          name: = $3
         metrics:
-          hw.status{hw.type="fan"}: $4
-          hw.fan.speed: $5
+          hw.status{hw.type="fan"}: = $4
+          hw.fan.speed: = $5
 ```
 
 ## The `discovery` Job
@@ -88,17 +88,18 @@ monitors:
       mapping:
         source: ${source::upsIdentity}
         attributes:
-          id: $4
-          vendor: $1
-          model: $2
+          id: = $4
+          vendor: = $1
+          model: = $2
           type: UPS
-          name: "${awk::sprintf(\"Enclosure: (%s %s)\", $1, $2)}"
+          name: '= "Enclosure: (" $1 " " $2 ")"'
 ```
 
 Conventions observed across the connector library:
 
 - `id` is the stable technical identifier (serial number, device index, WWN) — it must not change between cycles.
-- `name` is the human-facing label, often built with `${awk::sprintf(...)}`.
+- `name` is the human-facing label, often texts and columns joined together: `= $1 " (" $2 ")"`.
+- A value that starts with `=` is an AWK expression, evaluated for each row (`= $4` is the fourth column); any other value is a text, used as written (`UPS`). See [Mapping Expressions](references-and-expressions.html#mapping-expressions).
 - `hw.parent.type` (and `hw.parent.id` when needed) attach the instance to its parent in the hardware topology; omit for top-level monitors like `enclosure`.
 - Attributes starting with `__` (e.g. `__display_id`, `__device_type_option`) are internal: they are available to later jobs via `${attribute::...}` but are not exported.
 - A discovery `mapping` may also set slowly-changing metrics (e.g. `hw.temperature.limit` thresholds) that do not need collection on every cycle.
@@ -124,7 +125,7 @@ The job executes **once**; its final table must contain **one row per instance**
 monitors:
   logical_disk:
     discovery:
-      # ... maps attributes including id: $1
+      # ... maps attributes including id: = $1
     collect:
       type: multiInstance
       sources:
@@ -144,11 +145,11 @@ monitors:
       mapping:
         source: ${source::volumeStatus}
         attributes:
-          id: $1              # matches rows to instances discovered with the same id
+          id: = $1            # matches rows to instances discovered with the same id
         metrics:
-          hw.status{hw.type="logical_disk"}: $2
+          hw.status{hw.type="logical_disk"}: = $2
         legacyTextParameters:
-          StatusInformation: $3
+          StatusInformation: = $3
 ```
 
 Rows whose key values match no discovered instance are ignored; instances with no matching row simply get no new metric values this cycle. A `multiInstance` collect with a simple mapping reads no table: it sets the metrics of the single instance of the monitor type (see [The Simple Mapping](#the-simple-mapping)).
@@ -179,7 +180,7 @@ monitors:
       mapping:
         source: ${source::smartHealth}
         metrics:
-          hw.status{hw.type="physical_disk", state="predicted_failure"}: boolean($1)
+          hw.status{hw.type="physical_disk", state="predicted_failure"}: = boolean($1)
 ```
 
 Because the run is already bound to one instance, the mapping does not need to re-map `id`.
@@ -192,7 +193,7 @@ Because the run is already bound to one instance, the mapping does not need to r
 A mapping has a `type`:
 
 - `table`, the default: the mapping reads the table of its `source`, which it requires, and maps one instance per row.
-- `simple`: the mapping has no `source` and reads no table. It maps the single instance of its monitor type for the connector, whose values are constants and references to sources that end in a text (see [Strict Content Types](design-principles.html#strict-content-types)). Use it for a component that the resource has once, with no table to build.
+- `simple`: the mapping has no `source` and reads no table. It maps the single instance of its monitor type for the connector, whose values are constants, references to sources that end in a text, and expressions on them (see [Strict Content Types](design-principles.html#strict-content-types)). Use it for a component that the resource has once, with no table to build.
 
 ```yaml
 monitors:
@@ -211,8 +212,8 @@ monitors:
           system.memory.limit: ${source::memoryLimit}
 ```
 
-- A value is written like any mapping value that reads no column: a constant, a `${source::<text source>}` reference, a text that holds references (`Settings of ${source::vendor}`), or a function on them (`boolean(${source::flag})`). References are resolved when the job runs. A simple mapping has no row, so `$1` has no meaning.
-- A value that is exactly one `${source::...}` reference is the text of that source as is: it is not read as mapping syntax. A device text such as `Refresh rate(Hz)`, `costs $15` or `$3` stays what it is. This holds in every mapping, `table` or `simple`. A value that mixes a reference with other characters (`Settings of ${source::vendor}`) is interpolated first, then read like any other mapping value.
+- A value is written like any mapping value that reads no column: a constant, a `${source::<text source>}` reference, a text that holds references (`Settings of ${source::vendor}`), or an expression that reads the text sources by name (`= boolean(flag)`). References are resolved when the job runs. A simple mapping has no row, so `$1` has no meaning.
+- A value that is exactly one `${source::...}` reference is the text of that source as is. A device text such as `Refresh rate(Hz)`, `costs $15` or `$3` stays what it is. This holds in every mapping, `table` or `simple`.
 
 ### A Singleton Without Key Attributes
 
@@ -253,7 +254,7 @@ The connector does not load, and neither do the `monitors` of a resource in `met
 | --- | --- | --- |
 | `TABLE_MAPPING_WITHOUT_SOURCE` | set the source, or write type: simple | A mapping of the default type `table` without `source`. |
 | `SOURCE_IN_SIMPLE_MAPPING` | remove the source, or the type: simple | A `type: simple` mapping with a `source`. |
-| `COLUMN_IN_SIMPLE_MAPPING` | write a table mapping with a source, or reference a text source | A value of a simple mapping that reads a column: `$1` or `$0` anywhere in the value, also inside `${awk::...}` or a function such as `rate($1)` (`$$` escapes a literal `$`). |
+| `COLUMN_IN_SIMPLE_MAPPING` | write a table mapping with a source, or reference a text source | A text value of a simple mapping, not an `=` expression, that holds a column: `$1` or `$0` anywhere in the value (`$$` escapes a literal `$`). |
 | `MIXED_MAPPING_TYPES` | give every mapping of the monitor the same type | A monitor whose mappings do not all have the same type: a `simple` discovery with a `table` collect, for instance. |
 | `KEYS_WITH_SIMPLE_MAPPING` | remove the keys | `keys` on a monitor whose job has a simple mapping. |
 | `TABLE_INTERPOLATED` | interpolate a text | A value that references a source that ends in a table. Write a `toText` in that source, or use a table mapping. |
@@ -356,19 +357,19 @@ Declare it in the **`discovery`** (or `simple`) mapping: the availability check 
       mapping:
         source: ${source::disks}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          hw.physical_disk.size: $6
+          hw.physical_disk.size: = $6
         conditionalCollection:
-          hw.errors{hw.type="physical_disk"}: $9   # collect hw.errors only for disks reporting an error counter
+          hw.errors{hw.type="physical_disk"}: = $9   # collect hw.errors only for disks reporting an error counter
     collect:
       type: multiInstance
       mapping:
         source: ${source::diskCounters}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          hw.errors{hw.type="physical_disk"}: $9
+          hw.errors{hw.type="physical_disk"}: = $9
 ```
 
 See [WinStorageSpaces](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/WinStorageSpaces/WinStorageSpaces.yaml) for a real two-phase example, or [Ipmi-header](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/ipmi/Ipmi-header.yaml) (the monitors shared by LinuxIpmiTool and WmiIpmi) for the `simple`-job form.
@@ -380,9 +381,9 @@ Free-text values attached to the instance, inherited from the legacy hardware co
 ```yaml
 mapping:
   metrics:
-    hw.status{hw.type="battery"}: $2
+    hw.status{hw.type="battery"}: = $2
   legacyTextParameters:
-    StatusInformation: $3
+    StatusInformation: = $3
 ```
 
 Use it for status detail text only; anything numeric or enumerable belongs in `metrics` or `attributes`.

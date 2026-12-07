@@ -45,12 +45,12 @@ monitors:
         # 
         source: ${source::source(1)}
         attributes:
-          id: $2
-          chemistry: $1
+          id: = $2
+          chemistry: = $1
           vendor: ""
-          model: $3
+          model: = $3
           hw.parent.type: enclosure
-          name: ${awk::sprintf("%s (%s %s)", $2, "", $3)}
+          name: = $2 " ( " $3 ")"
     collect:
       # COLLECT
       type: multiInstance
@@ -88,13 +88,13 @@ monitors:
         # Battery StatusInformation (not used anymore at this point), DeviceID, Charge, Time Left (mins), Status, StatusInformation
         source: ${source::source(1)}
         attributes:
-          id: $2
+          id: = $2
         metrics:
-          hw.status{hw.type="battery"}: $5
-          hw.battery.charge: percent2Ratio($3)
-          hw.battery.time_left: $4
+          hw.status{hw.type="battery"}: = $5
+          hw.battery.charge: = percent2Ratio($3)
+          hw.battery.time_left: = $4
         legacyTextParameters:
-          StatusInformation: $6
+          StatusInformation: = $6
 translations:
   BatteryStatusTranslationTable:
     "11": Partially Charged

@@ -12,7 +12,7 @@ Connectors use references to wire data across sections and runtime contexts.
 | Family | Syntax | Resolved |
 | --- | --- | --- |
 | Load-time substitutions | `${constant::}`, `${var::}` | Inlined once, when the connector is parsed and loaded. |
-| Job-time references | `${source::}`, `${file::}`, `${translation::}`, `$1`/`$2` column refs, `${attribute::}`, `${protocol::}`, `${resource.attribute::}`, `${awk::}` | Evaluated during job execution — e.g. `${source::...}` yields the referenced source's current output for that cycle. Relative `${source::}` paths are normalized to their absolute form at load time. |
+| Job-time references | `${source::}`, `${file::}`, `${translation::}`, `$1`/`$2` column refs, `${attribute::}`, `${protocol::}`, `${resource.attribute::}` | Evaluated during job execution — e.g. `${source::...}` yields the referenced source's current output for that cycle. Relative `${source::}` paths are normalized to their absolute form at load time. |
 | No reference | An AWK script or a mapping expression (`= ...`) | MetricsHub replaces no `${source::}`, `${attribute::}`, `${constant::}` or other reference written there: both read the constants, connector variables and sources by name, see [Connector Values in AWK](#connector-values-in-awk). A `${file::}` written in a script does not give the text of the file: inside a script that is an embedded file, it stays as text; anywhere in an inline script, it makes MetricsHub run that file as the whole script instead of the inline text. Give the script a `${source::}`, `${attribute::}`, `${file::}` or other value through its `variables`, see [Compilation](sources/awk.html#compilation). |
 | Runtime credential macros | `%{USERNAME}`, `%{PASSWORD}`, `%{BASIC_AUTH_BASE64}`, ... | At execution time, per request, from the resource's configured credentials. |
 
@@ -25,7 +25,7 @@ leftTable: ${source::ports}
 rightTable: ${source::aliases}
 ```
 
-A reference that is the whole value of a source field (`leftTable`, `tables`, `texts`, `mapping.source`, ...) reads that source as it is. A reference inside a string field (`url`, `header`, `commandLine`, a compute `value`, a mapping attribute, ...) is replaced by the text of the source: it must reference a text, and a table there is rejected when the connector loads. A mapping value that is exactly one reference is the text of that source as is, not read as mapping syntax (see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping)). A reference to a source the connector does not have is rejected too. See [Strict Content Types](design-principles.html#strict-content-types).
+A reference that is the whole value of a source field (`leftTable`, `tables`, `texts`, `mapping.source`, ...) reads that source as it is. A reference inside a string field (`url`, `header`, `commandLine`, a compute `value`, a mapping attribute, ...) is replaced by the text of the source: it must reference a text, and a table there is rejected when the connector loads. A mapping value that is exactly one reference is the text of that source as is (see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping)). A reference to a source the connector does not have is rejected too. See [Strict Content Types](design-principles.html#strict-content-types).
 
 ### Relative vs Absolute
 
@@ -34,12 +34,12 @@ A reference that is the whole value of a source field (`leftTable`, `tables`, `t
 
 ## Column and Entry References
 
-Column references are positional and 1-based:
+In a mapping expression (`= ...`), column references are positional and 1-based:
 
 ```yaml
 attributes:
-  id: $1
-  name: $2
+  id: = $1
+  name: = $2
 ```
 
 These positions refer to the current table shape at that pipeline stage.
@@ -128,33 +128,70 @@ query: SELECT Name FROM Win32_Service WHERE Name = '${esc(wql)::attribute::name}
 
 Each type escapes the inside of a string of its syntax, the quotes being written in the connector (see the table under Credential Macros below): `bash` is for the inside of single quotes, `'${esc(bash)::attribute::id}'`, where the shell expands nothing. The value then stays one word, but the command receiving it still reads it: an attribute starting with `-` (a file named `-rf`) would be an option, so write `--` before a positional value where the command supports it (`rm -- '${esc(bash)::attribute::path}'`), and never pass a value to a command that runs it as code (`eval`, `sh -c`, `find -exec`...). A value that would form a credential macro (`%{...}`) with the text around it is not inserted.
 
-## Inline AWK Expressions
-
-Use `${awk::...}` for concise expression-level formatting.
-
-```yaml
-name: ${awk::sprintf("%s (%s)", $2, $3)}
-```
-
 ## Mapping Expressions
 
-A mapping value that starts with `=` is one AWK expression, evaluated for each row. Any other value keeps the existing mapping syntax (`$n` columns, `${...}` references, `rate(...)`, `megaBit2Bit(...)`...), and anything else in it is used as written.
+A mapping value (under `attributes`, `metrics`, `conditionalCollection` and `legacyTextParameters`) is a text or an expression:
+
+- A value that starts with `=` is one AWK expression, evaluated for each row.
+- Any other value is a text, used as written. The references it holds (`${source::...}`, `${constant::...}`, `${var::...}`, `${attribute::...}`) are replaced.
 
 ```yaml
 mapping:
   source: ${source::adapters}
   attributes:
-    id: $1
+    id: = $1
     name: = $2 " (" $3 ")"
+    info: '= "Adapter: " $2'
+    hw.parent.type: enclosure
   metrics:
     hw.network.bandwidth.limit: = megaBit2Byte($4)
     hw.network.io{direction="receive"}: = fakeCounter($5, "in") * 1024
 ```
 
-- The mapping functions (`megaBit2Bit`, `percent2Ratio`, `lookup`, `rate`, `fakeCounter`...) are functions of the expression, and can sit inside a larger one.
+- A value that holds `: ` must be quoted in YAML. Single quotes are simplest: `name: '= "Switch: " $1'`.
+- The mapping functions (`megaBit2Bit`, `percent2Ratio`, `lookup`, `rate`, `fakeCounter`...) are functions of the expression, and can sit inside a larger one. Their names are case-sensitive, and their text arguments are written in double quotes.
 - A value has no value when a function cannot answer, the arithmetic meets an unassigned name or a text that is not a number, or the result is not a finite number. A number is written as `print` writes it in a script: an integer without decimals, any other number with 15 significant digits. A key attribute without a value skips the row, a metric without a value is not collected, and a `conditionalCollection` entry without a value is empty.
 - The values and rows of one table share the AWK global variables: a name that one value assigns, the later values and rows read.
-- MetricsHub does not check the expressions when it loads the connector. An expression that does not compile has no value, and a WARN in the log says so, once per run of the job. The review checks them: see the [AWK Review Checklist](#awk-review-checklist).
+- MetricsHub compiles the expressions when it loads the connector, but a connector with an expression that does not compile still loads. Such an expression has no value, and a WARN in the log says so, once per run of the job. The review checks them: see the [AWK Review Checklist](#awk-review-checklist).
+
+### One Record per Row
+
+A row is one AWK record for all the expressions of the mapping, as a line is for the statements of a script: `$1`, `$2`... are its cells and `NF` their count. A field that an expression changes (`sub()`, `gsub()`, `$n = ...`) is what the later expressions of the row read, in every section. The next row starts from its own cells.
+
+The expressions of a row run in this order: `attributes`, `conditionalCollection`, `metrics`, then `legacyTextParameters`, and within a section, the keys in alphabetical order, case ignored.
+
+```yaml
+mapping:
+  source: ${source::disks}
+  attributes:
+    id: '= gsub(/"/, "", $1) ? $1 : $1'  # removes the quotes from the cell
+    name: = "Disk " $1                   # runs after id: the cell without its quotes
+```
+
+### Legacy Syntax
+
+The earlier syntax of the mapping values is deprecated, and the next version of MetricsHub refuses it: a column alone (`$3`) or in a text (`cpu $1`), `${awk::...}`, a mapping function without `=` (`rate($3)`), and `$index`. `ConnectorLibraryIT` refuses it in this library, and names the file, the location and the expression to write.
+
+| Legacy value | Expression |
+| --- | --- |
+| `$3` | `= $3` |
+| `cpu $1` | `= "cpu " $1` |
+| `$3/$1` | `= $3 "/" $1` |
+| `${awk::sprintf("%s (%s)", $1, $2)}` | `= $1 " (" $2 ")"` |
+| `${awk::$1 * ${constant::BLOCK_SIZE}}` | `= $1 * BLOCK_SIZE` |
+| `rate($3)` | `= rate($3)` |
+| `megabit2byte($4)` | `= megaBit2Byte($4)` |
+| `lookup("disk_controller", id, "controller_number", $3)` | `= lookup("disk_controller", "id", "controller_number", $3)` |
+| `$index` | No equivalent |
+
+The other mapping functions (`fakeCounter`, `accumulate`, `percent2Ratio`, `boolean`, `legacyLedStatus`...) take `=` the same way. A text that starts with `=` is written `= "=text"`.
+
+An expression differs from the legacy syntax on purpose:
+
+- A number is written as an integer without `.0` when it is integral, otherwise with 15 significant digits, as `print` writes it.
+- A function that cannot answer leaves the key out instead of giving an empty text: the metric is not collected, and a `conditionalCollection` entry is empty.
+- Arithmetic on a text that is not a number gives no value instead of `0`.
+- NaN and Infinity are never stored.
 
 ## Connector Values in AWK
 
@@ -181,7 +218,7 @@ monitors:
       mapping:
         source: ${source::disks}
         attributes:
-          id: $1
+          id: = $1
           vendor: = vendor
 ```
 
@@ -207,7 +244,7 @@ MetricsHub does not check the AWK code of a connector when it loads it. The revi
   hw.cpu.speed: = megaHertz2Hertz($4)
   ```
 
-- **Monitor functions under `metrics` only.** `rate`, `fakeCounter`, `accumulate`, `legacyLedStatus` and `legacyPowerSupplyUtilization` read or write the monitor. Under `attributes`, `conditionalCollection` or `legacyTextParameters`, they have no value, so the whole value has none, and a WARN in the log says so.
+- **Monitor functions under `metrics` only.** `rate`, `fakeCounter`, `accumulate` and `legacyLedStatus` read or write the monitor. Under `attributes`, `conditionalCollection` or `legacyTextParameters`, they have no value, so the whole value has none, and a WARN in the log says so.
 - **Names, not references.** An expression that holds a reference (`${source::...}`, `${constant::...}`, `${var::...}`...) has no value: MetricsHub replaces none there. Write the name of the constant, the connector variable or the source.
 
   ```yaml
@@ -242,7 +279,7 @@ MetricsHub does not check the AWK code of a connector when it loads it. The revi
 `rate(value, id)`, `fakeCounter(rate, id)` and `accumulate(delta, id)` keep a state on the monitor under their id, the key of the metric when the id is omitted.
 
 - **An id in quotes.** Write the id as a text in quotes, made of letters, digits, `_`, `.` and `-`: `rate($3, "in")`. An id read from a cell or a variable changes with the data: the state is lost when it changes, and it can meet the id of another metric.
-- **One id per call.** In a monitor (its discovery and its collect), each call of a function takes its own id. Two calls of the same function with the same id in one value: the whole value has none. In two values: both share one state and give wrong results, with no error. Each function keeps its own states, so `rate` and `fakeCounter` may use the same id. A value without `=` such as `rate($2)` takes its key as id: an expression must not reuse it.
+- **One id per call.** In a monitor (its discovery and its collect), each call of a function takes its own id. Two calls of the same function with the same id in one value: the whole value has none. In two values: both share one state and give wrong results, with no error. Each function keeps its own states, so `rate` and `fakeCounter` may use the same id.
 
   ```yaml
   # Wrong: the two counters share the state "io"
@@ -425,7 +462,7 @@ A `;` that a compute writes into a cell is an ordinary character of that cell: a
 Use [insertColumn](computes/insert-column.html) to add a column.
 
 > [!TIP]
-> Keep inline AWK expressions short.
+> Keep mapping expressions short.
 > Move heavier logic into AWK compute scripts for maintainability.
 
 ## Common Mistakes

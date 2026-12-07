@@ -105,12 +105,12 @@ monitors:
       mapping:
         source: ${source::files}
         attributes:
-          id: $1
-          system.file.path: $1
-          system.file.name: $2
+          id: = $1
+          system.file.path: = $1
+          system.file.name: = $2
         metrics:
-          system.file.size: $3
-          system.file.mtime: $4
+          system.file.size: = $3
+          system.file.mtime: = $4
 ```
 
 Community connector: [LogFiles](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/system/LogFiles/LogFiles.yaml).

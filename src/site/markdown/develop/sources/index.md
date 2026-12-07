@@ -187,10 +187,10 @@ monitors:
       mapping:
         source: ${source::rxBytes}
         attributes:
-          id: $1
-          network.interface.name: $1
+          id: = $1
+          network.interface.name: = $1
         metrics:
-          system.network.io{network.io.direction="receive"}: $2
+          system.network.io{network.io.direction="receive"}: = $2
 ```
 
 ## Schema Note

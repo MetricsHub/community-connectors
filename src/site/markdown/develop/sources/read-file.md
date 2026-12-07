@@ -142,9 +142,9 @@ monitors:
           id: log_files
           system.file.path: /opt/app/logs/*.log
         metrics:
-          system.file.lines: accumulate($1)
-          system.file.keywords: accumulate($2)
-          system.files: $3
+          system.file.lines: = accumulate($1)
+          system.file.keywords: = accumulate($2)
+          system.files: = $3
 ```
 
 Parse a small status file, read whole at each poll:

@@ -134,9 +134,9 @@ monitors:
           system.file.path: ${var::matchPath}
           system.file.keyword: ${var::contentPattern}
         metrics:
-          system.file.lines: accumulate($1)
-          system.file.keywords: accumulate($2)
-          system.files: $3
+          system.file.lines: = accumulate($1)
+          system.file.keywords: = accumulate($2)
+          system.files: = $3
   file:
     # Reads only the list of files (never the new lines), so that the instance of a file that is gone is removed
     simple:
@@ -144,9 +144,9 @@ monitors:
         # path;name;size;lastModified;lastAccessed;creationTime;readOnly
         source: ${source::beforeAll.files}
         attributes:
-          id: $1
-          system.file.path: $1
-          system.file.name: $2
+          id: = $1
+          system.file.path: = $1
+          system.file.name: = $2
         metrics:
-          system.file.size: $3
-          system.file.mtime: $4
+          system.file.size: = $3
+          system.file.mtime: = $4

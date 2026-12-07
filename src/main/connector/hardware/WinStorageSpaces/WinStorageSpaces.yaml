@@ -176,10 +176,10 @@ monitors:
         # __PATH_Controller;ControllerName;__PATH_MSFT_DiskDrive;DeviceID;Model;FirmwareVersion;SerialNumber;Size;PnPDeviceID;__PATH_Controller;
         source: ${source::source(9)}
         attributes:
-          id: $1
-          model: $2
+          id: = $1
+          model: = $2
           hw.parent.type: enclosure
-          name: "${awk::sprintf(\"Disk Controller: %s (%s)\", $1, $2)}"
+          name: '= "Disk Controller: " $1 " (" $2 ")"'
   physical_disk:
     keys:
     - id
@@ -200,18 +200,18 @@ monitors:
         # __PATH_MSFT_DiskDrive;DeviceID;Model;FirmwareVersion;SerialNumber;Size;__PATH_Controller;DeviceId;ReadErrors;Wear;WriteErrors;Temperature;TemperatureMax;
         source: ${source::source(1)}
         attributes:
-          id: $2
-          vendor: $3
-          firmware_version: $4
-          serial_number: $5
+          id: = $2
+          vendor: = $3
+          firmware_version: = $4
+          serial_number: = $5
           hw.parent.type: disk_controller
-          hw.parent.id: $7
-          name: ${awk::sprintf("%s (%s - %s)", $2, $3, bytes2HumanFormatBase10($6))}
+          hw.parent.id: = $7
+          name: = $2 " (" $3 " - " bytes2HumanFormatBase10($6) ")"
         metrics:
-          hw.physical_disk.size: $6
+          hw.physical_disk.size: = $6
         conditionalCollection:
-          hw.errors{hw.type="physical_disk"}: $9
-          hw.physical_disk.endurance_utilization{state="remaining"}: $10
+          hw.errors{hw.type="physical_disk"}: = $9
+          hw.physical_disk.endurance_utilization{state="remaining"}: = $10
     collect:
       # Collect
       type: multiInstance
@@ -298,14 +298,14 @@ monitors:
         # __PATH;DeviceId;Status;StatusInformation;OperationalStatus;DeviceId;TotalErrors;EnduranceRemaining;WriteErrors;
         source: ${source::source(3)}
         attributes:
-          id: $2
+          id: = $2
         metrics:
-          hw.status{hw.type="physical_disk"}: $3
-          hw.status{hw.type="physical_disk", state="predicted_failure"}: boolean($5)
-          hw.errors{hw.type="physical_disk"}: $7
-          hw.physical_disk.endurance_utilization{state="remaining"}: percent2Ratio($8)
+          hw.status{hw.type="physical_disk"}: = $3
+          hw.status{hw.type="physical_disk", state="predicted_failure"}: = boolean($5)
+          hw.errors{hw.type="physical_disk"}: = $7
+          hw.physical_disk.endurance_utilization{state="remaining"}: = percent2Ratio($8)
         legacyTextParameters:
-          StatusInformation: $4
+          StatusInformation: = $4
   logical_disk:
     keys:
     - id
@@ -332,14 +332,14 @@ monitors:
         # InstanceTable = Source(1)
         source: ${source::source(1)}
         attributes:
-          id: $1
-          __display_id: $2
+          id: = $1
+          __display_id: = $2
           type: Volume
-          info: $3
+          info: = $3
           hw.parent.type: enclosure
-          name: ${awk::sprintf("%s (%s)", $2, bytes2HumanFormatBase2($4))}
+          name: = $2 " (" bytes2HumanFormatBase2($4) ")"
         metrics:
-          hw.logical_disk.limit: $4
+          hw.logical_disk.limit: = $4
     collect:
       # Collect
       type: multiInstance
@@ -374,13 +374,12 @@ monitors:
         # ValueTable = Source(1)
         source: ${source::source(1)}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          hw.status{hw.type="logical_disk"}: $2
-          hw.logical_disk.usage{state="free"}: $4
-          hw.logical_disk.usage{state="used"}: collectAllocatedSpace()
+          hw.status{hw.type="logical_disk"}: = $2
+          hw.logical_disk.usage{state="free"}: = $4
         legacyTextParameters:
-          StatusInformation: $3
+          StatusInformation: = $3
   temperature:
     keys:
     - id
@@ -418,13 +417,13 @@ monitors:
         # InstanceTable = Source(2)
         source: ${source::source(2)}
         attributes:
-          id: $1
-          sensor_location: $2
+          id: = $1
+          sensor_location: = $2
           hw.parent.type: enclosure
-          name: ${awk::sprintf("%s (%s)", $1, $2)}
+          name: = $1 " (" $2 ")"
         metrics:
-          hw.temperature.limit{limit_type="high.degraded"}: $3
-          hw.temperature.limit{limit_type="high.critical"}: $4
+          hw.temperature.limit{limit_type="high.degraded"}: = $3
+          hw.temperature.limit{limit_type="high.critical"}: = $4
     collect:
       # Collect
       type: multiInstance
@@ -445,9 +444,9 @@ monitors:
         # ValueTable = Source(1)
         source: ${source::source(1)}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          hw.temperature: $2
+          hw.temperature: = $2
 translations:
   PredictedFailureTranslationTable:
     "53285": "True"
