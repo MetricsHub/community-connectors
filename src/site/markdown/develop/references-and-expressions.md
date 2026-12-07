@@ -156,6 +156,21 @@ mapping:
 - The values and rows of one table share the AWK global variables: a name that one value assigns, the later values and rows read.
 - MetricsHub does not check the expressions when it loads the connector. An expression that does not compile has no value, and a WARN in the log says so, once per run of the job. The review checks them: see the [AWK Review Checklist](#awk-review-checklist).
 
+### One Record per Row
+
+A row is one AWK record for all the expressions of the mapping, as a line is for the statements of a script: `$1`, `$2`... are its cells and `NF` their count. A field that an expression changes (`sub()`, `gsub()`, `$n = ...`) is what the later expressions of the row read, in every section. The next row starts from its own cells. A value without `=` (`$1`, `${awk::...}`) always reads the cell as the source gave it.
+
+The expressions of a row run in this order: `attributes`, `conditionalCollection`, `metrics`, then `legacyTextParameters`, and within a section, the keys in alphabetical order, case ignored.
+
+```yaml
+mapping:
+  source: ${source::disks}
+  attributes:
+    id: '= gsub(/"/, "", $1) ? $1 : $1'  # removes the quotes from the cell
+    name: = "Disk " $1                   # runs after id: the cell without its quotes
+    serial_number: $1                    # no =: the cell with its quotes
+```
+
 ## Connector Values in AWK
 
 The constants, the connector variables (`connector.variables`) and the sources of the job are AWK variables. Mapping expressions and every AWK script (`awk` sources and computes) read them by their name, without `${...}` and without a `variables` entry:
@@ -207,7 +222,7 @@ MetricsHub does not check the AWK code of a connector when it loads it. The revi
   hw.cpu.speed: = megaHertz2Hertz($4)
   ```
 
-- **Monitor functions under `metrics` only.** `rate`, `fakeCounter`, `accumulate`, `legacyLedStatus` and `legacyPowerSupplyUtilization` read or write the monitor. Under `attributes`, `conditionalCollection` or `legacyTextParameters`, they have no value, so the whole value has none, and a WARN in the log says so.
+- **Monitor functions under `metrics` only.** `rate`, `fakeCounter`, `accumulate` and `legacyLedStatus` read or write the monitor. Under `attributes`, `conditionalCollection` or `legacyTextParameters`, they have no value, so the whole value has none, and a WARN in the log says so.
 - **Names, not references.** An expression that holds a reference (`${source::...}`, `${constant::...}`, `${var::...}`...) has no value: MetricsHub replaces none there. Write the name of the constant, the connector variable or the source.
 
   ```yaml
