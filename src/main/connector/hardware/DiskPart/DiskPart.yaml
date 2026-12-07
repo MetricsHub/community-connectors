@@ -50,14 +50,14 @@ monitors:
         # The InstanceTable
         source: ${source::source(1)}
         attributes:
-          id: $1
-          __display_id: $2
-          raid_level: $4
-          info: ${awk::join(" ", $5, $8)}
+          id: = $1
+          __display_id: = $2
+          raid_level: = $4
+          info: = join(" ", $5, $8)
           hw.parent.type: enclosure
-          name: ${awk::sprintf("%s (%s - %s)", $2, $4, bytes2HumanFormatBase2($6))}
+          name: = $2 " (" $4 " - " bytes2HumanFormatBase2($6) ")"
         metrics:
-          hw.logical_disk.limit: $6
+          hw.logical_disk.limit: = $6
     collect:
       # Collection is multi-instance
       type: multiInstance
@@ -84,11 +84,11 @@ monitors:
         # ValueTable = Source(1)
         source: ${source::source(1)}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          hw.status{hw.type="logical_disk"}: $2
+          hw.status{hw.type="logical_disk"}: = $2
         legacyTextParameters:
-          StatusInformation: $3
+          StatusInformation: = $3
 translations:
   LogicalDiskTranslationTable:
     Resynching: degraded

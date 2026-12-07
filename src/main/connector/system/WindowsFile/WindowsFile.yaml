@@ -72,15 +72,15 @@ monitors:
       mapping:
         source: ${source::filedetails}
         attributes:
-          id: $1
-          system.file.path: $1
-          system.file.name: $2
+          id: = $1
+          system.file.path: = $1
+          system.file.name: = $2
         metrics: 
-          system.file.size: $3
-          system.file.atime: $4
-          system.file.mtime: $5
-          system.file.ctime: $6
-          system.file.lines: $8
+          system.file.size: = $3
+          system.file.atime: = $4
+          system.file.mtime: = $5
+          system.file.ctime: = $6
+          system.file.lines: = $8
   patternMatching:
     keys:
     - id
@@ -100,9 +100,9 @@ monitors:
       mapping:
         source: ${source::patternMatchingSource}
         attributes:
-          id: $1
-          system.file.path: $1
-          system.file.name: $2
-          system.file.keyword: $3
+          id: = $1
+          system.file.path: = $1
+          system.file.name: = $2
+          system.file.keyword: = $3
         metrics:
-          system.file.keywords: $4
+          system.file.keywords: = $4

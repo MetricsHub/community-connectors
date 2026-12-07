@@ -13,18 +13,20 @@ This page explains how raw source columns become structured telemetry exported a
 mapping:
   source: ${source::sensors}
   attributes:
-    id: $1
-    name: $2
+    id: = $1
+    name: = $2
     hw.parent.type: enclosure
     hw.parent.id: 0
   metrics:
-    hw.status{hw.type="fan"}: $3
-    hw.fan.speed: $4
+    hw.status{hw.type="fan"}: = $3
+    hw.fan.speed: = $4
   conditionalCollection:
-    hw.fan.speed: $4
+    hw.fan.speed: = $4
 ```
 
-This is a table mapping, the default `type`: it requires a `source`. A `type: simple` mapping has no `source`: it reads no table and maps the single instance of its monitor type, whose values read no column: constants, `${source::...}` references to sources that end in a text, and functions on them. See [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping).
+A value that starts with `=` is an AWK expression, evaluated for each row: `= $1` is the first column. Any other value is a text, used as written (`enclosure`, `0`). See [Mapping Expressions](references-and-expressions.html#mapping-expressions).
+
+This is a table mapping, the default `type`: it requires a `source`. A `type: simple` mapping has no `source`: it reads no table and maps the single instance of its monitor type, whose values read no column: constants, `${source::...}` references to sources that end in a text, and expressions on them. See [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping).
 
 ## From Table Rows to OpenTelemetry Resources
 
@@ -58,11 +60,11 @@ With mapping:
 
 ```yaml
 attributes:
-  id: $1
-  name: $2
+  id: = $1
+  name: = $2
 metrics:
-  hw.status{hw.type="fan"}: $3
-  hw.fan.speed: $4
+  hw.status{hw.type="fan"}: = $3
+  hw.fan.speed: = $4
 ```
 
 two monitor instances are produced, one for `fan01`, one for `fan02`. In practice, this means two OpenTelemetry Resources are exported:
@@ -141,7 +143,7 @@ Use monitor-level overrides sparingly and document why.
 
 ## Mapping Helper Functions
 
-Frequently used helper functions include:
+Mapping expressions (`= ...`) have helper functions. Frequently used ones include:
 
 - `fakeCounter(value)`
 - `rate(value)`
@@ -157,9 +159,11 @@ Example:
 
 ```yaml
 metrics:
-  hw.enclosure.energy: fakeCounter($7)
-  hw.network.bandwidth.limit: megaBit2Byte($18)
+  hw.enclosure.energy: = fakeCounter($7)
+  hw.network.bandwidth.limit: = megaBit2Byte($18)
 ```
+
+Function names are case-sensitive in an expression: `megabit2byte($18)` is an unknown function.
 
 ## Virtual Machine Power
 
@@ -167,8 +171,8 @@ Map the number of virtual CPUs of each `vm` monitor to `hw.vm.vcpu.count`. The h
 
 ```yaml
 metrics:
-  hw.vm.vcpu.count: $2
-  hw.power_state{hw.type="vm"}: $3
+  hw.vm.vcpu.count: = $2
+  hw.power_state{hw.type="vm"}: = $3
 ```
 
 Map `hw.vm.power_ratio` or `hw.power{hw.type="vm"}` only when the platform reports the real value: it then replaces the estimate.
@@ -193,4 +197,4 @@ The full naming rules — domains, attribute-driven dimensions, vendor handling 
 - using mutable display names as identifiers
 - introducing new metric names where existing semconv names already apply
 - forgetting that column positions change when computes alter table shape
-- reading a column (`$1`) in a `type: simple` mapping: it has no row, and the connector does not load (`COLUMN_IN_SIMPLE_MAPPING`)
+- reading a column in a `type: simple` mapping: it has no row, so `= $1` is empty, and a text that holds `$1` does not load (`COLUMN_IN_SIMPLE_MAPPING`)

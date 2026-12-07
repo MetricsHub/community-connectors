@@ -157,11 +157,11 @@ monitors:
         # MPIOID-VolumeList;LunPathCount;NAAID;MPIOID;VolumeList;
         source: ${source::source(11)}
         attributes:
-          id: $3
-          __display_id: $3
-          local_device_name: $1
+          id: = $3
+          __display_id: = $3
+          local_device_name: = $1
           hw.parent.type: enclosure
-          name: ${awk::sprintf("%s (%s)", $3, $1)}
+          name: = $3 " (" $1 ")"
     collect:
       # Collect type is multi-instance
       type: multiInstance
@@ -183,6 +183,6 @@ monitors:
         # LUNID;NumberPaths
         source: ${source::source(1)}
         attributes:
-          id: $3
+          id: = $3
         metrics:
-          hw.lun.paths: $2
+          hw.lun.paths: = $2

@@ -52,13 +52,13 @@ monitors:
       mapping:
         source: ${source::serviceInformation}
         attributes:
-          id: $1
-          system.service.start: $3
-          system.service.name: $4
-          system.service.username: $5
-          system.service.command: $6
+          id: = $1
+          system.service.start: = $3
+          system.service.name: = $4
+          system.service.username: = $5
+          system.service.command: = $6
         metrics:
-          system.service.status: $2
+          system.service.status: = $2
 translations:
   serviceStateTranslationTable:
     Running: running

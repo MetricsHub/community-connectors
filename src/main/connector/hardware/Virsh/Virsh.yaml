@@ -42,12 +42,12 @@ monitors:
       mapping:
         source: ${source::source(1)}
         attributes:
-          id: $1
-          __display_id: $1
-          vm.host.name: $1
-          info: $4
+          id: = $1
+          __display_id: = $1
+          vm.host.name: = $1
+          info: = $4
           hw.parent.type: enclosure
-          name: ${awk::sprintf("%s (%s)", $1, $1)}
+          name: = $1 " (" $1 ")"
         conditionalCollection:
           hw.power{hw.type="vm"}: 0
     collect:
@@ -70,11 +70,10 @@ monitors:
       mapping:
         source: ${source::source(1)}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          hw.power_state{hw.type="vm"}: $2
-          hw.vm.power_ratio: computePowerShareRatio($3)
-          hw.vm.vcpu.count: $3
+          hw.power_state{hw.type="vm"}: = $2
+          hw.vm.vcpu.count: = $3
 translations:
   stateTranslationTable:
     running: "on"

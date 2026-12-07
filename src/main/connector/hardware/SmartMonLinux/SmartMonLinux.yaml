@@ -61,11 +61,11 @@ monitors:
         # InstanceTable = Source(1)
         source: "${source::source(1)}"
         attributes:
-          id: $1
-          serial_number: $3
-          vendor: $2
+          id: = $1
+          serial_number: = $3
+          vendor: = $2
           hw.parent.type: enclosure
-          __device_type_option: $4
+          __device_type_option: = $4
     collect:
       # Collect type is "one instance per instance
       type: monoInstance
@@ -137,25 +137,25 @@ monitors:
         # ValueTable = Source(1)
         source: "${source::source(5)}"
         metrics:
-          hw.status{hw.type="physical_disk", state="predicted_failure"}: boolean($2)
-          hw.status{hw.type="physical_disk"}: $4
-          hw.errors{hw.type="physical_disk", error.type="ecc_fast", disk.io.direction="read"}: $7
-          hw.errors{hw.type="physical_disk", error.type="ecc_delayed", disk.io.direction="read"}: $8
-          hw.errors{hw.type="physical_disk", error.type="rereads_rewrites", disk.io.direction="read"}: $9
-          hw.errors{hw.type="physical_disk", error.type="corrected", disk.io.direction="read"}: $10
-          hw.errors{hw.type="physical_disk", error.type="invocations", disk.io.direction="read"}: $11
-          hw.errors{hw.type="physical_disk", error.type="uncorrected", disk.io.direction="read"}: $12
+          hw.status{hw.type="physical_disk", state="predicted_failure"}: = boolean($2)
+          hw.status{hw.type="physical_disk"}: = $4
+          hw.errors{hw.type="physical_disk", error.type="ecc_fast", disk.io.direction="read"}: = $7
+          hw.errors{hw.type="physical_disk", error.type="ecc_delayed", disk.io.direction="read"}: = $8
+          hw.errors{hw.type="physical_disk", error.type="rereads_rewrites", disk.io.direction="read"}: = $9
+          hw.errors{hw.type="physical_disk", error.type="corrected", disk.io.direction="read"}: = $10
+          hw.errors{hw.type="physical_disk", error.type="invocations", disk.io.direction="read"}: = $11
+          hw.errors{hw.type="physical_disk", error.type="uncorrected", disk.io.direction="read"}: = $12
 
-          hw.errors{hw.type="physical_disk", error.type="ecc_fast", disk.io.direction="write"}: $13
-          hw.errors{hw.type="physical_disk", error.type="ecc_delayed", disk.io.direction="write"}: $14
-          hw.errors{hw.type="physical_disk", error.type="rereads_rewrites", disk.io.direction="write"}: $15
-          hw.errors{hw.type="physical_disk", error.type="corrected", disk.io.direction="write"}: $16
-          hw.errors{hw.type="physical_disk", error.type="invocations", disk.io.direction="write"}: $17
-          hw.errors{hw.type="physical_disk", error.type="uncorrected", disk.io.direction="write"}: $18
+          hw.errors{hw.type="physical_disk", error.type="ecc_fast", disk.io.direction="write"}: = $13
+          hw.errors{hw.type="physical_disk", error.type="ecc_delayed", disk.io.direction="write"}: = $14
+          hw.errors{hw.type="physical_disk", error.type="rereads_rewrites", disk.io.direction="write"}: = $15
+          hw.errors{hw.type="physical_disk", error.type="corrected", disk.io.direction="write"}: = $16
+          hw.errors{hw.type="physical_disk", error.type="invocations", disk.io.direction="write"}: = $17
+          hw.errors{hw.type="physical_disk", error.type="uncorrected", disk.io.direction="write"}: = $18
 
-          hw.errors{hw.type="physical_disk", error.type="non_medium"}: $19
+          hw.errors{hw.type="physical_disk", error.type="non_medium"}: = $19
         legacyTextParameters:
-          StatusInformation: $5
+          StatusInformation: = $5
   temperature:
     discovery:
       sources:
@@ -171,13 +171,13 @@ monitors:
         # InstanceTable = Source(1)
         source: "${source::source(1)}"
         attributes:
-          id: $1
+          id: = $1
           sensor_location: Harddisk
           hw.parent.type: enclosure
-          name: "${awk::sprintf(\"%s (%s)\", $1, \"Harddisk\")}"
-          __device_type_option: $3
+          name: = $1 " (Harddisk)"
+          __device_type_option: = $3
         metrics:
-          hw.temperature.limit{limit_type="high.degraded"}: $2
+          hw.temperature.limit{limit_type="high.degraded"}: = $2
     collect:
       # Collect type is mono-instance (one instance per collect)
       type: monoInstance
@@ -196,7 +196,7 @@ monitors:
         # ValueTable = Source(1)
         source: "${source::source(1)}"
         metrics:
-          hw.temperature: $1
+          hw.temperature: = $1
   smart:
     keys: [ hw.id, hw.physical_disk.smart_attribute ]
     simple:
@@ -213,10 +213,10 @@ monitors:
       mapping:
         source: "${source::source(1)}"
         attributes:
-          hw.id: $1
-          hw.physical_disk.smart_attribute: $2
+          hw.id: = $1
+          hw.physical_disk.smart_attribute: = $2
         metrics:
-          hw.physical_disk.smart: $3
+          hw.physical_disk.smart: = $3
 translations:
   PhysicalDiskJoinKeyTranslationTable:
     Ok!: 1

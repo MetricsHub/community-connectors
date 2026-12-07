@@ -46,10 +46,10 @@ monitors:
         # LunName;LunInfo;NumberPaths;LunStatus;LunStatusInfo;AvailablePaths
         source: ${source::source(1)}
         attributes:
-          id: $1
-          array_name: $2
+          id: = $1
+          array_name: = $2
           hw.parent.type: enclosure
-          name: $2
+          name: = $2
     collect:
       # Collect type is multi-instance
       type: multiInstance
@@ -69,11 +69,11 @@ monitors:
         # LunName;LunInfo;NumberPaths;LunStatus;LunStatusInfo;AvailablePaths
         source: ${source::source(1)}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          hw.lun.paths: $3
+          hw.lun.paths: = $3
         legacyTextParameters:
-          AvailablePathInformation: $6
+          AvailablePathInformation: = $6
 
 # Tools an AI assistant runs through the MetricsHub MCP server
 tools:

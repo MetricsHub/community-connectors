@@ -83,8 +83,8 @@ monitors:
       mapping:
         source: ${source::serviceInfo}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          system.service.status{state="loaded"}: $2
-          system.service.status{state="active"}: $3
-          system.service.status: $4
+          system.service.status{state="loaded"}: = $2
+          system.service.status{state="active"}: = $3
+          system.service.status: = $4

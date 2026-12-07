@@ -164,14 +164,16 @@ Where a text is expected, a table is written as described in [Serialization Deta
 mapping:
   source: ${source::ports}
   attributes:
-    id: $1
-    name: $2
+    id: = $1
+    name: = $2
   metrics:
-    hw.status{hw.type="network"}: $3
-    hw.network.io{direction="receive"}: $4
+    hw.status{hw.type="network"}: = $3
+    hw.network.io{direction="receive"}: = $4
   conditionalCollection:
-    hw.network.io{direction="receive"}: $4
+    hw.network.io{direction="receive"}: = $4
 ```
+
+A mapping value is a text, used as written, or an AWK expression when it starts with `=` (see [Mapping Expressions](references-and-expressions.html#mapping-expressions)).
 
 ## Recommended Ordering in Real Files
 

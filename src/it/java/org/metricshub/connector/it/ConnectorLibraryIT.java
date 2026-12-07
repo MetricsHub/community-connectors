@@ -16,6 +16,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.metricshub.engine.awk.AwkExecutor;
+import org.metricshub.engine.awk.MappingExpression;
 import org.metricshub.engine.awk.MetricsHubExtensionForJawk;
 import org.metricshub.engine.common.helpers.JsonHelper;
 import org.metricshub.engine.common.helpers.MetricsHubConstants;
@@ -135,6 +136,54 @@ class ConnectorLibraryIT {
 		} else {
 			node.properties().forEach(entry -> tableJoinsWithoutJoinType(entry.getValue(), where + "." + entry.getKey(), found));
 		}
+	}
+
+	@Test
+	void everyMappingValueIsATextOrAnExpression() throws IOException {
+		// The legacy syntax ($1, ${awk::...}, rate($3)...) is deprecated: write an = expression
+		final List<String> legacy = new ArrayList<>();
+		try (Stream<Path> files = Files.walk(CONNECTOR_DIRECTORY)) {
+			for (final Path file : files.filter(file -> file.toString().toLowerCase().endsWith(".yaml")).sorted().toList()) {
+				RawConnectorLibraryParser.OBJECT_MAPPER.readTree(file.toFile())
+					.path("monitors")
+					.properties()
+					.forEach(monitor ->
+						monitor
+							.getValue()
+							.properties()
+							.forEach(job ->
+								job
+									.getValue()
+									.path("mapping")
+									.properties()
+									.forEach(section ->
+										section
+											.getValue()
+											.properties()
+											.stream()
+											.filter(value -> value.getValue().isTextual())
+											.forEach(value -> {
+												final String text = value.getValue().asText();
+												final String expression = MappingExpression.fromLegacy(text);
+												if (!text.equals(expression)) {
+													legacy.add(
+														"%s monitors.%s.%s.mapping.%s.%s: %s".formatted(
+															file,
+															monitor.getKey(),
+															job.getKey(),
+															section.getKey(),
+															value.getKey(),
+															expression == null ? "rewrite it by hand" : "write " + expression
+														)
+													);
+												}
+											})
+									)
+							)
+					);
+			}
+		}
+		assertEquals(List.of(), legacy, "These mapping values use the legacy syntax");
 	}
 
 	@Test

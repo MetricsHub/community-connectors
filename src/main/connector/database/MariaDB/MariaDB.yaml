@@ -383,141 +383,141 @@ monitors:
         source: ${source::mariadbInfo}
         attributes:
           db.system.name: mariadb
-          db.server.name: $57
-          id: $57
-          db.namespace: $1
-          db.version: $2
+          db.server.name: = $57
+          id: = $57
+          db.namespace: = $1
+          db.version: = $2
         metrics:
-          db.server.tables: $3
-          db.server.connections{error.type="client_disconnected", db.connection.state="aborted"}: $4
-          db.server.connections{error.type="failed_attempt", db.connection.state="aborted"}: $5
-          db.server.io{db.io.direction="receive"}: $6
-          db.server.io{db.io.direction="transmit"}: $7
-          db.server.connections{db.connection.state="success"}: $8
-          db.server.current_connections{db.connection.state="active"}: $9
-          db.server.page.size{db.mariadb.engine="innodb"}: $10
-          db.server.cache.usage{db.cache.state="data_clean", db.mariadb.engine="innodb"}: $11
-          db.server.cache.usage{db.cache.state="data_dirty", db.mariadb.engine="innodb"}: $12
-          db.server.cache.requests{db.cache.request.type="flushed", db.mariadb.engine="innodb"}: $13
-          db.server.cache.usage{db.cache.state="free", db.mariadb.engine="innodb"}: $14
-          db.server.cache.read_ahead{db.mariadb.engine="innodb"}: $15
-          db.server.cache.read_head.evicted{db.mariadb.engine="innodb"}: $16
-          db.server.cache.read_ahead.operations{db.cache.read_ahead.state="random", db.mariadb.engine="innodb"}: $17
-          db.server.cache.operations{db.io.direction="read", db.cache.state="hit", db.mariadb.engine="innodb"}: $18
-          db.server.cache.operations{db.io.direction="write", db.mariadb.engine="innodb"}: $19
-          db.server.cache.operations{db.io.direction="read", db.cache.state="miss", db.mariadb.engine="innodb"}: $20
-          db.server.storage.operations{db.io.direction="read", db.mariadb.engine="innodb"}: $21
-          db.server.storage.operations{db.io.direction="write", db.mariadb.engine="innodb"}: $22
-          db.server.storage.io{db.io.direction="read", db.mariadb.engine="innodb"}: $23
-          db.server.storage.io{db.io.direction="write", db.mariadb.engine="innodb"}: $24
-          db.server.pending_operations{db.io.direction="read", db.mariadb.engine="innodb"}: $25
-          db.server.pending_operations{db.io.direction="write", db.mariadb.engine="innodb"}: $26
-          db.server.mariadb.doublewrite_buffer.usage{db.mariadb.engine="innodb"}: $27
-          db.server.mariadb.doublewrite_buffer.operations{db.mariadb.engine="innodb"}: $28
-          db.server.files{db.file.state="open", db.mariadb.engine="innodb"}: $29
-          db.server.errors{error.type="lost_account_insert", db.mariadb.engine="performance_schema"}: $30
-          db.server.errors{error.type="lost_condition_instrument", db.mariadb.engine="performance_schema"}: $31
-          db.server.errors{error.type="lost_digest_instance", db.mariadb.engine="performance_schema"}: $32
-          db.server.errors{error.type="lost_file_instrument", db.mariadb.engine="performance_schema"}: $33
-          db.server.errors{error.type="lost_file_handle", db.mariadb.engine="performance_schema"}: $34
-          db.server.errors{error.type="lost_file_instance", db.mariadb.engine="performance_schema"}: $35
-          db.server.errors{error.type="lost_hosts_insert", db.mariadb.engine="performance_schema"}: $36
-          db.server.errors{error.type="lost_index_statistic", db.mariadb.engine="performance_schema"}: $37
-          db.server.errors{error.type="lost_locker", db.mariadb.engine="performance_schema"}: $38
-          db.server.errors{error.type="lost_memory_instrument", db.mariadb.engine="performance_schema"}: $39
-          db.server.errors{error.type="lost_metadata_lock", db.mariadb.engine="performance_schema"}: $40
-          db.server.errors{error.type="lost_mutex_instrument", db.mariadb.engine="performance_schema"}: $41
-          db.server.errors{error.type="lost_mutex_instance", db.mariadb.engine="performance_schema"}: $42
-          db.server.row_lock.time{db.mariadb.engine="innodb"}: $43
-          db.server.row_lock.waits{db.mariadb.engine="innodb"}: $44
-          db.server.row_lock.current_waits{db.mariadb.engine="innodb"}: $45
-          db.server.row_operations{db.row_operation.type="delete", db.mariadb.engine="innodb"}: $46
-          db.server.row_operations{db.row_operation.type="insert", db.mariadb.engine="innodb"}: $47
-          db.server.row_operations{db.row_operation.type="read", db.mariadb.engine="innodb"}: $48
-          db.server.row_operations{db.row_operation.type="update", db.mariadb.engine="innodb"}: $49
-          db.server.threads{db.thread.state="cached"}: $50
-          db.server.threads{db.thread.state="connected"}: $51
-          db.server.threads{db.thread.state="created"}: $52
-          db.server.threads{db.thread.state="running"}: $53
-          db.server.uptime: $54
-          db.server.queries{db.query.state="slow"}: $55
-          db.server.queries{db.query.state="normal"}: $56
+          db.server.tables: = $3
+          db.server.connections{error.type="client_disconnected", db.connection.state="aborted"}: = $4
+          db.server.connections{error.type="failed_attempt", db.connection.state="aborted"}: = $5
+          db.server.io{db.io.direction="receive"}: = $6
+          db.server.io{db.io.direction="transmit"}: = $7
+          db.server.connections{db.connection.state="success"}: = $8
+          db.server.current_connections{db.connection.state="active"}: = $9
+          db.server.page.size{db.mariadb.engine="innodb"}: = $10
+          db.server.cache.usage{db.cache.state="data_clean", db.mariadb.engine="innodb"}: = $11
+          db.server.cache.usage{db.cache.state="data_dirty", db.mariadb.engine="innodb"}: = $12
+          db.server.cache.requests{db.cache.request.type="flushed", db.mariadb.engine="innodb"}: = $13
+          db.server.cache.usage{db.cache.state="free", db.mariadb.engine="innodb"}: = $14
+          db.server.cache.read_ahead{db.mariadb.engine="innodb"}: = $15
+          db.server.cache.read_head.evicted{db.mariadb.engine="innodb"}: = $16
+          db.server.cache.read_ahead.operations{db.cache.read_ahead.state="random", db.mariadb.engine="innodb"}: = $17
+          db.server.cache.operations{db.io.direction="read", db.cache.state="hit", db.mariadb.engine="innodb"}: = $18
+          db.server.cache.operations{db.io.direction="write", db.mariadb.engine="innodb"}: = $19
+          db.server.cache.operations{db.io.direction="read", db.cache.state="miss", db.mariadb.engine="innodb"}: = $20
+          db.server.storage.operations{db.io.direction="read", db.mariadb.engine="innodb"}: = $21
+          db.server.storage.operations{db.io.direction="write", db.mariadb.engine="innodb"}: = $22
+          db.server.storage.io{db.io.direction="read", db.mariadb.engine="innodb"}: = $23
+          db.server.storage.io{db.io.direction="write", db.mariadb.engine="innodb"}: = $24
+          db.server.pending_operations{db.io.direction="read", db.mariadb.engine="innodb"}: = $25
+          db.server.pending_operations{db.io.direction="write", db.mariadb.engine="innodb"}: = $26
+          db.server.mariadb.doublewrite_buffer.usage{db.mariadb.engine="innodb"}: = $27
+          db.server.mariadb.doublewrite_buffer.operations{db.mariadb.engine="innodb"}: = $28
+          db.server.files{db.file.state="open", db.mariadb.engine="innodb"}: = $29
+          db.server.errors{error.type="lost_account_insert", db.mariadb.engine="performance_schema"}: = $30
+          db.server.errors{error.type="lost_condition_instrument", db.mariadb.engine="performance_schema"}: = $31
+          db.server.errors{error.type="lost_digest_instance", db.mariadb.engine="performance_schema"}: = $32
+          db.server.errors{error.type="lost_file_instrument", db.mariadb.engine="performance_schema"}: = $33
+          db.server.errors{error.type="lost_file_handle", db.mariadb.engine="performance_schema"}: = $34
+          db.server.errors{error.type="lost_file_instance", db.mariadb.engine="performance_schema"}: = $35
+          db.server.errors{error.type="lost_hosts_insert", db.mariadb.engine="performance_schema"}: = $36
+          db.server.errors{error.type="lost_index_statistic", db.mariadb.engine="performance_schema"}: = $37
+          db.server.errors{error.type="lost_locker", db.mariadb.engine="performance_schema"}: = $38
+          db.server.errors{error.type="lost_memory_instrument", db.mariadb.engine="performance_schema"}: = $39
+          db.server.errors{error.type="lost_metadata_lock", db.mariadb.engine="performance_schema"}: = $40
+          db.server.errors{error.type="lost_mutex_instrument", db.mariadb.engine="performance_schema"}: = $41
+          db.server.errors{error.type="lost_mutex_instance", db.mariadb.engine="performance_schema"}: = $42
+          db.server.row_lock.time{db.mariadb.engine="innodb"}: = $43
+          db.server.row_lock.waits{db.mariadb.engine="innodb"}: = $44
+          db.server.row_lock.current_waits{db.mariadb.engine="innodb"}: = $45
+          db.server.row_operations{db.row_operation.type="delete", db.mariadb.engine="innodb"}: = $46
+          db.server.row_operations{db.row_operation.type="insert", db.mariadb.engine="innodb"}: = $47
+          db.server.row_operations{db.row_operation.type="read", db.mariadb.engine="innodb"}: = $48
+          db.server.row_operations{db.row_operation.type="update", db.mariadb.engine="innodb"}: = $49
+          db.server.threads{db.thread.state="cached"}: = $50
+          db.server.threads{db.thread.state="connected"}: = $51
+          db.server.threads{db.thread.state="created"}: = $52
+          db.server.threads{db.thread.state="running"}: = $53
+          db.server.uptime: = $54
+          db.server.queries{db.query.state="slow"}: = $55
+          db.server.queries{db.query.state="normal"}: = $56
           # Connection / tables
-          db.server.connections.limit: $58 #max_connections: The maximum number of simultaneous client connections.
-          db.server.table_cache.operations{db.cache.state="hit"}: $59 #Table_open_cache_hits: number of hits for open tables cache lookups.
-          db.server.table_cache.operations{db.cache.state="miss"}: $60 #Table_open_cache_misses: number of misses for open tables cache lookups.
-          db.server.table_cache.operations{db.cache.state="overflow"}: $61 #Table_open_cache_overflows: number of overflows for open tables cache lookups.
+          db.server.connections.limit: = $58 #max_connections: The maximum number of simultaneous client connections.
+          db.server.table_cache.operations{db.cache.state="hit"}: = $59 #Table_open_cache_hits: number of hits for open tables cache lookups.
+          db.server.table_cache.operations{db.cache.state="miss"}: = $60 #Table_open_cache_misses: number of misses for open tables cache lookups.
+          db.server.table_cache.operations{db.cache.state="overflow"}: = $61 #Table_open_cache_overflows: number of overflows for open tables cache lookups.
           # Temp tables
-          db.server.temp_tables{db.temp_table.storage="memory"}: $62 #total number of internal temporary tables created in memory
-          db.server.temp_tables{db.temp_table.storage="disk"}: $63 ##total number of internal temporary tables created on disk
+          db.server.temp_tables{db.temp_table.storage="memory"}: = $62 #total number of internal temporary tables created in memory
+          db.server.temp_tables{db.temp_table.storage="disk"}: = $63 ##total number of internal temporary tables created on disk
           # Table locks
-          db.server.table_locks{db.lock.state="immediate"}: $64 #Table_locks_immediate: Number of table locks which were completed immediately.
-          db.server.table_locks{db.lock.state="waited"}: $65 #Table_locks_waited: Number of table locks which had to wait. Indicates table lock contention.
+          db.server.table_locks{db.lock.state="immediate"}: = $64 #Table_locks_immediate: Number of table locks which were completed immediately.
+          db.server.table_locks{db.lock.state="waited"}: = $65 #Table_locks_waited: Number of table locks which had to wait. Indicates table lock contention.
           # Handlers
-          db.server.mariadb.handlers{db.mariadb.handler.type="commit"}: $66 #handler_commit:  number of internal COMMIT requests.
-          db.server.mariadb.handlers{db.mariadb.handler.type="rollback"}: $67 #handler_rollback: number of transaction rollback requests given to a storage engine.
-          db.server.mariadb.handlers{db.mariadb.handler.type="read_key"}: $68 #Handler_read_key: number of row read requests based on an index value.
-          db.server.mariadb.handlers{db.mariadb.handler.type="read_first"}: $69 #handler_read_first: number of requests to read the first row from an index.
-          db.server.mariadb.handlers{db.mariadb.handler.type="read_next"}: $70 #handler_read_next: number of requests to read the next row from an index (in order).
-          db.server.mariadb.handlers{db.mariadb.handler.type="read_previous"}: $71 #handler__read_prev: number of requests to read the previous row from an index (in order).
-          db.server.mariadb.handlers{db.mariadb.handler.type="read_last"}: $72 #handler_read_last: number of requests to read the last row from an index.
-          db.server.mariadb.handlers{db.mariadb.handler.type="read_"random"}: $73 #handler_read_rnd: number of requests to read a row based on its position.
-          db.server.mariadb.handlers{db.mariadb.handler.type="read_"random_next"}: $74 #handler_read_rnd_next: 
-          db.server.mariadb.handlers{db.mariadb.handler.type="read_random_deleted"}: $75 #handler_read_rnd_deleted
-          db.server.mariadb.handlers{db.mariadb.handler.type="write"}: $76 #handler_write: number of requests to write a row to a table
-          db.server.mariadb.handlers{db.mariadb.handler.type="update"}: $77 #handler_update: number of requests to update a row in a table
-          db.server.mariadb.handlers{db.mariadb.handler.type="delete"}: $78 #handler_delete: number of times rows have been deleted from tables.
-          db.server.mariadb.handlers{db.mariadb.handler.type="tmp_write"}: $79 #handler_tmp_write: number of requests to write a row to a temporary table.
-          db.server.mariadb.handlers{db.mariadb.handler.type="tmp_update"}: $80 #handler_tmp_update: number of requests to update a row in a table.
-          db.server.mariadb.handlers{db.mariadb.handler.type="tmp_delete"}: $81 #handler_tmp_delete: number of requests to delete a row in a temporary table.
-          db.server.mariadb.handlers{db.mariadb.handler.type="icp_attempts"}: $82 #handler_icp_attempts : number of times pushed index condition was checked (icp: index condition pushdown)
-          db.server.mariadb.handlers{db.mariadb.handler.type="icp_match"}: $83 #handler_icp_match: number of times pushed index condition was matched.
-          db.server.mariadb.handlers{db.mariadb.handler.type="multi_range_read_init"}: $84 #handler__mrr_init: counts how many MRR (multi-range read) scans were performed.
-          db.server.mariadb.handlers{db.mariadb.handler.type="multi_range_read_key_refills"}: $85 #handler_mrr_key_refills: number of times key buffer was refilled (not counting the initial fill)
-          db.server.mariadb.handlers{db.mariadb.handler.type="multi_range_read_rowid_refills"}: $86 #handler_handler_mrr_rowid_refills: number of times rowid buffer was refilled (not counting the initial fill).
-          db.server.mariadb.handlers{db.mariadb.handler.type="prepare"}: $87 #handler_prepare : number of two-phase commit prepares.
-          db.server.mariadb.handlers{db.mariadb.handler.type="savepoint"}: $88 #handler_savepoint: number of transaction savepoint creation requests
-          db.server.mariadb.handlers{db.mariadb.handler.type="savepoint_rollback"}: $89 #handler_savepoint_rollback: number of requests to rollback to a transaction
-          db.server.mariadb.handlers{db.mariadb.handler.type="external_lock"}: $90 #handler_external_lock: incremented for each call to the external_lock() function, which generally occurs at the beginning and end of access to a table instance.
-          db.server.mariadb.handlers{db.mariadb.handler.type="discover"}: $91 #handler_discover: discovery is when the server asks the NDBCLUSTER storage engine if it knows about a table with a given name.
+          db.server.mariadb.handlers{db.mariadb.handler.type="commit"}: = $66 #handler_commit:  number of internal COMMIT requests.
+          db.server.mariadb.handlers{db.mariadb.handler.type="rollback"}: = $67 #handler_rollback: number of transaction rollback requests given to a storage engine.
+          db.server.mariadb.handlers{db.mariadb.handler.type="read_key"}: = $68 #Handler_read_key: number of row read requests based on an index value.
+          db.server.mariadb.handlers{db.mariadb.handler.type="read_first"}: = $69 #handler_read_first: number of requests to read the first row from an index.
+          db.server.mariadb.handlers{db.mariadb.handler.type="read_next"}: = $70 #handler_read_next: number of requests to read the next row from an index (in order).
+          db.server.mariadb.handlers{db.mariadb.handler.type="read_previous"}: = $71 #handler__read_prev: number of requests to read the previous row from an index (in order).
+          db.server.mariadb.handlers{db.mariadb.handler.type="read_last"}: = $72 #handler_read_last: number of requests to read the last row from an index.
+          db.server.mariadb.handlers{db.mariadb.handler.type="read_"random"}: = $73 #handler_read_rnd: number of requests to read a row based on its position.
+          db.server.mariadb.handlers{db.mariadb.handler.type="read_"random_next"}: = $74 #handler_read_rnd_next: 
+          db.server.mariadb.handlers{db.mariadb.handler.type="read_random_deleted"}: = $75 #handler_read_rnd_deleted
+          db.server.mariadb.handlers{db.mariadb.handler.type="write"}: = $76 #handler_write: number of requests to write a row to a table
+          db.server.mariadb.handlers{db.mariadb.handler.type="update"}: = $77 #handler_update: number of requests to update a row in a table
+          db.server.mariadb.handlers{db.mariadb.handler.type="delete"}: = $78 #handler_delete: number of times rows have been deleted from tables.
+          db.server.mariadb.handlers{db.mariadb.handler.type="tmp_write"}: = $79 #handler_tmp_write: number of requests to write a row to a temporary table.
+          db.server.mariadb.handlers{db.mariadb.handler.type="tmp_update"}: = $80 #handler_tmp_update: number of requests to update a row in a table.
+          db.server.mariadb.handlers{db.mariadb.handler.type="tmp_delete"}: = $81 #handler_tmp_delete: number of requests to delete a row in a temporary table.
+          db.server.mariadb.handlers{db.mariadb.handler.type="icp_attempts"}: = $82 #handler_icp_attempts : number of times pushed index condition was checked (icp: index condition pushdown)
+          db.server.mariadb.handlers{db.mariadb.handler.type="icp_match"}: = $83 #handler_icp_match: number of times pushed index condition was matched.
+          db.server.mariadb.handlers{db.mariadb.handler.type="multi_range_read_init"}: = $84 #handler__mrr_init: counts how many MRR (multi-range read) scans were performed.
+          db.server.mariadb.handlers{db.mariadb.handler.type="multi_range_read_key_refills"}: = $85 #handler_mrr_key_refills: number of times key buffer was refilled (not counting the initial fill)
+          db.server.mariadb.handlers{db.mariadb.handler.type="multi_range_read_rowid_refills"}: = $86 #handler_handler_mrr_rowid_refills: number of times rowid buffer was refilled (not counting the initial fill).
+          db.server.mariadb.handlers{db.mariadb.handler.type="prepare"}: = $87 #handler_prepare : number of two-phase commit prepares.
+          db.server.mariadb.handlers{db.mariadb.handler.type="savepoint"}: = $88 #handler_savepoint: number of transaction savepoint creation requests
+          db.server.mariadb.handlers{db.mariadb.handler.type="savepoint_rollback"}: = $89 #handler_savepoint_rollback: number of requests to rollback to a transaction
+          db.server.mariadb.handlers{db.mariadb.handler.type="external_lock"}: = $90 #handler_external_lock: incremented for each call to the external_lock() function, which generally occurs at the beginning and end of access to a table instance.
+          db.server.mariadb.handlers{db.mariadb.handler.type="discover"}: = $91 #handler_discover: discovery is when the server asks the NDBCLUSTER storage engine if it knows about a table with a given name.
           # commands
-          db.server.mariadb.commands{db.mariadb.command.type="select"}: $92 #Com_select: number of SELECT commands executed. Also includes queries that make use of the query cache.
-          db.server.mariadb.commands{db.mariadb.command.type="insert"}: $93 #Com_insert: number of INSERT commands executed.
-          db.server.mariadb.commands{db.mariadb.command.type="update"}: $94 #Com_update: number of UPDATE commands executed.
-          db.server.mariadb.commands{db.mariadb.command.type="delete"}: $95 #Com_delete: number of DELETE commands executed.
-          db.server.mariadb.commands{db.mariadb.command.type="replace"}: $96 #Com_replace: number of REPLACE commands executed.
-          db.server.mariadb.commands{db.mariadb.command.type="insert_select"}: $97 #Com_insert_select: number of INSERT ... SELECT commands executed.
-          db.server.mariadb.commands{db.mariadb.command.type="begin"}: $98 #Com_begin: number of BEGIN or START TRANSACTION statements executed.
-          db.server.mariadb.commands{db.mariadb.command.type="commit"}: $99 #Com_commit: number of COMMIT commands executed.
-          db.server.mariadb.commands{db.mariadb.command.type="rollback"}: $100 #Com_rollback: number of ROLLBACK commands executed
-          db.server.mariadb.commands{db.mariadb.command.type="savepoint"}: $101 #Com_savepoint: number of RELEASE SAVEPOINT commands executed.
-          db.server.mariadb.commands{db.mariadb.command.type="rollback_to_savepoint"}: $102 #Com_rollback_to_savepoint: number of ROLLBACK ... TO SAVEPOINT commands executed.
-          db.server.mariadb.commands{db.mariadb.command.type="prepare_statement"}: $103 #Com_stmt_prepare: number of PREPARE statements executed.
-          db.server.mariadb.commands{db.mariadb.command.type="execute_statement"}: $104 #Com_stmt_execute: number of EXECUTE statements executed.
-          db.server.mariadb.commands{db.mariadb.command.type="close_statement"}: $105 #Com_stmt_close: number of prepared statements closed 
-          db.server.mariadb.commands{db.mariadb.command.type="reprepare_statement"}: $106 #Com_stmt_reprepare: number of prepared statements reprepared
+          db.server.mariadb.commands{db.mariadb.command.type="select"}: = $92 #Com_select: number of SELECT commands executed. Also includes queries that make use of the query cache.
+          db.server.mariadb.commands{db.mariadb.command.type="insert"}: = $93 #Com_insert: number of INSERT commands executed.
+          db.server.mariadb.commands{db.mariadb.command.type="update"}: = $94 #Com_update: number of UPDATE commands executed.
+          db.server.mariadb.commands{db.mariadb.command.type="delete"}: = $95 #Com_delete: number of DELETE commands executed.
+          db.server.mariadb.commands{db.mariadb.command.type="replace"}: = $96 #Com_replace: number of REPLACE commands executed.
+          db.server.mariadb.commands{db.mariadb.command.type="insert_select"}: = $97 #Com_insert_select: number of INSERT ... SELECT commands executed.
+          db.server.mariadb.commands{db.mariadb.command.type="begin"}: = $98 #Com_begin: number of BEGIN or START TRANSACTION statements executed.
+          db.server.mariadb.commands{db.mariadb.command.type="commit"}: = $99 #Com_commit: number of COMMIT commands executed.
+          db.server.mariadb.commands{db.mariadb.command.type="rollback"}: = $100 #Com_rollback: number of ROLLBACK commands executed
+          db.server.mariadb.commands{db.mariadb.command.type="savepoint"}: = $101 #Com_savepoint: number of RELEASE SAVEPOINT commands executed.
+          db.server.mariadb.commands{db.mariadb.command.type="rollback_to_savepoint"}: = $102 #Com_rollback_to_savepoint: number of ROLLBACK ... TO SAVEPOINT commands executed.
+          db.server.mariadb.commands{db.mariadb.command.type="prepare_statement"}: = $103 #Com_stmt_prepare: number of PREPARE statements executed.
+          db.server.mariadb.commands{db.mariadb.command.type="execute_statement"}: = $104 #Com_stmt_execute: number of EXECUTE statements executed.
+          db.server.mariadb.commands{db.mariadb.command.type="close_statement"}: = $105 #Com_stmt_close: number of prepared statements closed 
+          db.server.mariadb.commands{db.mariadb.command.type="reprepare_statement"}: = $106 #Com_stmt_reprepare: number of prepared statements reprepared
           # Binlog
-          db.server.mariadb.cache.operations{db.cache.state="hit", db.mariadb.cache.type="binlog"}: $107 # Binlog_cache_use -Binlog_cache_disk_use/  Binlog_cache_use: Number of transactions that used the regular binlog cache (smaller than binlog_cache_size)
-          db.server.cache.operations{db.cache.state="miss", db.mariadb.cache.type="binlog"}: $108 # Binlog_cache_disk_use: Number of transactions that used a temporary disk cache (could not fit in binlog_cache_size)
-          db.server.cache.operations{db.cache.state="hit", db.mariadb.cache.type="binlog_statement"}: $109 # Binlog_stmt_cache_use: Number of non-transaction statements that used the regular statement cache (smaller than binlog_stmt_cache_size)
-          db.server.cache.operations{db.cache.state="miss", db.mariadb.cache.type="binlog_statement"}: $110 # Binlog_stmt_cache_disk_use: Number of non-transaction statements that used a temporary disk cache (could not fit in binlog_stmt_cache_size)
+          db.server.mariadb.cache.operations{db.cache.state="hit", db.mariadb.cache.type="binlog"}: = $107 # Binlog_cache_use -Binlog_cache_disk_use/  Binlog_cache_use: Number of transactions that used the regular binlog cache (smaller than binlog_cache_size)
+          db.server.cache.operations{db.cache.state="miss", db.mariadb.cache.type="binlog"}: = $108 # Binlog_cache_disk_use: Number of transactions that used a temporary disk cache (could not fit in binlog_cache_size)
+          db.server.cache.operations{db.cache.state="hit", db.mariadb.cache.type="binlog_statement"}: = $109 # Binlog_stmt_cache_use: Number of non-transaction statements that used the regular statement cache (smaller than binlog_stmt_cache_size)
+          db.server.cache.operations{db.cache.state="miss", db.mariadb.cache.type="binlog_statement"}: = $110 # Binlog_stmt_cache_disk_use: Number of non-transaction statements that used a temporary disk cache (could not fit in binlog_stmt_cache_size)
           # Aria
-          db.server.cache.operations{db.io.direction="read", db.mariadb.engine="aria", db.cache.state="hit"}: $111 #Aria_pagecache_read_requests - Aria_pagecache_reads/ Aria_pagecache_read_requests: The number of requests to read something from the Aria page cache.
-          db.server.cache.operations{db.io.direction="read", db.mariadb.engine="aria", db.cache.state="miss"}: $112 #Aria_pagecache_reads: The number of Aria page cache read requests that caused a block to be read from the disk.
-          db.server.cache.operations{db.io.direction="write", db.mariadb.engine="aria"}: $113 #Aria_pagecache_write_requests : The number of requests to write a block to the Aria page cache.
-          db.server.storage.io{db.io.direction="write", db.mariadb.engine="aria"}: $114 #Aria_pagecache_writes: The number of blocks written to disk from the Aria page cache.
-          db.server.cache.usage{db.cache.state="data_dirty", db.mariadb.engine="aria"}: $115 #Aria_pagecache_blocks_not_flushed * aria_page_size
-          db.server.cache.usage{db.cache.state="data_clean", db.mariadb.engine="aria"}: $116 #(Aria_pagecache_blocks_used - Aria_pagecache_blocks_not_flushed) * aria_page_size
-          db.server.cache.usage{db.cache.state="free", db.mariadb.engine="aria"}: $117 #Aria_pagecache_blocks_unused' * aria_page_size
+          db.server.cache.operations{db.io.direction="read", db.mariadb.engine="aria", db.cache.state="hit"}: = $111 #Aria_pagecache_read_requests - Aria_pagecache_reads/ Aria_pagecache_read_requests: The number of requests to read something from the Aria page cache.
+          db.server.cache.operations{db.io.direction="read", db.mariadb.engine="aria", db.cache.state="miss"}: = $112 #Aria_pagecache_reads: The number of Aria page cache read requests that caused a block to be read from the disk.
+          db.server.cache.operations{db.io.direction="write", db.mariadb.engine="aria"}: = $113 #Aria_pagecache_write_requests : The number of requests to write a block to the Aria page cache.
+          db.server.storage.io{db.io.direction="write", db.mariadb.engine="aria"}: = $114 #Aria_pagecache_writes: The number of blocks written to disk from the Aria page cache.
+          db.server.cache.usage{db.cache.state="data_dirty", db.mariadb.engine="aria"}: = $115 #Aria_pagecache_blocks_not_flushed * aria_page_size
+          db.server.cache.usage{db.cache.state="data_clean", db.mariadb.engine="aria"}: = $116 #(Aria_pagecache_blocks_used - Aria_pagecache_blocks_not_flushed) * aria_page_size
+          db.server.cache.usage{db.cache.state="free", db.mariadb.engine="aria"}: = $117 #Aria_pagecache_blocks_unused' * aria_page_size
           # Galera / wsrep
-          db.server.mariadb.galera_cluster.nodes: $118 #wsrep_cluster_size
-          db.server.mariadb.replication.galera_cluster.status: $119 #wsrep_cluster_status: status of the component the node belongs to.
-          db.server.mariadb.galera_replication.up: $120 #wsrep_ready ON and OFF Indicates if the node can accept queries. 0 or 1
-          db.server.mariadb.galera_replication.status: $121 #wsrep_connected: Whether or not MariaDB is connected to the wsrep provider. Possible values are ON or OFF
-          db.server.mariadb.galera_replication.flow_control.utilisation: $122 #wsrep_flow_control_paused: Fraction of time the node has been paused by Flow Control. A value close to 0.0 is ideal; a high value indicates a performance bottleneck.
-          db.server.mariadb.galera_replication.queue_size{db.server.write-sets="receive"}: $123 #wsrep_local_recv_queue_avg: Average size of the queue of write-sets waiting to be applied. 
-          db.server.mariadb.galera_replication.queue_size{db.server.write-sets="send"}: $124 #wsrep_local_send_queue_avg Average: size of the queue of write-sets waiting to be sent to other nodes.
-          db.server.mariadb.galera_replication.parallel_transactions.limit: $125 #wsrep_cert_deps_distance: Represents the node’s potential for parallel transaction application, 
+          db.server.mariadb.galera_cluster.nodes: = $118 #wsrep_cluster_size
+          db.server.mariadb.replication.galera_cluster.status: = $119 #wsrep_cluster_status: status of the component the node belongs to.
+          db.server.mariadb.galera_replication.up: = $120 #wsrep_ready ON and OFF Indicates if the node can accept queries. 0 or 1
+          db.server.mariadb.galera_replication.status: = $121 #wsrep_connected: Whether or not MariaDB is connected to the wsrep provider. Possible values are ON or OFF
+          db.server.mariadb.galera_replication.flow_control.utilisation: = $122 #wsrep_flow_control_paused: Fraction of time the node has been paused by Flow Control. A value close to 0.0 is ideal; a high value indicates a performance bottleneck.
+          db.server.mariadb.galera_replication.queue_size{db.server.write-sets="receive"}: = $123 #wsrep_local_recv_queue_avg: Average size of the queue of write-sets waiting to be applied. 
+          db.server.mariadb.galera_replication.queue_size{db.server.write-sets="send"}: = $124 #wsrep_local_send_queue_avg Average: size of the queue of write-sets waiting to be sent to other nodes.
+          db.server.mariadb.galera_replication.parallel_transactions.limit: = $125 #wsrep_cert_deps_distance: Represents the node’s potential for parallel transaction application, 
 translations:
   GaleraClusterStatusTranslationTable:
     Primary: ok

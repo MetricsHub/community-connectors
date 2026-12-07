@@ -115,10 +115,10 @@ monitors:
       mapping:
         source: ${source::source(7)}
         attributes:
-          id: $2
-          controller_number: $2
+          id: = $2
+          controller_number: = $2
           vendor: ""
-          model: $1
+          model: = $1
           hw.parent.type: enclosure
   physical_disk:
     keys:
@@ -153,14 +153,14 @@ monitors:
         # The instance table...
         source: ${source::source(3)}
         attributes:
-          id: $3
-          __display_id: $6
-          vendor: $8
+          id: = $3
+          __display_id: = $6
+          vendor: = $8
           hw.parent.type: disk_controller
-          hw.parent.id: $1
-          name: ${awk::sprintf("%s (%s - %s)", $6, $8, bytes2HumanFormatBase10($10))}
+          hw.parent.id: = $1
+          name: = $6 " (" $8 " - " bytes2HumanFormatBase10($10) ")"
         metrics:
-          hw.physical_disk.size: $10
+          hw.physical_disk.size: = $10
     collect:
       # This a multi-instance collect (please minimize the number of wbem queries...)
       type: multiInstance
@@ -216,12 +216,12 @@ monitors:
         # And here is the ValueTable
         source: ${source::source(4)}
         attributes:
-          id: $6
+          id: = $6
         metrics:
-          hw.status{hw.type="physical_disk"}: $3
-          hw.status{hw.type="physical_disk", state="predicted_failure"}: boolean($8)
+          hw.status{hw.type="physical_disk"}: = $3
+          hw.status{hw.type="physical_disk", state="predicted_failure"}: = boolean($8)
         legacyTextParameters:
-          StatusInformation: $4
+          StatusInformation: = $4
 translations:
   PhysicalDiskInformationStatusTranslationTable:
     Degraded: Degraded

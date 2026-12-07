@@ -44,13 +44,13 @@ monitors:
         # InstanceTable = Source(1)
         source: ${source::source(3)}
         attributes:
-          id: $1
-          physical_address: $3
+          id: = $1
+          physical_address: = $3
           physical_address_type: MAC
-          logical_address: $4
+          logical_address: = $4
           logical_address_type: IP
           hw.parent.type: enclosure
-          name: $1
+          name: = $1
     collect:
       # Collect
       # Collect type is: mono-collect
@@ -108,14 +108,14 @@ monitors:
         # And here is the ValueTable
         source: ${source::source(3)}
         metrics:
-          hw.network.packets{direction="receive"}: $2
-          hw.network.packets{direction="transmit"}: $3
-          hw.errors{hw.type="network"}: $4
-          hw.network.io{direction="receive"}: $5
-          hw.network.io{direction="transmit"}: $6
-          hw.network.up: legacyLinkStatus($9)
-          hw.network.bandwidth.limit: megaBit2Byte($10)
-          hw.network.full_duplex: legacyFullDuplex($11)
+          hw.network.packets{direction="receive"}: = $2
+          hw.network.packets{direction="transmit"}: = $3
+          hw.errors{hw.type="network"}: = $4
+          hw.network.io{direction="receive"}: = $5
+          hw.network.io{direction="transmit"}: = $6
+          hw.network.up: = legacyLinkStatus($9)
+          hw.network.bandwidth.limit: = megaBit2Byte($10)
+          hw.network.full_duplex: = legacyFullDuplex($11)
 translations:
   NetworkStateTranslationTable:
     UP: "ok"

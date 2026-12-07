@@ -61,11 +61,11 @@ monitors:
         source: ${source::source(3)}
         attributes:
           id: Computer
-          __display_id: $3
-          vendor: $2
+          __display_id: = $3
+          vendor: = $2
           type: Computer
-          serial_number: $4
-          bios_version: $6
+          serial_number: = $4
+          bios_version: = $6
   temperature:
     keys:
     - id
@@ -84,14 +84,14 @@ monitors:
         # "Name";"Type";"Value";"Max";"Critical"
         source: ${source::source(1)}
         attributes:
-          id: $1
-          __display_id: $1
+          id: = $1
+          __display_id: = $1
           hw.parent.type: enclosure
           hw.parent.id: Computer
-          name: $1
+          name: = $1
         metrics:
-          hw.temperature.limit{limit_type="high.degraded"}: $4
-          hw.temperature.limit{limit_type="high.critical"}: $5
+          hw.temperature.limit{limit_type="high.degraded"}: = $4
+          hw.temperature.limit{limit_type="high.critical"}: = $5
     collect:
       # Collection Type
       type: multiInstance
@@ -108,9 +108,9 @@ monitors:
         # "Name";"Type";"Value";"Max";"Critical"
         source: ${source::source(1)}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          hw.temperature: $3
+          hw.temperature: = $3
   voltage:
     keys:
     - id
@@ -129,15 +129,15 @@ monitors:
         # "Name";"Type";"Value";"Lower";"Upper"
         source: ${source::source(1)}
         attributes:
-          id: $1
-          __display_id: $1
+          id: = $1
+          __display_id: = $1
           sensor_location: Planar
           hw.parent.type: enclosure
           hw.parent.id: Computer
-          name: ${awk::sprintf("%s (%s)", $1, "Planar")}
+          name: = $1 " (Planar)"
         metrics:
-          hw.voltage.limit{limit_type="low.critical"}: milliVolt2Volt($4)
-          hw.voltage.limit{limit_type="high.critical"}: milliVolt2Volt($5)
+          hw.voltage.limit{limit_type="low.critical"}: = milliVolt2Volt($4)
+          hw.voltage.limit{limit_type="high.critical"}: = milliVolt2Volt($5)
     collect:
       # Collection Type
       type: multiInstance
@@ -154,9 +154,9 @@ monitors:
         # "Name";"Type";"Value";"Lower";"Upper"
         source: ${source::source(1)}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          hw.voltage: milliVolt2Volt($3)
+          hw.voltage: = milliVolt2Volt($3)
   fan:
     keys:
     - id
@@ -175,15 +175,15 @@ monitors:
         # "DName-FName";"Value";"Min";"Max";"Alarm"
         source: ${source::source(1)}
         attributes:
-          id: $1
-          __display_id: $1
+          id: = $1
+          __display_id: = $1
           sensor_location: Planar
           hw.parent.type: enclosure
           hw.parent.id: Computer
-          name: ${awk::sprintf("%s (%s)", $1, "Planar")}
+          name: = $1 " (Planar)"
         metrics:
           # fanN_min is the speed below which lm-sensors raises its alarm (fanN_max is a speed, fanN_alarm a flag)
-          hw.fan.speed.limit{limit_type="low.critical"}: $3
+          hw.fan.speed.limit{limit_type="low.critical"}: = $3
     collect:
       # Collection Type
       type: multiInstance
@@ -200,6 +200,6 @@ monitors:
         # "DName-FName";"Value";"Min";"Max";"Alarm"
         source: ${source::source(1)}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          hw.fan.speed: $2
+          hw.fan.speed: = $2

@@ -34,6 +34,7 @@ This page explains what to use now and how to migrate safely.
 | Embedded file in an AWK script | A variable: `variables: { header: "${file::header.txt}" }` | `${file::header.txt}` written in the script | Pass the file through `variables`. A reference written in a script does not give the text of the file: inside a script that is an embedded file, it stays as text; anywhere in an inline script, it makes MetricsHub run that file as the whole script instead of the inline text. |
 | AWK JSON function | `json2Table(json, entryKey, properties, rows)` | `json2csv(args)`, which returned `;`-joined lines | Use `json2Table`: `json2csv` no longer exists. |
 | JSON parsing | No property: `json2Table` reads a payload of 64 KiB or more as events | `parsingMode` | Remove it: it is rejected (`DEPRECATED_SYNTAX`). |
+| Mapping value | A text, or an `=` expression: `= $3`, `= rate($3)` | `$3`, `cpu $1`, `${awk::...}`, `rate($3)`, `$index` | Write an `=` expression (see [Legacy Syntax](references-and-expressions.html#legacy-syntax)). The legacy syntax is deprecated: the next version of MetricsHub refuses it, and `ConnectorLibraryIT` refuses it in this library. A connector in the legacy syntax still loads. |
 
 A connector that uses a legacy form marked rejected above does not load: these forms are checked when the connector loads, together with the other rules of the [Strict Content Types](design-principles.html#strict-content-types).
 
@@ -56,6 +57,7 @@ The reference pages of this guide describe the current syntax. What changed, and
 | 3.9.09 | A `${file::...}` reference written in the content of an embedded file is no longer resolved, and `executeHttpRequest` no longer reads the file that a `${file::...}` header names. A variable of an `awk` whose value is one `${file::...}` reference holds the text of that file: pass the file through `variables`. |
 | 3.9.09 | A mapping has a `type`: `table` (the default) requires a `source`, and `simple` has none and maps the single instance of its monitor type (see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping)). A mapping without `source` and without `type: simple` does not load: earlier versions skip it in a `discovery` or `simple` job (warning "No instance tables found") and fail on it in a `collect` job. |
 | 3.9.09 | A mapping value that is exactly one `${source::...}` reference is the text of that source as is: earlier versions read that text as mapping syntax, like any other value. |
+| 3.9.09 | A mapping value that starts with `=` is an AWK expression (see [Mapping Expressions](references-and-expressions.html#mapping-expressions)). The earlier syntax of the mapping values (`$3`, `cpu $1`, `${awk::...}`, `rate($3)`, `$index`) is deprecated, and the next version refuses it (see [Legacy Syntax](references-and-expressions.html#legacy-syntax)). |
 
 ## Rare/Legacy Features Still Documented
 
