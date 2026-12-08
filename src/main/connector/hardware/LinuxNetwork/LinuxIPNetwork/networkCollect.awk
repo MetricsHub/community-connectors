@@ -8,10 +8,13 @@ BEGIN {
 	ipState = ""
 }
 
-$1 ~/^[0-9]+:/ && $2 ~ /^.*:/ {
-	deviceID = $2
-	gsub(":", "", deviceID)
+# The interface name, written before the output of ip, which writes ipsec1@eno1 for the link ipsec1 of parent eno1
+NR == 1 {
+	deviceID = $0
+	next
+}
 
+$1 ~/^[0-9]+:/ && $2 ~ /^.*:/ {
 	ipState = ""
 	if (match($0, / state [A-Z_]+ /)) {
 		ipState = substr($0, RSTART + 7, RLENGTH - 8)

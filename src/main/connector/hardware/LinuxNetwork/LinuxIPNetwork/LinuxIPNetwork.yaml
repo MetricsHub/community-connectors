@@ -4,13 +4,14 @@ extends:
 - ../LinuxNetwork-header/LinuxNetwork-header
 constants:
   GLOBAL_COMMAND_LINE: /sbin/ip a
-  COLLECT_COMMAND_LINE: /sbin/ip -s link show dev ${attribute::id}
+  # The interface name first: ip writes ipsec1@eno1 for the link ipsec1 of parent eno1, and a name may hold a @
+  COLLECT_COMMAND_LINE: printf '%s\n' '${esc(bash)::attribute::id}'; /sbin/ip -s link show dev '${esc(bash)::attribute::id}'
 connector:
   displayName: Linux - Network (ip)
   platforms: Linux
   reliesOn: Linux system commands (ip)
-  version: 1.0
-  information: This connector enables the monitoring of active network cards on all Linux systems using ip command.
+  version: 1.1
+  information: This connector enables the monitoring of active network cards and VPN interfaces (IPsec/XFRM, WireGuard, OpenVPN DCO, TUN/TAP) on all Linux systems using ip command.
   detection:
     connectionTypes:
     - remote
@@ -21,6 +22,27 @@ connector:
     - LinuxIfConfigNetwork
     tags: [ hardware, linux ]
 
+monitors:
+  network:
+    discovery:
+      sources:
+        source(2):
+          # Index;Interface;Virtual
+          # The interfaces backed by a device (Virtual = 0), and the virtual ones (Virtual = 1): TUN/TAP (OpenVPN without
+          # DCO, whatever their name) and the IPsec (xfrm), WireGuard and OpenVPN DCO (ovpn, ovpn-dco) links.
+          # Joined with source(1) on the index: ip writes ipsec1@eno1 for the link ipsec1 of parent eno1, and a name may hold a @
+          commandLine: |-
+            k=" $(/sbin/ip -d -o link show 2>/dev/null | awk '/\\ +(xfrm|wireguard|ovpn|ovpn-dco) / { printf "%s ", $1 + 0 }')"
+            for p in /sys/class/net/*; do read i < "$p/ifindex"; if [ -e "$p/device" ]; then v=0; elif [ -e "$p/tun_flags" ]; then v=1; else case "$k" in *" $i "*) v=1;; *) continue;; esac; fi; printf '%s;%s;%s\n' "$i" "${p##*/}" $v; done
+      mapping:
+        # Index;Interface;Virtual;Index;MacAddress;IPAddress
+        attributes:
+          id: = $2
+          physical_address: = $5
+          logical_address: = $6
+          # The power estimation counts a network card whose name holds "virt" as 0 W
+          name: '= $3 == 1 ? $2 " (virtual)" : $2'
+
 # Tools an AI assistant runs through the MetricsHub MCP server
 tools:
 
@@ -28,7 +50,7 @@ tools:
     description: Shows a network interface in detail, with its state, addresses, packet and error counters and, through ethtool, its speed, duplex, link detection and the driver counters that are not zero. Use it when a link is down, slow or drops packets.
     parameters:
       interface:
-        description: The interface name, e.g. eth0 or ens192
+        description: The interface name, e.g. eth0, ens192, wg0 or tun0
         required: true
         # The default pattern, but not empty: ip and ethtool without an interface show them all or their usage
         pattern: '[A-Za-z0-9_][A-Za-z0-9_.@:-]*'
