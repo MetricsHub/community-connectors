@@ -73,6 +73,14 @@ BEGIN {
 	if (type == "Partition") {
 		type = ""
 	}
-	print "MSHW;" volumeID ";" displayID ";" letter ";" type ";" fs ";" size ";" status ";" info ";"
+	if (info != "") {
+		info = "Volume Information: " info
+	}
+	if (collect) {
+		# The status twice: the first one is translated, the second one is the StatusInformation
+		print volumeID, status, status
+	} else {
+		print volumeID, displayID, letter, type, "File System: " fs, size, status, info
+	}
 }
 

@@ -40,12 +40,16 @@ sources:
 | `executeForEachEntryOf` | No | None | Execute with fan-out context from another source. |
 | `computes` | No | `[]` | Post-processing computes. |
 | `forceSerialization` | No | `false` | Serialize execution via a per-connector, per-host lock (see the Sources overview). Default `false`. |
+| `continueOnFailure` | No | `false` | `true` to go on with the empty result of the source when it fails, instead of stopping the job or the tool (see [continueOnFailure](./index.html#continueonfailure)). |
 
 ## Recommended Pattern
 
 - Set `logName` explicitly.
 - Filter early with `levels`, `eventIds`, and `sources`.
 - Keep `maxEventsPerPoll` bounded for predictable polling time.
+
+> [!NOTE]
+> A `discovery` or `simple` job that reads an `eventLog` source, directly or through `${source::...}` references, never removes its instances: the source only returns the events added since the previous poll, so a missing row does not mean a missing entity (see [When Instances Are Removed](../monitors-and-jobs.html#when-instances-are-removed)).
 
 ## Common Mistakes
 

@@ -1,22 +1,21 @@
 BEGIN {
-	FS = "[;]"
 	Column = 6
 }
 
 {
+	# Convert Speed from Gbps to Mbps: a speed the port does not report stays empty, as it is the bandwidth attribute
+	if ($4 != "") $4 = $4 * 1000
+	# Remove the array pipes from the port WWN
+	gsub(/[|]/, ".", $5)
 	n = split($Column, PortWWN, "|")
-	printf "MSHW;"
-	for (i = 1; i <= NF - 1; i++) {
-		if (i == Column) {
-			for (j = 1; j <= n - 1; j++) {
-				printf "%02X", PortWWN[j]
-			}
-			printf ";"
-		} else {
-			printf $i
-			printf ";"
+	hex = ""
+	# Skip empty elements: older WMI clients add a trailing "|" to arrays
+	for (j = 1; j <= n; j++) {
+		if (PortWWN[j] != "") {
+			hex = hex sprintf("%02X", PortWWN[j])
 		}
 	}
-	print ""
+	$Column = hex
+	print $1, $2, $3, $4, $5, $6, $7
 }
 

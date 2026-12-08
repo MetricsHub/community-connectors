@@ -19,6 +19,7 @@ sudoCommands: []
 metrics: {}
 beforeAll: {}
 monitors: {}
+tools: {}
 translations: {}
 afterAll: {}
 ```
@@ -46,6 +47,7 @@ Discovery runs less often and is the right place for heavy inventory work. Colle
 | `metrics` | No | Metric metadata defaults used by mappings. |
 | `beforeAll` | No | Shared setup/login/prefetch sources executed before monitor jobs in discovery and collect phases. |
 | `monitors` | Yes | Discovery/collection logic and mappings executed after the connector has passed detection. |
+| `tools` | No | Operations an AI assistant can run on the host through the MetricsHub MCP server: sources, computes and a result table, no monitor. |
 | `translations` | No | Central status/code translation tables. |
 | `afterAll` | No | Cleanup/logout sources executed after monitor jobs in discovery and collect phases. |
 
@@ -112,6 +114,7 @@ Each monitor can define either:
 monitors:
   network:
     keys: [ id ]
+    # removalDelay: 15m     # optional, default: 0; only when no inventory exists (see removalDelay)
     simple:
       type: multiInstance
       sources: {}
@@ -121,17 +124,17 @@ monitors:
 > [!TIP]
 > Prefer `simple` unless you need a true two-phase model with separate discovery semantics.
 
-See [Monitors and Jobs](monitors-and-jobs.html) for the complete job model: `discovery`/`collect` splits, `multiInstance` vs `monoInstance`, instance identity (`keys`), `conditionalCollection`, and `legacyTextParameters`.
+See [Monitors and Jobs](monitors-and-jobs.html) for the complete job model: `discovery`/`collect` splits, `multiInstance` vs `monoInstance`, instance identity (`keys`), instance removal (`removalDelay`), `conditionalCollection`, and `legacyTextParameters`.
 
 ## Table Data Model (Important)
 
 Connector pipelines are table-based end to end.
 
-- A source typically outputs rows and columns.
+- A source typically outputs rows and columns. Some sources (`commandLine`, `http`, `file`, `ipmi`, and `snmpGet` and `awk` without `output: table`) output text, which a compute turns into a table (see the [content types](computes/index.html#content-types)).
 - Computes generally transform rows/columns.
-- Mapping expects a table and uses column references (`$1`, `$2`, ...).
+- Mapping expects a table and uses column references (`$1`, `$2`, ...). The exception is the simple mapping (`type: simple`), without `source`: one instance whose values read no column (see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping)).
 
-Internally, a table is represented as `List<List<String>>`. The example below shows the same data in its internal form, as a logical table, and as serialized text:
+Internally, a table is represented as `List<List<String>>`. The example below shows the same data in its internal form and as a logical table:
 
 > [!TABS]
 >
@@ -150,32 +153,27 @@ Internally, a table is represented as `List<List<String>>`. The example below sh
 >     ["eth1", "Uplink 2", "degraded", "1000000000"]
 >   ]
 >   ```
->
-> - <span class="fa-regular fa-file-lines"></span> Serialized Text
->
->   ```text
->   eth0;Uplink 1;ok;1000000000
->   eth1;Uplink 2;degraded;1000000000
->   ```
 
-This serialization detail explains why operations that append semicolon-delimited strings can effectively materialize extra columns after parsing.
+Where a text is expected, a table is written as described in [Serialization Details](sources/index.html#serialization-details-you-must-know). Only a conversion (`toTable`, `json2Table`, `xml2Csv`, an `awk` with `output: table`) turns text back into a table: a `;` that a compute writes into a cell stays in that cell.
 
 ## `mapping` Block Inside Jobs
 
-`mapping` is the bridge between a source table and exported telemetry. Each row of the mapped table represents one monitor instance. That instance is exported as one OpenTelemetry Resource, with attributes from `attributes` and metrics from `metrics`.
+`mapping` is the bridge between a source table and exported telemetry. Each row of the mapped table represents one monitor instance; a `type: simple` mapping, without `source`, represents the single instance of its monitor type (see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping)). That instance is exported as one OpenTelemetry Resource, with attributes from `attributes` and metrics from `metrics`.
 
 ```yaml
 mapping:
   source: ${source::ports}
   attributes:
-    id: $1
-    name: $2
+    id: = $1
+    name: = $2
   metrics:
-    hw.status{hw.type="network"}: $3
-    hw.network.io{direction="receive"}: $4
+    hw.status{hw.type="network"}: = $3
+    hw.network.io{direction="receive"}: = $4
   conditionalCollection:
-    hw.network.io{direction="receive"}: $4
+    hw.network.io{direction="receive"}: = $4
 ```
+
+A mapping value is a text, used as written, or an AWK expression when it starts with `=` (see [Mapping Expressions](references-and-expressions.html#mapping-expressions)).
 
 ## Recommended Ordering in Real Files
 
@@ -185,8 +183,9 @@ mapping:
 4. optional `metrics`
 5. optional `beforeAll`
 6. `monitors`
-7. optional `translations`
-8. optional `afterAll`
+7. optional `tools`
+8. optional `translations`
+9. optional `afterAll`
 
 This ordering improves review speed and consistency.
 

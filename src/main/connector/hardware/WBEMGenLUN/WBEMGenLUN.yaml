@@ -44,9 +44,7 @@ monitors:
             # MPIOID;LunPathCount;NAAID;
           - type: awk
             script: "${file::lunAssociation1.awk}"
-            keep: ^MSHW;
-            separators: ;
-            selectColumns: "2,3,4"
+            output: table
         source(2):
           # Source (2) = Win32_LogicalDisk
           # Win32_LogicalDisk;PartitionLetter;PartitionName;
@@ -88,15 +86,14 @@ monitors:
             # LunId(WithDevice);PnPAddress;
           - type: awk
             script: ${file::lunToUpper.awk}
-            keep: ^MSHW;
-            separators: ;
-            selectColumns: "2,3"
+            output: table
         source(7):
           # Source 7 = 2 Joined to 3 with Win32_LogicalDisk
           # Win32_LogicalDisk;PartitionLetter;PartitionName;Win32_DiskPartition;Win32_LogicalDisk;
           type: tableJoin
-          leftTable: ${source::monitors.lun.discovery.sources.source(2)}
-          rightTable: ${source::monitors.lun.discovery.sources.source(3)}
+          joinType: inner
+          leftTable: ${source::source(2)}
+          rightTable: ${source::source(3)}
           leftKeyColumn: 1
           rightKeyColumn: 2
           keyType: Wbem
@@ -105,8 +102,9 @@ monitors:
           #          1          #     2          # 3          #           4          #   5          #     6          #   7
           # Win32_LogicalDisk;PartitionLetter;PartitionName;Win32_DiskPartition;Win32_LogicalDisk;Win32_DiskDrive;Win32_DiskPartition;
           type: tableJoin
-          leftTable: ${source::monitors.lun.discovery.sources.source(7)}
-          rightTable: ${source::monitors.lun.discovery.sources.source(4)}
+          joinType: inner
+          leftTable: ${source::source(7)}
+          rightTable: ${source::source(4)}
           leftKeyColumn: 4
           rightKeyColumn: 2
           keyType: Wbem
@@ -115,8 +113,9 @@ monitors:
           #          1          #     2          # 3          #           4          #   5          #     6          #   7          #         8          #      9          10
           # Win32_LogicalDisk;PartitionLetter;PartitionName;Win32_DiskPartition;Win32_LogicalDisk;Win32_DiskDrive;Win32_DiskPartition;Win32_DiskDrive;PhysicalDiskName;PnPAddress;
           type: tableJoin
-          leftTable: ${source::monitors.lun.discovery.sources.source(8)}
-          rightTable: ${source::monitors.lun.discovery.sources.source(5)}
+          joinType: inner
+          leftTable: ${source::source(8)}
+          rightTable: ${source::source(5)}
           leftKeyColumn: 6
           rightKeyColumn: 1
           keyType: Wbem
@@ -125,55 +124,44 @@ monitors:
           #          1          #     2          # 3          #           4          #   5          #     6          #   7          #         8          #      9          10           11          #  12
           # Win32_LogicalDisk;PartitionLetter;PartitionName;Win32_DiskPartition;Win32_LogicalDisk;Win32_DiskDrive;Win32_DiskPartition;Win32_DiskDrive;PhysicalDiskName;PnPAddress;LunId(WithDevice);PnPAddress;
           type: tableJoin
-          leftTable: ${source::monitors.lun.discovery.sources.source(9)}
-          rightTable: ${source::monitors.lun.discovery.sources.source(6)}
+          joinType: inner
+          leftTable: ${source::source(9)}
+          rightTable: ${source::source(6)}
           leftKeyColumn: 10
           rightKeyColumn: 2
           computes:
-            # Trim down to what we need
-            # FROM        1            #   2            3            #         4            # 5            #   6            # 7            #       8            #    9          10           11             12
-            # Win32_LogicalDisk;PartitionLetter;PartitionName;Win32_DiskPartition;Win32_LogicalDisk;Win32_DiskDrive;Win32_DiskPartition;Win32_DiskDrive;PhysicalDiskName;PnPAddress;LunId(WithDevice);PnPAddress;
-            # TO
-            # PartitionLetter;PartitionName;LunId(WithDevice);
-          - type: keepColumns
-            columnNumbers: 2,3,11
-            # Take the list of volumes and associated them to the MPIO disk.
+            # Take the list of volumes (PartitionLetter, PartitionName, LunId(WithDevice)) and associated them to the MPIO disk.
             # MPIOID;VolumeList;
           - type: awk
             script: ${file::lunAssociation2.awk}
-            keep: ^MSHW;
-            separators: ;
-            selectColumns: 2,3
+            output: table
         source(11):
           # Join the MPIO Discovered list with the Volume List
           # MPIOID;LunPathCount;NAAID;MPIOID;VolumeList;
           type: tableJoin
-          leftTable: ${source::monitors.lun.discovery.sources.source(1)}
-          rightTable: ${source::monitors.lun.discovery.sources.source(10)}
+          joinType: left
+          leftTable: ${source::source(1)}
+          rightTable: ${source::source(10)}
           leftKeyColumn: 1
           rightKeyColumn: 1
-          defaultRightLine: ;No Volumes;
+          defaultRightLine: [ "", No Volumes ]
           computes:
-            # Right concat " - " to the first MPIO ID
-            # MPIOID;LunPathCount;NAAID;MPIOID;VolumeList;
-          - type: append
-            column: 1
-            value: ' - '
-            # Right concat the volume list to the first MPIO ID
+            # Right concat " - " and the volume list to the first MPIO ID
             # MPIOID-VolumeList;LunPathCount;NAAID;MPIOID;VolumeList;
-          - type: append
-            column: 1
-            value: $5
+          - type: awk
+            output: table
+            script: |
+              { print $1 " - " $5, $2, $3, $4, $5 }
       mapping:
         # InstanceTable = Source(1)
         # MPIOID-VolumeList;LunPathCount;NAAID;MPIOID;VolumeList;
-        source: ${source::monitors.lun.discovery.sources.source(11)}
+        source: ${source::source(11)}
         attributes:
-          id: $3
-          __display_id: $3
-          local_device_name: $1
+          id: = $3
+          __display_id: = $3
+          local_device_name: = $1
           hw.parent.type: enclosure
-          name: ${awk::sprintf("%s (%s)", $3, $1)}
+          name: = $3 " (" $1 ")"
     collect:
       # Collect type is multi-instance
       type: multiInstance
@@ -189,14 +177,12 @@ monitors:
             # MPIOID;LunPathCount;NAAID;
           - type: awk
             script: ${file::lunAssociation1.awk}
-            keep: ^MSHW;
-            separators: ;
-            selectColumns: 2,3,4
+            output: table
       mapping:
         # ValueTable = Source(1)
         # LUNID;NumberPaths
-        source: ${source::monitors.lun.collect.sources.source(1)}
+        source: ${source::source(1)}
         attributes:
-          id: $3
+          id: = $3
         metrics:
-          hw.lun.paths: $2
+          hw.lun.paths: = $2

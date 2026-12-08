@@ -53,8 +53,9 @@ monitors:
           # of the disks that supports S.M.A.R.T.
           # InstanceName;PnPDeviceID;InstanceName
           type: tableJoin
-          leftTable: ${source::monitors.disk_controller.discovery.sources.source(1)}
-          rightTable: ${source::monitors.disk_controller.discovery.sources.source(2)}
+          joinType: inner
+          leftTable: ${source::source(1)}
+          rightTable: ${source::source(2)}
           leftKeyColumn: 1
           rightKeyColumn: 2
         source(4):
@@ -71,20 +72,18 @@ monitors:
             column: 2
             subColumn: 2
             subSeparators: '"'
-          - type: replace
-            column: 1
-            existingValue: \\
-            newValue: \
-          - type: replace
-            column: 2
-            existingValue: \\
-            newValue: \
+            # Unescape the backslashes (\\ becomes \)
+          - type: awk
+            output: table
+            script: |
+              { gsub(/\\\\/, "\\", $1); gsub(/\\\\/, "\\", $2); print $1, $2 }
         source(5):
           # Source(5) = jointure of source(4) with source(3)
           # ControllerPnPDeviceID;DiskPnPDeviceID;DiskInstanceName;DiskPnPDeviceID;DiskInstanceName
           type: tableJoin
-          leftTable: ${source::monitors.disk_controller.discovery.sources.source(4)}
-          rightTable: ${source::monitors.disk_controller.discovery.sources.source(3)}
+          joinType: inner
+          leftTable: ${source::source(4)}
+          rightTable: ${source::source(3)}
           leftKeyColumn: 2
           rightKeyColumn: 2
           computes:
@@ -108,17 +107,18 @@ monitors:
           # Source(7) = jointure of source(6) and source(5) (will contain only one line per disk controller)
           # ControllerName;ControllerPnPDeviceID;ControllerPnPDeviceID;DiskPnPDeviceID;DiskInstanceName;DiskInstanceName;DiskPnPDeviceID
           type: tableJoin
-          leftTable: ${source::monitors.disk_controller.discovery.sources.source(6)}
-          rightTable: ${source::monitors.disk_controller.discovery.sources.source(5)}
+          joinType: inner
+          leftTable: ${source::source(6)}
+          rightTable: ${source::source(5)}
           leftKeyColumn: 2
           rightKeyColumn: 1
       mapping:
-        source: ${source::monitors.disk_controller.discovery.sources.source(7)}
+        source: ${source::source(7)}
         attributes:
-          id: $2
-          controller_number: $2
+          id: = $2
+          controller_number: = $2
           vendor: ""
-          model: $1
+          model: = $1
           hw.parent.type: enclosure
   physical_disk:
     keys:
@@ -134,8 +134,9 @@ monitors:
           # Source(2) = jointure of DiskController.Discovery.Source(5) with Source(1)
           # ControllerPnPDeviceID;DiskPnPDeviceID;DiskInstanceName;DiskPnPDeviceID;DiskInstanceName;DiskIndex;DiskManufacturer;DiskModel;DiskPNPDeviceID;DiskSize;
           type: tableJoin
+          joinType: inner
           leftTable: ${source::monitors.disk_controller.discovery.sources.source(5)}
-          rightTable: ${source::monitors.physical_disk.discovery.sources.source(1)}
+          rightTable: ${source::source(1)}
           leftKeyColumn: 2
           rightKeyColumn: 4
         source(3):
@@ -143,22 +144,23 @@ monitors:
           # disks attached to actual disk controllers that are not HBAs
           # ControllerPnPDeviceID;DiskPnPDeviceID;DiskInstanceName;DiskPnPDeviceID;DiskInstanceName;DiskIndex;DiskManufacturer;DiskModel;DiskPNPDeviceID;DiskSize;ControllerName;ControllerPnPDeviceID;
           type: tableJoin
-          leftTable: ${source::monitors.physical_disk.discovery.sources.source(2)}
+          joinType: inner
+          leftTable: ${source::source(2)}
           rightTable: ${source::monitors.disk_controller.discovery.sources.source(6)}
           leftKeyColumn: 1
           rightKeyColumn: 2
       mapping:
         # The instance table...
-        source: ${source::monitors.physical_disk.discovery.sources.source(3)}
+        source: ${source::source(3)}
         attributes:
-          id: $3
-          __display_id: $6
-          vendor: $8
+          id: = $3
+          __display_id: = $6
+          vendor: = $8
           hw.parent.type: disk_controller
-          hw.parent.id: $1
-          name: ${awk::sprintf("%s (%s - %s)", $6, $8, bytes2HumanFormatBase10($10))}
+          hw.parent.id: = $1
+          name: = $6 " (" $8 " - " bytes2HumanFormatBase10($10) ")"
         metrics:
-          hw.physical_disk.size: $10
+          hw.physical_disk.size: = $10
     collect:
       # This a multi-instance collect (please minimize the number of wbem queries...)
       type: multiInstance
@@ -173,7 +175,8 @@ monitors:
           # in order to link PnPDeviceID with InstanceName in the WMI namespace
           # PnPDeviceID;Status;PnPDeviceID;InstanceName
           type: tableJoin
-          leftTable: ${source::monitors.physical_disk.collect.sources.source(1)}
+          joinType: inner
+          leftTable: ${source::source(1)}
           rightTable: ${source::monitors.disk_controller.discovery.sources.source(2)}
           leftKeyColumn: 1
           rightKeyColumn: 1
@@ -189,17 +192,18 @@ monitors:
           # in the same table
           # PnPDeviceID;Status;PnPDeviceID;InstanceName;InstanceName;PredictFailure
           type: tableJoin
-          leftTable: ${source::monitors.physical_disk.collect.sources.source(2)}
-          rightTable: ${source::monitors.physical_disk.collect.sources.source(3)}
+          joinType: inner
+          leftTable: ${source::source(2)}
+          rightTable: ${source::source(3)}
           leftKeyColumn: 4
           rightKeyColumn: 1
           computes:
             # Duplicate the Status column (to be translated two times)
             # PnPDeviceID;Status;PatrolStatus;InformationStatus;PnPDeviceID;InstanceName;InstanceName;PredictFailure
-          - type: duplicateColumn
-            column: 2
-          - type: duplicateColumn
-            column: 2
+          - type: awk
+            output: table
+            script: |
+              { print $1, $2, $2, $2, $3, $4, $5, $6 }
           # Translate the WBEM Status field into PATROL status
           - type: translate
             column: 3
@@ -210,14 +214,14 @@ monitors:
             translationTable: ${translation::PhysicalDiskInformationStatusTranslationTable}
       mapping:
         # And here is the ValueTable
-        source: ${source::monitors.physical_disk.collect.sources.source(4)}
+        source: ${source::source(4)}
         attributes:
-          id: $6
+          id: = $6
         metrics:
-          hw.status{hw.type="physical_disk"}: $3
-          hw.status{hw.type="physical_disk", state="predicted_failure"}: boolean($8)
+          hw.status{hw.type="physical_disk"}: = $3
+          hw.status{hw.type="physical_disk", state="predicted_failure"}: = boolean($8)
         legacyTextParameters:
-          StatusInformation: $4
+          StatusInformation: = $4
 translations:
   PhysicalDiskInformationStatusTranslationTable:
     Degraded: Degraded

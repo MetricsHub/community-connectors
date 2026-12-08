@@ -29,7 +29,7 @@ connector:
 | Property | Required | Default | Description |
 | --- | --- | --- | --- |
 | `type` | Yes | - | `ipmi`. |
-| `forceSerialization` | No | `false` | Guarantees operations are performed sequentially against one host. **Strongly recommended for IPMI** |
+| `forceSerialization` | No | `true` | Always on: the IPMI requests of a connector to a host are serialized whatever the value, since a BMC accepts few simultaneous sessions. |
 
 ## Runtime Behavior
 
@@ -51,6 +51,6 @@ connector:
 
 ## Examples
 
-Community example — the `ipmi` criterion of [IpmiTool](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/IpmiTool/IpmiTool.yaml), included directly from the connector source:
+Community example — the `ipmi` criterion of [IpmiTool](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/ipmi/IpmiOverLan/IpmiTool.yaml), included directly from the connector source:
 
-<!-- MACRO{snippet|id=ipmiCriterion|file=src/main/connector/hardware/IpmiTool/IpmiTool.yaml} -->
+<!-- MACRO{snippet|id=ipmiCriterion|file=src/main/connector/hardware/ipmi/IpmiOverLan/IpmiTool.yaml} -->

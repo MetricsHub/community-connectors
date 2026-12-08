@@ -19,6 +19,7 @@ sources:
     type: commandLine
     commandLine: powershell -command "Get-VM | ForEach-Object { ... }"
     computes:
+    - type: toTable
       # Remove the double quotes around the VM name
     - type: replace
       column: 1
@@ -31,7 +32,7 @@ sources:
 | Property | Required | Default | Description |
 | --- | --- | --- | --- |
 | `type` | Yes | None | `replace`. |
-| `column` | Yes | None | **1-based** index of the column to modify. Applied to every row. |
+| `column` | On a table | None | **1-based** index of the column to modify. Applied to every row. Omit it to replace in a text, see [On A Text](#on-a-text). |
 | `existingValue` | Yes | None | Literal string to search for in the column content (not a regular expression). Every occurrence is replaced. Accepts a `$n` reference to match the current content of column *n*. |
 | `newValue` | Yes | None | Replacement string. Accepts a literal (including `""` to delete the matched text) or a `$n` reference to another column of the same row. |
 
@@ -55,10 +56,30 @@ With `column: 1`, `existingValue: '"'`, and `newValue: ""`:
 >   | VM-WEB-01 | Operating normally |
 >   | VM-DB-02 | Operating normally |
 
+## On A Text
+
+Without `column`, `replace` works on a **text** (the result of an `http`, a `commandLine`, an `awk` without `output: table`, ...): every occurrence of `existingValue` in the whole text is replaced with `newValue`, and the result is still a text.
+
+```yaml
+sources:
+  inventory:
+    type: commandLine
+    commandLine: /opt/vendor/bin/inventory --csv
+    computes:
+    # "disk0","SSD","100" -> disk0,SSD,100
+    - type: replace
+      existingValue: '"'
+      newValue: ""
+```
+
+- `existingValue` is a literal string, as on a table, and it is searched in the whole text, line feeds included.
+- `$n` is not a column reference here: a text has no column.
+- The content decides, not the compute: a text stays a text, a table stays a table. A connector with a `column` on a text does not load (`COLUMN_ON_TEXT`), nor does one with no `column` on a table (`NO_COLUMN_ON_TABLE`), see [Strict Content Types](../design-principles.html#strict-content-types).
+
 ## Recommended Pattern
 
-- Chain several `replace` computes for multi-step cleanup; they run in order, so a first pass can replace a placeholder (`MSHWMSHW` → `$2`) and a second pass can remove what remains (`MSHW` → `""`).
-- Use `existingValue: $n` with the same `column: n` to overwrite the entire column with `newValue` — a common way to copy another column (`newValue: $19`) into place.
+- One cleanup is one `replace`. A cleanup of several steps (replace a placeholder, then remove what remains) is a run of computes: write one [awk](./awk.html) compute with a `gsub` per step, or a test that says what the steps mean (`$7 == "" { $7 = $2 }`), see [Awk Or Computes](./index.html#awk-or-computes).
+- Use `existingValue: $n` with the same `column: n` to overwrite the entire column with `newValue`, for instance with the content of another column (`newValue: $19`).
 - Replace sentinel values (`4294967295`, `71582788`) with `0` or `""` before `mapping` interprets them as real measurements.
 - Quote YAML-sensitive values: `existingValue: '"'`, `newValue: ""`.
 
@@ -71,10 +92,9 @@ With `column: 1`, `existingValue: '"'`, and `newValue: ""`:
 
 ## Community Examples
 
-- [HyperV](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/HyperV/HyperV.yaml)
-- [MIB2](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/MIB2/MIB2.yaml)
-- [GenBatteryNT](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/GenBatteryNT/GenBatteryNT.yaml)
+- [WinStorageSpaces](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/WinStorageSpaces/WinStorageSpaces.yaml)
+- [LibreHardwareMonitor](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/LibreHardwareMonitor/LibreHardwareMonitor.yaml)
 
-From MIB2 (filling a blank placeholder column from another column), included directly from the connector source:
+From `WinStorageSpaces.yaml` (removing the spaces of a serial number), included directly from the connector source:
 
-<!-- MACRO{snippet|id=replaceBlankColumnCompute|file=src/main/connector/hardware/MIB2/MIB2.yaml} -->
+<!-- MACRO{snippet|id=replaceSpacesCompute|file=src/main/connector/hardware/WinStorageSpaces/WinStorageSpaces.yaml} -->

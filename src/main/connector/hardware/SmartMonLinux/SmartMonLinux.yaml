@@ -51,23 +51,21 @@ monitors:
           from: "${source::beforeAll.smartctlAll}"
           computes:
           - type: awk
-            # Output: "MSHW"; deviceID; vendor; serialNumber; extraOptions
+            # Output: deviceID; vendor; serialNumber; extraOptions
             script: "${file::smartctl_inventory.awk}"
-            keep: ^MSHW;
-            separators: ;
-            selectColumns: "2,3,4,5"
+            output: table
           - type: excludeMatchingLines
             column: 2
             regExp: "[Vv]irtual"
       mapping:
         # InstanceTable = Source(1)
-        source: "${source::monitors.physical_disk.discovery.sources.source(1)}"
+        source: "${source::source(1)}"
         attributes:
-          id: $1
-          serial_number: $3
-          vendor: $2
+          id: = $1
+          serial_number: = $3
+          vendor: = $2
           hw.parent.type: enclosure
-          __device_type_option: $4
+          __device_type_option: = $4
     collect:
       # Collect type is "one instance per instance
       type: monoInstance
@@ -77,17 +75,20 @@ monitors:
           type: commandLine
           commandLine: "%{SUDO:/usr/sbin/smartctl}/usr/sbin/smartctl -H ${attribute::id} ${attribute::__device_type_option}"
           computes:
-          # Process smartctl's output through awk physical_disk_smart_health.awk
-          # SMARTstatus
+          # Process smartctl's output through awk physical_disk_smart_health.awk, which prints the SMARTstatus twice:
+          # the first copy becomes the join key, the second the PredictedFailure value
+          # SMARTstatus;SMARTstatus
           - type: awk
             script: "${file::physical_disk_smart_health.awk}"
-            keep: ^MSHW;
-            separators: ;
-            selectColumns: 2
+            output: table
+            # 1;SMARTstatus
+          - type: translate
+            column: 1
+            translationTable: "${translation::PhysicalDiskJoinKeyTranslationTable}"
             # Translate the SMARTstatus into a PredictedFailure value
             # 1;PredictedFailure
           - type: translate
-            column: 1
+            column: 2
             translationTable: "${translation::PhysicalDiskPredictedFailureTranslationTable}"
         source(2):
           # Source(2) = output of the shell script based on dd
@@ -97,18 +98,24 @@ monitors:
           keep: ^MSHW;
           separators: ;
           selectColumns: "2,3,4"
+          computes:
+          - type: toTable
         source(3):
           # Source(3) = Table joint of Source(1) and Source(2)
           # 1;PredictedFailure;1;Status;StatusInformation
           type: tableJoin
-          leftTable: "${source::monitors.physical_disk.collect.sources.source(1)}"
-          rightTable: "${source::monitors.physical_disk.collect.sources.source(2)}"
+          joinType: inner
+          leftTable: "${source::source(1)}"
+          rightTable: "${source::source(2)}"
           leftKeyColumn: 1
           rightKeyColumn: 1
           computes:
-            - type: append
-              column: 5
-              value: ;joinValue
+            # START SNIPPET: insertJoinKeyColumnCompute
+            # 1;PredictedFailure;1;Status;StatusInformation;joinValue
+            - type: insertColumn
+              column: 6
+              value: joinValue
+            # END SNIPPET: insertJoinKeyColumnCompute
         source(4):
           type: commandLine
           commandLine: "%{SUDO:/usr/sbin/smartctl}/usr/sbin/smartctl -a ${attribute::id} ${attribute::__device_type_option}"
@@ -116,38 +123,39 @@ monitors:
             - type: awk
               # Output: ecc_fast_read; ecc_delayed_read; rereads_rewrites_read; corrected_read; invocations_read; uncorrected_read; ecc_fast_write; ecc_delayed_write; rereads_rewrites_write; corrected_write; invocations_write; uncorrected_write; non_medium; "joinValue"
               script: "${file::physical_disk_error_counters.awk}"
-              separators: ;
+              output: table
         source(5):
           type: tableJoin
-          leftTable: "${source::monitors.physical_disk.collect.sources.source(3)}"
-          rightTable: "${source::monitors.physical_disk.collect.sources.source(4)}"
+          joinType: left
+          leftTable: "${source::source(3)}"
+          rightTable: "${source::source(4)}"
           leftKeyColumn: 6
           rightKeyColumn: 14
-          defaultRightLine: ";;;;;;;;;;;;;joinValue"
+          defaultRightLine: [ "", "", "", "", "", "", "", "", "", "", "", "", "", joinValue ]
           
       mapping:
         # ValueTable = Source(1)
-        source: "${source::monitors.physical_disk.collect.sources.source(5)}"
+        source: "${source::source(5)}"
         metrics:
-          hw.status{hw.type="physical_disk", state="predicted_failure"}: boolean($2)
-          hw.status{hw.type="physical_disk"}: $4
-          hw.errors{hw.type="physical_disk", error.type="ecc_fast", disk.io.direction="read"}: $7
-          hw.errors{hw.type="physical_disk", error.type="ecc_delayed", disk.io.direction="read"}: $8
-          hw.errors{hw.type="physical_disk", error.type="rereads_rewrites", disk.io.direction="read"}: $9
-          hw.errors{hw.type="physical_disk", error.type="corrected", disk.io.direction="read"}: $10
-          hw.errors{hw.type="physical_disk", error.type="invocations", disk.io.direction="read"}: $11
-          hw.errors{hw.type="physical_disk", error.type="uncorrected", disk.io.direction="read"}: $12
+          hw.status{hw.type="physical_disk", state="predicted_failure"}: = boolean($2)
+          hw.status{hw.type="physical_disk"}: = $4
+          hw.errors{hw.type="physical_disk", error.type="ecc_fast", disk.io.direction="read"}: = $7
+          hw.errors{hw.type="physical_disk", error.type="ecc_delayed", disk.io.direction="read"}: = $8
+          hw.errors{hw.type="physical_disk", error.type="rereads_rewrites", disk.io.direction="read"}: = $9
+          hw.errors{hw.type="physical_disk", error.type="corrected", disk.io.direction="read"}: = $10
+          hw.errors{hw.type="physical_disk", error.type="invocations", disk.io.direction="read"}: = $11
+          hw.errors{hw.type="physical_disk", error.type="uncorrected", disk.io.direction="read"}: = $12
 
-          hw.errors{hw.type="physical_disk", error.type="ecc_fast", disk.io.direction="write"}: $13
-          hw.errors{hw.type="physical_disk", error.type="ecc_delayed", disk.io.direction="write"}: $14
-          hw.errors{hw.type="physical_disk", error.type="rereads_rewrites", disk.io.direction="write"}: $15
-          hw.errors{hw.type="physical_disk", error.type="corrected", disk.io.direction="write"}: $16
-          hw.errors{hw.type="physical_disk", error.type="invocations", disk.io.direction="write"}: $17
-          hw.errors{hw.type="physical_disk", error.type="uncorrected", disk.io.direction="write"}: $18
+          hw.errors{hw.type="physical_disk", error.type="ecc_fast", disk.io.direction="write"}: = $13
+          hw.errors{hw.type="physical_disk", error.type="ecc_delayed", disk.io.direction="write"}: = $14
+          hw.errors{hw.type="physical_disk", error.type="rereads_rewrites", disk.io.direction="write"}: = $15
+          hw.errors{hw.type="physical_disk", error.type="corrected", disk.io.direction="write"}: = $16
+          hw.errors{hw.type="physical_disk", error.type="invocations", disk.io.direction="write"}: = $17
+          hw.errors{hw.type="physical_disk", error.type="uncorrected", disk.io.direction="write"}: = $18
 
-          hw.errors{hw.type="physical_disk", error.type="non_medium"}: $19
+          hw.errors{hw.type="physical_disk", error.type="non_medium"}: = $19
         legacyTextParameters:
-          StatusInformation: $5
+          StatusInformation: = $5
   temperature:
     discovery:
       sources:
@@ -158,20 +166,18 @@ monitors:
           - type: awk
             # Output: DeviceID;WarningThreshold; ExtraOptions
             script: "${file::smartctl_temperature_discovery.awk}"
-            keep: ^MSHW;
-            separators: ;
-            selectColumns: "2,3,4"
+            output: table
       mapping:
         # InstanceTable = Source(1)
-        source: "${source::monitors.temperature.discovery.sources.source(1)}"
+        source: "${source::source(1)}"
         attributes:
-          id: $1
+          id: = $1
           sensor_location: Harddisk
           hw.parent.type: enclosure
-          name: "${awk::sprintf(\"%s (%s)\", $1, \"Harddisk\")}"
-          __device_type_option: $3
+          name: = $1 " (Harddisk)"
+          __device_type_option: = $3
         metrics:
-          hw.temperature.limit{limit_type="high.degraded"}: $2
+          hw.temperature.limit{limit_type="high.degraded"}: = $2
     collect:
       # Collect type is mono-instance (one instance per collect)
       type: monoInstance
@@ -182,17 +188,15 @@ monitors:
           commandLine: "%{SUDO:/usr/sbin/smartctl}/usr/sbin/smartctl -a ${attribute::id} ${attribute::__device_type_option}"
           computes:
           # Process smartctl's output through awk smartctl_temperature_collect.awk
-          # "MSHW"; Temperature
+          # Temperature
           - type: awk
             script: "${file::smartctl_temperature_collect.awk}"
-            keep: ^MSHW;
-            separators: ;
-            selectColumns: 2
+            output: table
       mapping:
         # ValueTable = Source(1)
-        source: "${source::monitors.temperature.collect.sources.source(1)}"
+        source: "${source::source(1)}"
         metrics:
-          hw.temperature: $1
+          hw.temperature: = $1
   smart:
     keys: [ hw.id, hw.physical_disk.smart_attribute ]
     simple:
@@ -203,21 +207,60 @@ monitors:
           computes:
           - type: awk
             # Source(1) = output of smart_attributes.awk
-            # Output: "MSHW";DiskId;SmartAttributeName;RawValue
+            # Output: DiskId;SmartAttributeName;RawValue
             script: "${file::smart_attributes.awk}"
-            keep: ^MSHW;
-            separators: ;
-            selectColumns: "2,3,4"
+            output: table
       mapping:
-        source: "${source::monitors.smart.simple.sources.source(1)}"
+        source: "${source::source(1)}"
         attributes:
-          hw.id: $1
-          hw.physical_disk.smart_attribute: $2
+          hw.id: = $1
+          hw.physical_disk.smart_attribute: = $2
         metrics:
-          hw.physical_disk.smart: $3
+          hw.physical_disk.smart: = $3
 translations:
+  PhysicalDiskJoinKeyTranslationTable:
+    Ok!: 1
+    OK: 1
+    Default: 1
+    PASSED: 1
   PhysicalDiskPredictedFailureTranslationTable:
-    Ok!: 1;false
-    OK: 1;false
-    Default: 1;true
-    PASSED: 1;false
+    Ok!: false
+    OK: false
+    Default: true
+    PASSED: false
+
+# Tools an AI assistant runs through the MetricsHub MCP server
+tools:
+
+  diskHealth:
+    description: Returns the SMART report of a disk, with its health assessment, its attributes (reallocated and pending sectors, wear, temperature), its error log and its self-test log. Use it when a disk is reported failing or slow. Disks behind a RAID controller are not reachable this way.
+    parameters:
+      device:
+        description: The disk device under /dev, e.g. sda or nvme0
+        required: true
+        pattern: '(sd|hd|vd|xvd)[a-z]{1,3}|nvme[0-9]{1,3}(n[0-9]{1,3})?'
+    sources:
+      smart:
+        type: commandLine
+        commandLine: "%{SUDO:/usr/sbin/smartctl} /usr/sbin/smartctl -a /dev/${param::device} 2>&1"
+    result:
+      source: ${source::smart}
+
+  startSelfTest:
+    description: Starts a SMART self-test of a disk in the background, short (about 2 minutes) or long (a full surface scan that takes hours). The disk stays usable, but slower. Read the result later with SmartMonLinux_diskHealth.
+    destructive: true
+    parameters:
+      device:
+        description: The disk device under /dev, e.g. sda or nvme0
+        required: true
+        pattern: '(sd|hd|vd|xvd)[a-z]{1,3}|nvme[0-9]{1,3}(n[0-9]{1,3})?'
+      test:
+        description: The self-test to run
+        default: short
+        enum: [ short, long ]
+    sources:
+      test:
+        type: commandLine
+        commandLine: "%{SUDO:/usr/sbin/smartctl} /usr/sbin/smartctl -t ${param::test} /dev/${param::device} 2>&1"
+    result:
+      source: ${source::test}

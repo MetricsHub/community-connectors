@@ -37,21 +37,19 @@ monitors:
           commandLine: "%{SUDO:multipath} multipath -l"
           computes:
             # AWK it
-            # LunName;LunInfo;LunStatus;
+            # LunName;LunInfo;NumberPaths;LunStatus;LunStatusInfo;AvailablePaths
           - type: awk
             script: ${file::lun.awk}
-            keep: ^MSHW;
-            separators: ;
-            selectColumns: "2,3,5"
+            output: table
       mapping:
         # InstanceTable = Source(1)
-        # LunName;LunInfo;LunStatus;
-        source: ${source::monitors.lun.discovery.sources.source(1)}
+        # LunName;LunInfo;NumberPaths;LunStatus;LunStatusInfo;AvailablePaths
+        source: ${source::source(1)}
         attributes:
-          id: $1
-          array_name: $2
+          id: = $1
+          array_name: = $2
           hw.parent.type: enclosure
-          name: $2
+          name: = $2
     collect:
       # Collect type is multi-instance
       type: multiInstance
@@ -62,19 +60,33 @@ monitors:
           commandLine: "%{SUDO:multipath} multipath -l"
           computes:
             # AWK it
-            # LunName;NumberPaths;LunStatus;LunStatusInfo;AvailablePathInformation;
+            # LunName;LunInfo;NumberPaths;LunStatus;LunStatusInfo;AvailablePaths
           - type: awk
             script: ${file::lun.awk}
-            keep: ^MSHW;
-            separators: ;
-            selectColumns: 2,4,5,6,7
+            output: table
       mapping:
         # ValueTable = Source(1)
-        # LunName;NumberPaths;LunStatus;LunStatusInfo;AvailablePathInformation;
-        source: ${source::monitors.lun.collect.sources.source(1)}
+        # LunName;LunInfo;NumberPaths;LunStatus;LunStatusInfo;AvailablePaths
+        source: ${source::source(1)}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          hw.lun.paths: $2
+          hw.lun.paths: = $3
         legacyTextParameters:
-          AvailablePathInformation: $5
+          AvailablePathInformation: = $6
+
+# Tools an AI assistant runs through the MetricsHub MCP server
+tools:
+
+  multipathTopology:
+    description: Shows each multipath device with its path groups and paths, their priorities and their states, as multipath -ll prints them. Use it when a LUN loses paths, to see which path and which HBA port failed.
+    parameters:
+      device:
+        description: A multipath device, by name or WWID, e.g. mpatha (empty for all of them)
+        default: ''
+    sources:
+      topology:
+        type: commandLine
+        commandLine: "%{SUDO:multipath} multipath -ll ${param::device} 2>&1"
+    result:
+      source: ${source::topology}

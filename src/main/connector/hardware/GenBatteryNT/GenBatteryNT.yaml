@@ -43,14 +43,14 @@ monitors:
             translationTable: ${translation::ChemistryTranslationTable}
       mapping:
         # 
-        source: ${source::monitors.battery.discovery.sources.source(1)}
+        source: ${source::source(1)}
         attributes:
-          id: $2
-          chemistry: $1
+          id: = $2
+          chemistry: = $1
           vendor: ""
-          model: $3
+          model: = $3
           hw.parent.type: enclosure
-          name: ${awk::sprintf("%s (%s %s)", $2, "", $3)}
+          name: = $2 " ( " $3 ")"
     collect:
       # COLLECT
       type: multiInstance
@@ -61,9 +61,11 @@ monitors:
           namespace: root\cimv2
           query: SELECT BatteryStatus, DeviceID, EstimatedChargeRemaining, EstimatedRunTime, Status FROM Win32_Battery
           computes:
+          # START SNIPPET: duplicateStatusColumnCompute
           # Duplicate Status to translate it
           - type: duplicateColumn
             column: 5
+          # END SNIPPET: duplicateStatusColumnCompute
           # Translate Status in an OK, WARN, ALARM status
           - type: translate
             column: 5
@@ -77,25 +79,22 @@ monitors:
             column: 1
             translationTable: ${translation::BatteryStatusTranslationTable}
           # Merge Status StatusInformation and BatteryStatus StatusInformation
-          - type: append
-            column: 6
-            value: $1
           # A time left of 71582788 indicates that it is charging. Ignore it.
-          - type: replace
-            column: 4
-            existingValue: 71582788
-            newValue: ""
+          - type: awk
+            output: table
+            script: |
+              { gsub(/71582788/, "", $4); print $1, $2, $3, $4, $5, $6 $1 }
       mapping:
         # Battery StatusInformation (not used anymore at this point), DeviceID, Charge, Time Left (mins), Status, StatusInformation
-        source: ${source::monitors.battery.collect.sources.source(1)}
+        source: ${source::source(1)}
         attributes:
-          id: $2
+          id: = $2
         metrics:
-          hw.status{hw.type="battery"}: $5
-          hw.battery.charge: percent2Ratio($3)
-          hw.battery.time_left: $4
+          hw.status{hw.type="battery"}: = $5
+          hw.battery.charge: = percent2Ratio($3)
+          hw.battery.time_left: = $4
         legacyTextParameters:
-          StatusInformation: $6
+          StatusInformation: = $6
 translations:
   BatteryStatusTranslationTable:
     "11": Partially Charged

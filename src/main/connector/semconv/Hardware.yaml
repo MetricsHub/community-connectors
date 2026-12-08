@@ -149,7 +149,7 @@ metrics:
     unit: 1
 
   hw.gpu.memory.usage:
-    description: GPU memory used.
+    description: GPU memory usage, by state (hw.memory.state = used, reserved or free).
     type: UpDownCounter
     unit: By
 
@@ -199,9 +199,9 @@ metrics:
     unit: By
 
   hw.network.bandwidth.limit:
-    description: Speed that the network adapter and its remote counterpart currently use to communicate with each other.
+    description: Link speed.
     type: UpDownCounter
-    unit: By
+    unit: By/s
 
   hw.network.bandwidth.utilization:
     description: Utilization of the network bandwidth as a fraction.
@@ -313,6 +313,11 @@ metrics:
     description: Ratio of host power consumed by the virtual machine.
     type: Gauge
     unit: 1
+
+  hw.vm.vcpu.count:
+    description: Number of virtual CPUs of the virtual machine.
+    type: UpDownCounter
+    unit: "{cpu}"
 
   hw.voltage:
     description: Voltage measured by the sensor.

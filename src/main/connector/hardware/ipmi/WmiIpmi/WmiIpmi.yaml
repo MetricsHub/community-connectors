@@ -1,0 +1,71 @@
+---
+extends:
+- ../../../semconv/Hardware
+- ../../../semconv/System
+- ../Ipmi-header
+
+connector:
+  displayName: Windows IPMI (WMI)
+  platforms: IPMI
+  reliesOn: IPMI
+  information: This connector provides environmental information on several IPMI-enabled servers in-band and out-of-band (temperatures, fans, etc.).
+  version: 2.0
+  detection:
+    connectionTypes:
+    - remote
+    - local
+    appliesTo:
+    - Windows
+    supersedes:
+    - IpmiTool
+    criteria:
+    - type: wmi
+      query: SELECT Description FROM ComputerSystem
+      namespace: root\hardware
+    tags: [ hardware, windows ]
+
+monitors:
+  enclosure:
+    simple:
+      sources:
+        computerSystems:
+          type: wmi
+          query: SELECT IdentifyingNumber,Name,Vendor FROM Win32_ComputerSystemProduct
+          namespace: root\cimv2
+          computes:
+            - type: awk
+              output: table
+              script: |
+                # Expect: IdentifyingNumber;Name;Vendor
+                NF >= 3 {
+                  print "FRU", $3, $2, $1
+                }
+
+        numericSensors:
+          type: wmi
+          query: SELECT BaseUnits,CurrentReading,Description,LowerThresholdCritical,LowerThresholdNonCritical,SensorType,UnitModifier,UpperThresholdCritical,UpperThresholdNonCritical FROM NumericSensor
+          namespace: root\hardware
+          computes:
+            - type: awk
+              output: table
+              script: ${file::numeric_sensors.awk}
+
+        discreteSensors:
+          type: wmi
+          query: SELECT CurrentState,Description FROM Sensor
+          namespace: root\hardware
+          computes:
+            - type: awk
+              output: table
+              script: ${file::discrete_sensors.awk}
+
+        interpretedSensors:
+          type: tableUnion
+          tables:
+            - ${source::computerSystems}
+            - ${source::numericSensors}
+            - ${source::discreteSensors}
+          computes:
+            - type: awk
+              script: ${file::../interpret_sensors.awk}
+              output: table

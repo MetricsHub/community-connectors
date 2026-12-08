@@ -8,7 +8,7 @@
 	</parent>
 
 	<artifactId>community-connectors</artifactId>
-	<version>1.0.24-SNAPSHOT</version>
+	<version>1.0.25-SNAPSHOT</version>
 
 	<name>MetricsHub Community Connectors</name>
 	<description>MetricsHub Community Connector Repository</description>
@@ -40,6 +40,17 @@
 		<tag>HEAD</tag>
 	</scm>
 
+	<distributionManagement>
+		<repository>
+			<id>metricshub</id>
+			<url>https://repo.metricshub.com/repository/maven-oss-releases/</url>
+		</repository>
+		<snapshotRepository>
+			<id>metricshub</id>
+			<url>https://repo.metricshub.com/repository/maven-oss-snapshots/</url>
+		</snapshotRepository>
+	</distributionManagement>
+
 	<developers>
 		<developer>
 			<name>Bertrand Martin (@bertysentry)</name>
@@ -59,10 +70,10 @@
 
 	<properties>
 		<maven.compiler.release>25</maven.compiler.release>
-		<metricshub-community.version>3.9.07</metricshub-community.version>
+		<metricshub-community.version>3.9.09-SNAPSHOT</metricshub-community.version>
 		<!-- Reproducible Build -->
 		<!-- See https://maven.apache.org/guides/mini/guide-reproducible-builds.html -->
-		<project.build.outputTimestamp>2026-09-30T12:49:19Z</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2026-11-02T14:30:58Z</project.build.outputTimestamp>
 	</properties>
 
 	<dependencyManagement>
@@ -263,8 +274,10 @@
                 </executions>
                 <configuration>
 					<skipITs>false</skipITs>
+                    <!-- A single reused JVM: EmulationITBase builds the connector store once per JVM, and the replays
+                         themselves take well under a second. More forks would each build the store at the same time. -->
                     <forkCount>1</forkCount>
-                    <reuseForks>false</reuseForks>
+                    <reuseForks>true</reuseForks>
                     <includes>
                         <include>**/*IT.java</include>
                     </includes>
@@ -278,6 +291,16 @@
 
 	<reporting>
 		<plugins>
+
+			<!-- changelog: disable the report inherited from oss-parent (JGit cannot open git worktrees) -->
+			<plugin>
+				<artifactId>maven-changelog-plugin</artifactId>
+				<reportSets>
+					<reportSet>
+						<reports />
+					</reportSet>
+				</reportSets>
+			</plugin>
 
 			<!-- pmd -->
 			<plugin>
@@ -303,7 +326,7 @@
 			<plugin>
 				<groupId>org.metricshub.maven</groupId>
 				<artifactId>metricshub-connector-maven-plugin</artifactId>
-				<version>1.0.15</version>
+				<version>1.0.16</version>
 				<configuration>
 					<defaultPlatformIconFilename>default.png</defaultPlatformIconFilename>
 				</configuration>

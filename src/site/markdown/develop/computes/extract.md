@@ -19,6 +19,7 @@ sources:
     type: commandLine
     commandLine: ${file::list-disks.sh}
     computes:
+    - type: toTable
     # Column 5 contains "Model|Size"; keep only "Model"
     - type: extract
       column: 5
@@ -57,8 +58,6 @@ With `column: 5`, `subColumn: 1`, `subSeparators: '|'`:
 >   | disk0 | Seagate | ZC11ABC | ok | ST4000NM |
 >   | disk1 | WDC | WX21DEF | ok | WD40EFRX |
 
-Serialized, `disk0;Seagate;ZC11ABC;ok;ST4000NM|4000` becomes `disk0;Seagate;ZC11ABC;ok;ST4000NM`.
-
 ## Recommended Pattern
 
 - Chain two `extract` computes to unpack a two-in-one column: first `duplicateColumn`, then extract sub-column 1 from the original and sub-column 2 from the copy (see `IpmiTool`, which splits `Model|Size` this way).
@@ -74,10 +73,10 @@ Serialized, `disk0;Seagate;ZC11ABC;ok;ST4000NM|4000` becomes `disk0;Seagate;ZC11
 
 ## Community Examples
 
-- [IpmiTool](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/IpmiTool/IpmiTool.yaml)
+- [IpmiTool](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/ipmi/IpmiOverLan/IpmiTool.yaml)
 - [Windows](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/system/Windows/Windows.yaml)
 - [WBEMGenDiskNT](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/WBEMGenDiskNT/WBEMGenDiskNT.yaml)
 
 From `IpmiTool` (column 5 contains `Model|Size`; duplicate the column, then keep the model from the original and the size from the copy):
 
-<!-- MACRO{snippet|id=extractSubColumnCompute|file=src/main/connector/hardware/IpmiTool/IpmiTool.yaml} -->
+<!-- MACRO{snippet|id=extractSubColumnCompute|file=src/main/connector/hardware/ipmi/IpmiOverLan/IpmiTool.yaml} -->

@@ -20,7 +20,8 @@ sources:
     forceSerialization: true
     computes:
     - type: awk
-      script: ${file::sdr_formatter.awk}
+      script: ${file::../interpret_sensors.awk}
+      output: table
 ```
 
 ## Properties
@@ -29,12 +30,13 @@ sources:
 | --- | --- | --- | --- |
 | `type` | Yes | None | `ipmi`. |
 | `computes` | No | `[]` | Post-processing pipeline, typically required for shaping. |
-| `forceSerialization` | No | `false` | Serialize execution via a per-connector, per-host lock (see the Sources overview). Default `false`. |
+| `forceSerialization` | No | `true` | Always on: the IPMI requests of a connector to a host are serialized whatever the value, since a BMC accepts few simultaneous sessions. |
+| `continueOnFailure` | No | `false` | `true` to go on with the empty result of the source when it fails, instead of stopping the job or the tool (see [continueOnFailure](./index.html#continueonfailure)). |
 | `executeForEachEntryOf` | No | None | Fan-out context when needed. |
 
 ## Recommended Pattern
 
-- Parse IPMI command output into semicolon-delimited tables quickly.
+- Turn the IPMI output into a table quickly, with an `awk` compute that declares `output: table`.
 - Branch with `copy` for multiple monitor views (status, thresholds, counters).
 - Keep translation logic in reusable translation tables.
 
@@ -46,6 +48,6 @@ sources:
 
 ## Community Examples
 
-- [IpmiTool](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/IpmiTool/IpmiTool.yaml)
-- [LinuxIpmiTool](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/LinuxIpmiTool/LinuxIpmiTool.yaml)
-- [WindowsIpmiTool](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/WindowsIpmiTool/WindowsIpmiTool.yaml)
+- [IpmiTool](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/ipmi/IpmiOverLan/IpmiTool.yaml)
+- [LinuxIpmiTool](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/ipmi/LinuxIpmiTool/LinuxIpmiTool.yaml)
+- [WmiIpmi](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/ipmi/WmiIpmi/WmiIpmi.yaml)

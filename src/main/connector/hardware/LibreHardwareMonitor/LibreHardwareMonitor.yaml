@@ -31,6 +31,7 @@ monitors:
           # Hardware Discovery (no information about Enclosure)
           # Identifier, Name, HardwareType
           type: wmi
+          continueOnFailure: true
           query: SELECT Identifier, Name, HardwareType FROM Hardware
           namespace: root\LibreHardwareMonitor
         source(2):
@@ -42,13 +43,13 @@ monitors:
       mapping:
         # InstanceTable
         # Manufacturer, Model
-        source: ${source::monitors.enclosure.discovery.sources.source(2)}
+        source: ${source::source(2)}
         attributes:
           id: PC
           type: Computer
-          vendor: $1
-          model: $2
-          name: "${awk::sprintf(\"Computer: (%s %s)\", $1, $2)}"
+          vendor: = $1
+          model: = $2
+          name: '= "Computer: (" $1 " " $2 ")"'
   voltage:
     keys:
     - id
@@ -69,21 +70,22 @@ monitors:
           # Source 2 = Merge source 1 (voltage) and enclosure Hardware source
           # SensorIdentifier, SensorName, SensorParent, SensorValue, HardwareIdentifier, HardwareName, HardwareType
           type: tableJoin
-          leftTable: ${source::monitors.voltage.discovery.sources.source(1)}
+          joinType: inner
+          leftTable: ${source::source(1)}
           rightTable: ${source::monitors.enclosure.discovery.sources.source(1)}
           leftKeyColumn: 3
           rightKeyColumn: 1
       mapping:
         # Instance table
         # SensorIdentifier, SensorName, SensorParent, SensorValue, HardwareIdentifier, HardwareName, HardwareType
-        source: ${source::monitors.voltage.discovery.sources.source(2)}
+        source: ${source::source(2)}
         attributes:
-          id: $1
-          __display_id: $6
-          sensor_location: $2
+          id: = $1
+          __display_id: = $6
+          sensor_location: = $2
           hw.parent.type: enclosure
           hw.parent.id: PC
-          name: ${awk::sprintf("%s (%s)", $6, $2)}
+          name: = $6 " (" $2 ")"
     collect:
       type: multiInstance
       sources:
@@ -94,19 +96,21 @@ monitors:
           query: SELECT Identifier, Value FROM Sensor WHERE SensorType = 'Voltage'
           namespace: root\LibreHardwareMonitor
           computes:
+          # START SNIPPET: multiplyVoltsCompute
             # Convert volts to millivolts
             # Identifier, Value, SensorType
           - type: multiply
             column: 2
             value: 1000
+          # END SNIPPET: multiplyVoltsCompute
       mapping:
         # Value Table
         # Identifier, Value
-        source: ${source::monitors.voltage.collect.sources.source(1)}
+        source: ${source::source(1)}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          hw.voltage: milliVolt2Volt($2)
+          hw.voltage: = milliVolt2Volt($2)
   temperature:
     keys:
     - id
@@ -122,7 +126,8 @@ monitors:
           # Source 3 = Merge Source 1 and 2 Together
           # SensorIdentifier, SensorName, SensorParent, SensorValue, HardwareIdentifier, HardwareName, HardwareType
           type: tableJoin
-          leftTable: ${source::monitors.temperature.discovery.sources.source(1)}
+          joinType: inner
+          leftTable: ${source::source(1)}
           rightTable: ${source::monitors.enclosure.discovery.sources.source(1)}
           leftKeyColumn: 3
           rightKeyColumn: 1
@@ -131,23 +136,21 @@ monitors:
             # SensorId;Name;WarningThreshold;AlarmThreshold;
           - type: awk
             script: ${file::temperature.awk}
-            keep: ^MSHW;
-            separators: ;
-            selectColumns: 2,3,4,5
+            output: table
       mapping:
         # Instance table
         # SensorId;Name;WarningThreshold;AlarmThreshold;
-        source: ${source::monitors.temperature.discovery.sources.source(2)}
+        source: ${source::source(2)}
         attributes:
-          id: $1
-          __display_id: $1
-          sensor_location: $2
+          id: = $1
+          __display_id: = $1
+          sensor_location: = $2
           hw.parent.type: enclosure
           hw.parent.id: PC
-          name: ${awk::sprintf("%s (%s)", $1, $2)}
+          name: = $1 " (" $2 ")"
         metrics:
-          hw.temperature.limit{limit_type="high.degraded"}: $3
-          hw.temperature.limit{limit_type="high.critical"}: $4
+          hw.temperature.limit{limit_type="high.degraded"}: = $3
+          hw.temperature.limit{limit_type="high.critical"}: = $4
     collect:
       type: multiInstance
       sources:
@@ -160,11 +163,11 @@ monitors:
       mapping:
         # Value Table
         # Identifier, Value
-        source: ${source::monitors.temperature.collect.sources.source(1)}
+        source: ${source::source(1)}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          hw.temperature: $2
+          hw.temperature: = $2
   physical_disk:
     keys:
     - id
@@ -191,21 +194,22 @@ monitors:
           # Source 3 = Table join to keep only disks that do have an Endurance Remaining sensor
           # Identifier, Name, HardwareType, Identifier
           type: tableJoin
-          leftTable: ${source::monitors.physical_disk.discovery.sources.source(1)}
-          rightTable: ${source::monitors.physical_disk.discovery.sources.source(2)}
+          joinType: inner
+          leftTable: ${source::source(1)}
+          rightTable: ${source::source(2)}
           leftKeyColumn: 1
           rightKeyColumn: 1
       mapping:
         # Instance table
         # Identifier, Name, HardwareType
-        source: ${source::monitors.physical_disk.discovery.sources.source(3)}
+        source: ${source::source(3)}
         attributes:
-          id: $1
-          __display_id: $1
-          vendor: $2
+          id: = $1
+          __display_id: = $1
+          vendor: = $2
           hw.parent.type: enclosure
           hw.parent.id: PC
-          name: ${awk::sprintf("%s (%s)", $1, $2)}
+          name: = $1 " (" $2 ")"
     collect:
       # Collect
       type: multiInstance
@@ -222,18 +226,19 @@ monitors:
           # Match SensorParent with HardwareIdentifier
           # TableJoint = SensorIdentifier, SensorParent, SensorValue, SensorName, HardwareIdentifier,  HardwareName, HardwareType
           type: tableJoin
-          leftTable: ${source::monitors.physical_disk.collect.sources.source(1)}
+          joinType: inner
+          leftTable: ${source::source(1)}
           rightTable: ${source::monitors.enclosure.discovery.sources.source(1)}
           leftKeyColumn: 2
           rightKeyColumn: 1
       mapping:
         # Instance table
         # SensorIdentifier, SensorParent, SensorValue, SensorName, HardwareIdentifier,  HardwareName, HardwareType
-        source: ${source::monitors.physical_disk.collect.sources.source(2)}
+        source: ${source::source(2)}
         attributes:
-          id: $2
+          id: = $2
         metrics:
-          hw.physical_disk.endurance_utilization{state="remaining"}: percent2Ratio($3)
+          hw.physical_disk.endurance_utilization{state="remaining"}: = percent2Ratio($3)
   fan:
     keys:
     - id
@@ -256,30 +261,28 @@ monitors:
           # Source 3 = Merge Source 1 and 2 Together
           # SensorIdentifier, SensorName, SensorParent, SensorValue, HardwareIdentifier, HardwareName, HardwareType
           type: tableJoin
-          leftTable: ${source::monitors.fan.discovery.sources.source(1)}
+          joinType: inner
+          leftTable: ${source::source(1)}
           rightTable: ${source::monitors.enclosure.discovery.sources.source(1)}
           leftKeyColumn: 3
           rightKeyColumn: 1
           computes:
-          # SensorIdentifier, SensorName, SensorParent, SensorValue, HardwareIdentifier, HardwareName, HardwareType
-          - type: prepend
-            column: 6
-            value: ' - '
             # Concatenate SensorName and HardwareName
             # SensorIdentifier, SensorName, SensorParent, SensorValue, HardwareIdentifier, HardwareName, HardwareType
-          - type: prepend
-            column: 6
-            value: $2
+          - type: awk
+            output: table
+            script: |
+              { print $1, $2, $3, $4, $5, $2 " - " $6, $7 }
       mapping:
         # Instance table
         # SensorIdentifier, SensorName, SensorParent, HardwareIdentifier, HardwareName, HardwareType
-        source: ${source::monitors.fan.discovery.sources.source(2)}
+        source: ${source::source(2)}
         attributes:
-          id: $1
-          __display_id: $6
+          id: = $1
+          __display_id: = $6
           hw.parent.type: enclosure
           hw.parent.id: PC
-          name: $6
+          name: = $6
     collect:
       type: multiInstance
       sources:
@@ -292,11 +295,11 @@ monitors:
       mapping:
         # Value Table
         # Identifier, Value
-        source: ${source::monitors.fan.collect.sources.source(1)}
+        source: ${source::source(1)}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          hw.fan.speed: $2
+          hw.fan.speed: = $2
   cpu:
     keys:
     - id
@@ -317,6 +320,7 @@ monitors:
           # Source 2 = CPU Power Consumption
           # Name, Parent, CPUPowerConsumption
           type: wmi
+          continueOnFailure: true
           query: SELECT Name, Parent, Value FROM Sensor where SensorType='Power' and Name = 'CPU Package' or Name ='Package'
           namespace: root\LibreHardwareMonitor
         source(3):
@@ -324,11 +328,12 @@ monitors:
           # Source 2 : CPUPowerConsumption
           # HardwareIdentifier, HardwareName, HardwareType, Name, Parent, CPUPowerConsumption
           type: tableJoin
-          leftTable: ${source::monitors.cpu.discovery.sources.source(1)}
-          rightTable: ${source::monitors.cpu.discovery.sources.source(2)}
+          joinType: left
+          leftTable: ${source::source(1)}
+          rightTable: ${source::source(2)}
           leftKeyColumn: 1
           rightKeyColumn: 2
-          defaultRightLine: ;;;;
+          rightColumns: 4
           computes:
           # If CPUPowerConsumption < 1 then disable PowerConsumption parameter
           - type: extract
@@ -343,16 +348,16 @@ monitors:
       mapping:
         # Instance table
         # HardwareIdentifier, HardwareName, HardwareType, Name, Parent, CPUPowerConsumption
-        source: ${source::monitors.cpu.discovery.sources.source(3)}
+        source: ${source::source(3)}
         attributes:
-          id: $1
-          __display_id: $1
-          model: $2
+          id: = $1
+          __display_id: = $1
+          model: = $2
           hw.parent.type: enclosure
           hw.parent.id: PC
-          name: ${awk::sprintf("%s (%s)", $1, $2)}
+          name: = $1 " (" $2 ")"
         conditionalCollection:
-          hw.power{hw.type="cpu"}: $6
+          hw.power{hw.type="cpu"}: = $6
     collect:
       type: multiInstance
       sources:
@@ -368,12 +373,11 @@ monitors:
             # CpuDeviceID;AverageClock
           - type: awk
             script: ${file::cpu.awk}
-            keep: ^MSHW;
-            separators: ;
-            selectColumns: "2,3"
+            output: table
         source(2):
           # SensorName;CpuDeviceID;CPUPowerConsumption
           type: wmi
+          continueOnFailure: true
           query: SELECT Name, Parent, Value FROM Sensor where SensorType='Power' and Name = 'CPU Package' or Name ='Package'
           namespace: root\LibreHardwareMonitor
         source(3):
@@ -381,21 +385,22 @@ monitors:
           # Source 2 : CPUPowerConsumption
           # CpuDeviceID;AverageClock;SensorName;CpuDeviceID;CPUPowerConsumption
           type: tableJoin
-          leftTable: ${source::monitors.cpu.collect.sources.source(1)}
-          rightTable: ${source::monitors.cpu.collect.sources.source(2)}
+          joinType: left
+          leftTable: ${source::source(1)}
+          rightTable: ${source::source(2)}
           leftKeyColumn: 1
           rightKeyColumn: 2
-          defaultRightLine: ;;;;
+          rightColumns: 4
       mapping:
         # The Collect Table
         # CpuDeviceID;AverageClock;SensorName;CpuDeviceID;CPUPowerConsumption
-        source: ${source::monitors.cpu.collect.sources.source(3)}
+        source: ${source::source(3)}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          hw.cpu.speed: megaHertz2Hertz($2)
-          hw.power{hw.type="cpu"}: $5
-          hw.energy{hw.type="cpu"}: fakeCounter($5)
+          hw.cpu.speed: = megaHertz2Hertz($2)
+          hw.power{hw.type="cpu"}: = $5
+          hw.energy{hw.type="cpu"}: = fakeCounter($5)
   memory:
     discovery:
       sources:
@@ -420,7 +425,7 @@ monitors:
           # Keep only Memory Available
           # Name, Parent, MemoryAvailable
           type: copy
-          from: ${source::monitors.memory.discovery.sources.source(2)}
+          from: ${source::source(2)}
           computes:
           - type: keepOnlyMatchingLines
             column: 1
@@ -429,7 +434,7 @@ monitors:
           # Keep only ram
           # Name, Parent, MemoryUsed
           type: copy
-          from: ${source::monitors.memory.discovery.sources.source(2)}
+          from: ${source::source(2)}
           computes:
           - type: keepOnlyMatchingLines
             column: 1
@@ -439,46 +444,40 @@ monitors:
           # Source 3 : MemoryUsed
           # Name, Parent, MemoryAvailable, Name, Parent, MemoryUsed
           type: tableJoin
-          leftTable: ${source::monitors.memory.discovery.sources.source(3)}
-          rightTable: ${source::monitors.memory.discovery.sources.source(4)}
+          joinType: inner
+          leftTable: ${source::source(3)}
+          rightTable: ${source::source(4)}
           leftKeyColumn: 2
           rightKeyColumn: 2
           computes:
-            # Clean duplicate column
-            # Parent, MemoryAvailable; MemoryUsed
-          - type: keepColumns
-            columnNumbers: 2,3,6
-            # Sum up MemoryAvailable and MemoryUsed to get MemorySize
+            # Clean duplicate column, sum up MemoryAvailable and MemoryUsed to get MemorySize, and convert it to MB
             # Parent, MemorySize; MemoryUsed
-          - type: add
-            column: 2
-            value: $3
-            # Convert to GB
-            # Parent, MemorySize; MemoryUsed
-          - type: multiply
-            column: 2
-            value: 1024
+          - type: awk
+            output: table
+            script: |
+              { print $2, ($3 + $6) * 1024, $6 }
         source(6):
           # Source 1 : MemoryName
           # Source 6 : MemorySize
           # Identifier, Name, HardwareType, Parent, MemorySize; MemoryUsed
           type: tableJoin
-          leftTable: ${source::monitors.memory.discovery.sources.source(1)}
-          rightTable: ${source::monitors.memory.discovery.sources.source(5)}
+          joinType: inner
+          leftTable: ${source::source(1)}
+          rightTable: ${source::source(5)}
           leftKeyColumn: 1
           rightKeyColumn: 1
       mapping:
         # Instance table
         # Identifier, Name, HardwareType, Parent, MemorySize; MemoryUsed
-        source: ${source::monitors.memory.discovery.sources.source(6)}
+        source: ${source::source(6)}
         attributes:
-          id: $1
-          __display_id: $2
+          id: = $1
+          __display_id: = $2
           hw.parent.type: enclosure
           hw.parent.id: PC
-          name: ${awk::sprintf("%s (%s MB)", $2, $5)}
+          name: = $2 " (" $5 " MB)"
         metrics:
-          hw.memory.limit: mebiByte2Byte($5)
+          hw.memory.limit: = mebiByte2Byte($5)
   gpu:
     keys:
     - id
@@ -506,6 +505,7 @@ monitors:
           # Source 2 = Retrieve GPU Memory Size from Sensor
           # Parent, Name, Value
           type: wmi
+          continueOnFailure: true
           query: SELECT Parent, Name, Value FROM Sensor WHERE Name = 'GPU Memory Total'
           namespace: root\LibreHardwareMonitor
         source(3):
@@ -514,24 +514,25 @@ monitors:
           # Source 2 : Get the Memory Size
           # Identifier, Name, HardwareType, ParentSensor, SensorName, MemorySize
           type: tableJoin
-          leftTable: ${source::monitors.gpu.discovery.sources.source(1)}
-          rightTable: ${source::monitors.gpu.discovery.sources.source(2)}
+          joinType: left
+          leftTable: ${source::source(1)}
+          rightTable: ${source::source(2)}
           leftKeyColumn: 1
           rightKeyColumn: 1
-          defaultRightLine: ;;;
+          rightColumns: 3
       mapping:
         # Instance table
         # Identifier, Name, HardwareType, ParentSensor, SensorName, MemorySize
-        source: ${source::monitors.gpu.discovery.sources.source(3)}
+        source: ${source::source(3)}
         attributes:
-          id: $1
-          __display_id: $2
-          vendor: $3
+          id: = $1
+          __display_id: = $2
+          vendor: = $3
           hw.parent.type: enclosure
           hw.parent.id: PC
-          name: ${awk::sprintf("%s (%s - %s)", $2, $3, mebiBytes2HumanFormat($6))}
+          name: = $2 " (" $3 " - " mebiBytes2HumanFormat($6) ")"
         metrics:
-          hw.gpu.memory.limit: mebiByte2Byte($6)
+          hw.gpu.memory.limit: = mebiByte2Byte($6)
     collect:
       type: multiInstance
       sources:
@@ -545,21 +546,19 @@ monitors:
           # Name, gpuId, Value, SensorType
           - type: awk
             script: ${file::gpu.awk}
-            keep: ^MSHW;
-            separators: ;
-            selectColumns: "2,3,4,5,6,7,8,9"
+            output: table
       mapping:
         # Value Table
         # gpuID, VideoDecode, VideoEncode, Memory, PowerConsumption, ReveivedBytes, TransmittedBytes, UsedTimePercent
-        source: ${source::monitors.gpu.collect.sources.source(1)}
+        source: ${source::source(1)}
         attributes:
-          id: $1
+          id: = $1
         metrics:
-          hw.gpu.utilization{task="decoder"}: percent2Ratio($2)
-          hw.gpu.utilization{task="encoder"}: percent2Ratio($3)
-          hw.gpu.memory.utilization: percent2Ratio($4)
-          hw.power{hw.type="gpu"}: $5
-          hw.energy{hw.type="gpu"}: fakeCounter($5)
-          hw.gpu.io{direction="receive"}: fakeCounter($6)
-          hw.gpu.io{direction="transmit"}: fakeCounter($7)
-          hw.gpu.utilization{task="general"}: percent2Ratio($8)
+          hw.gpu.utilization{task="decoder"}: = percent2Ratio($2)
+          hw.gpu.utilization{task="encoder"}: = percent2Ratio($3)
+          hw.gpu.memory.utilization: = percent2Ratio($4)
+          hw.power{hw.type="gpu"}: = $5
+          hw.energy{hw.type="gpu"}: = fakeCounter($5)
+          hw.gpu.io{direction="receive"}: = fakeCounter($6)
+          hw.gpu.io{direction="transmit"}: = fakeCounter($7)
+          hw.gpu.utilization{task="general"}: = percent2Ratio($8)

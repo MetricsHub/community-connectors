@@ -77,8 +77,9 @@ monitors:
                 command = substr(command, 1, length(command)-1)
                 gsub(";", "", command)
 
-                printf "%s;%s;%s;%s;%s;%s;%s;%s;%s;%s;%s\n", pid,ppid,comm,user,cpuSeconds,mem,rss,vsz,thcount,elapsedSeconds,command
+                print pid, ppid, comm, user, cpuSeconds, mem, rss, vsz, thcount, elapsedSeconds, command
               }
+            output: table
           # Filter by process name
           - type: keepOnlyMatchingLines
             column: 3
@@ -95,18 +96,18 @@ monitors:
         # pid;ppid;comm;user;cpuSeconds;mem;rss;vsz;thcount;elapsedSeconds;command
         source: ${source::process}
         attributes:
-          id: $1
-          process.id: $1
-          process.parent.id: $2
-          process.name: $3
+          id: = $1
+          process.id: = $1
+          process.parent.id: = $2
+          process.name: = $3
           process.match.name: ${var::matchName}
           process.match.command: ${var::matchCommand}
           process.match.user: ${var::matchUser}
         metrics:
-          process.cpu.utilization: rate($5)
-          process.cpu.time: $5
-          process.memory.utilization: $6
-          process.memory.usage: $7
-          process.memory.virtual: $8
-          process.thread.count: $9
-          process.time: $10
+          process.cpu.utilization: = rate($5)
+          process.cpu.time: = $5
+          process.memory.utilization: = $6
+          process.memory.usage: = $7
+          process.memory.virtual: = $8
+          process.thread.count: = $9
+          process.time: = $10

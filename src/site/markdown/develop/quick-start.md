@@ -66,10 +66,10 @@ Most connector logic is table-oriented:
 
 - most sources output a **table**
 - most computes transform a **table**
-- mapping consumes a **table**
-- each mapped row becomes one monitor instance exported as one OpenTelemetry Resource
+- a table mapping consumes a **table**
+- each mapped row becomes one monitor instance exported as one OpenTelemetry Resource (a `type: simple` mapping has no `source`, reads no table and maps a single instance, see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping))
 
-Internally, tables are represented as a **list of lists of strings**. The example below shows the same data in its internal form, as a table, and as serialized text:
+Internally, tables are represented as a **list of lists of strings**. The example below shows the same data in its internal form and as a table:
 
 > [!TABS]
 >
@@ -87,15 +87,6 @@ Internally, tables are represented as a **list of lists of strings**. The exampl
 >     ["fan01", "Fan 1", "ok", "12500"],
 >     ["fan02", "Fan 2", "failed", "0"]
 >   ]
->   ```
->
-> - <span class="fa-regular fa-file-lines"></span> Serialized Text
->
->   When serialization is needed, the engine uses one row per line and semicolon-separated columns:
->
->   ```text
->   fan01;Fan 1;ok;12500
->   fan02;Fan 2;failed;0
 >   ```
 
 This is why many compute operations are column-based (`column: N`).
@@ -173,23 +164,24 @@ monitors:
           # Post-processing of the HTTP data source:
           # Convert the JSON body into a table
           computes:
-          - type: json2Csv
+          - type: json2Table
             entryKey: /records
-            properties: /id;/name;/model;/serial;/status
+            properties: [ /id, /name, /model, /serial, /status ]
       # Mapping: one enclosure instance per row in ${source::inventory}
       # Each enclosure instance is exported as an OpenTelemetry Resource
       mapping:
         source: ${source::inventory}
         # Attributes attached to each resource
-        # (json2Csv prepends an entry column, so the first property is $2)
+        # (json2Table prepends an entry column, so the first property is $2)
+        # A value that starts with = is an AWK expression, evaluated for each row
         attributes:
-          id: $2
-          name: $3
-          model: $4
-          serial_number: $5
+          id: = $2
+          name: = $3
+          model: = $4
+          serial_number: = $5
         # Metrics attached to the resource
         metrics:
-          hw.status{hw.type="enclosure"}: $6
+          hw.status{hw.type="enclosure"}: = $6
 
 # This is executed after monitor jobs in a discovery or collect cycle
 # Useful for session close and cleanup
@@ -212,16 +204,16 @@ This keeps mapping declarative and easier to review.
 
 ## Step 5 - Validate the Table You Expect
 
-Your `mapping.source` is a table. For each row, MetricsHub creates one monitor instance, and that instance is exported as one OpenTelemetry Resource.
+Your `mapping.source` references a table. For each row, MetricsHub creates one monitor instance, and that instance is exported as one OpenTelemetry Resource.
 
-Within that row, columns are referenced by position:
+Within that row, a mapping expression (`= ...`) references the columns by position:
 
 - `$1` = first column
 - `$2` = second column
 - `$3` = third column
 - `$4` = fourth column
 
-The example below shows the same source output as a table and as serialized text:
+The example below shows a source output as a table:
 
 > [!TABS]
 >
@@ -233,15 +225,6 @@ The example below shows the same source output as a table and as serialized text
 >   | fan02 | Fan B | failed | 0 |
 >
 >   In this table, `$1` is the fan identifier, `$2` the display name, `$3` the status, and `$4` the RPM.
->
-> - <span class="fa-regular fa-file-lines"></span> Serialized Text
->
->   When serialization is needed, the engine uses one row per line and semicolon-separated columns:
->
->   ```text
->   fan01;Fan A;ok;10200
->   fan02;Fan B;failed;0
->   ```
 
 Then mapping like:
 
@@ -249,11 +232,11 @@ Then mapping like:
 mapping:
   source: ${source::sensors}
   attributes:
-    id: $1
-    name: $2
+    id: = $1
+    name: = $2
   metrics:
-    hw.status{hw.type="fan"}: $3
-    hw.fan.speed: $4
+    hw.status{hw.type="fan"}: = $3
+    hw.fan.speed: = $4
 ```
 
 produces two fan instances (`fan01`, `fan02`), one per row. For each row, the mapping reads `$1`, `$2`, `$3`, and `$4` from that row only, exports the mapped attributes on the corresponding OpenTelemetry Resource, and attaches the mapped metrics to that Resource.
@@ -288,7 +271,7 @@ See [Integration Testing](integration-testing.html) for the full recording and g
 
 - building a very large connector before first passing test
 - using unstable display strings as resource `id`
-- overusing custom AWK when built-in computes are enough
+- a run of computes that one `awk` compute writes, or an `awk` compute for what one compute does (see [Awk Or Computes](computes/index.html#awk-or-computes))
 - adding legacy aliases in new connector code
 
 ## Where to Go Next

@@ -13,7 +13,7 @@ It is often preferred to use actual APIs, like REST APIs or SNMP, to extract met
 
 The specified command line is executed on the monitored host (typically a remote system) through the protocol configured by the user in MetricsHub, unless the `executeLocally` property is set to `true`.
 
-The output of the command is captured and converted to a table, following a few extraction properties, like `separators`, `selectColumns`, and `keep` (see below descriptions).
+The output of the command is captured as text and refined with a few extraction properties, like `keep`, `separators`, and `selectColumns` (see below descriptions): the selected columns of each line are joined with `;`. The result is text, so a text compute such as `awk` reads it directly. Where it is read as a table (by a table compute, the `mapping`, ...), write a [toTable](../computes/to-table.html) in `computes`, which splits each line on `;`: MetricsHub inserts none, and a text read as a table is rejected when the connector loads (see the [content types](../computes/index.html#content-types)).
 
 ## Syntax
 
@@ -25,8 +25,10 @@ sources:
     keep: ^cpu[0-9] # Keep only lines that start with cpuN
     selectColumns: 1,2,3,4,5,6 # Keep the columns from 1 to 6 (default separator: blank spaces)
     computes:
+    - type: toTable
     - type: awk
-      script: '{ sub("cpu","",$1); print $1 ";" $2/100 ";" $3/100 ";" $4/100 ";" $5/100 ";" $6/100 }'
+      output: table
+      script: '{ sub("cpu", "", $1); print $1, $2 / 100, $3 / 100, $4 / 100, $5 / 100, $6 / 100 }'
 ```
 
 ## Properties
@@ -46,11 +48,12 @@ sources:
 | `executeForEachEntryOf` | No | None | Run once per row of another source table. |
 | `computes` | No | `[]` | Post-processing pipeline. |
 | `forceSerialization` | No | `false` | Serialize execution via a per-connector, per-host lock (see the Sources overview). Default `false`. |
+| `continueOnFailure` | No | `false` | `true` to go on with the empty result of the source when it fails, instead of stopping the job or the tool (see [continueOnFailure](./index.html#continueonfailure)). |
 
 ## Recommended Pattern
 
 - Return the smallest possible dataset from the command.
-- Normalize early to semicolon-separated rows.
+- Turn the output into a table early: `selectColumns` followed by a `toTable`, or an `awk` compute with `output: table`.
 - Use `executeForEachEntryOf` for controlled fan-out instead of huge one-shot scripts.
 - Keep command portability in mind (`bash` vs `PowerShell` differences).
 

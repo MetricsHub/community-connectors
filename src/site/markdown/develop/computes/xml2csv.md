@@ -1,5 +1,5 @@
 keywords: xml2Csv, compute, xml, csv, recordTag
-description: xml2Csv flattens an XML payload into a semicolon-separated table, producing one row per record element and one column per selected value.
+description: xml2Csv flattens an XML payload into a table, producing one row per record element and one column per selected value.
 
 # xml2Csv (Compute)
 
@@ -9,7 +9,7 @@ description: xml2Csv flattens an XML payload into a semicolon-separated table, p
 
 Use `xml2Csv` to turn a raw XML payload — typically the `body` of an [`http`](../sources/http.html) source that queries an XML API — into the tabular form that mapping and other computes expect. `recordTag` locates the repeating record elements in the document, and `properties` lists the values (child elements or attributes) to capture from each record: the compute emits one row per record, one column per property.
 
-Like `json2Csv` for JSON payloads, it is almost always the **first** compute in the pipeline: convert to a table immediately, then reshape with regular table computes.
+Like `json2Table` for JSON payloads, it is almost always the **first** compute in the pipeline: convert to a table immediately, then reshape with regular table computes.
 
 ## Syntax
 
@@ -23,7 +23,7 @@ sources:
     computes:
     - type: xml2Csv
       recordTag: /inventory/fans
-      properties: fan>id;fan>speedRpm;fan>status
+      properties: [ fan>id, fan>speedRpm, fan>status ]
 ```
 
 ## Properties
@@ -32,9 +32,9 @@ sources:
 | --- | --- | --- | --- |
 | `type` | Yes | None | `xml2Csv`. |
 | `recordTag` | No | None | Slash-separated absolute path of the element under which the records are read (for example `/inventory/fans`). Use `/` to read records directly under the document root. |
-| `properties` | Yes | None | Semicolon-separated list of value selectors, each resolved **relative to `recordTag`**. Use `>` to descend into nested elements (`fan>speedRpm`); a name matches the child element text or the attribute with that name. The list order defines the column order. |
+| `properties` | Yes | None | List of value selectors, each resolved **relative to `recordTag`**. Use `>` to descend into nested elements (`fan>speedRpm`); a name matches the child element text or the attribute with that name. The list order defines the column order. |
 
-Unlike `json2Csv`, `xml2Csv` does **not** prepend an extra entry column: the first selector in `properties` becomes column 1.
+Unlike `json2Table`, `xml2Csv` does **not** prepend an extra entry column: the first selector in `properties` becomes column 1.
 
 ## Table Transformation Example
 
@@ -58,13 +58,6 @@ Unlike `json2Csv`, `xml2Csv` does **not** prepend an extra entry column: the fir
 >   | fan-1 | 4200 | ok |
 >   | fan-2 | 3900 | degraded |
 
-Equivalent serialized output:
-
-```text
-fan-1;4200;ok
-fan-2;3900;degraded
-```
-
 ## Recommended Pattern
 
 - Set `resultContent: body` on the HTTP source and put `xml2Csv` first in its `computes` pipeline.
@@ -74,10 +67,10 @@ fan-2;3900;degraded
 
 ## Common Mistakes
 
-- Separating `properties` with commas: the list is semicolon-separated.
+- Writing `properties` as one string with commas between the selectors (`fan>id,fan>status`): it is a YAML list, one selector per item.
 - Using `/` inside a property selector: `recordTag` uses `/` for its path, but property selectors descend with `>`.
 - Pointing `recordTag` at the record element itself when the selectors already start with that element name (the element would then be looked up one level too deep) — keep `recordTag` on the parent container in that style.
-- Expecting a leading entry column as with `json2Csv`: here the first captured property is `$1`.
+- Expecting a leading entry column as with `json2Table`: here the first captured property is `$1`.
 
 ## Community Examples
 

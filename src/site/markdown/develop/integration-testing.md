@@ -138,6 +138,9 @@ The helper already omits the `agent.host.name` attribute, which holds the genera
 > [!IMPORTANT]
 > The generate-then-rename workflow above is for the **initial** creation of `expected.json`. When later modifying an existing connector, avoid regenerating the file with the `writeExpectedJson` helper. Instead, manually update the expected file to reflect the specific connector changes. This keeps the expected file stable and ensures it changes only for intentional connector behavior updates. It also allows reviewers to clearly identify and validate the exact expected changes, without noise introduced by the recording process.
 
+> [!NOTE]
+> The replay runs one discovery cycle: the `discovery` jobs once, and the `simple` jobs twice (at discovery, then at collect). The second `simple` run removes the instances that the first run created and the second run no longer returns (see [When Instances Are Removed](monitors-and-jobs.html#when-instances-are-removed)). A recording that answers the two runs with different rows therefore removes instances from the expected output: update `expected.json` surgically.
+
 ## 5. Add the Connector to the IT Tests
 
 Create `src/it/java/org/metricshub/connector/it/MyConnectorIT.java`, replacing `MyConnector` with your connector identifier:
@@ -172,6 +175,8 @@ Run your connector's test alone with:
 ```bash
 mvn verify -DfailIfNoTests=false -Dit.test=MyConnectorIT
 ```
+
+`mvn verify` without `-Dit.test` also runs `ConnectorLibraryIT` on the whole library, which refuses a mapping value in the [legacy syntax](references-and-expressions.html#legacy-syntax) and names the file, the location and the expression to write. Run it alone with `-Dit.test=ConnectorLibraryIT`.
 
 ## 6. Debugging and Troubleshooting
 

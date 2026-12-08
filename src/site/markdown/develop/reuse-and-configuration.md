@@ -39,7 +39,7 @@ Parents are merged in list order, then the child is merged last — **the child 
 | Objects (maps: `monitors`, `metrics`, `translations`, `sources`, `mapping.attributes`, ...) | Deep-merged **key by key**. Redefining one key overrides that entry only; sibling keys survive. |
 | Arrays of objects (`detection.criteria`, `computes`, ...) | Child items are **appended after** the parent's items. |
 | Arrays of scalars (`keys`, `appliesTo`, `sudoCommands`, ...) | Child array **replaces** the parent's array entirely. |
-| Scalars | Child value overrides the parent's. |
+| Scalars (`connector.displayName`, a monitor's `removalDelay`, ...) | Child value overrides the parent's. |
 
 > [!WARNING]
 > Arrays of objects are **appended, never replaced**: if a parent source defines `computes`, your child's `computes` run *in addition to* the parent's — you cannot remove or reorder inherited criteria or computes, only add after them. If you need a genuinely different pipeline, do not inherit that subtree.
@@ -68,6 +68,8 @@ connector:
 ```
 
 Headers are best **parameterized with constants**: the header references `${constant::...}` placeholders and each child supplies the values (see below). This is cleaner than overriding inherited sources.
+
+A header can also leave one source for the child to define: `Ipmi-header` holds every monitor of the in-band IPMI connectors and reads `${source::monitors.enclosure.simple.sources.interpretedSensors}`, which `LinuxIpmiTool` builds from `ipmitool` and `WmiIpmi` from WMI. The `extends` merge adds the child's sources next to the header's, so the header never needs to know how the table was obtained.
 
 Community examples: [MIB2-header](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/MIB2-header/MIB2-header.yaml) with [MIB2](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/MIB2/MIB2.yaml); [LinuxNetwork-header](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/LinuxNetwork/LinuxNetwork-header/LinuxNetwork-header.yaml) with [LinuxIPNetwork](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/LinuxNetwork/LinuxIPNetwork/LinuxIPNetwork.yaml).
 

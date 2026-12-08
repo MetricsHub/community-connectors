@@ -22,7 +22,7 @@ sources:
   mergedInventory:
     type: internalDbQuery
     tables:
-    - source: ${source::monitors.disk.discovery.sources.diskRaw}
+    - source: ${source::diskRaw}
       alias: D
       columns:
       - name: id
@@ -31,7 +31,7 @@ sources:
       - name: size_bytes
         number: 4
         type: BIGINT
-    - source: ${source::monitors.disk.collect.sources.healthRaw}
+    - source: ${source::healthRaw}
       alias: H
       columns:
       - name: id
@@ -48,11 +48,12 @@ sources:
 | Property | Required | Default | Description |
 | --- | --- | --- | --- |
 | `type` | Yes | None | `internalDbQuery`. |
-| `tables` | Yes | None | SQL table definitions backed by source tables. |
+| `tables` | Yes | None | SQL table definitions backed by source tables. The `source` of each is a reference to a source that ends in a table: anything else does not load (`NOT_A_REFERENCE`, a hard-coded table belongs in a [static](./static.html) source), nor does a text (`TEXT_FEEDS_TABLE`). |
 | `query` | Yes | None | SQL query executed on internal in-memory tables. |
 | `parameters` | No | `[]` | Optional query parameters (schema-level support). |
 | `computes` | No | `[]` | Post-processing pipeline. |
 | `forceSerialization` | No | `false` | Serialize execution via a per-connector, per-host lock (see the Sources overview). Default `false`. |
+| `continueOnFailure` | No | `false` | `true` to go on with the empty result of the source when it fails, instead of stopping the job or the tool (see [continueOnFailure](./index.html#continueonfailure)). |
 
 ## Recommended Pattern
 
