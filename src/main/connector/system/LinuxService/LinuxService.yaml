@@ -81,7 +81,7 @@ monitors:
             column: 3
             translationTable: ${translation::serviceActiveTranslationTable}
       mapping:
-        source: ${source::serviceInfo}
+        forEachRowOf: ${source::serviceInfo}
         attributes:
           id: = $1
         metrics:

@@ -128,7 +128,7 @@ monitors:
               WHERE db.datistemplate = false
                 AND db.datname IS NOT NULL;
       mapping:
-        source: ${source::postgresqlDatabase}
+        forEachRowOf: ${source::postgresqlDatabase}
         attributes:
           db.namespace: = $1
           db.system.name: postgresql
@@ -187,7 +187,7 @@ monitors:
                 (SELECT wal_buffers_full, wal_bytes FROM pg_stat_wal) wal,
                 (SELECT current_setting('block_size')::int AS block_size) bs;
       mapping:
-        source: ${source::postgresqlInfo}
+        forEachRowOf: ${source::postgresqlInfo}
         attributes:
           db.system.name: postgresql
           id: = $1
@@ -232,7 +232,7 @@ monitors:
               state
             FROM pg_stat_replication;
       mapping:
-        source: ${source::replication}
+        forEachRowOf: ${source::replication}
         attributes:
           db.system.name: postgresql
           db.user.name: = $1
@@ -262,7 +262,7 @@ monitors:
             JOIN pg_class ON pg_locks.relation = pg_class.oid
             GROUP BY db_name, relname, mode
       mapping:
-        source: ${source::postgresqlLock}
+        forEachRowOf: ${source::postgresqlLock}
         attributes:
           db.system.name: postgresql
           db.namespace: = $1

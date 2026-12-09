@@ -52,7 +52,7 @@ monitors:
             script: |
               { print $1, $2 / 10000000, $3 / 10000000, $4 / 10000000 }
       mapping:
-        source: ${source::processorInformation}
+        forEachRowOf: ${source::processorInformation}
         attributes:
           id: = $1
           name: = "cpu " $1
@@ -100,7 +100,7 @@ monitors:
                 print $1, $2 / total, $3, $4 / total, used, used / total, total
               }
       mapping:
-        source: ${source::calculatedMemoryInformation}
+        forEachRowOf: ${source::calculatedMemoryInformation}
         attributes:
           id: memory_usage
         metrics:
@@ -128,7 +128,7 @@ monitors:
             script: |
               { print $1, $2, $3 / $5, ($4 != "" ? $4 - $2 : ""), ($4 - $2) / $5, $5, $6, $7 }
       mapping:
-        source: ${source::fileSystemInformation}
+        forEachRowOf: ${source::fileSystemInformation}
         attributes:
           id: = $1
           system.device: = $1
@@ -162,7 +162,7 @@ monitors:
               }
 
       mapping:
-        source: ${source::Win32_PageFileUsage}
+        forEachRowOf: ${source::Win32_PageFileUsage}
         attributes:
           id: = $1
           system.device: = $1
@@ -190,7 +190,7 @@ monitors:
           # END SNIPPET: subtractMinorPageFaultsCompute
 
       mapping:
-        source: ${source::pagingActivity}
+        forEachRowOf: ${source::pagingActivity}
         attributes:
           id: paging_activity
         metrics:
@@ -227,7 +227,7 @@ monitors:
               value: 8
 
       mapping:
-        source: ${source::Win32_PerfRawData_Tcpip_NetworkInterface}
+        forEachRowOf: ${source::Win32_PerfRawData_Tcpip_NetworkInterface}
         attributes:
           id: = $1
           network.interface.name: = $1
@@ -271,7 +271,7 @@ monitors:
             script: |
               { print $1, $2, $3, $4, $5, $6 / $9, $7 / $9, $8 / $9, $9 }
       mapping:
-        source: ${source::physicalDiskInformation}
+        forEachRowOf: ${source::physicalDiskInformation}
         attributes:
           id: = $1
           system.device: = $1
@@ -306,7 +306,7 @@ monitors:
             column: 5
             value: ${source::uptime}
       mapping:
-        source: ${source::osInformation}
+        forEachRowOf: ${source::osInformation}
         attributes:
           id: = $1
           serial_number: = $1

@@ -43,7 +43,7 @@ monitors:
       mapping:
         # InstanceTable
         # Manufacturer, Model
-        source: ${source::source(2)}
+        forEachRowOf: ${source::source(2)}
         attributes:
           id: PC
           type: Computer
@@ -78,7 +78,7 @@ monitors:
       mapping:
         # Instance table
         # SensorIdentifier, SensorName, SensorParent, SensorValue, HardwareIdentifier, HardwareName, HardwareType
-        source: ${source::source(2)}
+        forEachRowOf: ${source::source(2)}
         attributes:
           id: = $1
           __display_id: = $6
@@ -106,7 +106,7 @@ monitors:
       mapping:
         # Value Table
         # Identifier, Value
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
         metrics:
@@ -140,7 +140,7 @@ monitors:
       mapping:
         # Instance table
         # SensorId;Name;WarningThreshold;AlarmThreshold;
-        source: ${source::source(2)}
+        forEachRowOf: ${source::source(2)}
         attributes:
           id: = $1
           __display_id: = $1
@@ -163,7 +163,7 @@ monitors:
       mapping:
         # Value Table
         # Identifier, Value
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
         metrics:
@@ -202,7 +202,7 @@ monitors:
       mapping:
         # Instance table
         # Identifier, Name, HardwareType
-        source: ${source::source(3)}
+        forEachRowOf: ${source::source(3)}
         attributes:
           id: = $1
           __display_id: = $1
@@ -234,7 +234,7 @@ monitors:
       mapping:
         # Instance table
         # SensorIdentifier, SensorParent, SensorValue, SensorName, HardwareIdentifier,  HardwareName, HardwareType
-        source: ${source::source(2)}
+        forEachRowOf: ${source::source(2)}
         attributes:
           id: = $2
         metrics:
@@ -276,7 +276,7 @@ monitors:
       mapping:
         # Instance table
         # SensorIdentifier, SensorName, SensorParent, HardwareIdentifier, HardwareName, HardwareType
-        source: ${source::source(2)}
+        forEachRowOf: ${source::source(2)}
         attributes:
           id: = $1
           __display_id: = $6
@@ -295,7 +295,7 @@ monitors:
       mapping:
         # Value Table
         # Identifier, Value
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
         metrics:
@@ -348,7 +348,7 @@ monitors:
       mapping:
         # Instance table
         # HardwareIdentifier, HardwareName, HardwareType, Name, Parent, CPUPowerConsumption
-        source: ${source::source(3)}
+        forEachRowOf: ${source::source(3)}
         attributes:
           id: = $1
           __display_id: = $1
@@ -394,7 +394,7 @@ monitors:
       mapping:
         # The Collect Table
         # CpuDeviceID;AverageClock;SensorName;CpuDeviceID;CPUPowerConsumption
-        source: ${source::source(3)}
+        forEachRowOf: ${source::source(3)}
         attributes:
           id: = $1
         metrics:
@@ -469,7 +469,7 @@ monitors:
       mapping:
         # Instance table
         # Identifier, Name, HardwareType, Parent, MemorySize; MemoryUsed
-        source: ${source::source(6)}
+        forEachRowOf: ${source::source(6)}
         attributes:
           id: = $1
           __display_id: = $2
@@ -523,7 +523,7 @@ monitors:
       mapping:
         # Instance table
         # Identifier, Name, HardwareType, ParentSensor, SensorName, MemorySize
-        source: ${source::source(3)}
+        forEachRowOf: ${source::source(3)}
         attributes:
           id: = $1
           __display_id: = $2
@@ -550,7 +550,7 @@ monitors:
       mapping:
         # Value Table
         # gpuID, VideoDecode, VideoEncode, Memory, PowerConsumption, ReveivedBytes, TransmittedBytes, UsedTimePercent
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
         metrics:

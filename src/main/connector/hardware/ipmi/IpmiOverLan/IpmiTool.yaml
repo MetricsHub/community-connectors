@@ -52,7 +52,7 @@ monitors:
             valueList: enclosure
       mapping:
         # InstanceTable = Source(2)
-        source: ${source::source(2)}
+        forEachRowOf: ${source::source(2)}
         attributes:
           id: IPMI
           vendor: = $2
@@ -92,7 +92,7 @@ monitors:
             conversion: array2SimpleStatus
       mapping:
         # ValueTable = Source(2)
-        source: ${source::source(2)}
+        forEachRowOf: ${source::source(2)}
         attributes:
           id: IPMI
         metrics:
@@ -150,7 +150,7 @@ monitors:
           - ${source::source(2)}
       mapping:
         # The instance table
-        source: ${source::source(3)}
+        forEachRowOf: ${source::source(3)}
         attributes:
           id: = $2
           __display_id: = $3
@@ -218,7 +218,7 @@ monitors:
       mapping:
         # CollectTable = Source(3)
         # Fan;DeviceID;SensorName;Status;StatusInformation;AdditionalInformation1;FanSpeed;WarningThreshold;AlarmThreshold
-        source: ${source::source(3)}
+        forEachRowOf: ${source::source(3)}
         attributes:
           id: = $2
         metrics:
@@ -246,7 +246,7 @@ monitors:
           # END SNIPPET: keepOnlyMatchingLinesCompute
       mapping:
         # The instance table
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $2
           __display_id: = $3
@@ -274,7 +274,7 @@ monitors:
             valueList: temperature
       mapping:
         # CollectTable = Source(1)
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $2
         metrics:
@@ -297,7 +297,7 @@ monitors:
             valueList: voltage
       mapping:
         # The instance table
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $2
           __display_id: = $3
@@ -325,7 +325,7 @@ monitors:
             valueList: voltage
       mapping:
         # CollectTable = Source(1)
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $2
         metrics:
@@ -352,7 +352,7 @@ monitors:
               { $5 = "Model: " $5; $6 = "SerialNumber: " $6; print }
       mapping:
         # InstanceTable = Source(1)
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $2
           info: = join(" ", $9, $6, $5)
@@ -380,7 +380,7 @@ monitors:
             conversion: array2SimpleStatus
       mapping:
         # ValueTable = Source(1)
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $2
         metrics:
@@ -407,7 +407,7 @@ monitors:
             value: "SerialNumber: "
       mapping:
         # InstanceTable = Source(1)
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $2
           __display_id: = $3
@@ -439,7 +439,7 @@ monitors:
             conversion: array2SimpleStatus
       mapping:
         # ValueTable = Source(1)
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $2
         metrics:
@@ -490,7 +490,7 @@ monitors:
       mapping:
         # InstanceTable = Source(1)
         # The size and the type come from the SPD data of the memory module FRU, when the BMC provides it
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $2
           __display_id: = $3
@@ -525,7 +525,7 @@ monitors:
             conversion: array2SimpleStatus
       mapping:
         # ValueTable = Source(1)
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $2
         metrics:
@@ -549,7 +549,7 @@ monitors:
             valueList: Disk or disk bay,Disk or Disk Bay,Disk Drive Bay
       mapping:
         # InstanceTable = Source(1)
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $2
           vendor: = $4
@@ -579,7 +579,7 @@ monitors:
             conversion: array2SimpleStatus
       mapping:
         # ValueTable = Source(1)
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $2
         metrics:
@@ -606,7 +606,7 @@ monitors:
             valueList: led
       mapping:
         # InstanceTable = Source(1)
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $2
           __display_id: = $3
@@ -642,7 +642,7 @@ monitors:
             value: "Serial Number: "
       mapping:
         # InstanceTable = Source(1)
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           device_type: = $1
           id: = $2
@@ -672,7 +672,7 @@ monitors:
             conversion: array2SimpleStatus
       mapping:
         # ValueTable = Source(1)
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $2
         metrics:
@@ -696,7 +696,7 @@ monitors:
             valueList: "Blade,Processing Blade"
       mapping:
         # InstanceTable = Source(1)
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $2
           model: = $5
@@ -726,7 +726,7 @@ monitors:
             conversion: array2SimpleStatus
       mapping:
         # ValueTable = Source(1)
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $2
         metrics:
@@ -753,7 +753,7 @@ monitors:
             value: "serialNumber: "
       mapping:
         # InstanceTable = Source(1)
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $2
           __display_id: = $3
@@ -782,7 +782,7 @@ monitors:
             conversion: array2SimpleStatus
       mapping:
         # ValueTable = Source(1)
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $2
         metrics:
