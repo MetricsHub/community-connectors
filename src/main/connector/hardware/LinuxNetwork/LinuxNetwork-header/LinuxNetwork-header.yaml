@@ -68,9 +68,14 @@ monitors:
             output: table
         source(2):
           # Source(2) = output of ethtool
+          # Only on an interface backed by a device: ethtool has no data on a WireGuard or IPsec link, and the TUN driver
+          # makes up the speed (10 Mb/s on old kernels, 10 Gb/s on new ones). The link status of a virtual interface then
+          # comes from the ip command. VIRTUAL is written instead, which ethtool.awk ignores: an empty output after the
+          # data of another interface would be run again and logged
+          # %{SUDO:ethtool} becomes sudo, with no space after it
           type: commandLine
           continueOnFailure: true
-          commandLine: "%{SUDO:ethtool}/usr/sbin/ethtool ${attribute::id}"
+          commandLine: "if [ -e /sys/class/net/'${esc(bash)::attribute::id}'/device ]; then %{SUDO:ethtool} /usr/sbin/ethtool '${esc(bash)::attribute::id}'; else echo VIRTUAL; fi"
           computes:
             # Process the output of ethtool through an AWK script
             # DeviceID;LinkStatus;LinkSpeed;DuplexMode;

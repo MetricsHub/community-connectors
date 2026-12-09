@@ -11,7 +11,7 @@ connector:
   platforms: Linux
   reliesOn: Linux system commands (ip)
   version: 1.1
-  information: This connector enables the monitoring of active network cards and VPN interfaces (IPsec/XFRM, WireGuard, OpenVPN DCO, TUN/TAP) on all Linux systems using ip command.
+  information: This connector enables the monitoring of active network cards and VPN interfaces (IPsec/XFRM, WireGuard, OpenVPN DCO, TUN) on all Linux systems using ip command.
   detection:
     connectionTypes:
     - remote
@@ -28,12 +28,14 @@ monitors:
       sources:
         source(2):
           # Index;Interface;Virtual
-          # The interfaces backed by a device (Virtual = 0), and the virtual ones (Virtual = 1): TUN/TAP (OpenVPN without
+          # The interfaces backed by a device (Virtual = 0), and the virtual ones (Virtual = 1): TUN (OpenVPN without
           # DCO, whatever their name) and the IPsec (xfrm), WireGuard and OpenVPN DCO (ovpn, ovpn-dco) links.
+          # Not the TAP devices (IFF_TAP = 0x2 in tun_flags): those of a hypervisor are the network cards of its VMs.
+          # Not bonding_masters, a file with no ifindex.
           # Joined with source(1) on the index: ip writes ipsec1@eno1 for the link ipsec1 of parent eno1, and a name may hold a @
           commandLine: |-
             k=" $(/sbin/ip -d -o link show 2>/dev/null | awk '/\\ +(xfrm|wireguard|ovpn|ovpn-dco) / { printf "%s ", $1 + 0 }')"
-            for p in /sys/class/net/*; do read i < "$p/ifindex"; if [ -e "$p/device" ]; then v=0; elif [ -e "$p/tun_flags" ]; then v=1; else case "$k" in *" $i "*) v=1;; *) continue;; esac; fi; printf '%s;%s;%s\n' "$i" "${p##*/}" $v; done
+            for p in /sys/class/net/*; do read i 2>/dev/null < "$p/ifindex" || continue; if [ -e "$p/device" ]; then v=0; elif read f 2>/dev/null < "$p/tun_flags"; then [ $((f & 2)) -eq 0 ] || continue; v=1; else case "$k" in *" $i "*) v=1;; *) continue;; esac; fi; printf '%s;%s;%s\n' "$i" "${p##*/}" $v; done
       mapping:
         # Index;Interface;Virtual;Index;MacAddress;IPAddress
         attributes:
