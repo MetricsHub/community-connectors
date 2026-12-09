@@ -22,6 +22,13 @@ connector:
       expectedResult: \(Driver\|KMD\) Version
       errorMessage: nvidia-smi not found at target host.
     tags: [ hardware , nvidia, windows, linux ]
+
+# The commands of the tools that %{SUDO:...} elevates, when the configuration enables sudo for them
+sudoCommands:
+- dmesg
+- journalctl
+- nvidia-smi
+
 monitors:
   enclosure:
     discovery:
@@ -209,3 +216,104 @@ tools:
         timeout: 90
     result:
       source: ${source::performance}
+
+  # Several commands in one line, for both shells (cmd.exe on Windows, sh on Linux): each in parentheses with its own
+  # echo after ||, so that the next one runs whether it failed or not, and the line ends with success (see gpuProcesses).
+  # cmd.exe reads "a || b && c" as "a || (b && c)", where sh reads "(a || b) && c".
+
+  memoryHealth:
+    description: Shows the memory health of each GPU and what it takes to recover it. The ECC mode and error counts, the remapped rows (a remap pending until the next GPU reset, a remapping failure, how many memory banks have spare rows left), the retired pages of older GPUs, then the recovery action the driver recommends (None, GPU Reset, Node Reboot, Drain P2P, Drain and Reset). Use it when a GPU reports errors or was lost, to choose between a GPU reset and a replacement. A remapping failure, or banks with no spare row left (None), call for a replacement.
+    sources:
+      memory:
+        type: commandLine
+        # The recovery action is a query field of recent drivers only: an older driver rejects it
+        commandLine: (nvidia-smi -q -d ECC,ROW_REMAPPER,PAGE_RETIREMENT 2>&1 || echo nvidia-smi failed) && (nvidia-smi --query-gpu=index,pci.bus_id,gpu_recovery_action --format=csv 2>&1 || echo This driver does not report the recovery action)
+        timeout: 90
+    result:
+      source: ${source::memory}
+
+  xidErrors:
+    description: Lists the Xid errors that the NVIDIA driver logged in the kernel log since the boot (Linux only), one row per GPU (PCI address), Xid code and message, with how many times it occurred, the first and last time (from the journal), what the code means and the action NVIDIA recommends. Use it when a GPU job crashed, or a GPU disappeared or reports errors. Lines that are not Xid errors are errors of dmesg or journalctl, such as a permission denied.
+    sources:
+      kernel:
+        type: commandLine
+        # Both: the ring buffer may have wrapped, and the journal may have rotated the messages away, or never read them.
+        # The script counts an error found in both once. On Windows, the first command is not recognized: the echo keeps
+        # the output over WinRM.
+        commandLine: "%{SUDO:dmesg} dmesg 2>&1; %{SUDO:journalctl} journalctl -k -o short-iso --no-pager 2>&1 || echo journalctl is not available"
+        keep: 'NVRM: Xid\|^dmesg: \|^journalctl\|^No journal files\|is not recognized as'
+        computes:
+        - type: awk
+          script: ${file::xidErrors.awk}
+          output: table
+    result:
+      source: ${source::kernel}
+      columns: [ device, xid, meaning, count, firstSeen, lastSeen, message ]
+
+  pcieLink:
+    description: Shows the PCIe link of each GPU, its current and maximum generation and width, with the GPU utilization (%). A width below the maximum (x8 instead of x16) is a degraded link, such as a badly seated card or a damaged riser or slot, and slows every transfer. A generation below the maximum is normal on an idle GPU, which lowers it to save power, and a fault only under load. Use it when GPU workloads are slower than on similar hosts.
+    sources:
+      link:
+        type: commandLine
+        commandLine: nvidia-smi --query-gpu=index,pci.bus_id,name,utilization.gpu,pcie.link.gen.current,pcie.link.gen.max,pcie.link.width.current,pcie.link.width.max --format=csv,noheader,nounits 2>&1 || echo nvidia-smi failed
+        computes:
+        - type: awk
+          script: BEGIN { FS = ", " } { print }
+          output: table
+    result:
+      source: ${source::link}
+      columns: [ index, busId, name, utilization, generation, maxGeneration, width, maxWidth ]
+
+  topology:
+    description: Shows how the GPUs connect to each other and to the CPUs (the matrix of NVLink and PCIe paths between GPUs, with the CPU and NUMA affinity of each), then the state and speed of each NVLink and its error counters. Use it when multi-GPU work is slow, to check that GPUs talk over NVLink rather than across CPU sockets (SYS), and that no link is down or reports errors.
+    sources:
+      topology:
+        type: commandLine
+        commandLine: (nvidia-smi topo -m 2>&1 || echo nvidia-smi topo failed) && (nvidia-smi nvlink -s 2>&1 || echo nvidia-smi nvlink failed) && (nvidia-smi nvlink -e 2>&1 || echo nvidia-smi nvlink failed)
+        computes:
+        # The matrix header is underlined with terminal escape sequences
+        - type: awk
+          script: '{ gsub(/\033\[[0-9;]*m/, ""); print }'
+    result:
+      source: ${source::topology}
+
+  activitySample:
+    description: Samples every GPU once a second for a few seconds, one line per GPU and second, under the column headers and units. Power, GPU and memory temperatures, SM, memory, encoder and decoder utilization, memory and processor clocks, power and thermal violations, frame buffer and BAR1 memory used, ECC and PCIe replay errors, PCIe throughput. Use it to see whether a GPU is busy right now, and whether its load is steady or bursty.
+    parameters:
+      seconds:
+        type: integer
+        # The command times out after 30 seconds
+        description: How many seconds to sample, 1 to 10
+        default: 5
+        pattern: '[1-9]|10'
+    sources:
+      sample:
+        type: commandLine
+        commandLine: nvidia-smi dmon -c ${param::seconds} -s pucvmet 2>&1 || echo nvidia-smi failed
+    result:
+      source: ${source::sample}
+
+  migLayout:
+    description: Shows how the GPUs are split with MIG (Multi-Instance GPU), with the current and pending MIG mode of each GPU, the GPUs and MIG devices with their UUIDs (as used in CUDA_VISIBLE_DEVICES), then the GPU instances with their profiles and the compute instances. Use it when a MIG device is missing or an application gets less of a GPU than expected.
+    sources:
+      mig:
+        type: commandLine
+        commandLine: (nvidia-smi --query-gpu=index,pci.bus_id,name,mig.mode.current,mig.mode.pending --format=csv 2>&1 || echo nvidia-smi failed) && (nvidia-smi -L 2>&1 || echo nvidia-smi failed) && (nvidia-smi mig -lgi 2>&1 || echo No GPU instance listed) && (nvidia-smi mig -lci 2>&1 || echo No compute instance listed)
+    result:
+      source: ${source::mig}
+
+  resetGpu:
+    description: Resets one GPU, which applies a pending row remap and recovers a GPU that memoryHealth says needs a reset. The GPU must be idle, as the reset fails while a process uses it (see gpuProcesses), and GPUs linked to others by NVLink may have to be reset together. Use only when the user explicitly asks for it.
+    destructive: true
+    parameters:
+      gpu:
+        # The default pattern takes the three forms
+        description: The GPU to reset, as its index (0), its PCI bus id (00000000:8D:00.0) or its UUID (GPU-1a2b3c4d-...), from gpuProcesses or memoryHealth
+        required: true
+    sources:
+      reset:
+        type: commandLine
+        commandLine: "%{SUDO:nvidia-smi} nvidia-smi --gpu-reset -i ${param::gpu} 2>&1 || echo GPU reset failed"
+        timeout: 90
+    result:
+      source: ${source::reset}

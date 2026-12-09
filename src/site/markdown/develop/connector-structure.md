@@ -132,7 +132,7 @@ Connector pipelines are table-based end to end.
 
 - A source typically outputs rows and columns. Some sources (`commandLine`, `http`, `readFile`, `ipmi`, and `snmpGet` and `awk` without `output: table`) output text, which a compute turns into a table (see the [content types](computes/index.html#content-types)).
 - Computes generally transform rows/columns.
-- Mapping expects a table and uses column references (`$1`, `$2`, ...). The exception is the simple mapping (`type: simple`), without `source`: one instance whose values read no column (see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping)).
+- Mapping expects a table and uses column references (`$1`, `$2`, ...). The exception is the simple mapping, a mapping without `forEachRowOf`: it is evaluated once, and its values read no column (see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping)).
 
 Internally, a table is represented as `List<List<String>>`. The example below shows the same data in its internal form and as a logical table:
 
@@ -158,11 +158,11 @@ Where a text is expected, a table is written as described in [Serialization Deta
 
 ## `mapping` Block Inside Jobs
 
-`mapping` is the bridge between a source table and exported telemetry. Each row of the mapped table represents one monitor instance; a `type: simple` mapping, without `source`, represents the single instance of its monitor type (see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping)). That instance is exported as one OpenTelemetry Resource, with attributes from `attributes` and metrics from `metrics`.
+`mapping` is the bridge between a source table and exported telemetry. `forEachRowOf` references the table: each of its rows represents one monitor instance. A mapping without `forEachRowOf` is simple: it reads no table and, in a `simple` or `discovery` job, represents the single instance of its monitor type (see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping)). That instance is exported as one OpenTelemetry Resource, with attributes from `attributes` and metrics from `metrics`.
 
 ```yaml
 mapping:
-  source: ${source::ports}
+  forEachRowOf: ${source::ports}
   attributes:
     id: = $1
     name: = $2
@@ -173,7 +173,7 @@ mapping:
     hw.network.io{direction="receive"}: = $4
 ```
 
-A mapping value is a text, used as written, or an AWK expression when it starts with `=` (see [Mapping Expressions](references-and-expressions.html#mapping-expressions)).
+A mapping value is a text, used as written, or an AWK expression when it starts with `=` (see [Mapping Expressions](references-and-expressions.html#mapping-expressions)). A mapping can also run an AWK program before its values, and read its variables in them (see [`prepare`](mapping-metrics-semconv.html#prepare)).
 
 ## Recommended Ordering in Real Files
 

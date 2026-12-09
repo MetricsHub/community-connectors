@@ -25,7 +25,9 @@ leftTable: ${source::ports}
 rightTable: ${source::aliases}
 ```
 
-A reference that is the whole value of a source field (`leftTable`, `tables`, `texts`, `mapping.source`, ...) reads that source as it is. A reference inside a string field (`url`, `header`, `commandLine`, a compute `value`, a mapping attribute, ...) is replaced by the text of the source: it must reference a text, and a table there is rejected when the connector loads. A mapping value that is exactly one reference is the text of that source as is (see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping)). A reference to a source the connector does not have is rejected too. See [Strict Content Types](design-principles.html#strict-content-types).
+A source is read by a `${source::...}` reference everywhere in a connector, the `forEachRowOf` of a mapping and the `input` of its `prepare` included. Only AWK reads a source by its bare name: an `=` value, the `prepare` script of a mapping, an `awk` source or compute (see [Connector Values in AWK](#connector-values-in-awk)). A bare name in `forEachRowOf` or in `prepare.input` does not load (`NOT_A_REFERENCE`).
+
+A reference that is the whole value of a source field (`leftTable`, `tables`, `texts`, the `forEachRowOf` of a mapping, ...) reads that source as it is. A reference inside a string field (`url`, `header`, `commandLine`, a compute `value`, a mapping attribute, ...) is replaced by the text of the source: it must reference a text, and a table there is rejected when the connector loads. A mapping value that is exactly one reference is the text of that source as is (see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping)). A reference to a source the connector does not have is rejected too. See [Strict Content Types](design-principles.html#strict-content-types).
 
 ### Relative vs Absolute
 
@@ -132,12 +134,12 @@ Each type escapes the inside of a string of its syntax, the quotes being written
 
 A mapping value (under `attributes`, `metrics`, `conditionalCollection` and `legacyTextParameters`) is a text or an expression:
 
-- A value that starts with `=` is one AWK expression, evaluated for each row.
+- A value that starts with `=` is one AWK expression, evaluated for each row of the table that [`forEachRowOf`](mapping-metrics-semconv.html#foreachrowof) references, or once in a mapping without `forEachRowOf` (see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping)).
 - Any other value is a text, used as written. The references it holds (`${source::...}`, `${constant::...}`, `${var::...}`, `${attribute::...}`) are replaced.
 
 ```yaml
 mapping:
-  source: ${source::adapters}
+  forEachRowOf: ${source::adapters}
   attributes:
     id: = $1
     name: = $2 " (" $3 ")"
@@ -152,6 +154,7 @@ mapping:
 - The mapping functions (`megaBit2Bit`, `percent2Ratio`, `lookup`, `rate`, `fakeCounter`...) are functions of the expression, and can sit inside a larger one. Their names are case-sensitive, and their text arguments are written in double quotes.
 - A value has no value when a function cannot answer, the arithmetic meets an unassigned name or a text that is not a number, or the result is not a finite number. A number is written as `print` writes it in a script: an integer without decimals, any other number with 15 significant digits. A key attribute without a value skips the row, a metric without a value is not collected, and a `conditionalCollection` entry without a value is empty.
 - The values and rows of one table share the AWK global variables: a name that one value assigns, the later values and rows read.
+- The variables and the arrays that the [`prepare`](mapping-metrics-semconv.html#prepare) script of the mapping leaves are names an expression reads: `= name`, `= temp[$1]`. The script runs once, before any value.
 - MetricsHub compiles the expressions when it loads the connector, but a connector with an expression that does not compile still loads. Such an expression has no value, and a WARN in the log says so, once per run of the job. The review checks them: see the [AWK Review Checklist](#awk-review-checklist).
 
 ### One Record per Row
@@ -162,7 +165,7 @@ The expressions of a row run in this order: `attributes`, `conditionalCollection
 
 ```yaml
 mapping:
-  source: ${source::disks}
+  forEachRowOf: ${source::disks}
   attributes:
     id: '= gsub(/"/, "", $1) ? $1 : $1'  # removes the quotes from the cell
     name: = "Disk " $1                   # runs after id: the cell without its quotes
@@ -195,7 +198,7 @@ An expression differs from the legacy syntax on purpose:
 
 ## Connector Values in AWK
 
-The constants, the connector variables (`connector.variables`) and the sources of the job are AWK variables. Mapping expressions and every AWK script (`awk` sources and computes) read them by their name, without `${...}` and without a `variables` entry:
+The constants, the connector variables (`connector.variables`) and the sources of the job are AWK variables. Mapping expressions and every AWK script (`awk` sources and computes, the [`prepare`](mapping-metrics-semconv.html#prepare) script of a mapping) read them by their name, without `${...}` and without a `variables` entry:
 
 ```yaml
 constants:
@@ -216,14 +219,16 @@ monitors:
             script: |
               { print $1, $2 * BLOCK_SIZE }
       mapping:
-        source: ${source::disks}
+        forEachRowOf: ${source::disks}
         attributes:
           id: = $1
           vendor: = vendor
 ```
 
+The name is for AWK only: `forEachRowOf` takes the reference `${source::disks}`, and the expression reads the text source by its name, `vendor`.
+
 - A name must be an AWK identifier. A text source is its text without its final line feeds. A table source is an array of rows, `name[row][column]` with zero-based indexes, as a source reference in `variables` gives it: `length(name)` is its row count.
-- A script sees only the sources that ran before it in this run of the job. A mapping sees every source of its job. Reading a source by its name does not change the order in which the sources run, see [Scripts and Sources](#scripts-and-sources).
+- A script sees only the sources that ran before it in this run of the job. A mapping, in its expressions and in its `prepare` script, sees every source of its job. Reading a source by its name does not change the order in which the sources run, see [Scripts and Sources](#scripts-and-sources).
 - When two of them share a name, a source wins over a connector variable, which wins over a constant. An explicit `variables` entry of the script wins over all of them.
 - A constant whose value holds a reference (`${source::...}`, `${attribute::...}`) gives the reference as written: AWK does not resolve it. A constant that names an embedded file (`${file::...}`) is not a variable.
 - A script variable that has the name of a connector value starts with that value.
@@ -254,7 +259,7 @@ MetricsHub does not check the AWK code of a connector when it loads it. The revi
   name: = model " " $2
   ```
 
-- **Only known names.** A name in an expression is a constant, a connector variable, a source of the job, an AWK special variable (`NF`, `NR`, `RSTART`...), or a name that a value of the mapping assigns (this value or another, for example the array that `split` fills). Any other name is an empty AWK variable: as a text it is empty, and in arithmetic the value has none, with no WARN. So is a source of another job (a collect does not read the sources of its discovery) or of `beforeAll`, and a key of the mapping (`= name` does not read the `name` attribute). Check the spelling, or write a text in quotes.
+- **Only known names.** A name in an expression is a constant, a connector variable, a source of the job, an AWK special variable (`NF`, `NR`, `RSTART`...), a name that a value of the mapping assigns (this value or another, for example the array that `split` fills), or a name that the `prepare` script of the mapping sets. Any other name is an empty AWK variable: as a text it is empty, and in arithmetic the value has none, with no WARN. So is a source of another job (a collect does not read the sources of its discovery) or of `beforeAll`, and a key of the mapping (`= name` does not read the `name` attribute). Check the spelling, or write a text in quotes.
 
   ```yaml
   # Wrong: a typo gives an empty model, and blockSize leaves the size without a value
@@ -271,7 +276,7 @@ MetricsHub does not check the AWK code of a connector when it loads it. The revi
 - **No constant that holds a reference, read by its name.** A constant such as `QUERY: ${file::query.sql}` is not a variable: read by its name, it is empty. A constant that holds another reference gives the reference as written, unresolved. Write `${constant::QUERY}` in a text, or pass it to a script through a `variables` entry of another name (`query: ${constant::QUERY}`).
 - **A text is not an array, a table is not a text.** A constant, a connector variable or a text source is a text: a program that uses its name as an array (`BLOCK_SIZE[1] = 2`) fails when it starts. A table source is an array: a program that reads it or assigns it as a text (`print disks`, `disks = $1`) fails when it gets there. The expression has no value, the script fails.
 - **No program variable named like a source of the job.** A variable of the program that has the name of a source that ran before it starts with that source: a scalar assigned over a table source fails, as above, and an array of the program that is named like a table source starts with its rows, which the program then reads back as its own (`for (k in pools)`). Rename the variable.
-- **No function named like a connector value.** A script function named like a constant, a connector variable or a source hides that value: the script cannot read it, and a reader takes one for the other. Rename the function.
+- **No function named like a connector value.** A script function named like a constant, a connector variable or a source hides that value: the script cannot read it, and a reader takes one for the other. In the `prepare` script of a mapping, such a function fails the script when a value of the mapping reads that name. Rename the function.
 - **No `variables` entry named like a connector value.** The entry wins over the connector value of that name, silently. Remove the entry, since the script already has the name, or rename it. Two exceptions: a constant that holds a reference passes its resolved value under another name, as above; and an entry that names the table source it references (`raw: ${source::raw}`) gives the same table, and makes that source run first (see [Scripts and Sources](#scripts-and-sources)): keep it. An entry that references a text source gives the table the text converts to, not the text: rename it.
 
 ### State Ids
