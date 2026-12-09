@@ -11,7 +11,7 @@ In MetricsHub connectors, a source produces a **table** or a text (`commandLine`
 
 Most compute operations modify one table column at a time, which is why they usually require `column:`.
 
-`mapping.source` is a reference to a source that ends in a table (anything else does not load, `NOT_A_REFERENCE`: a hard-coded table belongs in a [static](./static.html) source), and **each row creates one monitor instance** exported as one OpenTelemetry Resource (a `type: simple` mapping has no `source`, reads no table and maps a single instance, see [The Simple Mapping](../monitors-and-jobs.html#the-simple-mapping)):
+The `forEachRowOf` of a mapping is a reference to a source that ends in a table (anything else does not load, `NOT_A_REFERENCE`: a bare source name is not a reference, and a hard-coded table belongs in a [static](./static.html) source), and **each row creates one monitor instance** exported as one OpenTelemetry Resource (a mapping without `forEachRowOf` reads no table and maps a single instance, see [The Simple Mapping](../monitors-and-jobs.html#the-simple-mapping)):
 
 - Row cells are mapped to attributes and metrics with `$1`, `$2`, `$3`, and so on.
 - If your table has 20 rows, you get 20 instances for a `multiInstance` monitor.
@@ -185,7 +185,7 @@ monitors:
             output: table
             script: '/:/ { gsub(/:/, "", $1); print $1, $2 }'
       mapping:
-        source: ${source::rxBytes}
+        forEachRowOf: ${source::rxBytes}
         attributes:
           id: = $1
           network.interface.name: = $1

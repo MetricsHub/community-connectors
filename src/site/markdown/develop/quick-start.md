@@ -66,8 +66,8 @@ Most connector logic is table-oriented:
 
 - most sources output a **table**
 - most computes transform a **table**
-- a table mapping consumes a **table**
-- each mapped row becomes one monitor instance exported as one OpenTelemetry Resource (a `type: simple` mapping has no `source`, reads no table and maps a single instance, see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping))
+- a mapping consumes the **table** that its `forEachRowOf` references
+- each mapped row becomes one monitor instance exported as one OpenTelemetry Resource (a mapping without `forEachRowOf` reads no table and maps a single instance, see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping))
 
 Internally, tables are represented as a **list of lists of strings**. The example below shows the same data in its internal form and as a table:
 
@@ -170,7 +170,7 @@ monitors:
       # Mapping: one enclosure instance per row in ${source::inventory}
       # Each enclosure instance is exported as an OpenTelemetry Resource
       mapping:
-        source: ${source::inventory}
+        forEachRowOf: ${source::inventory}
         # Attributes attached to each resource
         # (json2Table prepends an entry column, so the first property is $2)
         # A value that starts with = is an AWK expression, evaluated for each row
@@ -204,7 +204,7 @@ This keeps mapping declarative and easier to review.
 
 ## Step 5 - Validate the Table You Expect
 
-Your `mapping.source` references a table. For each row, MetricsHub creates one monitor instance, and that instance is exported as one OpenTelemetry Resource.
+The `forEachRowOf` of your mapping references a table. For each row, MetricsHub creates one monitor instance, and that instance is exported as one OpenTelemetry Resource.
 
 Within that row, a mapping expression (`= ...`) references the columns by position:
 
@@ -230,7 +230,7 @@ Then mapping like:
 
 ```yaml
 mapping:
-  source: ${source::sensors}
+  forEachRowOf: ${source::sensors}
   attributes:
     id: = $1
     name: = $2

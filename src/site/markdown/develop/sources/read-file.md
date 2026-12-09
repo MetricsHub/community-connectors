@@ -135,7 +135,7 @@ monitors:
               $0 ~ pattern { errorCount++ }
               END { print lineCount + 0, errorCount + 0, length(files) }
       mapping:
-        source: ${source::newLines}
+        forEachRowOf: ${source::newLines}
         attributes:
           # Constant: this job never removes instances, so an id built from the paths would leave the old instance
           # behind when the paths change

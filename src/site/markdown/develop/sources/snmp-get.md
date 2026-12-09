@@ -38,7 +38,7 @@ By default, `snmpGet` returns the value of the OID as a **text**, its line break
 
 With `output: table`, it returns a **table** of one row and one cell that holds the value whole: a `;` or a line break in the value stays in the cell, and an empty value gives one row with an empty cell. An OID without a value gives no row, so a mapping that reads it creates no instance and collects nothing. A failed request fails the source, or gives no row with `continueOnFailure: true`.
 
-Declare `output: table` when the result is read as a table: by the `mapping` source, a `tableJoin`, a `tableUnion` or a table compute (`translate`, `insertColumn`, `multiply`, ...). A text there is rejected when the connector loads (`TEXT_FEEDS_TABLE`, see [Strict Content Types](../design-principles.html#strict-content-types)). Unlike a [toTable](../computes/to-table.html), `output: table` never splits the value.
+Declare `output: table` when the result is read as a table: by the `forEachRowOf` of a mapping, a `tableJoin`, a `tableUnion` or a table compute (`translate`, `insertColumn`, `multiply`, ...). A text there is rejected when the connector loads (`TEXT_FEEDS_TABLE`, see [Strict Content Types](../design-principles.html#strict-content-types)). Unlike a [toTable](../computes/to-table.html), `output: table` never splits the value.
 
 ```yaml
 sources:
@@ -64,7 +64,7 @@ sources:
 - Calling many scalar OIDs where one table OID would be cleaner.
 - Mixing scalar and indexed semantics in the same mapping logic.
 - Skipping translations for enumerated scalar values.
-- Reading the default text as a table (the `mapping` source, a join, a union, a table compute): the connector does not load (`TEXT_FEEDS_TABLE`). Declare `output: table`.
+- Reading the default text as a table (the `forEachRowOf` of a mapping, a join, a union, a table compute): the connector does not load (`TEXT_FEEDS_TABLE`). Declare `output: table`.
 
 ## Community Examples
 

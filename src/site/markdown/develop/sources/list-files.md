@@ -103,7 +103,7 @@ monitors:
           type: listFiles
           path: /opt/app/logs/*.log
       mapping:
-        source: ${source::files}
+        forEachRowOf: ${source::files}
         attributes:
           id: = $1
           system.file.path: = $1
