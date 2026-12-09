@@ -7,7 +7,7 @@ description: How source execution works in MetricsHub connectors and full source
 
 ## What A Source Produces
 
-In MetricsHub connectors, a source produces a **table** or a text (`commandLine`, `http`, `file`, `ipmi`, `textUnion`, and `snmpGet` and `awk` without `output: table`, see the [content types](../computes/index.html#content-types)). A text is turned into a table by its computes where a table is read; a `${source::...}` reference in a string field (a value of a simple mapping, for instance) is replaced by the text. Internally, a table is a list of rows, where each row is a list of strings.
+In MetricsHub connectors, a source produces a **table** or a text (`commandLine`, `http`, `readFile`, `ipmi`, `textUnion`, and `snmpGet` and `awk` without `output: table`, see the [content types](../computes/index.html#content-types)). A text is turned into a table by its computes where a table is read; a `${source::...}` reference in a string field (a value of a simple mapping, for instance) is replaced by the text. Internally, a table is a list of rows, where each row is a list of strings.
 
 Most compute operations modify one table column at a time, which is why they usually require `column:`.
 
@@ -119,7 +119,7 @@ Entries run one at a time by default. Set `maxParallel` when each entry is slow 
 - `json_array_extended` — like `json_array`, but merges the driving row's own columns into each JSON entry, so downstream computes can correlate result and origin.
 - custom object `{ concatStart: "...", concatEnd: "..." }` — wrap each entry's raw result; both wrappers may themselves use `$n`.
 
-With `list`, the result has the type of the source: a text for `http`, `commandLine` or `snmpGet` (the entries' texts joined with a line feed), a table for `snmpTable`, `wmi`, `sql`, an `snmpGet` with `output: table`, ... (the entries' rows). With `json_array`, `json_array_extended` and a custom object, the result is text: an entry that returns a table contributes its text as [toText](../computes/to-text.html) writes it (see [Serialization Details](#serialization-details-you-must-know)).
+With `list`, the result has the type of the source: a text for `http`, `commandLine`, `readFile` or `snmpGet` (the entries' texts joined with a line feed, none added after a text that ends with one), a table for `snmpTable`, `wmi`, `sql`, an `snmpGet` with `output: table`, ... (the entries' rows). With `json_array`, `json_array_extended` and a custom object, the result is text: an entry that returns a table contributes its text as [toText](../computes/to-text.html) writes it (see [Serialization Details](#serialization-details-you-must-know)).
 
 > [!NOTE]
 > With [`continueOnFailure: true`](#continueonfailure), a failed entry adds nothing to the result (without it, a failed entry makes the source fail): `list` keeps the rows of the other entries, and `json_array` / `json_array_extended` still wrap the other results in `[ ... ]`. The source then counts as not answered, so the jobs that read it do not remove the instances of the failed entity (see [When Instances Are Removed](../monitors-and-jobs.html#when-instances-are-removed)).
@@ -208,13 +208,14 @@ Official schema: <https://www.schemastore.org/metricshub-connector.json>
 - [commandLine](./command-line.html)
 - [copy](./copy.html)
 - [eventLog](./event-log.html)
-- [file](./file.html)
 - [http](./http.html)
 - [internalDbQuery](./internal-db-query.html)
 - [ipmi](./ipmi.html)
 - [ipmiRaw](./ipmi-raw.html)
 - [ipmiSel](./ipmi-sel.html)
 - [jmx](./jmx.html)
+- [listFiles](./list-files.html)
+- [readFile](./read-file.html)
 - [snmpGet](./snmp-get.html)
 - [snmpTable](./snmp-table.html)
 - [sql](./sql.html)

@@ -135,7 +135,7 @@ resources:
 > [!IMPORTANT]
 > Always provide a `defaultValue`. A variable with no default and no user-configured value is **not** substituted — the literal `${var::name}` string survives into the connector and typically breaks at runtime.
 
-Community examples: [LinuxProcess](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/system/LinuxProcess/LinuxProcess.yaml), [LinuxService](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/system/LinuxService/LinuxService.yaml), [LinuxFile](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/system/LinuxFile/LinuxFile.yaml). Note that all of them pair variables with `disableAutoDetection: true`: a connector whose behavior depends on user input is usually meant to be selected explicitly.
+Community examples: [LinuxProcess](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/system/LinuxProcess/LinuxProcess.yaml), [LinuxService](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/system/LinuxService/LinuxService.yaml), [LogFiles](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/system/LogFiles/LogFiles.yaml). Note that all of them pair variables with `disableAutoDetection: true`: a connector whose behavior depends on user input is usually meant to be selected explicitly.
 
 ## `translations`
 

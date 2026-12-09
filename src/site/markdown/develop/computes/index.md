@@ -35,7 +35,7 @@ After translation/replace, mapping consumes the transformed table.
 
 A source result, and the result of each compute, is either **text** (lines) or a **table** (rows of cells), never both:
 
-- `commandLine`, `http`, `file`, `ipmi`, and the `snmpGet` and `awk` sources with the default `output: text` produce text (`commandLine` after its own `keep`, `exclude`, `separators` and `selectColumns`), and so does a source with `executeForEachEntryOf` and a `json_array`, `json_array_extended` or custom `concatMethod`; every other source produces a table (`sql`, `wmi`, `snmpTable`, `static`, the `snmpGet` and `awk` sources with `output: table`, ...); a `copy` produces what the chain of the source it copies ends in, a [textUnion](../sources/text-union.html) is a text, and a [tableUnion](../sources/table-union.html) is always a table;
+- `commandLine`, `http`, `readFile`, `ipmi`, and the `snmpGet` and `awk` sources with the default `output: text` produce text (`commandLine` after its own `keep`, `exclude`, `separators` and `selectColumns`), and so does a source with `executeForEachEntryOf` and a `json_array`, `json_array_extended` or custom `concatMethod`; every other source produces a table (`sql`, `wmi`, `snmpTable`, `static`, the `snmpGet` and `awk` sources with `output: table`, ...); a `copy` produces what the chain of the source it copies ends in, a [textUnion](../sources/text-union.html) is a text, and a [tableUnion](../sources/table-union.html) is always a table;
 - `awk` reads its input as it is (a text the traditional way, a table structured, see [awk](./awk.html#table-input-and-output)) and writes text unless it declares `output: table`; `json2Table`, `json2List`, `xml2Csv` and `toTable` read text and write a table; `toText` reads a table and writes text; `append`, `prepend`, `replace` and `substring` keep the type they are fed, a text or a table (see [append](./append.html#on-a-text)); every other compute reads and writes a table.
 
 Convert with [toTable](./to-table.html) and [toText](./to-text.html) when a compute does not read what the previous step produced. MetricsHub inserts no conversion: it checks every chain when it loads a connector, and a connector with a step that reads the wrong type does not load (see [Strict Content Types](../design-principles.html#strict-content-types)). Write:
@@ -45,7 +45,7 @@ Convert with [toTable](./to-table.html) and [toText](./to-text.html) when a comp
 
 An `awk` compute reads the text or the table it receives. Write a `toText` before an `awk` whose script parses a table as `;`-separated lines.
 
-Convert the text of `http`, `file` or `ipmi`, of a source with `executeForEachEntryOf` and a `json_array`, `json_array_extended` or custom `concatMethod`, or of a text union, with `json2Table`, `json2List`, `xml2Csv`, `toTable` or `awk` (with `output: table`) before a table compute or the `mapping` reads it.
+Convert the text of `http`, `readFile` or `ipmi`, of a source with `executeForEachEntryOf` and a `json_array`, `json_array_extended` or custom `concatMethod`, or of a text union, with `json2Table`, `json2List`, `xml2Csv`, `toTable` or `awk` (with `output: table`) before a table compute or the `mapping` reads it.
 
 A source that returns nothing gives an empty result of its own type, and its computes run: an `awk` compute runs its `BEGIN` and `END` blocks. A source that fails skips its computes, unless it declares [`continueOnFailure: true`](../sources/index.html#continueonfailure).
 
