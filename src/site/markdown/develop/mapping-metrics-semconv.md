@@ -204,7 +204,7 @@ The script runs once per evaluation of the mapping, before any value: once per r
 
 - The global variables and the arrays that the script leaves are variables of every `=` value of the mapping: `= name`, `= temp[$1]`.
 - An array filled from one source and read with a cell of the row joins two sources without a `tableJoin`.
-- The script and the values run as one AWK program: a value reads what the script set, as a later statement of a script reads what an earlier one set.
+- The script and the values share their variables as the statements of one AWK program do: a value reads what the script set, as a later statement of a script reads what an earlier one set. Only their numbers differ (see [Numbers](#numbers)).
 - What the script prints (`print`, `printf`) goes nowhere.
 
 ### Functions
@@ -229,35 +229,39 @@ mapping:
 - A connector value is the initial value of its variable: what the script assigns stays, and the values read it.
 - A function of the script cannot have the name of a constant, a connector variable or a source that a value of the mapping reads: the script fails.
 
-### Strict Numbers
+### Numbers
 
-The script has the strict numbers of the values. Arithmetic fails the script on a text that is not a number, on the empty text, on a field the line does not have, or on a variable never assigned. A counter or a sum is the exception: `count++` and `total += $2` start from nothing, as in any AWK script.
+The script has the lenient numbers of an `awk` source or compute, as any AWK script that reads what a device wrote. In arithmetic, a text that does not start with a number (`N/A`), the empty text, a field the line does not have and a variable never assigned are 0, and a text that starts with a number is that number (`42C` is 42).
 
-These fail:
+The values of the mapping are not lenient: there, arithmetic on a text that is not a number, or on a variable that the script never set (`= errors * 2`), gives no value, as in any [mapping expression](references-and-expressions.html#mapping-expressions).
+
+So a text that is not a number enters what the script computes as 0, and the value reports the result:
 
 ```awk
-# The second field of a line is N/A
-{ total += $2 }
-# No line has set size
-END { free = size - used }
+# A line whose second field is N/A adds 0, and still counts
+{ total += $2; count++ }
+END { if (count) mean = total / count }
 ```
 
-These work:
+Guard the rule when that 0 gives a false value, and only then (see [Awk Or Computes](computes/index.html#awk-or-computes)):
 
 ```awk
 # The rule runs on numbers only
-$2 ~ /^[0-9]+$/ { total += $2 }
-# Counters and sums start from nothing, as usual
-{ count++ }
-{ seen[$1]++ }
-$2 ~ /^[0-9]+$/ { sum[$1] += $2 }
+$2 ~ /^[0-9]+$/ { total += $2; count++ }
+END { if (count) mean = total / count }
 ```
 
-Comparisons, concatenation, `length()`, `substr()` and `strtonum()` are not concerned.
+Without a line that holds a number, `mean` is never set, and the metric that reads it is not collected (see [A Variable Never Set](#a-variable-never-set)).
 
 ### A Variable Never Set
 
 A variable that the script never sets, because the line that sets it is not in the text this time, is an AWK variable that was never assigned: the empty text, and not a number. The attribute that reads it is empty, and the metric that reads it is not collected at that run.
+
+In the script itself, arithmetic counts such a variable as 0 (see [Numbers](#numbers)): `END { free = size - used }` sets `free` to 0 when no line set `size`, and the value reports it. Test the variable first:
+
+```awk
+END { if (size != "") free = size - used }
+```
 
 Set a default in `BEGIN` when a value must always exist:
 
@@ -271,7 +275,7 @@ BEGIN { errors = 0 }
 The script fails when:
 
 - it does not compile;
-- it throws: a strict number, a runtime error;
+- it throws a runtime error: an invalid regular expression, for instance;
 - it exits with a code other than 0;
 - it references an embedded file the connector does not have;
 - its `input` is a source of another job or of `beforeAll` that failed, or that did not run because a source before it failed. A failed source of the job itself stops the job before the mapping. A source that fails with [`continueOnFailure: true`](sources/index.html#continueonfailure) does not fail the script: it gives an empty input, so the script runs its `BEGIN` and `END` rules only, and the values read what these set. Set the defaults in `BEGIN`.
@@ -287,7 +291,7 @@ Then:
 Hostname myhost - Connector MyConnector - temperature simple mapping: the prepare script exited with code 3: nothing is mapped.
 ```
 
-The warning says what happened: `does not compile (<compiler message>)`, `failed with <exception>`, `exited with code 3`, `reads a source that failed`, or `does not reference one embedded file of the connector`. `<exception>` is the name of the exception, followed by the name of its cause in parentheses when it has one. It starts with `AwkNumberFormatException` for a strict number, and with `AwkRuntimeException` for another runtime error, an invalid regular expression for instance.
+The warning says what happened: `does not compile (<compiler message>)`, `failed with <exception>`, `exited with code 3`, `reads a source that failed`, or `does not reference one embedded file of the connector`. `<exception>` is the name of the exception, followed by the name of its cause in parentheses when it has one. It starts with `AwkRuntimeException` for a runtime error.
 
 `exit` and `exit 0` end the script normally: what it set is kept, and its `END` rules run. A script can `exit 1` on purpose to map nothing.
 
@@ -414,4 +418,4 @@ The full naming rules — domains, attribute-driven dimensions, vendor handling 
 - reading a column in a mapping without `forEachRowOf`: it has no column, so `= $1` is empty, and a text that holds `$1` does not load (`COLUMN_IN_SIMPLE_MAPPING`)
 - writing a bare source name in `forEachRowOf` or in `prepare.input` instead of a `${source::...}` reference (`NOT_A_REFERENCE`)
 - calling a mapping function (`rate`, `fakeCounter`...) in a `prepare` script: it does not compile, call it in the value
-- unguarded arithmetic in a `prepare` script on a field that may not be a number: the script fails and nothing is mapped
+- arithmetic in a `prepare` script on a field that may not be a number, where its 0 is a wrong value (a mean, a temperature): the text counts as 0, and the value reports it. Guard that rule only (see [Numbers](#numbers))

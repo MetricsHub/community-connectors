@@ -449,7 +449,7 @@ Use it for status detail text only; anything numeric or enumerable belongs in `m
 - Writing a bare name in `forEachRowOf` (`forEachRowOf: disks`): it takes a reference, `${source::disks}`, and the connector does not load (`NOT_A_REFERENCE`). A source is read by its bare name only in AWK.
 - Forgetting `forEachRowOf` on a mapping that reads columns: the mapping is then simple, a text value that holds `$1` does not load (`COLUMN_IN_SIMPLE_MAPPING`), and `= $1` is empty. In a `simple` or `discovery` job, the monitor becomes a singleton.
 - Writing `keys` on a monitor whose `simple` or `discovery` mapping has no `forEachRowOf`: the connector does not load (`KEYS_WITH_SIMPLE_MAPPING`).
-- Doing arithmetic in a `prepare` script on a field that may not be a number (`total += $2` on a line whose second field is `N/A`): the script fails and nothing is mapped. Guard the rule (see [Strict Numbers](mapping-metrics-semconv.html#strict-numbers)).
+- Computing a mean in a `prepare` script from a field that may not be a number (`total += $2; count++` on a line whose second field is `N/A`): the text counts as 0, and the value reports a false number. Guard that rule (see [Numbers](mapping-metrics-semconv.html#numbers)). A sum or a counter needs no guard.
 - Mapping an unstable value (rotating index, display label) as `id`, which creates a new instance at every discovery cycle (the previous one is removed, so its counters restart every time).
 - Using `monoInstance` with expensive sources on monitors that can have dozens of instances.
 - Putting heavy inventory work in `collect` instead of `discovery` — collect runs on every cycle.
