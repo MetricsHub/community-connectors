@@ -1,4 +1,4 @@
-keywords: monitors, jobs, discovery, collect, simple, multiInstance, monoInstance, keys, instance identity
+keywords: monitors, jobs, discovery, collect, simple, multiInstance, monoInstance, keys, instance identity, forEachRowOf, simple mapping, singleton
 description: How monitors, jobs, and instance identity work: simple vs discovery/collect, multiInstance vs monoInstance, keys, conditionalCollection, and legacyTextParameters.
 
 # Monitors and Jobs
@@ -7,7 +7,7 @@ description: How monitors, jobs, and instance identity work: simple vs discovery
 
 A **monitor** defines how MetricsHub discovers and collects metrics for one type of component: `fan`, `disk`, `battery`, `enclosure`, `network`, etc. Each monitor produces **instances** — one per physical or logical component found — and each instance is exported as one OpenTelemetry Resource.
 
-This page explains the job models (`simple` vs `discovery` + `collect`), instance identity (`keys`), collect modes (`multiInstance` vs `monoInstance`), the simple mapping (one instance, no table), and two additional mapping features (`conditionalCollection`, `legacyTextParameters`).
+This page explains the job models (`simple` vs `discovery` + `collect`), instance identity (`keys`), collect modes (`multiInstance` vs `monoInstance`), the table of a mapping (`forEachRowOf`) and the simple mapping (no table, evaluated once), and two additional mapping features (`conditionalCollection`, `legacyTextParameters`).
 
 ## Monitor Anatomy
 
@@ -44,7 +44,7 @@ monitors:
 
 ## The `simple` Job
 
-One pipeline produces both attributes and metrics; each mapped row creates (or refreshes) one instance and collects its metrics at the same time. A simple mapping (`type: simple`) maps the single instance of the monitor type instead (see [The Simple Mapping](#the-simple-mapping)).
+One pipeline produces both attributes and metrics; each row of the table that `forEachRowOf` references creates (or refreshes) one instance and collects its metrics at the same time. A mapping without `forEachRowOf` is a simple mapping: it maps the single instance of the monitor type instead (see [The Simple Mapping](#the-simple-mapping)).
 
 Because the job runs on every collect, an instance that disappears is removed at the next collect, when a trusted run no longer returns it. See [When Instances Are Removed](#when-instances-are-removed).
 
@@ -61,7 +61,7 @@ monitors:
             entryKey: /records
             properties: [ /id, /name, /status, /rpm ]
       mapping:
-        source: ${source::fans}
+        forEachRowOf: ${source::fans}
         attributes:
           id: = $2
           name: = $3
@@ -86,7 +86,7 @@ monitors:
           oid: 1.3.6.1.2.1.33.1.1
           selectColumns: "1,2,3,5"
       mapping:
-        source: ${source::upsIdentity}
+        forEachRowOf: ${source::upsIdentity}
         attributes:
           id: = $4
           vendor: = $1
@@ -143,7 +143,7 @@ monitors:
             column: 2
             translationTable: ${translation::LogicalDiskTranslationTable}
       mapping:
-        source: ${source::volumeStatus}
+        forEachRowOf: ${source::volumeStatus}
         attributes:
           id: = $1            # matches rows to instances discovered with the same id
         metrics:
@@ -152,7 +152,7 @@ monitors:
           StatusInformation: = $3
 ```
 
-Rows whose key values match no discovered instance are ignored; instances with no matching row simply get no new metric values this cycle. A `multiInstance` collect with a simple mapping reads no table: it sets the metrics of the single instance of the monitor type (see [The Simple Mapping](#the-simple-mapping)).
+Rows whose key values match no discovered instance are ignored; instances with no matching row simply get no new metric values this cycle. A `multiInstance` collect whose mapping has no `forEachRowOf` reads no table and is evaluated once (see [A Simple Mapping in a `collect` Job](#a-simple-mapping-in-a-collect-job)).
 
 ### `monoInstance`: one run per instance
 
@@ -178,22 +178,42 @@ monitors:
             column: 1
             translationTable: "${translation::PhysicalDiskPredictedFailureTranslationTable}"
       mapping:
-        source: ${source::smartHealth}
+        forEachRowOf: ${source::smartHealth}
         metrics:
           hw.status{hw.type="physical_disk", state="predicted_failure"}: = boolean($1)
 ```
 
 Because the run is already bound to one instance, the mapping does not need to re-map `id`.
 
+When the sources of the instance end in a text, write the mapping without `forEachRowOf`: it is evaluated once for each instance, on what the sources of that instance returned (see [A Simple Mapping in a `collect` Job](#a-simple-mapping-in-a-collect-job)). A [`prepare`](mapping-metrics-semconv.html#prepare) script then reads that text once and sets the variables that the values read, with no table to build:
+
+```yaml
+    collect:
+      type: monoInstance
+      sources:
+        smart:
+          type: commandLine
+          commandLine: "/usr/sbin/smartctl -H -A ${attribute::id}"
+      mapping:
+        prepare:
+          input: ${source::smart}
+          script: |
+            /overall-health/ { failure = ($NF != "PASSED") }
+            $2 == "Reallocated_Sector_Ct" { errors = $10 }
+        metrics:
+          hw.status{hw.type="physical_disk", state="predicted_failure"}: = failure
+          hw.errors{hw.type="physical_disk"}: = errors
+```
+
 > [!WARNING]
 > `monoInstance` multiplies the number of requests by the number of instances. Keep the per-instance sources minimal, and prefer `multiInstance` whenever a single bulk query can return all instances at once.
 
 ## The Simple Mapping
 
-A mapping has a `type`:
+A mapping reads a table, or none:
 
-- `table`, the default: the mapping reads the table of its `source`, which it requires, and maps one instance per row.
-- `simple`: the mapping has no `source` and reads no table. It maps the single instance of its monitor type for the connector, whose values are constants, references to sources that end in a text, and expressions on them (see [Strict Content Types](design-principles.html#strict-content-types)). Use it for a component that the resource has once, with no table to build.
+- With `forEachRowOf`, the mapping reads the table of the source that `forEachRowOf` references, and is evaluated on each row: one instance per row in a `discovery` or `simple` job, one update per row in a `multiInstance` collect. See [`forEachRowOf`](mapping-metrics-semconv.html#foreachrowof).
+- Without `forEachRowOf`, the mapping is a **simple mapping**. It reads no table and is evaluated once, on a row without any cell. Its values are constants, references to sources that end in a text, and expressions on them (see [Strict Content Types](design-principles.html#strict-content-types)). Use it for a component that the resource has once, with no table to build.
 
 ```yaml
 monitors:
@@ -205,19 +225,20 @@ monitors:
         vendor:
           # any source that ends in a text
       mapping:
-        type: simple
         attributes:
           vendor: ${source::vendor}
         metrics:
           system.memory.limit: ${source::memoryLimit}
 ```
 
-- A value is written like any mapping value that reads no column: a constant, a `${source::<text source>}` reference, a text that holds references (`Settings of ${source::vendor}`), or an expression that reads the text sources by name (`= boolean(flag)`). References are resolved when the job runs. A simple mapping has no row, so `$1` has no meaning.
-- A value that is exactly one `${source::...}` reference is the text of that source as is. A device text such as `Refresh rate(Hz)`, `costs $15` or `$3` stays what it is. This holds in every mapping, `table` or `simple`.
+- A value is written like any mapping value that reads no column: a constant, a `${source::<text source>}` reference, a text that holds references (`Settings of ${source::vendor}`), or an `=` expression that reads names (`= boolean(flag)`): the constants, the connector variables, the sources of the job and the variables of [`prepare`](mapping-metrics-semconv.html#prepare). References are resolved when the job runs.
+- A simple mapping has no column. A text value that holds `$1` or `$0` does not load (`COLUMN_IN_SIMPLE_MAPPING`). The expression `= $1` is the empty text, and a WARN in the log says so (`reads column 1 of a row of 0 cells: the value is empty`) at each evaluation of the mapping: once per run of the job, and once per instance in a `monoInstance` collect.
+- A value that is exactly one `${source::...}` reference is the text of that source as is. A device text such as `Refresh rate(Hz)`, `costs $15` or `$3` stays what it is. This holds in every mapping, with or without `forEachRowOf`.
+- When several values come out of one text, a [`prepare`](mapping-metrics-semconv.html#prepare) script reads that text once, and the values read the variables it sets.
 
 ### A Singleton Without Key Attributes
 
-A monitor type whose job has a simple mapping is a singleton for the connector: one instance, which the engine identifies by the connector and the monitor type only. It has no key attributes:
+A monitor type is a singleton for the connector when the mapping that **creates** its instances is simple: the mapping of its `simple` job, or of its `discovery` job. It has one instance, which the engine identifies by the connector and the monitor type only. It has no key attributes:
 
 - The default `keys` (`[ id ]`) do not apply, and the monitor does not load when it writes `keys` (`KEYS_WITH_SIMPLE_MAPPING`).
 - The attributes are the connector developer's choice: `id`, `hw.id`, `name`, or none at all. They are exported on the instance but never used to find or to create it: an attribute whose text changes between runs leaves the same instance. A mapping that writes metrics only is valid:
@@ -227,20 +248,48 @@ A monitor type whose job has a simple mapping is a singleton for the connector: 
     license:
       simple:
         mapping:
-          type: simple
           metrics:
             license.count: 1
   ```
 
-- Every mapping of the monitor has the same type: its `discovery` and its `collect` are both `simple` or both `table` (`MIXED_MAPPING_TYPES`).
+- The `collect` mapping does not decide: a monitor whose `discovery` mapping has `forEachRowOf` has one instance per row, whatever its `collect` mapping is.
 
-It works in every job:
+A singleton works in every job, and can have any collect:
 
-- In a `simple` or a `discovery` job, it creates the instance at the first run and refreshes it at the next.
-- A `monoInstance` collect runs once for the instance. Its simple mapping sets the metrics of that instance from the texts of that run, and its sources can read the instance's attributes with `${attribute::...}`.
+- In a `simple` or a `discovery` job, the simple mapping creates the instance at the first run and refreshes it at the next.
+- A `monoInstance` collect runs once for the instance. Its mapping sets the metrics of that instance from the sources of that run, and its sources can read the instance's attributes with `${attribute::...}`.
 - A `multiInstance` collect sets the metrics of the instance directly, without matching any attribute. It sets none until the discovery has created it.
+- A `collect` mapping of a singleton that has `forEachRowOf` reads the first row of its table only.
 
 Other monitors find a parent by its `id` attribute: a child's `hw.parent.id` must match it. A singleton that is the parent of other instances writes `id` (`id: memory`, for instance). Without `id`, it cannot be a parent, and MetricsHub shows the instance under its internal identifier, made of the connector and the monitor type.
+
+### A Simple Mapping in a `collect` Job
+
+A `discovery` whose mapping has `forEachRowOf` creates one instance per row. Its `collect` mapping can be simple, without `forEachRowOf`:
+
+- In a `monoInstance` collect, the mapping is evaluated once per instance, on what the sources of that instance returned. This is the natural place for [`prepare`](mapping-metrics-semconv.html#prepare): one text per instance, read once.
+- In a `multiInstance` collect, the mapping is evaluated once, for the one instance that its key attributes designate. A mapping that gives no key attribute updates no instance.
+
+```yaml
+monitors:
+  temperature:
+    discovery:
+      sources:
+        sensors:
+          # any source that ends in a table: one row per sensor
+      mapping:
+        forEachRowOf: ${source::sensors}
+        attributes:
+          id: = $1
+    collect:
+      type: monoInstance
+      sources:
+        reading:
+          # any source that ends in a text, run for each sensor with ${attribute::id}
+      mapping:
+        metrics:
+          hw.temperature: ${source::reading}
+```
 
 ### A Text That Fails
 
@@ -252,22 +301,26 @@ The connector does not load, and neither do the `monitors` of a resource in `met
 
 | Rule | Hint | Rejected for |
 | --- | --- | --- |
-| `TABLE_MAPPING_WITHOUT_SOURCE` | set the source, or write type: simple | A mapping of the default type `table` without `source`. |
-| `SOURCE_IN_SIMPLE_MAPPING` | remove the source, or the type: simple | A `type: simple` mapping with a `source`. |
-| `COLUMN_IN_SIMPLE_MAPPING` | write a table mapping with a source, or reference a text source | A text value of a simple mapping, not an `=` expression, that holds a column: `$1` or `$0` anywhere in the value (`$$` escapes a literal `$`). |
-| `MIXED_MAPPING_TYPES` | give every mapping of the monitor the same type | A monitor whose mappings do not all have the same type: a `simple` discovery with a `table` collect, for instance. |
-| `KEYS_WITH_SIMPLE_MAPPING` | remove the keys | `keys` on a monitor whose job has a simple mapping. |
-| `TABLE_INTERPOLATED` | interpolate a text | A value that references a source that ends in a table. Write a `toText` in that source, or use a table mapping. |
+| `NOT_A_REFERENCE` | reference a source, a static source holds a hard-coded table | A `forEachRowOf`, or the `input` of a `prepare`, that is anything but exactly one `${source::...}` reference: a bare name (`forEachRowOf: disks`), for instance. |
+| `UNRESOLVED_REFERENCE` | reference an existing source | A `forEachRowOf`, the `input` of a `prepare` or a value that references a source the connector does not have. Also a `forEachRowOf` that is not read because its key, `mapping` or the job above it is written in another letter case (`foreachrowof`): write the keys as documented. |
+| `TEXT_FEEDS_TABLE` | write a toTable, output: table on an awk or snmpGet source, or neither forEachRowOf nor source | A `forEachRowOf` that references a source that ends in a text. |
+| `COLUMN_IN_SIMPLE_MAPPING` | write forEachRowOf, or reference a text source | A text value of a simple mapping, not an `=` expression, that holds a column: `$1` or `$0` anywhere in the value (`$$` escapes a literal `$`). |
+| `KEYS_WITH_SIMPLE_MAPPING` | remove the keys, or write forEachRowOf | `keys` on a monitor whose instances a simple mapping creates. |
+| `TABLE_INTERPOLATED` | interpolate a text | A value that references a source that ends in a table. Write a `toText` in that source, or read the table with `forEachRowOf`. |
+| `TABLE_MAPPING_WITHOUT_SOURCE` | write forEachRowOf, or remove the type | A mapping that writes the legacy `type: table` without `forEachRowOf` nor `source` (see [Legacy Spelling](mapping-metrics-semconv.html#legacy-spelling)). |
+| `SOURCE_IN_SIMPLE_MAPPING` | remove the type | A mapping that writes the legacy `type: simple` with a `forEachRowOf` or a `source`. |
 
-A `type` other than `table` and `simple` does not load either: the connector file cannot be read.
+A mapping that writes both `forEachRowOf` and the legacy `source` does not load either: the connector file cannot be read (`monitors.memory.simple.mapping sets both forEachRowOf and source: write forEachRowOf alone`). Neither does a legacy `type` other than `table` and `simple`.
 
 ```text
-Connector MyConnector - Content type check: TABLE_MAPPING_WITHOUT_SOURCE in none at monitors.memory.simple.mapping: expected a source, actual none (set the source, or write type: simple)
+Connector MyConnector - Content type check: COLUMN_IN_SIMPLE_MAPPING in none at monitors.memory.simple.mapping.attributes.vendor: expected a constant or a text source, actual a column (write forEachRowOf, or reference a text source)
 ```
+
+The `prepare` script and the `=` expressions are AWK: MetricsHub does not check them when it loads the connector (see [A Failed Script](mapping-metrics-semconv.html#a-failed-script)).
 
 ## Instance Identity: `keys`
 
-`keys` (monitor level, default `[ id ]`) defines which attributes uniquely identify an instance of a table mapping (a simple mapping has no key attributes, see [A Singleton Without Key Attributes](#a-singleton-without-key-attributes)). The engine uses it to:
+`keys` (monitor level, default `[ id ]`) defines which attributes uniquely identify an instance (a singleton has no key attributes, see [A Singleton Without Key Attributes](#a-singleton-without-key-attributes)). The engine uses it to:
 
 - match `multiInstance` collect rows to discovered instances
 - recognize the same instance across discovery cycles (instead of creating duplicates)
@@ -295,10 +348,10 @@ A `discovery` or `simple` job removes the instances it no longer returns. At the
 A run is trusted only when all of these hold:
 
 - **Every source answered.** A source that [fails](sources/index.html#continueonfailure) has not answered, even with `continueOnFailure: true`, nor has an `executeForEachEntryOf` that skipped a failed entry. A source that had data and comes back empty is retried once; if it is still empty, it has not answered for this run. This only covers the run in which the source first comes back empty: the next run finds no previous data, does not retry, and counts the empty result as answered. Sources read through `${source::...}` references (from `beforeAll` or another job) count too: one that did not answer the last time it ran makes the job untrusted.
-- **At least one instance was mapped.** A job whose table is empty, or whose rows all lack the `keys` attributes, removes nothing.
+- **At least one instance was mapped.** A job whose table is empty, or whose rows all lack the `keys` attributes, removes nothing. Neither does a job whose [`prepare`](mapping-metrics-semconv.html#a-failed-script) script failed: it maps nothing.
 - **The connector status is OK.**
 - **The run finished in time**: no job timeout (`jobTimeout`), no interruption, and every job of the parallel pool completed.
-- **No source is incremental**: a job that reads an [`eventLog`](sources/event-log.html) source, an [`ipmiSel`](sources/ipmi-sel.html) source or a [`readFile`](sources/read-file.html) source with `log: true`, directly, through its mapping source, or through source references, never removes its instances. These sources return only what is new, so a missing row does not mean a missing entity. Map the instances in another job, from a source that lists the entities: the files of a [`listFiles`](sources/list-files.html) source, for instance, while the job that reads the new lines counts them on one instance.
+- **No source is incremental**: a job that reads an [`eventLog`](sources/event-log.html) source, an [`ipmiSel`](sources/ipmi-sel.html) source or a [`readFile`](sources/read-file.html) source with `log: true`, directly, through the `forEachRowOf` or the `prepare` input of its mapping, or through source references, never removes its instances. These sources return only what is new, so a missing row does not mean a missing entity. Map the instances in another job, from a source that lists the entities: the files of a [`listFiles`](sources/list-files.html) source, for instance, while the job that reads the new lines counts them on one instance.
 
 Otherwise the run only creates and refreshes instances, as before: a source that has just stopped answering, a job that maps nothing, a failing or stopped connector, or a timed-out run never removes anything. Neither does a monitor type excluded from the resource's monitors, since its job does not run.
 
@@ -340,7 +393,7 @@ Use `removalDelay` only when no inventory exists: entities defined by their acti
 | Property | Jobs | Required | Description |
 | --- | --- | --- | --- |
 | `sources` | all | No | Named sources forming the job's table pipeline. See [Sources](sources/index.html). A [simple mapping](#the-simple-mapping) whose values are all constants needs none. |
-| `mapping` | all | Yes | Turns the table of its `source` into instances, attributes, and metrics, or maps the single instance of the monitor type with `type: simple` ([The Simple Mapping](#the-simple-mapping)). See [Mapping, Metrics, and Semconv](mapping-metrics-semconv.html). |
+| `mapping` | all | Yes | Turns each row of the table that its `forEachRowOf` references into an instance, its attributes and its metrics. Without `forEachRowOf`, it is evaluated once ([The Simple Mapping](#the-simple-mapping)). See [Mapping, Metrics, and Semconv](mapping-metrics-semconv.html). |
 | `type` | `simple`, `collect` | No | `multiInstance` or `monoInstance`. When omitted on a `collect` job, defaults to `monoInstance` — declare it explicitly in new connectors. |
 | `executionOrder` | all | No | Array of source names forcing a specific order. By default the engine runs a job's sources sequentially, ordered by their `${source::...}` dependencies; use `executionOrder` only when a dependency is invisible to the engine, and list **every** source of the job. |
 
@@ -355,7 +408,7 @@ Declare it in the **`discovery`** (or `simple`) mapping: the availability check 
 ```yaml
     discovery:
       mapping:
-        source: ${source::disks}
+        forEachRowOf: ${source::disks}
         attributes:
           id: = $1
         metrics:
@@ -365,7 +418,7 @@ Declare it in the **`discovery`** (or `simple`) mapping: the availability check 
     collect:
       type: multiInstance
       mapping:
-        source: ${source::diskCounters}
+        forEachRowOf: ${source::diskCounters}
         attributes:
           id: = $1
         metrics:
@@ -380,6 +433,7 @@ Free-text values attached to the instance, inherited from the legacy hardware co
 
 ```yaml
 mapping:
+  forEachRowOf: ${source::batteries}
   metrics:
     hw.status{hw.type="battery"}: = $2
   legacyTextParameters:
@@ -392,7 +446,10 @@ Use it for status detail text only; anything numeric or enumerable belongs in `m
 
 - Omitting `type` on the `collect` job of a multi-instance monitor — the engine then defaults to `monoInstance`, silently changing the execution model. State `multiInstance` or `monoInstance` explicitly.
 - Forgetting to re-map `id` (or the other `keys`) in a `multiInstance` collect mapping, so no row matches any instance and no metric is ever collected.
-- Confusing the job `type` (`multiInstance`, `monoInstance`) with the mapping `type` (`table`, `simple`): a mapping without `source` needs `type: simple` in the `mapping` block, or the connector does not load (`TABLE_MAPPING_WITHOUT_SOURCE`).
+- Writing a bare name in `forEachRowOf` (`forEachRowOf: disks`): it takes a reference, `${source::disks}`, and the connector does not load (`NOT_A_REFERENCE`). A source is read by its bare name only in AWK.
+- Forgetting `forEachRowOf` on a mapping that reads columns: the mapping is then simple, a text value that holds `$1` does not load (`COLUMN_IN_SIMPLE_MAPPING`), and `= $1` is empty. In a `simple` or `discovery` job, the monitor becomes a singleton.
+- Writing `keys` on a monitor whose `simple` or `discovery` mapping has no `forEachRowOf`: the connector does not load (`KEYS_WITH_SIMPLE_MAPPING`).
+- Doing arithmetic in a `prepare` script on a field that may not be a number (`total += $2` on a line whose second field is `N/A`): the script fails and nothing is mapped. Guard the rule (see [Strict Numbers](mapping-metrics-semconv.html#strict-numbers)).
 - Mapping an unstable value (rotating index, display label) as `id`, which creates a new instance at every discovery cycle (the previous one is removed, so its counters restart every time).
 - Using `monoInstance` with expensive sources on monitors that can have dozens of instances.
 - Putting heavy inventory work in `collect` instead of `discovery` — collect runs on every cycle.

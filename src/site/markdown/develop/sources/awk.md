@@ -123,7 +123,7 @@ On top of the AWK language, MetricsHub gives a script its own functions.
 
 ### In Every Script
 
-These functions are available to the `awk` source, to the [`awk` compute](../computes/awk.html) and to the [mapping expressions](../references-and-expressions.html#mapping-expressions) (`= ...`).
+These functions are available to the `awk` source, to the [`awk` compute](../computes/awk.html), to the [mapping expressions](../references-and-expressions.html#mapping-expressions) (`= ...`) and to the [`prepare`](../mapping-metrics-semconv.html#prepare) script of a mapping.
 
 | Function | Result |
 | --- | --- |
@@ -306,7 +306,7 @@ The `awk` compute has the same [`exitCodes`](../computes/awk.html#exit-codes).
 
 ## Sandbox
 
-A script runs in a sandbox, in the `awk` source, in the `awk` compute and in the mapping expressions (`= ...`). It cannot:
+A script runs in a sandbox, in the `awk` source, in the `awk` compute, in the mapping expressions (`= ...`) and in the `prepare` script of a mapping. It cannot:
 
 - run a command: `system()`, `"command" | getline`, `print | "command"`;
 - read or write a file: `getline < "file"`, `print > "file"`, `printf >> "file"`;
