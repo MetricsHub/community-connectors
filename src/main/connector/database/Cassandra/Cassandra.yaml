@@ -81,10 +81,9 @@ beforeAll:
 
 monitors:
   cassandra:
-    keys: [ db.system.name ]
     simple:
       sources:
-        # Storage metrics $1
+        # Storage metrics
         totalHints:
           type: jmx
           continueOnFailure: true
@@ -93,7 +92,6 @@ monitors:
           attributes:
           - Count
 
-        # $2
         storageLoad:
           type: jmx
           continueOnFailure: true
@@ -103,7 +101,6 @@ monitors:
           - Count
 
         # Read/Write latency Bean to get the number of read and write operations
-        # $3
         readLatency:
           type: jmx
           continueOnFailure: true
@@ -112,7 +109,6 @@ monitors:
           attributes:
           - Count
 
-        # $4
         writeLatency:
           type: jmx
           continueOnFailure: true
@@ -121,7 +117,7 @@ monitors:
           attributes:
           - Count
 
-        # Table metrics $5
+        # Table metrics
         tableBytesFlushed:
           type: jmx
           continueOnFailure: true
@@ -130,7 +126,7 @@ monitors:
           attributes:
           - Value
 
-        # Compaction metrics $6
+        # Compaction metrics
         pendingTasks:
           type: jmx
           continueOnFailure: true
@@ -139,7 +135,7 @@ monitors:
           attributes:
           - Value
 
-        # Memory metrics $7
+        # Memory metrics
         memtableOnHeapSize:
           type: jmx
           continueOnFailure: true
@@ -149,7 +145,7 @@ monitors:
           attributes:
           - Value
 
-        # Memory metrics $8
+        # Memory metrics
         memtableOffHeapSize:
           type: jmx
           continueOnFailure: true
@@ -159,7 +155,7 @@ monitors:
           attributes:
           - Value
 
-        # Timeout and error metrics $9
+        # Timeout and error metrics
         readTimeouts:
           type: jmx
           continueOnFailure: true
@@ -168,7 +164,6 @@ monitors:
           attributes:
           - Count
 
-        # $10
         writeTimeouts:
           type: jmx
           continueOnFailure: true
@@ -177,7 +172,6 @@ monitors:
           attributes:
           - Count
 
-        # $11
         readUnavailable:
           type: jmx
           continueOnFailure: true
@@ -186,7 +180,6 @@ monitors:
           attributes:
           - Count
 
-        # $12
         writeUnavailable:
           type: jmx
           continueOnFailure: true
@@ -195,7 +188,7 @@ monitors:
           attributes:
           - Count
 
-        # System uptime $13
+        # System uptime
         uptime:
           type: jmx
           continueOnFailure: true
@@ -211,7 +204,7 @@ monitors:
             value: 1000
           # END SNIPPET: divideUptimeCompute
 
-        # Connection metrics $14
+        # Connection metrics
         connectedNativeClients:
           type: jmx
           continueOnFailure: true
@@ -220,36 +213,7 @@ monitors:
           attributes:
           - Value
 
-        # One row with the value of each source above at its position in the list ($1 to $14): a source that failed
-        # is empty and leaves its cell empty, so the other values keep their position
-        dbMetrics:
-          type: awk
-          output: table
-          variables:
-            members:
-            - ${source::totalHints}
-            - ${source::storageLoad}
-            - ${source::readLatency}
-            - ${source::writeLatency}
-            - ${source::tableBytesFlushed}
-            - ${source::pendingTasks}
-            - ${source::memtableOnHeapSize}
-            - ${source::memtableOffHeapSize}
-            - ${source::readTimeouts}
-            - ${source::writeTimeouts}
-            - ${source::readUnavailable}
-            - ${source::writeUnavailable}
-            - ${source::uptime}
-            - ${source::connectedNativeClients}
-          script: |
-            # Table output splits printf text on OFS: SUBSEP, which no cell contains, keeps a ";" in its cell
-            BEGIN {
-                OFS = SUBSEP
-                n = length(members)
-                for (i = 0; i < n; i++) printf "%s%s", (length(members[i]) ? members[i][0][0] : ""), (i < n - 1 ? OFS : "\n")
-            }
       mapping:
-        forEachRowOf: ${source::dbMetrics}
         attributes:
           db.system.name: cassandra
           db.server.name: ${source::beforeAll.dbServerName}
@@ -257,30 +221,30 @@ monitors:
           db.cluster.name: ${source::beforeAll.dbClusterName}
         metrics:
           # Storage and hints
-          db.server.cassandra.hints: = $1
-          db.server.storage.size: = $2
+          db.server.cassandra.hints: = totalHints[0][0]
+          db.server.storage.size: = storageLoad[0][0]
           
           # Read metrics
-          db.server.operations{db.io.direction="read"}: = $3
+          db.server.operations{db.io.direction="read"}: = readLatency[0][0]
           
           # Write metrics
-          db.server.operations{db.io.direction="write"}: = $4
+          db.server.operations{db.io.direction="write"}: = writeLatency[0][0]
           
           # Storage I/O
-          db.server.storage.io{db.io.direction="write"}: = $5
-          db.server.pending_operations{db.operation.type="compaction"}: = $6
-          db.server.cache.usage{db.cache.state="on_heap", db.cassandra.cache.type="memtable"}: = $7
-          db.server.cache.usage{db.cache.state="off_heap", db.cassandra.cache.type="memtable"}: = $8
+          db.server.storage.io{db.io.direction="write"}: = tableBytesFlushed[0][0]
+          db.server.pending_operations{db.operation.type="compaction"}: = pendingTasks[0][0]
+          db.server.cache.usage{db.cache.state="on_heap", db.cassandra.cache.type="memtable"}: = memtableOnHeapSize[0][0]
+          db.server.cache.usage{db.cache.state="off_heap", db.cassandra.cache.type="memtable"}: = memtableOffHeapSize[0][0]
           
           # Error metrics
-          db.server.errors{error.type="read_timeout"}: = $9
-          db.server.errors{error.type="write_timeout"}: = $10
-          db.server.errors{error.type="read_unavailable"}: = $11
-          db.server.errors{error.type="write_unavailable"}: = $12
+          db.server.errors{error.type="read_timeout"}: = readTimeouts[0][0]
+          db.server.errors{error.type="write_timeout"}: = writeTimeouts[0][0]
+          db.server.errors{error.type="read_unavailable"}: = readUnavailable[0][0]
+          db.server.errors{error.type="write_unavailable"}: = writeUnavailable[0][0]
           
           # DB Server uptime and connections
-          db.server.uptime: = $13
-          db.server.current_connections: = $14
+          db.server.uptime: = uptime[0][0]
+          db.server.current_connections: = connectedNativeClients[0][0]
 
   cache:
     keys: [ db.cassandra.cache.type ]
