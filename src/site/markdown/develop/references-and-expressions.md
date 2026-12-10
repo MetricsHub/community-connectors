@@ -227,11 +227,49 @@ monitors:
 
 The name is for AWK only: `forEachRowOf` takes the reference `${source::disks}`, and the expression reads the text source by its name, `vendor`.
 
-- A name must be an AWK identifier. A text source is its text without its final line feeds. A table source is an array of rows, `name[row][column]` with zero-based indexes, as a source reference in `variables` gives it: `length(name)` is its row count.
+- A name must be an AWK identifier. A text source is its text without its final line feeds. A table source is an array of rows, `name[row][column]` with zero-based indexes, as a source reference in `variables` gives it: `length(name)` is its row count. A table source that declares `keyColumns` is a map instead, see [Keyed Sources](#keyed-sources).
 - A script sees only the sources that ran before it in this run of the job. A mapping, in its expressions and in its `prepare` script, sees every source of its job. Reading a source by its name does not change the order in which the sources run, see [Scripts and Sources](#scripts-and-sources).
 - When two of them share a name, a source wins over a connector variable, which wins over a constant. An explicit `variables` entry of the script wins over all of them.
 - A constant whose value holds a reference (`${source::...}`, `${attribute::...}`) gives the reference as written: AWK does not resolve it. A constant that names an embedded file (`${file::...}`) is not a variable.
 - A script variable that has the name of a connector value starts with that value.
+
+### Keyed Sources
+
+A table source that declares [`keyColumns`](sources/index.html#keycolumns) is a map in AWK, keyed by the cells of these columns, instead of an array of rows. AWK reads it with its own syntax for arrays:
+
+```yaml
+sources:
+  status:
+    # Variable_name;Value: Uptime;86400, Threads_connected;12, ...
+    type: sql
+    query: SHOW GLOBAL STATUS
+    keyColumns: [ 1 ]
+  stats:
+    # role;name;value: master;CACHE_SIZE;1024, master;CACHE_HITS;90, ...
+    type: sql
+    query: SELECT role, name, value FROM cache_statistics
+    keyColumns: [ 1, 2 ]
+```
+
+| Syntax | Reads |
+| --- | --- |
+| `status["Uptime"]` | The element of the key `Uptime`. |
+| `stats["master", "CACHE_SIZE"]` | The element of a key of two columns, `master` and `CACHE_SIZE`. |
+| `("Wsrep_ready" in status)`, `(("master", "STATE") in stats)` | `1` when the key exists, `0` otherwise. |
+| `for (k in stats)` | Each key, in no order to rely on. `split(k, parts, SUBSEP)` gives the cells of a key of several columns: `parts[1]` is `master`, `parts[2]` is `CACHE_SIZE`. |
+| `length(status)` | The number of keys. |
+
+- **The element.** When the table has exactly one column besides the key columns, the element is the cell of that column: `status["Uptime"]` is `86400`. Otherwise, the element is the row, indexed from 0 as the rows of a table source are, key columns included: with the rows `disk1;SSD;500` and `keyColumns: [ 1 ]`, `disks["disk1"][1]` is `SSD` and `disks["disk1"][2]` is `500`. The key replaces the row number.
+- **Numbers.** A cell is a number when it looks like one, as a field of an input line: `= status["Uptime"] / 60` computes, and `= stats["master", "CACHE_HITS"] / stats["master", "CACHE_READS"]` gives a ratio. A key is a text: a number subscript reads the key it writes, `serials[5 * 2]` the key `10`.
+- **A missing key** is the empty text, as any AWK element never set, and so is a cell of the row of a missing key (`disks["disk9"][1]`). In a mapping value, arithmetic on it gives no value: `= status["Uptim"] / 60` is not collected. As the whole value, `= status["Uptim"]` is the empty text: an attribute is empty, and a number metric is not collected, with a `Cannot parse` WARN in the log at each run. In a `prepare` script and in an `awk` source or compute, a missing key counts as 0 in arithmetic, like any variable never set.
+- **Reading creates the key.** Reading an element that does not exist creates it, empty, as in any AWK program: an `in` test, `length` or `for (k in ...)` that comes later finds it. The `prepare` script and the values of a mapping share their variables for the whole table, so test an optional key with `in` before reading it, and give the default value yourself:
+
+  ```yaml
+  attributes:
+    galera.state: '= ("Wsrep_ready" in status) ? status["Wsrep_ready"] : "OFF"'
+  ```
+
+- **Only the name is a map.** The source still produces its table: `${source::status}`, `forEachRowOf`, a `tableJoin` or a tool `result` read its rows.
 
 ## AWK Review Checklist
 
@@ -270,6 +308,16 @@ MetricsHub does not check the AWK code of a connector when it loads it. The revi
   hw.physical_disk.size: = $3 * BLOCK_SIZE
   ```
 
+- **A keyed source read by its key.** A source with [`keyColumns`](sources/index.html#keycolumns) is a map: `disks[0][1]` reads the key `0`, not the first row, and `length(disks)` counts the keys, not the rows. Read it by key, `disks["disk1"][1]`, or remove `keyColumns`.
+- **An optional key tested with `in`.** A key that the device may not report (a status variable of a feature that is off, an entity without statistics) is tested before it is read: read alone, it gives an empty attribute, or a number metric that is not collected, with a WARN at each run, and it creates the key that a later `in` test finds (see [Keyed Sources](#keyed-sources)).
+
+  ```yaml
+  # Wrong: an empty attribute when the server does not report Wsrep_ready
+  galera.state: = status["Wsrep_ready"]
+  # Right
+  galera.state: '= ("Wsrep_ready" in status) ? status["Wsrep_ready"] : "OFF"'
+  ```
+
 ### Names
 
 - **No reserved name.** Name no constant or connector variable after an AWK keyword, built-in function or special variable (`FS`, `NR`, `length`, `index`, `log`...). In AWK, `log` stays the function, so the value cannot be read, and a constant named `FS` or `NR` replaces the special variable in every expression and script that reads it. Rename the constant or the connector variable.
@@ -277,7 +325,7 @@ MetricsHub does not check the AWK code of a connector when it loads it. The revi
 - **A text is not an array, a table is not a text.** A constant, a connector variable or a text source is a text: a program that uses its name as an array (`BLOCK_SIZE[1] = 2`) fails when it starts. A table source is an array: a program that reads it or assigns it as a text (`print disks`, `disks = $1`) fails when it gets there. The expression has no value, the script fails.
 - **No program variable named like a source of the job.** A variable of the program that has the name of a source that ran before it starts with that source: a scalar assigned over a table source fails, as above, and an array of the program that is named like a table source starts with its rows, which the program then reads back as its own (`for (k in pools)`). Rename the variable.
 - **No function named like a connector value.** A script function named like a constant, a connector variable or a source hides that value: the script cannot read it, and a reader takes one for the other. In the `prepare` script of a mapping, such a function fails the script when a value of the mapping reads that name. Rename the function.
-- **No `variables` entry named like a connector value.** The entry wins over the connector value of that name, silently. Remove the entry, since the script already has the name, or rename it. Two exceptions: a constant that holds a reference passes its resolved value under another name, as above; and an entry that names the table source it references (`raw: ${source::raw}`) gives the same table, and makes that source run first (see [Scripts and Sources](#scripts-and-sources)): keep it. An entry that references a text source gives the table the text converts to, not the text: rename it.
+- **No `variables` entry named like a connector value.** The entry wins over the connector value of that name, silently. Remove the entry, since the script already has the name, or rename it. Two exceptions: a constant that holds a reference passes its resolved value under another name, as above; and an entry that names the table source it references (`raw: ${source::raw}`) gives the same table, and makes that source run first (see [Scripts and Sources](#scripts-and-sources)): keep it, unless that source declares `keyColumns`, since the entry gives its table and hides the map: give the entry another name. An entry that references a text source gives the table the text converts to, not the text: rename it.
 
 ### State Ids
 

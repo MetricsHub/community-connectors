@@ -164,6 +164,37 @@ Set `continueOnFailure: true` on a source whose failure is part of the design, a
 
 Never set it on a source read, directly or through other sources, by an `awk` that prints a row on an empty input (a total of `0`, an `ok` status, a fallback instance from its `BEGIN` or `END` block): that row is right for an empty answer (no LUN: 0 bytes subscribed), not for a failure. Without the flag, a failure stops the job before the `awk` runs.
 
+## `keyColumns`
+
+Every source accepts `keyColumns`, a list of column numbers, 1-based like the `column` of a compute and the `leftKeyColumn` of a [`tableJoin`](./table-join.html). It keys the table that the computes of the source end in: in AWK, the name of the source is then a **map** of its rows by their key, instead of an array of rows (see [Keyed Sources](../references-and-expressions.html#keyed-sources)).
+
+```yaml
+monitors:
+  mariadb:
+    simple:
+      sources:
+        status:
+          # Variable_name;Value, one row per status variable: Uptime;86400
+          type: sql
+          query: SHOW GLOBAL STATUS
+          keyColumns: [ 1 ]
+      mapping:
+        metrics:
+          db.server.uptime: = status["Uptime"]
+          db.server.mariadb.commands{db.mariadb.command.type="select"}: = status["Com_select"]
+```
+
+- The key of a row is its cells in the key columns, in the order of `keyColumns`, joined with `SUBSEP`, as AWK joins the subscripts of `name[k1, k2]`: `status["Uptime"]` with `keyColumns: [ 1 ]`, `stats["master", "CACHE_SIZE"]` with `keyColumns: [ 1, 2 ]`.
+- The element is the cell of the one column besides the key columns, when the table has exactly one (the widest row gives the number of columns): `status["Uptime"]` is `86400`, and the empty text for a row that lacks that cell. With any other number of columns, the element is the row, indexed from 0, key columns included: with the rows `disk1;SSD;500`, `disks["disk1"][1]` is `SSD`. The key replaces the row number.
+- Of two rows with the same key, the last one wins. A row that lacks one of the key columns is left out. An empty key cell is a key (`""`).
+- The key is exact: `Disk0` does not find `DISK0`. A [`tableJoin`](./table-join.html#how-the-join-works) matches keys whatever their case, keeps the first row of a key, and leaves out the rows whose key is empty.
+- The map is built once per run of the source, and every reader of the job reads the same: the `=` values of the mapping, its `prepare` script, the `awk` sources and computes.
+- Only the name in AWK changes. The source still produces its table, which the readers of a source get as it is: a `${source::...}` reference, `forEachRowOf`, a `tableJoin`, a `tableUnion`, a `copy` and the result of a [tool](../tools.html).
+- An empty list keys nothing: the name is an array of rows, as without `keyColumns`. A column number below 1 does not load: the connector file cannot be read (`keyColumns: the column numbers start at 1.`).
+- A source that ends in a text does not load (`TEXT_FEEDS_TABLE` at `keyColumns`, see [Strict Content Types](../design-principles.html#strict-content-types)): end it with a `toTable`, or declare `output: table` on an `awk` or `snmpGet` source.
+
+Key the sources that list values by name (a status report, `key=value` lines, the MBeans of a wildcard ObjectName by their `keyProperties`) and read them by name, see [Read Named Values by Name](../design-principles.html#10-read-named-values-by-name). Key a source by the id of an entity to read it from the rows of another, without a `tableJoin`, see [A Keyed Source Read from the Rows](../mapping-metrics-semconv.html#a-keyed-source-read-from-the-rows).
+
 ## Minimal End-To-End Example
 
 ```yaml

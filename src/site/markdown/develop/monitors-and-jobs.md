@@ -213,7 +213,7 @@ When the sources of the instance end in a text, write the mapping without `forEa
 A mapping reads a table, or none:
 
 - With `forEachRowOf`, the mapping reads the table of the source that `forEachRowOf` references, and is evaluated on each row: one instance per row in a `discovery` or `simple` job, one update per row in a `multiInstance` collect. See [`forEachRowOf`](mapping-metrics-semconv.html#foreachrowof).
-- Without `forEachRowOf`, the mapping is a **simple mapping**. It reads no table and is evaluated once, on a row without any cell. Its values are constants, references to sources that end in a text, and expressions on them (see [Strict Content Types](design-principles.html#strict-content-types)). Use it for a component that the resource has once, with no table to build.
+- Without `forEachRowOf`, the mapping is a **simple mapping**. It reads no table and is evaluated once, on a row without any cell. Its values read no column: constants, references to sources that end in a text, and expressions on names (a text source, a keyed table source, the variables of `prepare`), see [Strict Content Types](design-principles.html#strict-content-types). Use it for a component that the resource has once, with no table of instances.
 
 ```yaml
 monitors:
@@ -235,6 +235,7 @@ monitors:
 - A simple mapping has no column. A text value that holds `$1` or `$0` does not load (`COLUMN_IN_SIMPLE_MAPPING`). The expression `= $1` is the empty text, and a WARN in the log says so (`reads column 1 of a row of 0 cells: the value is empty`) at each evaluation of the mapping: once per run of the job, and once per instance in a `monoInstance` collect.
 - A value that is exactly one `${source::...}` reference is the text of that source as is. A device text such as `Refresh rate(Hz)`, `costs $15` or `$3` stays what it is. This holds in every mapping, with or without `forEachRowOf`.
 - When several values come out of one text, a [`prepare`](mapping-metrics-semconv.html#prepare) script reads that text once, and the values read the variables it sets.
+- When a table lists the values by name (a status report, one row per variable: `Uptime;86400`), declare [`keyColumns`](sources/index.html#keycolumns) on its source, and each value reads its own: `= status["Uptime"]`. See [Read Named Values by Name](design-principles.html#10-read-named-values-by-name).
 
 ### A Singleton Without Key Attributes
 
