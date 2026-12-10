@@ -100,7 +100,7 @@ To access the table of another source of the job that ran before the script, rea
 
 In the computes of each entry of an [`executeForEachEntryOf`](../sources/index.html#computes-of-each-entry) source, the array `entry` is the entry, indexed from 0 like a row of such a table: `entry[0]` is its first column.
 
-The constants, the connector variables and the sources of the job that ran before the script are variables too, read by their name without a `variables` entry: a text source as its text, a table source as an array of rows. See [Connector Values in AWK](../references-and-expressions.html#connector-values-in-awk), and review the script against the [AWK Review Checklist](../references-and-expressions.html#awk-review-checklist).
+The constants, the connector variables and the sources of the job that ran before the script are variables too, read by their name without a `variables` entry: a text source as its text, a table source as an array of rows, or a map when it declares [`keyColumns`](../sources/index.html#keycolumns). See [Connector Values in AWK](../references-and-expressions.html#connector-values-in-awk), and review the script against the [AWK Review Checklist](../references-and-expressions.html#awk-review-checklist).
 
 ## Functions
 

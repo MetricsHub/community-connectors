@@ -155,7 +155,7 @@ monitors:
       mapping:
         # InstanceTable = Source(1)
         # MPIOID-VolumeList;LunPathCount;NAAID;MPIOID;VolumeList;
-        source: ${source::source(11)}
+        forEachRowOf: ${source::source(11)}
         attributes:
           id: = $3
           __display_id: = $3
@@ -181,7 +181,7 @@ monitors:
       mapping:
         # ValueTable = Source(1)
         # LUNID;NumberPaths
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $3
         metrics:

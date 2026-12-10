@@ -39,6 +39,7 @@ sources:
 | `computes` | No | `[]` | Post-processing computes. |
 | `forceSerialization` | No | `false` | Serialize execution via a per-connector, per-host lock (see the Sources overview). Default `false`. |
 | `continueOnFailure` | No | `false` | `true` to go on with the empty result of the source when it fails, instead of stopping the job or the tool (see [continueOnFailure](./index.html#continueonfailure)). |
+| `keyColumns` | No | None | The column numbers, 1-based, that key the table of the source: its name in AWK is then a map of its rows by these columns (see [keyColumns](./index.html#keycolumns)). |
 
 ## Result
 
@@ -135,7 +136,7 @@ monitors:
               $0 ~ pattern { errorCount++ }
               END { print lineCount + 0, errorCount + 0, length(files) }
       mapping:
-        source: ${source::newLines}
+        forEachRowOf: ${source::newLines}
         attributes:
           # Constant: this job never removes instances, so an id built from the paths would leave the old instance
           # behind when the paths change

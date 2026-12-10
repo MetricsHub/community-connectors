@@ -29,7 +29,7 @@ monitors:
           oid: 1.3.6.1.2.1.1
           selectColumns: 1
       mapping:
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: EthernetSwitch
           __display_id: = $1
@@ -59,7 +59,7 @@ monitors:
           rightKeyColumn: 1
       mapping:
         # PortID;OperationalStatus;PortID;Description;TypeCode;MacAddress;AdminStatus;Bandwidth;ID;Name;Alias;
-        source: ${source::source(5)}
+        forEachRowOf: ${source::source(5)}
         attributes:
           id: = $1
           __display_id: = $9

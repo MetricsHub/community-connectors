@@ -25,7 +25,7 @@ monitors:
             conversion: array2SimpleStatus
       mapping:
         # InstanceTable = enclosures
-        source: ${source::enclosures}
+        forEachRowOf: ${source::enclosures}
         attributes:
           id: IPMI
           vendor: = $2
@@ -98,7 +98,7 @@ monitors:
           - ${source::source(2)}
 
       mapping:
-        source: ${source::source(3)}
+        forEachRowOf: ${source::source(3)}
         attributes:
           id: = $2
           __display_id: = $3
@@ -138,7 +138,7 @@ monitors:
             valueList: temperature
       mapping:
         # The instance table
-        source: ${source::temperatures}
+        forEachRowOf: ${source::temperatures}
         attributes:
           id: = $2
           sensor_location: = $4
@@ -170,7 +170,7 @@ monitors:
             valueList: voltage
       mapping:
         # The instance table
-        source: ${source::voltages}
+        forEachRowOf: ${source::voltages}
         attributes:
           id: = $2
           sensor_location: = $4
@@ -207,7 +207,7 @@ monitors:
             conversion: array2SimpleStatus
       mapping:
         # InstanceTable = powerSupplySensors
-        source: ${source::powerSupplySensors}
+        forEachRowOf: ${source::powerSupplySensors}
         attributes:
           id: = $2
           name: = $1 " " $2
@@ -246,7 +246,7 @@ monitors:
             conversion: array2SimpleStatus
       mapping:
         # InstanceTable = processors
-        source: ${source::processors}
+        forEachRowOf: ${source::processors}
         attributes:
           id: = $2
           vendor: = $4
@@ -299,7 +299,7 @@ monitors:
             conversion: array2SimpleStatus
       mapping:
         # InstanceTable = memories
-        source: ${source::memories}
+        forEachRowOf: ${source::memories}
         attributes:
           id: = $2
           vendor: = $4
@@ -339,7 +339,7 @@ monitors:
             conversion: array2SimpleStatus
       mapping:
         # InstanceTable = physicalDisks
-        source: ${source::physicalDisks}
+        forEachRowOf: ${source::physicalDisks}
         attributes:
           id: = $2
           vendor: = $4
@@ -372,7 +372,7 @@ monitors:
             valueList: led
       mapping:
         # InstanceTable = leds
-        source: ${source::leds}
+        forEachRowOf: ${source::leds}
         attributes:
           id: = $2
           hw.led.color: = $5
@@ -415,7 +415,7 @@ monitors:
             conversion: array2SimpleStatus
       mapping:
         # InstanceTable = otherDevices
-        source: ${source::otherDevices}
+        forEachRowOf: ${source::otherDevices}
         attributes:
           device_type: = $1
           id: = $1 " " $2
@@ -452,7 +452,7 @@ monitors:
             conversion: array2SimpleStatus
       mapping:
         # InstanceTable = blades
-        source: ${source::blades}
+        forEachRowOf: ${source::blades}
         attributes:
           id: = $2
           model: = $5
@@ -493,7 +493,7 @@ monitors:
             conversion: array2SimpleStatus
       mapping:
         # InstanceTable = batteries
-        source: ${source::batteries}
+        forEachRowOf: ${source::batteries}
         attributes:
           id: = $2
           model: = $5

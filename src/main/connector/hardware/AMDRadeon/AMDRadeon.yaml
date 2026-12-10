@@ -34,11 +34,11 @@ monitors:
             script: ${file::rocmSmi.awk}
             output: table
       mapping:
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
   gpu:
     simple:
       mapping:
-        source: ${source::monitors.enclosure.simple.sources.source(1)}
+        forEachRowOf: ${source::monitors.enclosure.simple.sources.source(1)}
         attributes:
           vendor: AMD
           id: = $1
@@ -71,7 +71,7 @@ monitors:
             script: ${file::rocmSmiTemperature.awk}
             output: table
       mapping:
-        source: ${source::sensors}
+        forEachRowOf: ${source::sensors}
         attributes:
           id: = $1
           hw.parent.type: enclosure
@@ -82,7 +82,7 @@ monitors:
   voltage:
     simple:
       mapping:
-        source: ${source::monitors.enclosure.simple.sources.source(1)}
+        forEachRowOf: ${source::monitors.enclosure.simple.sources.source(1)}
         attributes:
           id: = $1
           hw.parent.type: enclosure
@@ -102,7 +102,7 @@ monitors:
             script: ${file::rocmSmiFan.awk}
             output: table
       mapping:
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
           sensor_location: gpu

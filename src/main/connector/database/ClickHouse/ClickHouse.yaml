@@ -320,84 +320,84 @@ monitors:
               WHERE name IN ('max_server_memory_usage','max_concurrent_queries','max_connections')
             ) AS s;
       mapping:
-        source: ${source::clickhouseInfo}
+        forEachRowOf: ${source::clickhouseInfo}
         attributes:
           db.system.name: clickhouse
-          db.server.name: $3
-          db.clickhouse.server.uuid: $70
-          db.version: $2
+          db.server.name: = $3
+          db.clickhouse.server.uuid: = $70
+          db.version: = $2
         metrics:
-          db.server.uptime: $4
-          db.server.clickhouse.databases: $5
-          db.server.storage.size: $6
-          db.server.clickhouse.current_operations{db.operation.type="query"}: $7
+          db.server.uptime: = $4
+          db.server.clickhouse.databases: = $5
+          db.server.storage.size: = $6
+          db.server.clickhouse.current_operations{db.operation.type="query"}: = $7
           # Native TCP connections remain counted while open; HTTP clients are counted only while a request is running.
           # The MetricsHub JDBC collection request is therefore included in this total.
-          db.server.current_connections: $8
-          db.server.clickhouse.memory.usage{db.memory.state="used"}: $9
-          db.server.clickhouse.current_operations{db.operation.type="merge"}: $10
-          db.server.clickhouse.readonly_replicas: $11
-          db.server.clickhouse.current_operations{db.operation.type="replication_fetch"}: $12
-          db.server.clickhouse.current_operations{db.operation.type="replication_send"}: $13
+          db.server.current_connections: = $8
+          db.server.clickhouse.memory.usage{db.memory.state="used"}: = $9
+          db.server.clickhouse.current_operations{db.operation.type="merge"}: = $10
+          db.server.clickhouse.readonly_replicas: = $11
+          db.server.clickhouse.current_operations{db.operation.type="replication_fetch"}: = $12
+          db.server.clickhouse.current_operations{db.operation.type="replication_send"}: = $13
           # Unlabelled series count started queries; state="failed" overlaps them, so dashboards must not sum across db.query.state.
           # Statements that fail to parse are counted by ClickHouse as failed SELECTs, whatever their type.
-          db.server.queries{db.operation.type="other"}: $14
-          db.server.queries{db.operation.type="other",db.query.state="failed"}: $15
-          db.server.queries{db.operation.type="select"}: $16
-          db.server.queries{db.operation.type="select",db.query.state="failed"}: $17
-          db.server.queries{db.operation.type="insert"}: $18
-          db.server.queries{db.operation.type="insert",db.query.state="failed"}: $19
-          db.server.row_operations{db.row_operation.type="read"}: $20
-          db.server.row_operations{db.row_operation.type="insert"}: $21
-          db.server.clickhouse.query.io{db.io.direction="read"}: $22
-          db.server.clickhouse.query.io{db.io.direction="write"}: $23
-          db.server.io{db.io.direction="receive"}: $24
-          db.server.io{db.io.direction="transmit"}: $25
-          db.server.operation_time{db.operation.type="select"}: $26
-          db.server.operation_time{db.operation.type="insert"}: $27
-          db.server.operation_time{db.operation.type="other"}: $28
-          db.server.clickhouse.memory.limit: $29
-          db.server.clickhouse.memory.usage{db.memory.state="free"}: $30
-          db.server.clickhouse.merges_mutations.memory.usage: $31
-          db.server.clickhouse.background_pool.tasks{db.clickhouse.pool.name="merges_mutations"}: $32
-          db.server.clickhouse.background_pool.tasks.limit{db.clickhouse.pool.name="merges_mutations"}: $33
-          db.server.clickhouse.background_pool.tasks{db.clickhouse.pool.name="replication_fetch"}: $34
-          db.server.clickhouse.background_pool.tasks.limit{db.clickhouse.pool.name="replication_fetch"}: $35
-          db.server.clickhouse.background_pool.tasks{db.clickhouse.pool.name="distributed_send"}: $36
-          db.server.clickhouse.background_pool.tasks.limit{db.clickhouse.pool.name="distributed_send"}: $37
-          db.server.clickhouse.keeper.sessions: $38
-          db.server.clickhouse.keeper.requests: $39
-          db.server.clickhouse.delayed_operations{db.operation.type="insert",db.clickhouse.insert.scope="local"}: $40
-          db.server.clickhouse.rejected_operations{db.operation.type="insert",db.clickhouse.insert.scope="local"}: $41
-          db.server.clickhouse.delay_time{db.operation.type="insert",db.clickhouse.insert.scope="local"}: $42
-          db.server.clickhouse.delayed_operations{db.operation.type="insert",db.clickhouse.insert.scope="distributed"}: $43
-          db.server.clickhouse.rejected_operations{db.operation.type="insert",db.clickhouse.insert.scope="distributed"}: $44
-          db.server.clickhouse.delay_time{db.operation.type="insert",db.clickhouse.insert.scope="distributed"}: $45
-          db.server.cpu.time{cpu.mode="user"}: $46
-          db.server.cpu.time{cpu.mode="system"}: $47
-          db.server.clickhouse.wait_time{db.clickhouse.wait.type="cpu"}: $48
-          db.server.clickhouse.wait_time{db.clickhouse.wait.type="io"}: $49
-          db.server.operation_time{db.operation.type="merge"}: $50
-          db.server.errors{error.type="keeper_hardware"}: $51
-          db.server.errors{error.type="keeper_other"}: $52
-          db.server.clickhouse.wait_time{db.clickhouse.wait.type="keeper"}: $53
-          db.server.errors{error.type="replication_fetch_failed"}: $54
-          db.server.errors{error.type="replication_data_loss"}: $55
-          db.server.errors{error.type="distributed_connection_failed"}: $56
-          db.server.cache.usage{db.cache.state="used",db.clickhouse.cache.type="mark"}: $57
-          db.server.cache.usage{db.cache.state="used",db.clickhouse.cache.type="uncompressed"}: $58
-          db.server.cache.usage{db.cache.state="used",db.clickhouse.cache.type="query_result"}: $59
-          db.server.clickhouse.async_insert.queue.tasks: $60
-          db.server.clickhouse.async_insert.queue.bytes: $61
-          db.server.cache.operations{db.cache.state="hit",db.clickhouse.cache.type="mark"}: $62
-          db.server.cache.operations{db.cache.state="miss",db.clickhouse.cache.type="mark"}: $63
-          db.server.cache.operations{db.cache.state="hit",db.clickhouse.cache.type="uncompressed"}: $64
-          db.server.cache.operations{db.cache.state="miss",db.clickhouse.cache.type="uncompressed"}: $65
-          db.server.cache.operations{db.cache.state="hit",db.clickhouse.cache.type="query_result"}: $66
-          db.server.cache.operations{db.cache.state="miss",db.clickhouse.cache.type="query_result"}: $67
-          db.server.clickhouse.current_operations.limit{db.operation.type="query"}: $68
-          db.server.connections.limit: $69
-          db.server.storage.files{db.file.state="open"}: $71
+          db.server.queries{db.operation.type="other"}: = $14
+          db.server.queries{db.operation.type="other",db.query.state="failed"}: = $15
+          db.server.queries{db.operation.type="select"}: = $16
+          db.server.queries{db.operation.type="select",db.query.state="failed"}: = $17
+          db.server.queries{db.operation.type="insert"}: = $18
+          db.server.queries{db.operation.type="insert",db.query.state="failed"}: = $19
+          db.server.row_operations{db.row_operation.type="read"}: = $20
+          db.server.row_operations{db.row_operation.type="insert"}: = $21
+          db.server.clickhouse.query.io{db.io.direction="read"}: = $22
+          db.server.clickhouse.query.io{db.io.direction="write"}: = $23
+          db.server.io{db.io.direction="receive"}: = $24
+          db.server.io{db.io.direction="transmit"}: = $25
+          db.server.operation_time{db.operation.type="select"}: = $26
+          db.server.operation_time{db.operation.type="insert"}: = $27
+          db.server.operation_time{db.operation.type="other"}: = $28
+          db.server.clickhouse.memory.limit: = $29
+          db.server.clickhouse.memory.usage{db.memory.state="free"}: = $30
+          db.server.clickhouse.merges_mutations.memory.usage: = $31
+          db.server.clickhouse.background_pool.tasks{db.clickhouse.pool.name="merges_mutations"}: = $32
+          db.server.clickhouse.background_pool.tasks.limit{db.clickhouse.pool.name="merges_mutations"}: = $33
+          db.server.clickhouse.background_pool.tasks{db.clickhouse.pool.name="replication_fetch"}: = $34
+          db.server.clickhouse.background_pool.tasks.limit{db.clickhouse.pool.name="replication_fetch"}: = $35
+          db.server.clickhouse.background_pool.tasks{db.clickhouse.pool.name="distributed_send"}: = $36
+          db.server.clickhouse.background_pool.tasks.limit{db.clickhouse.pool.name="distributed_send"}: = $37
+          db.server.clickhouse.keeper.sessions: = $38
+          db.server.clickhouse.keeper.requests: = $39
+          db.server.clickhouse.delayed_operations{db.operation.type="insert",db.clickhouse.insert.scope="local"}: = $40
+          db.server.clickhouse.rejected_operations{db.operation.type="insert",db.clickhouse.insert.scope="local"}: = $41
+          db.server.clickhouse.delay_time{db.operation.type="insert",db.clickhouse.insert.scope="local"}: = $42
+          db.server.clickhouse.delayed_operations{db.operation.type="insert",db.clickhouse.insert.scope="distributed"}: = $43
+          db.server.clickhouse.rejected_operations{db.operation.type="insert",db.clickhouse.insert.scope="distributed"}: = $44
+          db.server.clickhouse.delay_time{db.operation.type="insert",db.clickhouse.insert.scope="distributed"}: = $45
+          db.server.cpu.time{cpu.mode="user"}: = $46
+          db.server.cpu.time{cpu.mode="system"}: = $47
+          db.server.clickhouse.wait_time{db.clickhouse.wait.type="cpu"}: = $48
+          db.server.clickhouse.wait_time{db.clickhouse.wait.type="io"}: = $49
+          db.server.operation_time{db.operation.type="merge"}: = $50
+          db.server.errors{error.type="keeper_hardware"}: = $51
+          db.server.errors{error.type="keeper_other"}: = $52
+          db.server.clickhouse.wait_time{db.clickhouse.wait.type="keeper"}: = $53
+          db.server.errors{error.type="replication_fetch_failed"}: = $54
+          db.server.errors{error.type="replication_data_loss"}: = $55
+          db.server.errors{error.type="distributed_connection_failed"}: = $56
+          db.server.cache.usage{db.cache.state="used",db.clickhouse.cache.type="mark"}: = $57
+          db.server.cache.usage{db.cache.state="used",db.clickhouse.cache.type="uncompressed"}: = $58
+          db.server.cache.usage{db.cache.state="used",db.clickhouse.cache.type="query_result"}: = $59
+          db.server.clickhouse.async_insert.queue.tasks: = $60
+          db.server.clickhouse.async_insert.queue.bytes: = $61
+          db.server.cache.operations{db.cache.state="hit",db.clickhouse.cache.type="mark"}: = $62
+          db.server.cache.operations{db.cache.state="miss",db.clickhouse.cache.type="mark"}: = $63
+          db.server.cache.operations{db.cache.state="hit",db.clickhouse.cache.type="uncompressed"}: = $64
+          db.server.cache.operations{db.cache.state="miss",db.clickhouse.cache.type="uncompressed"}: = $65
+          db.server.cache.operations{db.cache.state="hit",db.clickhouse.cache.type="query_result"}: = $66
+          db.server.cache.operations{db.cache.state="miss",db.clickhouse.cache.type="query_result"}: = $67
+          db.server.clickhouse.current_operations.limit{db.operation.type="query"}: = $68
+          db.server.connections.limit: = $69
+          db.server.storage.files{db.file.state="open"}: = $71
 
   clickhouse_database:
     keys: [ db.namespace ]
@@ -421,16 +421,16 @@ monitors:
             WHERE d.name NOT IN ('system','information_schema','INFORMATION_SCHEMA')
               AND d.engine NOT IN ('MySQL','PostgreSQL','DataLakeCatalog');
       mapping:
-        source: ${source::databases}
+        forEachRowOf: ${source::databases}
         attributes:
           db.system.name: clickhouse
-          db.server.name: $5
-          db.clickhouse.server.uuid: $6
-          db.namespace: $1
-          db.clickhouse.database.engine: $2
+          db.server.name: = $5
+          db.clickhouse.server.uuid: = $6
+          db.namespace: = $1
+          db.clickhouse.database.engine: = $2
         metrics:
-          db.server.tables: $3
-          db.server.clickhouse.data.size: $4
+          db.server.tables: = $3
+          db.server.clickhouse.data.size: = $4
 
   # Local replica health only; Keeper-backed peer totals are omitted from the polling query.
   clickhouse_table_replica:
@@ -466,34 +466,34 @@ monitors:
             ) AS q ON q.database=r.database AND q.table=r.table AND q.replica_name=r.replica_name
             SETTINGS join_use_nulls = 1;
       mapping:
-        source: ${source::replicas}
+        forEachRowOf: ${source::replicas}
         attributes:
           db.system.name: clickhouse
-          db.server.name: $23
-          db.clickhouse.server.uuid: $24
-          db.namespace: $1
-          db.collection.name: $2
-          db.clickhouse.replica.name: $3
-          db.clickhouse.replica.can_become_leader: $21
-          db.clickhouse.replica.zookeeper_path: $22
+          db.server.name: = $23
+          db.clickhouse.server.uuid: = $24
+          db.namespace: = $1
+          db.collection.name: = $2
+          db.clickhouse.replica.name: = $3
+          db.clickhouse.replica.can_become_leader: = $21
+          db.clickhouse.replica.zookeeper_path: = $22
         metrics:
-          db.server.clickhouse.replica.status: $4
-          db.server.clickhouse.replication.queue.entries{db.clickhouse.replication.operation="fetch"}: $5
-          db.server.clickhouse.replication.queue.entries{db.clickhouse.replication.operation="merge"}: $6
-          db.server.clickhouse.replication.queue.entries{db.clickhouse.replication.operation="mutation"}: $7
-          db.server.clickhouse.replication.queue.entries{db.clickhouse.replication.operation="other"}: $8
-          db.server.clickhouse.replication.lag.time: $9
-          db.server.clickhouse.replication.parts{db.clickhouse.part.state="future"}: $10
-          db.server.clickhouse.replication.parts{db.clickhouse.part.state="verification_pending"}: $11
-          db.server.clickhouse.replication.queue.oldest_age: $12
-          db.server.clickhouse.replication.queue.failed: $13
-          db.server.clickhouse.replication.queue.retries: $14
-          db.server.clickhouse.replication.queue.postponed: $15
-          db.server.clickhouse.replication.queue{db.clickhouse.replication.queue.state="waiting"}: $16
-          db.server.clickhouse.replication.queue{db.clickhouse.replication.queue.state="executing"}: $17
-          db.server.clickhouse.replication.queue.last_attempt_age: $18
-          db.server.clickhouse.replication.queue.last_postpone_age: $19
-          db.server.clickhouse.replica.leader: $20
+          db.server.clickhouse.replica.status: = $4
+          db.server.clickhouse.replication.queue.entries{db.clickhouse.replication.operation="fetch"}: = $5
+          db.server.clickhouse.replication.queue.entries{db.clickhouse.replication.operation="merge"}: = $6
+          db.server.clickhouse.replication.queue.entries{db.clickhouse.replication.operation="mutation"}: = $7
+          db.server.clickhouse.replication.queue.entries{db.clickhouse.replication.operation="other"}: = $8
+          db.server.clickhouse.replication.lag.time: = $9
+          db.server.clickhouse.replication.parts{db.clickhouse.part.state="future"}: = $10
+          db.server.clickhouse.replication.parts{db.clickhouse.part.state="verification_pending"}: = $11
+          db.server.clickhouse.replication.queue.oldest_age: = $12
+          db.server.clickhouse.replication.queue.failed: = $13
+          db.server.clickhouse.replication.queue.retries: = $14
+          db.server.clickhouse.replication.queue.postponed: = $15
+          db.server.clickhouse.replication.queue{db.clickhouse.replication.queue.state="waiting"}: = $16
+          db.server.clickhouse.replication.queue{db.clickhouse.replication.queue.state="executing"}: = $17
+          db.server.clickhouse.replication.queue.last_attempt_age: = $18
+          db.server.clickhouse.replication.queue.last_postpone_age: = $19
+          db.server.clickhouse.replica.leader: = $20
 
   clickhouse_disk:
     keys: [ db.server.storage.id ]
@@ -511,25 +511,25 @@ monitors:
               hostName(), toString(serverUUID())
             FROM system.disks;
       mapping:
-        source: ${source::disks}
+        forEachRowOf: ${source::disks}
         attributes:
           db.system.name: clickhouse
-          db.server.name: $14
-          db.clickhouse.server.uuid: $15
-          db.server.storage.id: $1
-          db.server.storage.type: $3
-          db.clickhouse.disk.path: $2
-          db.clickhouse.disk.read_only: $10
-          db.clickhouse.disk.write_once: $11
-          db.clickhouse.disk.remote: $12
+          db.server.name: = $14
+          db.clickhouse.server.uuid: = $15
+          db.server.storage.id: = $1
+          db.server.storage.type: = $3
+          db.clickhouse.disk.path: = $2
+          db.clickhouse.disk.read_only: = $10
+          db.clickhouse.disk.write_once: = $11
+          db.clickhouse.disk.remote: = $12
         metrics:
-          db.server.storage.limit: $4
-          db.server.storage.usage{db.storage.state="free"}: $5
-          db.server.storage.usage{db.storage.state="used"}: $6
-          db.server.clickhouse.disk.unreserved: $7
-          db.server.clickhouse.disk.keep_free: $8
-          db.server.storage.status: $9
-          db.server.storage.encrypted: $13
+          db.server.storage.limit: = $4
+          db.server.storage.usage{db.storage.state="free"}: = $5
+          db.server.storage.usage{db.storage.state="used"}: = $6
+          db.server.clickhouse.disk.unreserved: = $7
+          db.server.clickhouse.disk.keep_free: = $8
+          db.server.storage.status: = $9
+          db.server.storage.encrypted: = $13
 
   # Stable inventory; mutation and Distributed-queue activity is aggregated onto its table.
   clickhouse_table:
@@ -593,38 +593,38 @@ monitors:
               AND (t.engine LIKE '%MergeTree' OR t.engine='Distributed')
             SETTINGS join_use_nulls = 1;
       mapping:
-        source: ${source::tables}
+        forEachRowOf: ${source::tables}
         attributes:
           db.system.name: clickhouse
-          db.server.name: $22
-          db.clickhouse.server.uuid: $23
-          db.namespace: $1
-          db.collection.name: $2
-          db.clickhouse.table.engine: $3
-          db.clickhouse.replica.zookeeper_path: $21
+          db.server.name: = $22
+          db.clickhouse.server.uuid: = $23
+          db.namespace: = $1
+          db.collection.name: = $2
+          db.clickhouse.table.engine: = $3
+          db.clickhouse.replica.zookeeper_path: = $21
         # Empty SQL cells deactivate only the engine-specific StateSet metric.
         # Numeric metrics already omit empty values through normal metric parsing.
         conditionalCollection:
-          db.server.clickhouse.mutation.status: $8
-          db.server.clickhouse.distributed.queue.status: $12
+          db.server.clickhouse.mutation.status: = $8
+          db.server.clickhouse.distributed.queue.status: = $12
         metrics:
-          db.server.clickhouse.rows: $4
-          db.server.storage.size: $5
-          db.server.clickhouse.parts: $6
-          db.server.clickhouse.parts.per_partition.max: $7
-          db.server.clickhouse.mutation.status: $8
-          db.server.pending_operations{db.operation.type="mutation"}: $9
-          db.server.clickhouse.mutation.parts: $10
-          db.server.clickhouse.mutation.age: $11
-          db.server.clickhouse.distributed.queue.status: $12
-          db.server.clickhouse.distributed.queue.files{db.clickhouse.distributed.queue.state="pending"}: $13
-          db.server.clickhouse.distributed.queue.bytes{db.clickhouse.distributed.queue.state="pending"}: $14
-          db.server.clickhouse.distributed.queue.files{db.clickhouse.distributed.queue.state="broken"}: $15
-          db.server.clickhouse.distributed.queue.bytes{db.clickhouse.distributed.queue.state="broken"}: $16
-          db.server.clickhouse.distributed.queue.error_score: $17
-          db.server.clickhouse.distributed.queue.destinations{db.clickhouse.distributed.queue.state="blocked"}: $18
-          db.server.clickhouse.distributed.queue.destinations{db.clickhouse.distributed.queue.state="unblocked"}: $19
-          db.server.clickhouse.distributed.queue.last_exception_age: $20
+          db.server.clickhouse.rows: = $4
+          db.server.storage.size: = $5
+          db.server.clickhouse.parts: = $6
+          db.server.clickhouse.parts.per_partition.max: = $7
+          db.server.clickhouse.mutation.status: = $8
+          db.server.pending_operations{db.operation.type="mutation"}: = $9
+          db.server.clickhouse.mutation.parts: = $10
+          db.server.clickhouse.mutation.age: = $11
+          db.server.clickhouse.distributed.queue.status: = $12
+          db.server.clickhouse.distributed.queue.files{db.clickhouse.distributed.queue.state="pending"}: = $13
+          db.server.clickhouse.distributed.queue.bytes{db.clickhouse.distributed.queue.state="pending"}: = $14
+          db.server.clickhouse.distributed.queue.files{db.clickhouse.distributed.queue.state="broken"}: = $15
+          db.server.clickhouse.distributed.queue.bytes{db.clickhouse.distributed.queue.state="broken"}: = $16
+          db.server.clickhouse.distributed.queue.error_score: = $17
+          db.server.clickhouse.distributed.queue.destinations{db.clickhouse.distributed.queue.state="blocked"}: = $18
+          db.server.clickhouse.distributed.queue.destinations{db.clickhouse.distributed.queue.state="unblocked"}: = $19
+          db.server.clickhouse.distributed.queue.last_exception_age: = $20
 
   # Pool state as seen from this node; every monitored node reports its own view of configured remote replicas.
   clickhouse_cluster_replica:
@@ -641,20 +641,20 @@ monitors:
             FROM system.clusters
             WHERE is_local=0 AND cluster NOT LIKE 'all_groups.%';
       mapping:
-        source: ${source::clusterReplicas}
+        forEachRowOf: ${source::clusterReplicas}
         attributes:
           db.system.name: clickhouse
-          db.server.name: $13
-          db.clickhouse.server.uuid: $14
-          db.clickhouse.cluster.name: $1
-          db.clickhouse.cluster.shard.number: $2
-          db.clickhouse.cluster.replica.number: $3
-          server.address: $4
-          network.peer.address: $5
-          server.port: $6
-          db.clickhouse.cluster.internal_replication: $11
+          db.server.name: = $13
+          db.clickhouse.server.uuid: = $14
+          db.clickhouse.cluster.name: = $1
+          db.clickhouse.cluster.shard.number: = $2
+          db.clickhouse.cluster.replica.number: = $3
+          server.address: = $4
+          network.peer.address: = $5
+          server.port: = $6
+          db.clickhouse.cluster.internal_replication: = $11
         metrics:
-          db.server.clickhouse.cluster.replica.status: $7
-          db.server.clickhouse.cluster.replica.error_score: $8
-          db.server.clickhouse.cluster.replica.slowdown_score: $9
-          db.server.clickhouse.cluster.replica.recovery_time: $10
+          db.server.clickhouse.cluster.replica.status: = $7
+          db.server.clickhouse.cluster.replica.error_score: = $8
+          db.server.clickhouse.cluster.replica.slowdown_score: = $9
+          db.server.clickhouse.cluster.replica.recovery_time: = $10

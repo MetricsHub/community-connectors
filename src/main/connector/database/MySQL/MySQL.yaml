@@ -178,7 +178,7 @@ monitors:
                 'Table_locks_waited'
               );
       mapping:
-        source: ${source::mysqlInfo}
+        forEachRowOf: ${source::mysqlInfo}
         attributes:
           db.system.name: mysql
           db.server.name: = $59

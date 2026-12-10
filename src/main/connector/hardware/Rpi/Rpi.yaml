@@ -75,7 +75,7 @@ monitors:
               $1 ~ /\/serial-number$/ { serial = $2 }
               END { if (model != "") print "raspberry-pi", model, serial }
       mapping:
-        source: ${source::board}
+        forEachRowOf: ${source::board}
         attributes:
           id: = $1
           # The model already includes the vendor name, so the engine names
@@ -114,7 +114,7 @@ monitors:
             column: 3
             value: 1000
       mapping:
-        source: ${source::cpuTemperature}
+        forEachRowOf: ${source::cpuTemperature}
         attributes:
           id: = $1
           __display_id: CPU temperature
@@ -157,7 +157,7 @@ monitors:
           computes:
           - type: toTable
       mapping:
-        source: ${source::coolingFan}
+        forEachRowOf: ${source::coolingFan}
         attributes:
           id: = $1
           __display_id: = $2

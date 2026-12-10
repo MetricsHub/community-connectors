@@ -30,12 +30,13 @@ sources:
 | `computes` | No | `[]` | Post-processing pipeline. |
 | `forceSerialization` | No | `false` | Serialize execution via a per-connector, per-host lock (see the Sources overview). Default `false`. |
 | `continueOnFailure` | No | `false` | `true` to go on with the empty result of the source when it fails, instead of stopping the job or the tool (see [continueOnFailure](./index.html#continueonfailure)). |
+| `keyColumns` | No | None | The column numbers, 1-based, that key the table of the source: its name in AWK is then a map of its rows by these columns (see [keyColumns](./index.html#keycolumns)). |
 
 ## Recommended Pattern
 
 - Start with one `snmpTable` and shape downstream with computes.
 - Preserve stable join keys (`ID` or explicit index columns).
-- Use `tableJoin` to enrich with complementary tables.
+- Use `tableJoin` to enrich with complementary tables, or key them with [`keyColumns`](./index.html#keycolumns) and read them from the mapping (`= serials[$1]`).
 
 ## Common Mistakes
 

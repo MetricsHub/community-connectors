@@ -380,7 +380,7 @@ monitors:
             column: 121
             translationTable: "${translation::OnOffStatusTranslationTable}"
       mapping:
-        source: ${source::mariadbInfo}
+        forEachRowOf: ${source::mariadbInfo}
         attributes:
           db.system.name: mariadb
           db.server.name: = $57

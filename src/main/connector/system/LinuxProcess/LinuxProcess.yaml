@@ -94,7 +94,7 @@ monitors:
             regExp: '${var::matchUser}'
       mapping:
         # pid;ppid;comm;user;cpuSeconds;mem;rss;vsz;thcount;elapsedSeconds;command
-        source: ${source::process}
+        forEachRowOf: ${source::process}
         attributes:
           id: = $1
           process.id: = $1

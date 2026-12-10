@@ -42,6 +42,7 @@ Here `inventoryRaw` is a table: each of its rows is a record whose cells are `$1
 | `computes` | No | `[]` | Optional post-processing computes. |
 | `forceSerialization` | No | `false` | Serialize execution via a per-connector, per-host lock (see the Sources overview). Default `false`. |
 | `continueOnFailure` | No | `false` | `true` to go on with the empty result of the source when it fails, instead of stopping the job or the tool (see [continueOnFailure](./index.html#continueonfailure)). |
+| `keyColumns` | No | None | The column numbers, 1-based, that key the table of the source: its name in AWK is then a map of its rows by these columns (see [keyColumns](./index.html#keycolumns)). |
 
 > [!NOTE]
 > An `awk` source does not filter or split what its script prints: filter in the script, and declare `output: table` to write columns. A connector that sets `separators` or `inputFormat` on an `awk` source does not load (`DEPRECATED_SYNTAX`, see [Legacy and Compatibility](../legacy-and-compatibility.html)).
@@ -59,7 +60,7 @@ Both AWK sources and [AWK computes](../computes/awk.html#variables) accept a `va
 | A YAML list | An array indexed from 0: `aList[0]`, `length(aList)`. See [Lists And Maps](#lists-and-maps). |
 | A YAML map | An array indexed by its keys: `aMap["key"]`, `for (key in aMap)`. See [Lists And Maps](#lists-and-maps). |
 
-The constants, the connector variables and the sources of the job that ran before the script are variables too, read by their name without a `variables` entry: a text source as its text, a table source as an array of rows, like a source reference above. See [Connector Values in AWK](../references-and-expressions.html#connector-values-in-awk), and review the script against the [AWK Review Checklist](../references-and-expressions.html#awk-review-checklist).
+The constants, the connector variables and the sources of the job that ran before the script are variables too, read by their name without a `variables` entry: a text source as its text, a table source as an array of rows, like a source reference above, or a map when it declares [`keyColumns`](./index.html#keycolumns). See [Connector Values in AWK](../references-and-expressions.html#connector-values-in-awk), and review the script against the [AWK Review Checklist](../references-and-expressions.html#awk-review-checklist).
 
 ### Read A Source Table
 
@@ -123,7 +124,7 @@ On top of the AWK language, MetricsHub gives a script its own functions.
 
 ### In Every Script
 
-These functions are available to the `awk` source, to the [`awk` compute](../computes/awk.html) and to the [mapping expressions](../references-and-expressions.html#mapping-expressions) (`= ...`).
+These functions are available to the `awk` source, to the [`awk` compute](../computes/awk.html), to the [mapping expressions](../references-and-expressions.html#mapping-expressions) (`= ...`) and to the [`prepare`](../mapping-metrics-semconv.html#prepare) script of a mapping.
 
 | Function | Result |
 | --- | --- |
@@ -306,7 +307,7 @@ The `awk` compute has the same [`exitCodes`](../computes/awk.html#exit-codes).
 
 ## Sandbox
 
-A script runs in a sandbox, in the `awk` source, in the `awk` compute and in the mapping expressions (`= ...`). It cannot:
+A script runs in a sandbox, in the `awk` source, in the `awk` compute, in the mapping expressions (`= ...`) and in the `prepare` script of a mapping. It cannot:
 
 - run a command: `system()`, `"command" | getline`, `print | "command"`;
 - read or write a file: `getline < "file"`, `print > "file"`, `printf >> "file"`;

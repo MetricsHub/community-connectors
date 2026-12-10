@@ -49,7 +49,7 @@ monitors:
           rightKeyColumn: 1
       mapping:
         # PortID;OperationalStatus;PortID;Description;TypeCode;MacAddress;AdminStatus;bandwidth;ID;Name;Alias;
-        source: ${source::source(5)}
+        forEachRowOf: ${source::source(5)}
         attributes:
           id: = $1
           __display_id: = $10
