@@ -98,6 +98,8 @@ For the input row `disk0`, `100` (a table row, or the text line `disk0 100`) and
 
 To access the table of another source of the job that ran before the script, read it by its name: the source `raw` is the array `raw[row][column]`, `raw[0][0]` for its first cell and `length(raw)` for its row count. A source of another job, such as a `beforeAll` source, takes a variable: `aTable: ${source::beforeAll.raw}`. The compute still receives its current source result as normal AWK input; the other sources provide additional data. See the [source-table example and empty-source behavior](../sources/awk.html#variables).
 
+In the computes of each entry of an [`executeForEachEntryOf`](../sources/index.html#computes-of-each-entry) source, the array `entry` is the entry, indexed from 0 like a row of such a table: `entry[0]` is its first column.
+
 The constants, the connector variables and the sources of the job that ran before the script are variables too, read by their name without a `variables` entry: a text source as its text, a table source as an array of rows. See [Connector Values in AWK](../references-and-expressions.html#connector-values-in-awk), and review the script against the [AWK Review Checklist](../references-and-expressions.html#awk-review-checklist).
 
 ## Functions

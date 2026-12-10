@@ -131,7 +131,7 @@ See [Redfish](https://github.com/metricshub/community-connectors/blob/main/src/m
 
 The `computes` of `executeForEachEntryOf` run on the result of each entry, before the results are concatenated. The `computes` of the source run afterward, on the concatenation. Use them when a compute must know which entry a line comes from: once the entries are joined, it no longer can.
 
-In the `variables` of an [awk](../computes/awk.html) compute, `$1`, `$2`, ... are the columns of the entry (`$$` gives `$`). The script is not substituted: `$1` there is the first field of AWK. Neither are the other computes, whose `$n` designate a column of the table they compute.
+An [awk](../computes/awk.html) compute reads the entry as the array `entry`, indexed from 0 like a [table read by name](../computes/awk.html#variables): `entry[0]` is the first column of the entry, `entry[1]` the second, and `length(entry)` its number of columns. `$1`, `$2`, ... keep their meaning: the fields of the line the compute reads, or the columns of the table the other computes compute. A column that the entry does not have is empty. `entry` hides a source of that name, and a variable of that name hides `entry`.
 
 ```yaml
   newLines:
@@ -143,13 +143,11 @@ In the `variables` of an [awk](../computes/awk.html) compute, `$1`, `$2`, ... ar
       computes:
       - type: awk
         output: table
-        variables:
-          file: $1               # the path of the file of this entry
         script: |
           BEGIN { IGNORECASE = 1 }
           { lines++ }
           /error|fatal/ { errors++ }
-          END { print file, lines + 0, errors + 0 }
+          END { print entry[0], lines + 0, errors + 0 }   # entry[0]: the path of the file of this entry
 ```
 
 Each file gives one row, a file without any new line included (`0` lines), and the mapping can create one instance per file (`id: = $1`). With `list`, the result has the type the computes of an entry end in, a table here (`output: table`).
