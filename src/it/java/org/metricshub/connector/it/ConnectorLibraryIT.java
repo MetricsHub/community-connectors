@@ -187,6 +187,32 @@ class ConnectorLibraryIT {
 	}
 
 	@Test
+	void everyMappingTableIsForEachRowOf() throws IOException {
+		// source and type are the legacy spelling of a mapping: forEachRowOf names its table, a simple mapping has none
+		final List<String> legacy = new ArrayList<>();
+		try (Stream<Path> files = Files.walk(CONNECTOR_DIRECTORY)) {
+			for (final Path file : files.filter(file -> file.toString().toLowerCase().endsWith(".yaml")).sorted().toList()) {
+				RawConnectorLibraryParser.OBJECT_MAPPER.readTree(file.toFile())
+					.path("monitors")
+					.properties()
+					.forEach(monitor ->
+						monitor
+							.getValue()
+							.properties()
+							.forEach(job ->
+								Stream.of("source", "type")
+									.filter(job.getValue().path("mapping")::has)
+									.forEach(key ->
+										legacy.add("%s monitors.%s.%s.mapping.%s".formatted(file, monitor.getKey(), job.getKey(), key))
+									)
+							)
+					);
+			}
+		}
+		assertEquals(List.of(), legacy, "These mappings write the legacy source or type: write forEachRowOf, or no table");
+	}
+
+	@Test
 	void everyAwkScriptCompiles() {
 		// An engine as the awk source builds it, with the MetricsHub functions; the awk compute has the utility engine
 		final Awk sourceEngine = AwkExecutor.newAwk(null, MetricsHubExtensionForJawk.builder().build());

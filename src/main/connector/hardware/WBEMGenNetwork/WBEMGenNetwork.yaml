@@ -100,7 +100,7 @@ monitors:
             value: "PnP Device Id: "
       mapping:
         # InstanceTable = Source(3)
-        source: ${source::source(3)}
+        forEachRowOf: ${source::source(3)}
         attributes:
           id: = $4
           model: = $2
@@ -281,7 +281,7 @@ monitors:
           rightColumns: 3
       mapping:
         # And here is the ValueTable (at last!)
-        source: ${source::source(15)}
+        forEachRowOf: ${source::source(15)}
         attributes:
           id: = $1
         metrics:

@@ -41,7 +41,7 @@ monitors:
             valueList: 3
       mapping:
         # Instance Table
-        source: ${source::source(4)}
+        forEachRowOf: ${source::source(4)}
         attributes:
           id: ${constant::_DEVICE_ID}
           __display_id: = $2
@@ -89,7 +89,7 @@ monitors:
       mapping:
         # No status for chassis is available therefore it is not collected.
         # ValueTable = Source(2)
-        source: ${source::source(2)}
+        forEachRowOf: ${source::source(2)}
         attributes:
           id: ${constant::_DEVICE_ID}
   temperature:
@@ -109,7 +109,7 @@ monitors:
             valueList: 8
       mapping:
         # Instance Table
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $11
           __display_id: = $2
@@ -120,7 +120,7 @@ monitors:
       # Collect type = multi-instance
       type: multiInstance
       mapping:
-        source: ${source::monitors.enclosure.collect.sources.source(2)}
+        forEachRowOf: ${source::monitors.enclosure.collect.sources.source(2)}
         attributes:
           id: = $1
         metrics:
@@ -144,7 +144,7 @@ monitors:
             valueList: 3,4
       mapping:
         # InstanceTable = Source(1)
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $11
           __display_id: = $2
@@ -166,7 +166,7 @@ monitors:
             value: 1000
       mapping:
         # Value Table
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
         metrics:
@@ -209,7 +209,7 @@ monitors:
             output: table
       mapping:
         # Instance Table
-        source: ${source::source(2)}
+        forEachRowOf: ${source::source(2)}
         attributes:
           # fan-info.awk outputs ID;name;info
           id: = $1
@@ -232,7 +232,7 @@ monitors:
             output: table
       mapping:
         # ValueTable = Enclosure.Collect.Source(1)
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $14
         metrics:

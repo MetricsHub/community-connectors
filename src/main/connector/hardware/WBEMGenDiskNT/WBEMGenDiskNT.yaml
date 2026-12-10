@@ -113,7 +113,7 @@ monitors:
           leftKeyColumn: 2
           rightKeyColumn: 1
       mapping:
-        source: ${source::source(7)}
+        forEachRowOf: ${source::source(7)}
         attributes:
           id: = $2
           controller_number: = $2
@@ -151,7 +151,7 @@ monitors:
           rightKeyColumn: 2
       mapping:
         # The instance table...
-        source: ${source::source(3)}
+        forEachRowOf: ${source::source(3)}
         attributes:
           id: = $3
           __display_id: = $6
@@ -214,7 +214,7 @@ monitors:
             translationTable: ${translation::PhysicalDiskInformationStatusTranslationTable}
       mapping:
         # And here is the ValueTable
-        source: ${source::source(4)}
+        forEachRowOf: ${source::source(4)}
         attributes:
           id: = $6
         metrics:

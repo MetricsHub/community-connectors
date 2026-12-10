@@ -130,7 +130,7 @@ monitors:
             column: 21
             regExp: ${var::matchUser}
       mapping:
-        source: ${source::joinedProcessAndLoggedOnUser}
+        forEachRowOf: ${source::joinedProcessAndLoggedOnUser}
         attributes:
           id: = $1 # The process id is the monitor id
           process.id: = $1

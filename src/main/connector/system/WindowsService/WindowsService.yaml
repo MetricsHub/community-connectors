@@ -50,7 +50,7 @@ monitors:
             column: 2
             translationTable: ${translation::serviceStateTranslationTable}
       mapping:
-        source: ${source::serviceInformation}
+        forEachRowOf: ${source::serviceInformation}
         attributes:
           id: = $1
           system.service.start: = $3

@@ -59,7 +59,7 @@ monitors:
       mapping:
         # InstanceTable = Source(3)
         # PortID;Description;TypeCode;MacAddress;AdminStatus;bandwidth;ID;Name;Alias;
-        source: ${source::source(3)}
+        forEachRowOf: ${source::source(3)}
         conditionalCollection:
           hw.network.bandwidth.limit: = $6
 
@@ -169,7 +169,7 @@ monitors:
           - ${source::source(5)}
       mapping:
         # ValueTable = Source(6)
-        source: ${source::source(6)}
+        forEachRowOf: ${source::source(6)}
         attributes:
           id: = $1
         metrics:

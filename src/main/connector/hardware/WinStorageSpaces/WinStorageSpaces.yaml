@@ -174,7 +174,7 @@ monitors:
       mapping:
         # InstanceTable: Source(9) (not Source(10)!)
         # __PATH_Controller;ControllerName;__PATH_MSFT_DiskDrive;DeviceID;Model;FirmwareVersion;SerialNumber;Size;PnPDeviceID;__PATH_Controller;
-        source: ${source::source(9)}
+        forEachRowOf: ${source::source(9)}
         attributes:
           id: = $1
           model: = $2
@@ -198,7 +198,7 @@ monitors:
       mapping:
         # The instance table = Source(1)
         # __PATH_MSFT_DiskDrive;DeviceID;Model;FirmwareVersion;SerialNumber;Size;__PATH_Controller;DeviceId;ReadErrors;Wear;WriteErrors;Temperature;TemperatureMax;
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $2
           vendor: = $3
@@ -296,7 +296,7 @@ monitors:
       mapping:
         # ValueTable = Source(3)
         # __PATH;DeviceId;Status;StatusInformation;OperationalStatus;DeviceId;TotalErrors;EnduranceRemaining;WriteErrors;
-        source: ${source::source(3)}
+        forEachRowOf: ${source::source(3)}
         attributes:
           id: = $2
         metrics:
@@ -330,7 +330,7 @@ monitors:
             output: table
       mapping:
         # InstanceTable = Source(1)
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
           __display_id: = $2
@@ -372,7 +372,7 @@ monitors:
             output: table
       mapping:
         # ValueTable = Source(1)
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
         metrics:
@@ -415,7 +415,7 @@ monitors:
             output: table
       mapping:
         # InstanceTable = Source(2)
-        source: ${source::source(2)}
+        forEachRowOf: ${source::source(2)}
         attributes:
           id: = $1
           sensor_location: = $2
@@ -442,7 +442,7 @@ monitors:
           query: SELECT DeviceId,Temperature FROM ASSOCIATORS OF {$1} WHERE ResultClass = MSFT_StorageReliabilityCounter
       mapping:
         # ValueTable = Source(1)
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
         metrics:

@@ -58,7 +58,7 @@ monitors:
       mapping:
         # Enclosure Instance Table
         # "MSHW";"Manufacturer";"Type";"SN";"MSHW";"Bios Info"
-        source: ${source::source(3)}
+        forEachRowOf: ${source::source(3)}
         attributes:
           id: Computer
           __display_id: = $3
@@ -82,7 +82,7 @@ monitors:
       mapping:
         # Temperature Instance Table
         # "Name";"Type";"Value";"Max";"Critical"
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
           __display_id: = $1
@@ -106,7 +106,7 @@ monitors:
       mapping:
         # Temperature Value Table
         # "Name";"Type";"Value";"Max";"Critical"
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
         metrics:
@@ -127,7 +127,7 @@ monitors:
       mapping:
         # Voltage Instance Table
         # "Name";"Type";"Value";"Lower";"Upper"
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
           __display_id: = $1
@@ -152,7 +152,7 @@ monitors:
       mapping:
         # Voltage Value Table
         # "Name";"Type";"Value";"Lower";"Upper"
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
         metrics:
@@ -173,7 +173,7 @@ monitors:
       mapping:
         # FAN Instance Table
         # "DName-FName";"Value";"Min";"Max";"Alarm"
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
           __display_id: = $1
@@ -198,7 +198,7 @@ monitors:
       mapping:
         # FAN Value Table
         # "DName-FName";"Value";"Min";"Max";"Alarm"
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
         metrics:

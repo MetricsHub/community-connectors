@@ -59,7 +59,7 @@ monitors:
             regExp: "[Vv]irtual"
       mapping:
         # InstanceTable = Source(1)
-        source: "${source::source(1)}"
+        forEachRowOf: "${source::source(1)}"
         attributes:
           id: = $1
           serial_number: = $3
@@ -135,7 +135,7 @@ monitors:
           
       mapping:
         # ValueTable = Source(1)
-        source: "${source::source(5)}"
+        forEachRowOf: "${source::source(5)}"
         metrics:
           hw.status{hw.type="physical_disk", state="predicted_failure"}: = boolean($2)
           hw.status{hw.type="physical_disk"}: = $4
@@ -169,7 +169,7 @@ monitors:
             output: table
       mapping:
         # InstanceTable = Source(1)
-        source: "${source::source(1)}"
+        forEachRowOf: "${source::source(1)}"
         attributes:
           id: = $1
           sensor_location: Harddisk
@@ -194,7 +194,7 @@ monitors:
             output: table
       mapping:
         # ValueTable = Source(1)
-        source: "${source::source(1)}"
+        forEachRowOf: "${source::source(1)}"
         metrics:
           hw.temperature: = $1
   smart:
@@ -211,7 +211,7 @@ monitors:
             script: "${file::smart_attributes.awk}"
             output: table
       mapping:
-        source: "${source::source(1)}"
+        forEachRowOf: "${source::source(1)}"
         attributes:
           hw.id: = $1
           hw.physical_disk.smart_attribute: = $2

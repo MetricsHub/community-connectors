@@ -144,7 +144,7 @@ monitors:
               }
             output: table
       mapping:
-        source: ${source::cpuInfo}
+        forEachRowOf: ${source::cpuInfo}
         attributes:
           id: = $1
           name: = "cpu " $1
@@ -174,7 +174,7 @@ monitors:
             script: ${file::memory.awk}
             output: table
       mapping:
-        source: ${source::memoryInfo}
+        forEachRowOf: ${source::memoryInfo}
         attributes:
           id: memory_usage
         metrics:
@@ -203,7 +203,7 @@ monitors:
             script: ${file::swap.awk}
             output: table
       mapping:
-        source: ${source::swaps}
+        forEachRowOf: ${source::swaps}
         attributes:
           id: = $1
           system.device: = $1
@@ -227,7 +227,7 @@ monitors:
             script: ${file::swap-activity.awk}
             output: table
       mapping:
-        source: ${source::swapActivity}
+        forEachRowOf: ${source::swapActivity}
         attributes:
           id: swap
         metrics:
@@ -300,7 +300,7 @@ monitors:
           rightKeyColumn: 1
 
       mapping:
-        source: ${source::networkAll}
+        forEachRowOf: ${source::networkAll}
         attributes:
           id: = $1
           network.interface.name: = $1
@@ -334,7 +334,7 @@ monitors:
               }
             output: table
       mapping:
-        source: ${source::physicalDiskActivity}
+        forEachRowOf: ${source::physicalDiskActivity}
         attributes:
           id: = $1
           system.device: = $1
@@ -373,7 +373,7 @@ monitors:
             script: ${file::filesystem.awk}
             output: table
       mapping:
-        source: ${source::fileSystemInfo}
+        forEachRowOf: ${source::fileSystemInfo}
         attributes:
           id: = $1
           system.device: = $1
@@ -404,7 +404,7 @@ monitors:
               insec { print $1, $2, $3, $4 }
             output: table
       mapping:
-        source: ${source::osInformation}
+        forEachRowOf: ${source::osInformation}
         attributes:
           id: = $3
           name: = $1

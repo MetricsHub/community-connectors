@@ -249,7 +249,7 @@ monitors:
                 for (i = 0; i < n; i++) printf "%s%s", (length(members[i]) ? members[i][0][0] : ""), (i < n - 1 ? OFS : "\n")
             }
       mapping:
-        source: ${source::dbMetrics}
+        forEachRowOf: ${source::dbMetrics}
         attributes:
           db.system.name: cassandra
           db.server.name: ${source::beforeAll.dbServerName}
@@ -371,7 +371,7 @@ monitors:
       mapping:
         # Mapping for cache metrics
         # scope;Size;Hits;Misses;Requests
-        source: ${source::cacheMetrics}
+        forEachRowOf: ${source::cacheMetrics}
         attributes:
           db.system.name: cassandra
           db.cassandra.cache.type: = $1
@@ -444,7 +444,7 @@ monitors:
       mapping:
         # Mapping for thread metrics
         # scope;path;PendingTasks;ActiveTasks;CurrentlyBlockedTasks
-        source: ${source::threadMetrics}
+        forEachRowOf: ${source::threadMetrics}
         attributes:
           db.system.name: cassandra
           db.cassandra.thread.role: = $1
@@ -481,7 +481,7 @@ monitors:
               output: table
 
       mapping:
-        source: ${source::clusterNodes}
+        forEachRowOf: ${source::clusterNodes}
         attributes:
           db.system.name: cassandra
           db.server.name: ${source::beforeAll.dbServerName}
