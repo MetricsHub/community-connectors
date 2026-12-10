@@ -26,7 +26,7 @@ mapping:
 
 A value that starts with `=` is an AWK expression, evaluated for each row: `= $1` is the first column. Any other value is a text, used as written (`enclosure`, `0`). See [Mapping Expressions](references-and-expressions.html#mapping-expressions).
 
-[`forEachRowOf`](#foreachrowof) names the table of the mapping: the mapping is evaluated on each row of that source. A mapping without `forEachRowOf` is a simple mapping: it reads no table and is evaluated once, and its values read no column: constants, `${source::...}` references to sources that end in a text, and expressions on them. See [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping).
+[`forEachRowOf`](#foreachrowof) names the table of the mapping: the mapping is evaluated on each row of that source. A mapping without `forEachRowOf` is a simple mapping: it reads no table and is evaluated once, and its values read no column: constants, `${source::...}` references to sources that end in a text, and expressions on names (a text source, a keyed table source, the variables of `prepare`). See [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping).
 
 A mapping can run an AWK program before its values, on a text or a table, and read in its values the variables that the program sets: see [`prepare`](#prepare).
 
@@ -107,6 +107,50 @@ mapping:
 - A reference to a source that ends in a text does not load (`TEXT_FEEDS_TABLE`): end that source with a `toTable`, declare `output: table` on an `awk` or `snmpGet` source, or write no `forEachRowOf` and read the text in the values.
 - A reference to a source the connector does not have does not load (`UNRESOLVED_REFERENCE`).
 - A mapping without `forEachRowOf` is a simple mapping: it reads no table and is evaluated once. In a `simple` or `discovery` job, it makes the monitor type a singleton. See [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping).
+
+### A Keyed Source Read from the Rows
+
+A source that declares [`keyColumns`](sources/index.html#keycolumns) is a map in AWK: a value reads it with a cell of the row, `= serials[$1]`. This joins sources without a `tableJoin`: the table of `forEachRowOf` stays the inventory, one row per disk, and each keyed source adds what it knows of that disk.
+
+```yaml
+monitors:
+  physical_disk:
+    simple:
+      sources:
+        disks:
+          # id;model, one row per disk: disk1;SSD
+          type: commandLine
+          commandLine: /opt/acme/bin/acmecli disk list
+          computes:
+          - type: toTable
+        serials:
+          # id;serial: disk1;S1A2B3
+          type: commandLine
+          commandLine: /opt/acme/bin/acmecli disk serials
+          computes:
+          - type: toTable
+          keyColumns: [ 1 ]
+        health:
+          # id;status;errors: disk1;ok;0
+          type: commandLine
+          commandLine: /opt/acme/bin/acmecli disk health
+          computes:
+          - type: toTable
+          keyColumns: [ 1 ]
+      mapping:
+        forEachRowOf: ${source::disks}
+        attributes:
+          id: = $1
+          model: = $2
+          serial_number: = serials[$1]
+        metrics:
+          hw.status{hw.type="physical_disk"}: = health[$1][1]
+          hw.errors{hw.type="physical_disk"}: = health[$1][2]
+```
+
+- `serials` has one column besides its key: its element is the serial. `health` has two: its element is the row, `health[$1][1]` its status and `health[$1][2]` its error count, indexed from 0, key included.
+- A disk that a keyed source lacks keeps its instance, since `disks` makes the rows (see [Build Instances from an Inventory](design-principles.html#9-build-instances-from-an-inventory)). Its values read the empty text: its `serial_number` is empty, its `hw.errors` is not collected (a `Cannot parse` WARN in the log at each run says so), and its `hw.status` matches none of its states. Test the key with `in` where a default value applies, see [Keyed Sources](references-and-expressions.html#keyed-sources).
+- A keyed read matches keys differently from a [`tableJoin`](sources/table-join.html#how-the-join-works): the key is exact (`Disk0` does not find `DISK0`), the last row of a key wins where a `tableJoin` keeps the first, and an empty key cell is a key (`""`). Object paths, which match in any order and case, need the `keyType: Wbem` of a `tableJoin`.
 
 ### Legacy Spelling
 
@@ -191,6 +235,40 @@ monitors:
           hw.temperature: = temp[$1]
 ```
 
+The script builds `temp` because `details` is a text. A table needs no script: key it, and the values read it directly (see [A Keyed Source Read from the Rows](#a-keyed-source-read-from-the-rows)).
+
+A keyed source, iterated: the script sums the counters whose name ends with `_errors`, whatever counters the controller reports:
+
+```yaml
+monitors:
+  disk_controller:
+    simple:
+      sources:
+        counters:
+          # one line per counter: read_errors=3
+          type: commandLine
+          commandLine: /opt/acme/bin/acmecli controller counters
+          computes:
+          - type: toTable
+            separator: "="
+          keyColumns: [ 1 ]
+      mapping:
+        prepare:
+          script: |
+            BEGIN {
+              errors = 0
+              for (name in counters) {
+                if (name ~ /_errors$/) {
+                  errors += counters[name]
+                }
+              }
+            }
+        attributes:
+          id: controller
+        metrics:
+          hw.errors{hw.type="disk_controller"}: = errors
+```
+
 | Property | Description |
 | --- | --- |
 | `input` | Optional. Exactly one `${source::...}` reference, as in `forEachRowOf`: a bare name does not load (`NOT_A_REFERENCE`), nor does a source the connector does not have (`UNRESOLVED_REFERENCE`). The source ends in a text or in a table. The script reads a text line by line, its fields split as in any AWK script. It reads a table row by row: the cells are `$1`...`$NF`, whatever they hold, as an `awk` source or compute reads a table (see [Table Input And Output](computes/awk.html#table-input-and-output)). Without `input`, the script has only its `BEGIN` and `END` rules. |
@@ -203,7 +281,8 @@ The script runs once per evaluation of the mapping, before any value: once per r
 ### What the Values Read
 
 - The global variables and the arrays that the script leaves are variables of every `=` value of the mapping: `= name`, `= temp[$1]`.
-- An array filled from one source and read with a cell of the row joins two sources without a `tableJoin`.
+- An array filled from one source and read with a cell of the row joins two sources without a `tableJoin`. A table source does it without a script: declare its [`keyColumns`](sources/index.html#keycolumns).
+- A keyed source is a map in the script as in the values: `for (k in counters)` iterates its keys.
 - The script and the values share their variables as the statements of one AWK program do: a value reads what the script set, as a later statement of a script reads what an earlier one set. Only their numbers differ (see [Numbers](#numbers)).
 - What the script prints (`print`, `printf`) goes nowhere.
 
@@ -225,7 +304,7 @@ mapping:
 
 ### Names
 
-- The constants, the connector variables and the sources of the job are variables of the script, read by their name, as in an `=` value and as in an `awk` source or compute: a text source is a text, a table source is an array of rows. See [Connector Values in AWK](references-and-expressions.html#connector-values-in-awk).
+- The constants, the connector variables and the sources of the job are variables of the script, read by their name, as in an `=` value and as in an `awk` source or compute: a text source is a text, a table source is an array of rows, or a map when it declares [`keyColumns`](sources/index.html#keycolumns). See [Connector Values in AWK](references-and-expressions.html#connector-values-in-awk).
 - A connector value is the initial value of its variable: what the script assigns stays, and the values read it.
 - A function of the script cannot have the name of a constant, a connector variable or a source that a value of the mapping reads: the script fails.
 
@@ -299,8 +378,11 @@ MetricsHub does not check the script when it loads the connector: a script that 
 
 ### When to Use It
 
-- Several values come out of one text (a command output, a `key: value` report), and a table would have to be built only to be read once. In a `monoInstance` collect, this is one text per instance.
-- A second source is joined to the rows by a key.
+- Several values come out of one text that is not one name and value per line (a command output of mixed formats, such as the `sensor show` example above), and a table would have to be built only to be read once. In a `monoInstance` collect, this is one text per instance. A report of one `key: value` per line takes a `toTable` (`separator: ": "`) and `keyColumns: [ 1 ]` instead, read with `= report["key"]`.
+- A second source, a text, is joined to the rows by a key. A table is keyed instead, with no script.
+- A value is computed from several rows of a keyed source: a total, a count, a maximum.
+
+Without a computation, a value reads a keyed source directly (`= status["Uptime"]`): no script is needed.
 
 ## Defining Metric Metadata (`metrics:` Section)
 
@@ -419,3 +501,5 @@ The full naming rules — domains, attribute-driven dimensions, vendor handling 
 - writing a bare source name in `forEachRowOf` or in `prepare.input` instead of a `${source::...}` reference (`NOT_A_REFERENCE`)
 - calling a mapping function (`rate`, `fakeCounter`...) in a `prepare` script: it does not compile, call it in the value
 - arithmetic in a `prepare` script on a field that may not be a number, where its 0 is a wrong value (a mean, a temperature): the text counts as 0, and the value reports it. Guard that rule only (see [Numbers](#numbers))
+- a `prepare` script that copies a table source into an array (`{ serial[$1] = $2 }`), or a `tableJoin` that only brings a column to the rows: declare `keyColumns` on that source and read it by key, once its keys match the rows exactly, case included (see [A Keyed Source Read from the Rows](#a-keyed-source-read-from-the-rows))
+- reading a key that the device may not report without testing it with `in` first (see [Keyed Sources](references-and-expressions.html#keyed-sources))

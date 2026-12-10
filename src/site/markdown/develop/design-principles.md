@@ -32,6 +32,7 @@ Use source composition to minimize remote calls:
 - `beforeAll` for login/bootstrap/shared data
 - `copy` for branching
 - `tableJoin` and `tableUnion` for composition, `textUnion` to parse several command outputs together
+- [`keyColumns`](sources/index.html#keycolumns) to read a source by key from the mapping: `= status["Uptime"]`, `= serials[$1]`
 - `internalDbQuery` for dedup/aggregation when joins alone are not enough
 
 ## 4. Normalize Early
@@ -91,7 +92,8 @@ No connector change is complete until replay test behavior is understood.
 An instance that a trusted `discovery` or `simple` run no longer returns is removed (see [When Instances Are Removed](monitors-and-jobs.html#when-instances-are-removed)). The rows that create the instances must list every entity that **exists**, not only the ones that are active, healthy, or reporting a value.
 
 - Take the table of the mapping (`forEachRowOf`) from an inventory, and attach the statistics to it:
-  - keep the inventory as the **left** table of a [`tableJoin`](sources/table-join.html) with `joinType: left` and `rightColumns`, so an entity without statistics keeps its row with empty cells (or look the statistics up from the inventory in an `awk` compute);
+  - key the statistics with [`keyColumns`](sources/index.html#keycolumns) and read them from the rows of the inventory (`= serials[$1]`): an entity without statistics keeps its row, see [A Keyed Source Read from the Rows](mapping-metrics-semconv.html#a-keyed-source-read-from-the-rows);
+  - or keep the inventory as the **left** table of a [`tableJoin`](sources/table-join.html) with `joinType: left` and `rightColumns`, so an entity without statistics keeps its row with empty cells (or look the statistics up from the inventory in an `awk` compute);
   - or split the monitor: `discovery` maps the inventory, `collect` maps the statistics. A row missing from a `collect` job never removes anything.
 - Do not filter on a state or a value in a job that creates monitors: `Enabled` sensors only, interfaces `up` only, non-zero readings only, sensors that have a reading, `virsh list` without `--all`, `systemctl list-units` (only the units loaded in memory). Filter on a type or a class, and map the state as a metric.
 - In a fan-out, a failed request must not drop the entity's row. Join the `executeForEachEntryOf` result back onto the inventory (left table, `joinType: left`); in an `awk` script calling `executeHttpRequest`, print the row with empty cells instead of skipping it with `next`.
@@ -103,6 +105,51 @@ A `tableJoin` writes its `joinType`, `inner` or `left`, even though the engine d
 
 - No `right` join: a right join is a left join with the tables swapped. It keeps the same rows, only the order of the columns differs, and it is not faster: the join reads each table once either way. Offering both would give two ways to write every join, chosen arbitrarily, and make the reader check which side is the inventory. With left joins only, the table kept whole is always the left one, the inventory.
 - No `full` join, which keeps the unmatched rows of both tables: no connector needs one, since the rows that create instances come from one inventory. It will be added when a connector needs it.
+
+## 10. Read Named Values by Name
+
+Many sources list their values as name;value rows: `SHOW GLOBAL STATUS` and the other status tables of a database, `key=value` lines, a JSON document flattened by [`json2List`](computes/json2list.html) (key path;value). Do not pivot such data into one wide row, whose mapping reads each value by its position: key the source with [`keyColumns`](sources/index.html#keycolumns), and read each value by its name.
+
+Before, a pivot: each value is a SQL expression, and its position in the row is the only link between the query and the mapping.
+
+```yaml
+sources:
+  status:
+    type: sql
+    query: |
+      SELECT
+        MAX(CASE WHEN VARIABLE_NAME = 'Uptime' THEN VARIABLE_VALUE END) AS uptime,
+        ...
+        MAX(CASE WHEN VARIABLE_NAME = 'Com_stmt_reprepare' THEN VARIABLE_VALUE END) AS com_stmt_reprepare
+      FROM performance_schema.global_status
+mapping:
+  forEachRowOf: ${source::status}
+  metrics:
+    db.server.uptime: = $1
+    ...
+    db.server.mariadb.commands{db.mariadb.command.type="reprepare_statement"}: = $106
+```
+
+After, the rows as the server lists them, read by name in a [simple mapping](monitors-and-jobs.html#the-simple-mapping):
+
+```yaml
+sources:
+  status:
+    # Variable_name;Value: Uptime;86400
+    type: sql
+    query: SHOW GLOBAL STATUS
+    keyColumns: [ 1 ]
+mapping:
+  metrics:
+    db.server.uptime: = status["Uptime"]
+    db.server.queries{db.query.state="normal"}: = status["Queries"] - status["Slow_queries"]
+    db.server.mariadb.commands{db.mariadb.command.type="reprepare_statement"}: = status["Com_stmt_reprepare"]
+```
+
+- Each value names what it reads, and a new value is one line of the mapping, not a column of the query and a renumbering of the mapping.
+- Arithmetic between values moves from the query to the mapping. An operand that the server does not report gives no value: the metric is not collected.
+- A variable that the server reports only in some configurations (a Galera variable, a plugin) is tested with `in` before it is read, see [Keyed Sources](references-and-expressions.html#keyed-sources).
+- A value computed from several rows (a total of the `Com_` counters) is a [`prepare`](mapping-metrics-semconv.html#prepare) script that iterates the keyed source.
 
 ## Strict Content Types
 
@@ -133,7 +180,8 @@ These read a table. A text there is rejected (`TEXT_FEEDS_TABLE`): end its sourc
 - the computes that work on columns: every compute but `awk`, `json2Table`, `json2List`, `xml2Csv` and `toTable` (`toText` included), except `append`, `prepend`, `replace` and `substring` without a `column` (see [Text Or Table](#text-or-table));
 - the tables of an [`internalDbQuery`](sources/internal-db-query.html);
 - the `source` of `executeForEachEntryOf`;
-- a `${source::...}` reference in the `variables` of an `awk`.
+- a `${source::...}` reference in the `variables` of an `awk`;
+- the [`keyColumns`](sources/index.html#keycolumns) of a source, which key the table that its computes end in.
 
 ### Text Consumers
 
@@ -199,7 +247,7 @@ Each finding is logged at ERROR when the connector loads, and the load error lis
 Connector MyConnector - Content type check: TEXT_FEEDS_TABLE in ${source::monitors.disk.discovery.sources.disks} at keepColumns #0: expected TABLE, actual TEXT (write a toTable, or output: table on an awk or snmpGet source)
 ```
 
-The location is a compute with its position among the written computes, counted from 0 (`keepColumns #0`, `append #1 value`), a field (`tables[1]`, `leftTable`, `header`, `authenticationToken`, `variables.rows`), a mapping (`monitors.disk.discovery.mapping`, `monitors.disk.discovery.mapping.forEachRowOf`, `monitors.disk.discovery.mapping.prepare.input`, `monitors.disk.discovery.mapping.attributes.name`) or a tool result (`tools.listDisks.result`), followed by `-> ${source::...}` when a reference is at fault. For a mapping or a tool, the source named is the one the mapping or the tool reads.
+The location is a compute with its position among the written computes, counted from 0 (`keepColumns #0`, `append #1 value`), a field (`tables[1]`, `leftTable`, `header`, `authenticationToken`, `variables.rows`, `keyColumns`), a mapping (`monitors.disk.discovery.mapping`, `monitors.disk.discovery.mapping.forEachRowOf`, `monitors.disk.discovery.mapping.prepare.input`, `monitors.disk.discovery.mapping.attributes.name`) or a tool result (`tools.listDisks.result`), followed by `-> ${source::...}` when a reference is at fault. For a mapping or a tool, the source named is the one the mapping or the tool reads.
 
 The monitors defined in the configuration of a resource are checked too, with `(monitors of a resource)` as the connector: monitors that break a rule do not load.
 
@@ -213,3 +261,4 @@ The monitors defined in the configuration of a resource are checked too, with `(
 - filtering the rows that create monitors on a state or a value
 - an inner join or a fan-out that drops the row of an entity whose statistics are missing
 - a text read as a table, or a table interpolated in a string, without an explicit conversion
+- name;value data pivoted into one wide row read by position (`$106`), instead of a keyed source read by name
