@@ -79,7 +79,7 @@ beforeAll:
 ## Recommended Pattern
 
 - Quote values that end with a space, so YAML preserves them verbatim: `value: 'Input '`.
-- Use [insertColumn](./insert-column.html) with `column: 1` (`value: MSHW`) to add a constant leading key column to keyless single-value sources before a `tableJoin` or `mapping`.
+- To bring the value of a single-value source to every row, read that source by name in the mapping (`= firmware` for a text source) instead of adding a constant key column to join it on (see [Keyed Sources](../references-and-expressions.html#keyed-sources) for a table read by key).
 - Label one human-readable field (`"Model: "`) with one `prepend`. Labels on several fields, or a label next to other computes that AWK expresses, go into one [awk](./awk.html) compute (`$8 = "Model: " $8; $9 = "Serial Number: " $9`), see [Awk Or Computes](./index.html#awk-or-computes).
 
 ## Common Mistakes
