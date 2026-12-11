@@ -109,6 +109,7 @@ For each row of the referenced table, the engine clones the enclosing source, re
 | `concatMethod` | No | `list` | How per-entry results are combined (see below). |
 | `sleep` | No | None | Milliseconds to pause after each entry — throttles chatty APIs. |
 | `maxParallel` | No | None (one entry at a time) | Maximum number of entries executed concurrently (capped at 50). Results are still concatenated in the row order. |
+| `computes` | No | None | [Computes](../computes/index.html) run on the result of each entry, before the concatenation (see [Computes of Each Entry](#computes-of-each-entry)). |
 
 Entries run one at a time by default. Set `maxParallel` when each entry is slow and the target handles concurrent requests well, for example a WMI query that takes seconds per disk: with `maxParallel: 8`, 8 disks cost the time of one query instead of 8. `maxParallel` is ignored, and the entries run one at a time, when `sleep` is set, when the source has [`forceSerialization: true`](#forceserialization), or when the host is configured with `sequential: true`. Don't set it for devices that dislike bursts of requests.
 
@@ -119,12 +120,39 @@ Entries run one at a time by default. Set `maxParallel` when each entry is slow 
 - `json_array_extended` — like `json_array`, but merges the driving row's own columns into each JSON entry, so downstream computes can correlate result and origin.
 - custom object `{ concatStart: "...", concatEnd: "..." }` — wrap each entry's raw result; both wrappers may themselves use `$n`.
 
-With `list`, the result has the type of the source: a text for `http`, `commandLine`, `readFile` or `snmpGet` (the entries' texts joined with a line feed, none added after a text that ends with one), a table for `snmpTable`, `wmi`, `sql`, an `snmpGet` with `output: table`, ... (the entries' rows). With `json_array`, `json_array_extended` and a custom object, the result is text: an entry that returns a table contributes its text as [toText](../computes/to-text.html) writes it (see [Serialization Details](#serialization-details-you-must-know)).
+With `list`, the result has the type of the source, or the type its [computes of each entry](#computes-of-each-entry) end in: a text for `http`, `commandLine`, `readFile` or `snmpGet` (the entries' texts joined with a line feed, none added after a text that ends with one), a table for `snmpTable`, `wmi`, `sql`, an `snmpGet` with `output: table`, ... (the entries' rows). With `json_array`, `json_array_extended` and a custom object, the result is text: an entry that returns a table contributes its text as [toText](../computes/to-text.html) writes it (see [Serialization Details](#serialization-details-you-must-know)).
 
 > [!NOTE]
 > With [`continueOnFailure: true`](#continueonfailure), a failed entry adds nothing to the result (without it, a failed entry makes the source fail): `list` keeps the rows of the other entries, and `json_array` / `json_array_extended` still wrap the other results in `[ ... ]`. The source then counts as not answered, so the jobs that read it do not remove the instances of the failed entity (see [When Instances Are Removed](../monitors-and-jobs.html#when-instances-are-removed)).
 
 See [Redfish](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/Redfish/Redfish.yaml) for extensive real usage of `json_array` and `json_array_extended`.
+
+### Computes of Each Entry
+
+The `computes` of `executeForEachEntryOf` run on the result of each entry, before the results are concatenated. The `computes` of the source run afterward, on the concatenation. Use them when a compute must know which entry a line comes from: once the entries are joined, it no longer can.
+
+An [awk](../computes/awk.html) compute reads the entry as the array `entry`, indexed from 0 like a [table read by name](../computes/awk.html#variables): `entry[0]` is the first column of the entry, `entry[1]` the second, and `length(entry)` its number of columns. `$1`, `$2`, ... keep their meaning: the fields of the line the compute reads, or the columns of the table the other computes compute. A column that the entry does not have is empty. `entry` hides a source of that name, and a variable of that name hides `entry`.
+
+```yaml
+  newLines:
+    type: readFile
+    path: $1
+    log: true
+    executeForEachEntryOf:
+      source: ${source::files}   # the paths of the files, from a listFiles source
+      computes:
+      - type: awk
+        output: table
+        script: |
+          BEGIN { IGNORECASE = 1 }
+          { lines++ }
+          /error|fatal/ { errors++ }
+          END { print entry[0], lines + 0, errors + 0 }   # entry[0]: the path of the file of this entry
+```
+
+Each file gives one row, a file without any new line included (`0` lines), and the mapping can create one instance per file (`id: = $1`). With `list`, the result has the type the computes of an entry end in, a table here (`output: table`).
+
+A compute that fails makes its entry fail, as a failed request does: the source fails, or skips the entry with [`continueOnFailure: true`](#continueonfailure). With `maxParallel`, the computes of an entry run in the thread of that entry.
 
 ## `forceSerialization`
 

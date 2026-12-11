@@ -226,7 +226,12 @@ class ConnectorLibraryIT {
 					if (source instanceof JawkSource jawkSource) {
 						compile(connector, jawkSource.getScript(), sourceEngine, where, compiled, failures);
 					}
-					for (final Compute compute : source.getComputes() == null ? List.<Compute>of() : source.getComputes()) {
+					// The computes of each entry of an executeForEachEntryOf, then those of the source
+					final List<Compute> computes = new ArrayList<>(source.getEntryComputes());
+					if (source.getComputes() != null) {
+						computes.addAll(source.getComputes());
+					}
+					for (final Compute compute : computes) {
 						if (compute instanceof org.metricshub.engine.connector.model.monitor.task.source.compute.Awk awk) {
 							compile(connector, awk.getScript(), AwkExecutor.getUtilityEngine(), where, compiled, failures);
 						}
