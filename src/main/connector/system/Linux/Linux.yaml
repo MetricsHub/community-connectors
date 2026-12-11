@@ -280,8 +280,9 @@ monitors:
               /^##[A-Z_]+##$/ { if (insec) exit; next }
               insec { if ($2 == "" || ($2 + 0) == -1) print $1; else print $1, $2 * 125000 }
             output: table
+          keyColumns: [ 1 ]
 
-        # Now join the three sources together
+        # Keep the physical interfaces only
         networkTempJoin:
           # Interface;MTU;State;RX_bytes;RX_packets;RX_errors;RX_dropped;RX_missed;RX_mcast;TX_bytes;TX_packets;TX_errors;TX_dropped;TX_carrier;TX_collsns;Interface;
           type: tableJoin
@@ -290,17 +291,9 @@ monitors:
           rightTable: ${source::sysClassNet}
           leftKeyColumn: 1
           rightKeyColumn: 1
-        networkAll:
-          # Interface;MTU;State;RX_bytes;RX_packets;RX_errors;RX_dropped;RX_missed;RX_mcast;TX_bytes;TX_packets;TX_errors;TX_dropped;TX_carrier;TX_collsns;Interface;Interface;SpeedBytesPerSecond
-          type: tableJoin
-          joinType: inner
-          leftTable: ${source::networkTempJoin}
-          rightTable: ${source::linkSpeed}
-          leftKeyColumn: 1
-          rightKeyColumn: 1
 
       mapping:
-        forEachRowOf: ${source::networkAll}
+        forEachRowOf: ${source::networkTempJoin}
         attributes:
           id: = $1
           network.interface.name: = $1
@@ -313,7 +306,7 @@ monitors:
           system.network.errors{network.io.direction="receive"}: = $6
           system.network.io{network.io.direction="transmit"}: = $10
           system.network.io{network.io.direction="receive"}: = $4
-          system.network.bandwidth.limit: = $18
+          system.network.bandwidth.limit: = linkSpeed[$1]
 
   # Physical disks
   physical_disk:
