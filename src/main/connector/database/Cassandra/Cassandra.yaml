@@ -271,6 +271,7 @@ monitors:
           - Count
           keyProperties:
           - scope
+          keyColumns: [ 1 ]
 
         # Cache Misses
         # scope;Misses
@@ -282,6 +283,7 @@ monitors:
           - Count
           keyProperties:
           - scope
+          keyColumns: [ 1 ]
 
         # Cache Requests
         # scope;Requests
@@ -293,49 +295,12 @@ monitors:
           - Count
           keyProperties:
           - scope
+          keyColumns: [ 1 ]
 
-        # Cache Size and Hits
-        # scope;Size;scope;Hits
-        table1:
-          type: tableJoin
-          joinType: inner
-          leftTable: ${source::cacheSize}
-          rightTable: ${source::cacheHits}
-          leftKeyColumn: 1
-          rightKeyColumn: 1
-
-        # Cache Size, Hits and Misses
-        # scope;Size;scope;Hits;scope;Misses
-        table2:
-          type: tableJoin
-          joinType: inner
-          leftTable: ${source::table1}
-          rightTable: ${source::cacheMisses}
-          leftKeyColumn: 1
-          rightKeyColumn: 1
-  
-        # Cache Size, Hits, Misses and Requests
-        # scope;Size;scope;Hits;scope;Misses;scope;Requests
-        # Then after computation, we will have:
-        # scope;Size;Hits;Misses;Requests
-        cacheMetrics:
-          type: tableJoin
-          joinType: inner
-          leftTable: ${source::table2}
-          rightTable: ${source::cacheRequests}
-          leftKeyColumn: 1
-          rightKeyColumn: 1
-          # Optimization to reduce the number of columns
-          computes:
-          # START SNIPPET: keepColumnsCompute
-          - type: keepColumns
-            columnNumbers: 1,2,4,6,8
-          # END SNIPPET: keepColumnsCompute
-  
       mapping:
         # Mapping for cache metrics
-        # scope;Size;Hits;Misses;Requests
-        forEachRowOf: ${source::cacheMetrics}
+        # scope;Size
+        forEachRowOf: ${source::cacheSize}
         attributes:
           db.system.name: cassandra
           db.cassandra.cache.type: = $1
@@ -344,9 +309,9 @@ monitors:
           db.cluster.name: ${source::beforeAll.dbClusterName}
         metrics:
           db.server.cache.size: = $2
-          db.server.cache.operations{db.cache.state="hit"}: = $3
-          db.server.cache.operations{db.cache.state="miss"}: = $4
-          db.server.cache.requests: = $5
+          db.server.cache.operations{db.cache.state="hit"}: = cacheHits[$1]
+          db.server.cache.operations{db.cache.state="miss"}: = cacheMisses[$1]
+          db.server.cache.requests: = cacheRequests[$1]
 
   thread:
     keys: [ db.cassandra.thread.role ]
@@ -373,6 +338,7 @@ monitors:
           keyProperties:
           - scope
           - path
+          keyColumns: [ 1 ]
         # scope;path;CurrentlyBlockedTasks
         currentlyBlockedTasks:
           type: jmx
@@ -383,32 +349,11 @@ monitors:
           keyProperties:
           - scope
           - path
-        # scope;path;PendingTasks;scope;path;ActiveTasks
-        table1:
-          type: tableJoin
-          joinType: inner
-          leftTable: ${source::pendingTasks}
-          rightTable: ${source::activeTasks}
-          leftKeyColumn: 1
-          rightKeyColumn: 1
-        # scope;path;PendingTasks;scope;path;ActiveTasks;scope;path;CurrentlyBlockedTasks
-        # Then after computation, we will have:
-        # scope;path;PendingTasks;ActiveTasks;CurrentlyBlockedTasks
-        threadMetrics:
-          type: tableJoin
-          joinType: inner
-          leftTable: ${source::table1}
-          rightTable: ${source::currentlyBlockedTasks}
-          leftKeyColumn: 1
-          rightKeyColumn: 1
-          # Optimization to reduce the number of columns
-          computes:
-          - type: keepColumns
-            columnNumbers: 1,2,3,6,9
+          keyColumns: [ 1 ]
       mapping:
         # Mapping for thread metrics
-        # scope;path;PendingTasks;ActiveTasks;CurrentlyBlockedTasks
-        forEachRowOf: ${source::threadMetrics}
+        # scope;path;PendingTasks
+        forEachRowOf: ${source::pendingTasks}
         attributes:
           db.system.name: cassandra
           db.cassandra.thread.role: = $1
@@ -418,8 +363,8 @@ monitors:
           db.cluster.name: ${source::beforeAll.dbClusterName}
         metrics:
           db.server.threads{db.thread.state="pending"}: = $3
-          db.server.threads{db.thread.state="active"}: = $4
-          db.server.threads{db.thread.state="blocked"}: = $5
+          db.server.threads{db.thread.state="active"}: = activeTasks[$1][2]
+          db.server.threads{db.thread.state="blocked"}: = currentlyBlockedTasks[$1][2]
 
   # Additional monitor for cluster-level metrics
   cassandra_cluster:

@@ -69,9 +69,8 @@ With `column: 2` and `value: ok`:
 
 ## Community Examples
 
-- [SmartMonLinux](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/SmartMonLinux/SmartMonLinux.yaml)
 - [GenericUPS](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/GenericUPS/GenericUPS.yaml)
 
-From `SmartMonLinux.yaml`, adding the constant join key that the next `tableJoin` matches, included directly from the connector source:
+From `GenericUPS.yaml`, adding the ID of the battery voltage sensor before the union of the voltage sensors, included directly from the connector source:
 
-<!-- MACRO{snippet|id=insertJoinKeyColumnCompute|file=src/main/connector/hardware/SmartMonLinux/SmartMonLinux.yaml} -->
+<!-- MACRO{snippet|id=insertIdColumnCompute|file=src/main/connector/hardware/GenericUPS/GenericUPS.yaml} -->

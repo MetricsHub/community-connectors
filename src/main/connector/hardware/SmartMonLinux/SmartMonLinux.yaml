@@ -70,92 +70,63 @@ monitors:
       # Collect type is "one instance per instance
       type: monoInstance
       sources:
-        source(1):
-          # Source(1) = output of smartctl
+        health:
+          # Output of smartctl -H
           type: commandLine
           commandLine: "%{SUDO:/usr/sbin/smartctl}/usr/sbin/smartctl -H ${attribute::id} ${attribute::__device_type_option}"
           computes:
-          # Process smartctl's output through awk physical_disk_smart_health.awk, which prints the SMARTstatus twice:
-          # the first copy becomes the join key, the second the PredictedFailure value
-          # SMARTstatus;SMARTstatus
+          # Process smartctl's output through awk physical_disk_smart_health.awk
+          # SMARTstatus
           - type: awk
             script: "${file::physical_disk_smart_health.awk}"
             output: table
-            # 1;SMARTstatus
+            # Translate the SMARTstatus into a PredictedFailure value
+            # PredictedFailure
           - type: translate
             column: 1
-            translationTable: "${translation::PhysicalDiskJoinKeyTranslationTable}"
-            # Translate the SMARTstatus into a PredictedFailure value
-            # 1;PredictedFailure
-          - type: translate
-            column: 2
             translationTable: "${translation::PhysicalDiskPredictedFailureTranslationTable}"
-        source(2):
-          # Source(2) = output of the shell script based on dd
-          # 1;Status;StatusInformation
+        status:
+          # Output of the shell script based on dd
+          # Status;StatusInformation
           type: commandLine
           commandLine: "/bin/sh ${file::physicalDiskStatusInformation.sh} ${attribute::id}"
           keep: ^MSHW;
           separators: ;
-          selectColumns: "2,3,4"
+          selectColumns: "2,3"
           computes:
           - type: toTable
-        source(3):
-          # Source(3) = Table joint of Source(1) and Source(2)
-          # 1;PredictedFailure;1;Status;StatusInformation
-          type: tableJoin
-          joinType: inner
-          leftTable: "${source::source(1)}"
-          rightTable: "${source::source(2)}"
-          leftKeyColumn: 1
-          rightKeyColumn: 1
-          computes:
-            # START SNIPPET: insertJoinKeyColumnCompute
-            # 1;PredictedFailure;1;Status;StatusInformation;joinValue
-            - type: insertColumn
-              column: 6
-              value: joinValue
-            # END SNIPPET: insertJoinKeyColumnCompute
-        source(4):
+        errors:
           type: commandLine
           commandLine: "%{SUDO:/usr/sbin/smartctl}/usr/sbin/smartctl -a ${attribute::id} ${attribute::__device_type_option}"
           computes:
             - type: awk
-              # Output: ecc_fast_read; ecc_delayed_read; rereads_rewrites_read; corrected_read; invocations_read; uncorrected_read; ecc_fast_write; ecc_delayed_write; rereads_rewrites_write; corrected_write; invocations_write; uncorrected_write; non_medium; "joinValue"
+              # Output: ecc_fast_read; ecc_delayed_read; rereads_rewrites_read; corrected_read; invocations_read; uncorrected_read; ecc_fast_write; ecc_delayed_write; rereads_rewrites_write; corrected_write; invocations_write; uncorrected_write; non_medium
               script: "${file::physical_disk_error_counters.awk}"
               output: table
-        source(5):
-          type: tableJoin
-          joinType: left
-          leftTable: "${source::source(3)}"
-          rightTable: "${source::source(4)}"
-          leftKeyColumn: 6
-          rightKeyColumn: 14
-          defaultRightLine: [ "", "", "", "", "", "", "", "", "", "", "", "", "", joinValue ]
-          
+
       mapping:
-        # ValueTable = Source(1)
-        forEachRowOf: "${source::source(5)}"
+        # ValueTable = health, with the single rows of status and errors
+        forEachRowOf: "${source::health}"
         metrics:
-          hw.status{hw.type="physical_disk", state="predicted_failure"}: = boolean($2)
-          hw.status{hw.type="physical_disk"}: = $4
-          hw.errors{hw.type="physical_disk", error.type="ecc_fast", disk.io.direction="read"}: = $7
-          hw.errors{hw.type="physical_disk", error.type="ecc_delayed", disk.io.direction="read"}: = $8
-          hw.errors{hw.type="physical_disk", error.type="rereads_rewrites", disk.io.direction="read"}: = $9
-          hw.errors{hw.type="physical_disk", error.type="corrected", disk.io.direction="read"}: = $10
-          hw.errors{hw.type="physical_disk", error.type="invocations", disk.io.direction="read"}: = $11
-          hw.errors{hw.type="physical_disk", error.type="uncorrected", disk.io.direction="read"}: = $12
+          hw.status{hw.type="physical_disk", state="predicted_failure"}: = boolean($1)
+          hw.status{hw.type="physical_disk"}: = status[0][0]
+          hw.errors{hw.type="physical_disk", error.type="ecc_fast", disk.io.direction="read"}: = errors[0][0]
+          hw.errors{hw.type="physical_disk", error.type="ecc_delayed", disk.io.direction="read"}: = errors[0][1]
+          hw.errors{hw.type="physical_disk", error.type="rereads_rewrites", disk.io.direction="read"}: = errors[0][2]
+          hw.errors{hw.type="physical_disk", error.type="corrected", disk.io.direction="read"}: = errors[0][3]
+          hw.errors{hw.type="physical_disk", error.type="invocations", disk.io.direction="read"}: = errors[0][4]
+          hw.errors{hw.type="physical_disk", error.type="uncorrected", disk.io.direction="read"}: = errors[0][5]
 
-          hw.errors{hw.type="physical_disk", error.type="ecc_fast", disk.io.direction="write"}: = $13
-          hw.errors{hw.type="physical_disk", error.type="ecc_delayed", disk.io.direction="write"}: = $14
-          hw.errors{hw.type="physical_disk", error.type="rereads_rewrites", disk.io.direction="write"}: = $15
-          hw.errors{hw.type="physical_disk", error.type="corrected", disk.io.direction="write"}: = $16
-          hw.errors{hw.type="physical_disk", error.type="invocations", disk.io.direction="write"}: = $17
-          hw.errors{hw.type="physical_disk", error.type="uncorrected", disk.io.direction="write"}: = $18
+          hw.errors{hw.type="physical_disk", error.type="ecc_fast", disk.io.direction="write"}: = errors[0][6]
+          hw.errors{hw.type="physical_disk", error.type="ecc_delayed", disk.io.direction="write"}: = errors[0][7]
+          hw.errors{hw.type="physical_disk", error.type="rereads_rewrites", disk.io.direction="write"}: = errors[0][8]
+          hw.errors{hw.type="physical_disk", error.type="corrected", disk.io.direction="write"}: = errors[0][9]
+          hw.errors{hw.type="physical_disk", error.type="invocations", disk.io.direction="write"}: = errors[0][10]
+          hw.errors{hw.type="physical_disk", error.type="uncorrected", disk.io.direction="write"}: = errors[0][11]
 
-          hw.errors{hw.type="physical_disk", error.type="non_medium"}: = $19
+          hw.errors{hw.type="physical_disk", error.type="non_medium"}: = errors[0][12]
         legacyTextParameters:
-          StatusInformation: = $5
+          StatusInformation: = status[0][1]
   temperature:
     discovery:
       sources:
@@ -218,11 +189,6 @@ monitors:
         metrics:
           hw.physical_disk.smart: = $3
 translations:
-  PhysicalDiskJoinKeyTranslationTable:
-    Ok!: 1
-    OK: 1
-    Default: 1
-    PASSED: 1
   PhysicalDiskPredictedFailureTranslationTable:
     Ok!: false
     OK: false

@@ -122,10 +122,12 @@ monitors:
           rightKeyColumn: 2
           keyType: Wbem
           computes:
+          # START SNIPPET: keepColumnsCompute
             # Keep only relevant columns (remove temporary garbage)
             # __PATH_MSFT_DiskDrive;DeviceID;Model;FirmwareVersion;SerialNumber;Size;PnPDeviceID;__PATH_Controller;
           - type: keepColumns
             columnNumbers: 1,2,3,4,5,6,9,12
+          # END SNIPPET: keepColumnsCompute
         source(8):
           # Source(8) = CIM_Controller
           # __PATH;Name;
@@ -260,8 +262,8 @@ monitors:
             column: 5
             subColumn: 1
             subSeparators: '|'
-        source(2):
-          # Source(2) = ASSOCIATORS of each MSFT_PhysicalDisk, from the MSFT_StorageReliabilityCounter table
+        reliabilityCounters:
+          # ASSOCIATORS of each MSFT_PhysicalDisk, from the MSFT_StorageReliabilityCounter table, by DeviceId
           # Use DiskController.Discovery.Source(7) for the list of instances instead of PhysicalDisk.Collect.Source(1)
           # because non real physical disks have been filtered out from it, thus preventing unnecessary WMI queries
           # DeviceId;ReadErrors;Wear;WriteErrors;
@@ -283,27 +285,18 @@ monitors:
             script: |
               $3 != "" { $3 = 100 - $3 }
               { print $1, $2 + $4, $3, $4 }
-        source(3):
-          # Source(3) = Table join of Source(1) and Source(2)
-          # __PATH;DeviceId;Status;StatusInformation;OperationalStatus;DeviceId;TotalErrors;EnduranceRemaining;WriteErrors;
-          type: tableJoin
-          joinType: left
-          leftTable: ${source::source(1)}
-          rightTable: ${source::source(2)}
-          leftKeyColumn: 2
-          rightKeyColumn: 1
-          rightColumns: 4
+          keyColumns: [ 1 ]
       mapping:
-        # ValueTable = Source(3)
-        # __PATH;DeviceId;Status;StatusInformation;OperationalStatus;DeviceId;TotalErrors;EnduranceRemaining;WriteErrors;
-        forEachRowOf: ${source::source(3)}
+        # ValueTable = Source(1)
+        # __PATH;DeviceId;Status;StatusInformation;PredictedFailure
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $2
         metrics:
           hw.status{hw.type="physical_disk"}: = $3
           hw.status{hw.type="physical_disk", state="predicted_failure"}: = boolean($5)
-          hw.errors{hw.type="physical_disk"}: = $7
-          hw.physical_disk.endurance_utilization{state="remaining"}: = percent2Ratio($8)
+          hw.errors{hw.type="physical_disk"}: = reliabilityCounters[$2][1]
+          hw.physical_disk.endurance_utilization{state="remaining"}: = percent2Ratio(reliabilityCounters[$2][2])
         legacyTextParameters:
           StatusInformation: = $4
   logical_disk:
