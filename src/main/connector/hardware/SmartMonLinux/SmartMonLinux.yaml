@@ -92,7 +92,7 @@ monitors:
           commandLine: "/bin/sh ${file::physicalDiskStatusInformation.sh} ${attribute::id}"
           keep: ^MSHW;
           separators: ;
-          selectColumns: "2,3"
+          selectColumns: [ 2, 3 ]
           computes:
           - type: toTable
         errors:

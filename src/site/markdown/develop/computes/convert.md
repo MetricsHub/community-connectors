@@ -23,7 +23,7 @@ sources:
     - type: toTable
     - type: keepOnlyMatchingLines
       column: 1
-      valueList: enclosure
+      valueList: [ enclosure ]
     - type: convert
       column: 5
       conversion: array2SimpleStatus

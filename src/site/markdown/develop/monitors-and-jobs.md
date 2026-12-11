@@ -84,7 +84,7 @@ monitors:
         upsIdentity:
           type: snmpTable
           oid: 1.3.6.1.2.1.33.1.1
-          selectColumns: "1,2,3,5"
+          selectColumns: [ 1, 2, 3, 5 ]
       mapping:
         forEachRowOf: ${source::upsIdentity}
         attributes:

@@ -22,7 +22,7 @@ sources:
     - type: toTable
     - type: excludeMatchingLines
       column: 4
-      valueList: CD-ROM,DVD-ROM,Removable
+      valueList: [ CD-ROM, DVD-ROM, Removable ]
 ```
 
 ## Properties
@@ -32,13 +32,13 @@ sources:
 | `type` | Yes | None | `excludeMatchingLines`. |
 | `column` | Yes | None | **1-based** index of the column tested on each row. |
 | `regExp` | No | None | Case-insensitive regular expression. A row is removed when the regex is found anywhere in the column value (unanchored, like `grep`); use `^` and `$` to force a full match. Follows PSL regex conventions: alternation is a backslash-escaped pipe, as in `keepOnlyMatchingLines`. Can be set from a connector variable, e.g. `${var::excludedDevices}`. |
-| `valueList` | No | None | Comma-separated list of exact values, e.g. `CD-ROM,DVD-ROM,Removable`. A row is removed when the column value equals one of the listed values (case-insensitive, whole-value comparison). |
+| `valueList` | No | None | YAML list of exact values, e.g. `[ CD-ROM, DVD-ROM, Removable ]`. Quote a value that holds a comma: `[ "a,b" ]`. A row is removed when the column value equals one of the listed values (case-insensitive, whole-value comparison). |
 
 Provide `regExp`, `valueList`, or both. When both are specified, both filters are applied one after the other: a row is removed if it matches the `regExp` **or** its value is in the `valueList` (only rows that pass both filters survive).
 
 ## Table Transformation Example
 
-With `column: 4` and `valueList: CD-ROM,DVD-ROM,Removable`:
+With `column: 4` and `valueList: [ CD-ROM, DVD-ROM, Removable ]`:
 
 > [!TABS]
 >
@@ -69,7 +69,7 @@ With `column: 4` and `valueList: CD-ROM,DVD-ROM,Removable`:
 ## Common Mistakes
 
 - Excluding a value or a state (`N/A`, `0`, `Disabled`) in a `discovery` or `simple` job: the instance is removed when the value matches, and comes back with fresh counters when it no longer does.
-- Forgetting that `regExp` is unanchored: `regExp: 5` removes every row whose column merely *contains* `5` — use `valueList: 5` or `regExp: ^5$` to remove exact values only.
+- Forgetting that `regExp` is unanchored: `regExp: 5` removes every row whose column merely *contains* `5` — use `valueList: [ 5 ]` or `regExp: ^5$` to remove exact values only.
 - Expecting `valueList` entries to support wildcards; they are literal values only (the comparison is case-insensitive, though).
 - Using `excludeMatchingLines` with a long value list when an anchored `keepOnlyMatchingLines` on the wanted values would be shorter and safer.
 - Counting columns from 0: `column` is 1-based.

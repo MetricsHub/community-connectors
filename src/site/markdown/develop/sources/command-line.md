@@ -23,7 +23,7 @@ sources:
     type: commandLine
     commandLine: cat /proc/stat
     keep: ^cpu[0-9] # Keep only lines that start with cpuN
-    selectColumns: 1,2,3,4,5,6 # Keep the columns from 1 to 6 (default separator: blank spaces)
+    selectColumns: [ 1, 2, 3, 4, 5, 6 ] # Keep the columns from 1 to 6 (default separator: blank spaces)
     computes:
     - type: toTable
     - type: awk
@@ -44,7 +44,7 @@ sources:
 | `keep` | No | None | Regex to keep matching lines. |
 | `exclude` | No | None | Regex to drop matching lines. |
 | `separators` | No | whitespace/tab | Input split regex used before `selectColumns`. |
-| `selectColumns` | No | None | Column selection expression (`1,2,4`, ranges, `ID` for SNMP-style indexes). |
+| `selectColumns` | No | None | YAML list of column numbers and ranges, e.g. `[ 1, 2, 4-6, 8- ]` (`8-` means from column 8 to the last one). |
 | `executeForEachEntryOf` | No | None | Run once per row of another source table. |
 | `computes` | No | `[]` | Post-processing pipeline. |
 | `forceSerialization` | No | `false` | Serialize execution via a per-connector, per-host lock (see the Sources overview). Default `false`. |
