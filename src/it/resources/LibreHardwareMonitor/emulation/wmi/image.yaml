@@ -1,0 +1,66 @@
+---
+image:
+- request:
+    wql: SELECT Name FROM WMINET_InstrumentedAssembly
+    namespace: root\LibreHardwareMonitor
+  response: 0eccc7b4-3b0e-4ff8-be6e-fe531e7806bc.csv
+- request:
+    wql: "SELECT Identifier, Name, HardwareType FROM Hardware"
+    namespace: root\LibreHardwareMonitor
+  response: c0e29f87-fb67-45b7-b68f-57fae27420e7.csv
+- request:
+    wql: "SELECT Manufacturer, Model FROM Win32_ComputerSystem"
+    namespace: root\cimv2
+  response: 26dadddb-b594-46dd-8aea-2f4886408f1a.csv
+- request:
+    wql: "SELECT Name, Parent, Value FROM Sensor where SensorType='Power' and Name = 'CPU Package' or Name ='Package'"
+    namespace: root\LibreHardwareMonitor
+  response: 017aca06-e757-41c3-912c-cb19b5c2ad5a.csv
+- request:
+    wql: "SELECT Identifier, Name, Parent, Value FROM Sensor WHERE SensorType = 'Fan'"
+    namespace: root\LibreHardwareMonitor
+  response: 5461e2d0-a3d3-4ca8-8f12-76deb13debcb.csv
+- request:
+    wql: SELECT Parent FROM Sensor where Name = 'Available Spare' OR Name = 'Remaining Life'
+    namespace: root\LibreHardwareMonitor
+  response: 77905ff5-b3b6-4eec-81ea-acbda66a14d6.csv
+- request:
+    wql: "SELECT Parent, Name, Value FROM Sensor WHERE Name = 'GPU Memory Total'"
+    namespace: root\LibreHardwareMonitor
+  response: a9bdafe2-def8-4df4-a71e-676104208a14.csv
+- request:
+    wql: "SELECT Name, Parent, Value FROM Sensor where Name = 'Memory Available' OR Name ='Memory Used'"
+    namespace: root\LibreHardwareMonitor
+  response: 0517262e-8395-4de5-86e2-f90e4563036f.csv
+- request:
+    wql: "SELECT Identifier, Name, Parent, Value FROM Sensor WHERE SensorType = 'Voltage'"
+    namespace: root\LibreHardwareMonitor
+  response: 95ced9b7-c855-48eb-a856-99ce7585b615.csv
+- request:
+    wql: "SELECT Identifier, Name, Parent, Value FROM Sensor WHERE SensorType ='Temperature'"
+    namespace: root\LibreHardwareMonitor
+  response: d5dd3a88-812d-4f35-b3ba-0b9165a37334.csv
+- request:
+    wql: "SELECT Name, Parent, Value FROM Sensor where SensorType ='Clock'"
+    namespace: root\LibreHardwareMonitor
+  response: 57c7d23e-c83c-4a7d-bb0b-a2509bc9730f.csv
+- request:
+    wql: "SELECT Identifier, Parent, Value, Name FROM Sensor where Name = 'Available Spare' OR Name = 'Remaining Life'"
+    namespace: root\LibreHardwareMonitor
+  response: a361cf93-a74a-4586-890b-354311437ff7.csv
+- request:
+    wql: "SELECT Identifier, Value FROM Sensor WHERE SensorType = 'Voltage'"
+    namespace: root\LibreHardwareMonitor
+  response: 25513b41-cee6-45fc-ac30-3f3d807a8f27.csv
+- request:
+    wql: "SELECT Identifier, Value FROM Sensor where SensorType = 'Temperature'"
+    namespace: root\LibreHardwareMonitor
+  response: f0e688f4-d2c5-4534-a66a-ec8580764289.csv
+- request:
+    wql: "SELECT Name, Parent, Value, SensorType FROM Sensor"
+    namespace: root\LibreHardwareMonitor
+  response: 8107b83b-ce7d-4897-9a6c-c8937452d4cb.csv
+- request:
+    wql: SELECT Identifier, Value FROM Sensor where SensorType ='Fan'
+    namespace: root\LibreHardwareMonitor
+  response: f4c1e7a2-6b0d-4c55-9a1e-3d2b8e7f9a10.csv
