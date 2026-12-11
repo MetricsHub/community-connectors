@@ -122,10 +122,12 @@ monitors:
           rightKeyColumn: 2
           keyType: Wbem
           computes:
+          # START SNIPPET: keepColumnsCompute
             # Keep only relevant columns (remove temporary garbage)
             # __PATH_MSFT_DiskDrive;DeviceID;Model;FirmwareVersion;SerialNumber;Size;PnPDeviceID;__PATH_Controller;
           - type: keepColumns
             columnNumbers: 1,2,3,4,5,6,9,12
+          # END SNIPPET: keepColumnsCompute
         source(8):
           # Source(8) = CIM_Controller
           # __PATH;Name;

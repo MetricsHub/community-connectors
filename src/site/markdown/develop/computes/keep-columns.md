@@ -66,9 +66,8 @@ With `columnNumbers: 1,3,5`:
 
 ## Community Examples
 
-- [Cassandra](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/database/Cassandra/Cassandra.yaml)
 - [WinStorageSpaces](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/WinStorageSpaces/WinStorageSpaces.yaml)
 
-From `Cassandra` (trimming a chain of `tableJoin` results before mapping), included directly from the connector source:
+From `WinStorageSpaces` (trimming a `tableJoin` result), included directly from the connector source:
 
-<!-- MACRO{snippet|id=keepColumnsCompute|file=src/main/connector/database/Cassandra/Cassandra.yaml} -->
+<!-- MACRO{snippet|id=keepColumnsCompute|file=src/main/connector/hardware/WinStorageSpaces/WinStorageSpaces.yaml} -->
