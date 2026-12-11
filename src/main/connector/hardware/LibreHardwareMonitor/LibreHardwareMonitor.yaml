@@ -55,6 +55,12 @@ monitors:
     - id
     discovery:
       sources:
+        hardware:
+          # The Hardware of the enclosure, by Identifier
+          # Identifier, Name, HardwareType
+          type: copy
+          from: ${source::monitors.enclosure.discovery.sources.source(1)}
+          keyColumns: [ 1 ]
         source(1):
           # Source 1 = Voltage Sensor
           # Identifier, Name, SensorType, Parent, SensorValue
@@ -66,26 +72,17 @@ monitors:
           - type: excludeMatchingLines
             column: 4
             regExp: ^[0.]+$
-        source(2):
-          # Source 2 = Merge source 1 (voltage) and enclosure Hardware source
-          # SensorIdentifier, SensorName, SensorParent, SensorValue, HardwareIdentifier, HardwareName, HardwareType
-          type: tableJoin
-          joinType: inner
-          leftTable: ${source::source(1)}
-          rightTable: ${source::monitors.enclosure.discovery.sources.source(1)}
-          leftKeyColumn: 3
-          rightKeyColumn: 1
       mapping:
         # Instance table
-        # SensorIdentifier, SensorName, SensorParent, SensorValue, HardwareIdentifier, HardwareName, HardwareType
-        forEachRowOf: ${source::source(2)}
+        # SensorIdentifier, SensorName, SensorParent, SensorValue
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
-          __display_id: = $6
+          __display_id: = hardware[$3][1]
           sensor_location: = $2
           hw.parent.type: enclosure
           hw.parent.id: PC
-          name: = $6 " (" $2 ")"
+          name: = hardware[$3][1] " (" $2 ")"
     collect:
       type: multiInstance
       sources:
@@ -220,21 +217,10 @@ monitors:
           type: wmi
           query: SELECT Identifier, Parent, Value, Name FROM Sensor where Name = 'Available Spare' OR Name = 'Remaining Life'
           namespace: root\LibreHardwareMonitor
-        source(2):
-          # LeftTable = SensorIdentifier, SensorParent, SensorValue, SensorName
-          # RightTable = Identifier, Name, HardwareType
-          # Match SensorParent with HardwareIdentifier
-          # TableJoint = SensorIdentifier, SensorParent, SensorValue, SensorName, HardwareIdentifier,  HardwareName, HardwareType
-          type: tableJoin
-          joinType: inner
-          leftTable: ${source::source(1)}
-          rightTable: ${source::monitors.enclosure.discovery.sources.source(1)}
-          leftKeyColumn: 2
-          rightKeyColumn: 1
       mapping:
         # Instance table
-        # SensorIdentifier, SensorParent, SensorValue, SensorName, HardwareIdentifier,  HardwareName, HardwareType
-        forEachRowOf: ${source::source(2)}
+        # SensorIdentifier, SensorParent, SensorValue, SensorName
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $2
         metrics:
@@ -244,6 +230,12 @@ monitors:
     - id
     discovery:
       sources:
+        hardware:
+          # The Hardware of the enclosure, by Identifier
+          # Identifier, Name, HardwareType
+          type: copy
+          from: ${source::monitors.enclosure.discovery.sources.source(1)}
+          keyColumns: [ 1 ]
         source(1):
           # Source 1 = Fan Sensor
           # Identifier, Name, Parent
@@ -257,32 +249,16 @@ monitors:
           - type: excludeMatchingLines
             column: 4
             regExp: ^[0.]+$
-        source(2):
-          # Source 3 = Merge Source 1 and 2 Together
-          # SensorIdentifier, SensorName, SensorParent, SensorValue, HardwareIdentifier, HardwareName, HardwareType
-          type: tableJoin
-          joinType: inner
-          leftTable: ${source::source(1)}
-          rightTable: ${source::monitors.enclosure.discovery.sources.source(1)}
-          leftKeyColumn: 3
-          rightKeyColumn: 1
-          computes:
-            # Concatenate SensorName and HardwareName
-            # SensorIdentifier, SensorName, SensorParent, SensorValue, HardwareIdentifier, HardwareName, HardwareType
-          - type: awk
-            output: table
-            script: |
-              { print $1, $2, $3, $4, $5, $2 " - " $6, $7 }
       mapping:
         # Instance table
-        # SensorIdentifier, SensorName, SensorParent, HardwareIdentifier, HardwareName, HardwareType
-        forEachRowOf: ${source::source(2)}
+        # SensorIdentifier, SensorName, SensorParent, SensorValue
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
-          __display_id: = $6
+          __display_id: = $2 " - " hardware[$3][1]
           hw.parent.type: enclosure
           hw.parent.id: PC
-          name: = $6
+          name: = $2 " - " hardware[$3][1]
     collect:
       type: multiInstance
       sources:
@@ -501,38 +477,27 @@ monitors:
             column: 3
             existingValue: gpu
             newValue: ""
-        source(2):
-          # Source 2 = Retrieve GPU Memory Size from Sensor
+        gpuMemory:
+          # GPU Memory Size from Sensor, by Parent
           # Parent, Name, Value
           type: wmi
           continueOnFailure: true
           query: SELECT Parent, Name, Value FROM Sensor WHERE Name = 'GPU Memory Total'
           namespace: root\LibreHardwareMonitor
-        source(3):
-          # Source 3 = Joint source
-          # Source 1 : Get the Hardware Name
-          # Source 2 : Get the Memory Size
-          # Identifier, Name, HardwareType, ParentSensor, SensorName, MemorySize
-          type: tableJoin
-          joinType: left
-          leftTable: ${source::source(1)}
-          rightTable: ${source::source(2)}
-          leftKeyColumn: 1
-          rightKeyColumn: 1
-          rightColumns: 3
+          keyColumns: [ 1 ]
       mapping:
         # Instance table
-        # Identifier, Name, HardwareType, ParentSensor, SensorName, MemorySize
-        forEachRowOf: ${source::source(3)}
+        # Identifier, Name, HardwareType
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
           __display_id: = $2
           vendor: = $3
           hw.parent.type: enclosure
           hw.parent.id: PC
-          name: = $2 " (" $3 " - " mebiBytes2HumanFormat($6) ")"
+          name: = $2 " (" $3 " - " mebiBytes2HumanFormat(gpuMemory[$1][2]) ")"
         metrics:
-          hw.gpu.memory.limit: = mebiByte2Byte($6)
+          hw.gpu.memory.limit: = mebiByte2Byte(gpuMemory[$1][2])
     collect:
       type: multiInstance
       sources:
