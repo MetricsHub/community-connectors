@@ -459,7 +459,7 @@ sources:
         properties: [ /id, /url ]
       - type: keepOnlyMatchingLines
         column: 3
-        valueList: "https://${resource.attribute::host.name}"
+        valueList: [ "https://${resource.attribute::host.name}" ]
 ```
 
 ## Runtime Credential Macros (`%{...}`)

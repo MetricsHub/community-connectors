@@ -49,7 +49,7 @@ monitors:
             # Enclosure;Vendor;Model;SerialNumber;Status;StatusInformation;PowerConsumption;AdditionalInformation
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: enclosure
+            valueList: [ enclosure ]
       mapping:
         # InstanceTable = Source(2)
         forEachRowOf: ${source::source(2)}
@@ -84,7 +84,7 @@ monitors:
             # Enclosure;Vendor;Model;SerialNumber;StatusArray;StatusInformation;PowerConsumption
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: enclosure
+            valueList: [ enclosure ]
             # Convert StatusArray to a simple (unique) PATROLStatus
             # Enclosure;Vendor;Model;SerialNumber;Status;StatusInformation;PowerConsumption
           - type: convert
@@ -117,7 +117,7 @@ monitors:
             # Fan;SensorID;SensorName;Location;FanSpeed;WarningThreshold;AlarmThreshold
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: fan
+            valueList: [ fan ]
             # Add empty StatusArray, StatusInformation and AdditionalInformation1 columns
             # Fan;SensorID;SensorName;StatusArray;StatusInformation;Location;FanSpeed;WarningThreshold;AlarmThreshold;AdditionalInformation1
           - type: awk
@@ -134,7 +134,7 @@ monitors:
             # Fan Device;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: Fan Device
+            valueList: [ Fan Device ]
             # The interesting columns and empty Location, FanSpeed, WarningThreshold and AlarmThreshold columns
             # Fan Device;DeviceID;DisplayID;StatusArray;StatusInformation;Location;FanSpeed;WarningThreshold;AlarmThreshold;AdditionalInformation1
           - type: awk
@@ -179,7 +179,7 @@ monitors:
             # Fan;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: fan
+            valueList: [ fan ]
             # Add empty Status and StatusInformation columns
             # Fan;SensorID;SensorName;StatusArray;StatusInformation;Location;FanSpeed;WarningThreshold;AlarmThreshold
           - type: awk
@@ -196,7 +196,7 @@ monitors:
             # Fan Device;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: Fan Device
+            valueList: [ Fan Device ]
             # The interesting columns, an empty SensorName and empty FanSpeed, WarningThreshold and AlarmThreshold columns
             # Fan Device;DeviceID;SensorName;StatusArray;StatusInformation;AdditionalInformation1;FanSpeed;WarningThreshold;AlarmThreshold
           - type: awk
@@ -242,7 +242,7 @@ monitors:
             # Temperature;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: temperature
+            valueList: [ temperature ]
           # END SNIPPET: keepOnlyMatchingLinesCompute
       mapping:
         # The instance table
@@ -271,7 +271,7 @@ monitors:
             # Temperature;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: temperature
+            valueList: [ temperature ]
       mapping:
         # CollectTable = Source(1)
         forEachRowOf: ${source::source(1)}
@@ -294,7 +294,7 @@ monitors:
             # Voltage;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: voltage
+            valueList: [ voltage ]
       mapping:
         # The instance table
         forEachRowOf: ${source::source(1)}
@@ -322,7 +322,7 @@ monitors:
             # Voltage;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: voltage
+            valueList: [ voltage ]
       mapping:
         # CollectTable = Source(1)
         forEachRowOf: ${source::source(1)}
@@ -344,7 +344,7 @@ monitors:
             # Power supply;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: Power supply
+            valueList: [ Power supply ]
             # Label Model and SerialNumber
           - type: awk
             output: table
@@ -372,7 +372,7 @@ monitors:
             # Power supply;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: Power supply
+            valueList: [ Power supply ]
             # Convert StatusArray to a simple (unique) PATROLStatus
             # Power supply;DeviceID;Entity ID;Vendor;Model;SerialNumber;Status;StatusInformation
           - type: convert
@@ -401,7 +401,7 @@ monitors:
             # Processor;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;MemorySize;MemoryType;CpuSpeed;CpuInfo
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: Processor
+            valueList: [ Processor ]
           - type: prepend
             column: 6
             value: "SerialNumber: "
@@ -431,7 +431,7 @@ monitors:
             # Processor;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: Processor
+            valueList: [ Processor ]
             # Convert StatusArray to a simple (unique) PATROLStatus
             # Processor;DeviceID;Entity ID;Vendor;Model;SerialNumber;Status;StatusInformation
           - type: convert
@@ -460,7 +460,7 @@ monitors:
             # Memory module;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;MemorySize;MemoryType;CpuSpeed;CpuInfo
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: Memory module,Memory Device
+            valueList: [ Memory module, Memory Device ]
           # START SNIPPET: extractSubColumnCompute
             # Duplicate the "Model" column because it may be in the form of Model|Size
             # Memory module;DeviceID;Entity ID;Vendor;Model|Size;Model|Size;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;MemorySize;MemoryType;CpuSpeed;CpuInfo
@@ -517,7 +517,7 @@ monitors:
             # Memory module;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: Memory module,Memory Device
+            valueList: [ Memory module, Memory Device ]
             # Convert StatusArray to a simple (unique) PATROLStatus
             # Memory module;DeviceID;Entity ID;Vendor;Model;SerialNumber;Status;StatusInformation
           - type: convert
@@ -546,7 +546,7 @@ monitors:
             # Disk or disk bay;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: Disk or disk bay,Disk or Disk Bay,Disk Drive Bay
+            valueList: [ Disk or disk bay, Disk or Disk Bay, Disk Drive Bay ]
       mapping:
         # InstanceTable = Source(1)
         forEachRowOf: ${source::source(1)}
@@ -571,7 +571,7 @@ monitors:
             # Disk or disk bay;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: Disk or disk bay,Disk or Disk Bay,Disk Drive Bay
+            valueList: [ Disk or disk bay, Disk or Disk Bay, Disk Drive Bay ]
             # Convert StatusArray to a simple (unique) PATROLStatus
             # Disk or disk bay;DeviceID;Entity ID;Vendor;Model;SerialNumber;Status;StatusInformation
           - type: convert
@@ -603,7 +603,7 @@ monitors:
             # LED;DeviceID;Name;EntityID;Color;OnStatus;OffStatus;BlinkingStatus;State;
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: led
+            valueList: [ led ]
       mapping:
         # InstanceTable = Source(1)
         forEachRowOf: ${source::source(1)}
@@ -636,7 +636,7 @@ monitors:
             # DeviceType;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;
           - type: excludeMatchingLines
             column: 1
-            valueList: Battery,Disk or Disk Bay,Disk or disk bay,Disk Drive Bay,Memory module,Memory Device,LED,Temperature,Voltage,Power supply,Fan,Fan Device,Enclosure,FRU,Processor,Current,PowerConsumption,EnergyUsage,Blade,Processing Blade
+            valueList: [ Battery, Disk or Disk Bay, Disk or disk bay, Disk Drive Bay, Memory module, Memory Device, LED, Temperature, Voltage, Power supply, Fan, Fan Device, Enclosure, FRU, Processor, Current, PowerConsumption, EnergyUsage, Blade, Processing Blade ]
           - type: prepend
             column: 6
             value: "Serial Number: "
@@ -664,7 +664,7 @@ monitors:
             # DeviceType;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation
           - type: excludeMatchingLines
             column: 1
-            valueList: Battery,Disk or Disk Bay,Disk or disk bay,Disk Drive Bay,Memory module,Memory Device,LED,Temperature,Voltage,Power supply,Fan,Fan Device,Enclosure,FRU,Processor,Current,PowerConsumption,EnergyUsage,Blade,Processing Blade
+            valueList: [ Battery, Disk or Disk Bay, Disk or disk bay, Disk Drive Bay, Memory module, Memory Device, LED, Temperature, Voltage, Power supply, Fan, Fan Device, Enclosure, FRU, Processor, Current, PowerConsumption, EnergyUsage, Blade, Processing Blade ]
             # Convert StatusArray to a simple (unique) PATROLStatus
             # Disk or disk bay;DeviceID;Entity ID;Vendor;Model;SerialNumber;Status;StatusInformation
           - type: convert
@@ -693,7 +693,7 @@ monitors:
             # Blade;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: "Blade,Processing Blade"
+            valueList: [ Blade, Processing Blade ]
       mapping:
         # InstanceTable = Source(1)
         forEachRowOf: ${source::source(1)}
@@ -718,7 +718,7 @@ monitors:
             # Blade;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: Blade,Processing Blade
+            valueList: [ Blade, Processing Blade ]
             # Convert StatusArray to a simple (unique) PATROLStatus
             # Blade;DeviceID;Entity ID;Vendor;Model;SerialNumber;Status;StatusInformation
           - type: convert
@@ -747,7 +747,7 @@ monitors:
             # Battery;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: battery
+            valueList: [ battery ]
           - type: prepend
             column: 6
             value: "serialNumber: "
@@ -774,7 +774,7 @@ monitors:
             # Battery;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: battery
+            valueList: [ battery ]
             # Convert StatusArray to a simple (unique) PATROLStatus
             # Battery;DeviceID;Entity ID;Vendor;Model;SerialNumber;Status;StatusInformation
           - type: convert

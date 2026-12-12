@@ -22,7 +22,7 @@ monitors:
         source(1):
           type: snmpTable
           oid: 1.3.6.1.2.1.33.1.1
-          selectColumns: "1,2,3,5"
+          selectColumns: [ 1, 2, 3, 5 ]
       mapping:
         forEachRowOf: ${source::source(1)}
         attributes:
@@ -46,7 +46,7 @@ monitors:
         source(2):
           type: snmpTable
           oid: 1.3.6.1.2.1.33.1.4.4.1
-          selectColumns: 4
+          selectColumns: [ 4 ]
           computes:
           - type: awk
             script: ${file::enclosure.awk}
@@ -68,7 +68,7 @@ monitors:
           type: snmpTable
           continueOnFailure: true
           oid: 1.3.6.1.2.1.33.1.6.2.1
-          selectColumns: 2
+          selectColumns: [ 2 ]
           computes:
           - type: insertColumn
             column: 1
@@ -187,7 +187,7 @@ monitors:
           type: snmpTable
           continueOnFailure: true
           oid: 1.3.6.1.2.1.33.1.3.3.1
-          selectColumns: ID
+          selectColumns: [ ID ]
           computes:
           - type: prepend
             column: 1
@@ -213,7 +213,7 @@ monitors:
           type: snmpTable
           continueOnFailure: true
           oid: 1.3.6.1.2.1.33.1.4.4.1
-          selectColumns: ID
+          selectColumns: [ ID ]
           computes:
           - type: prepend
             column: 1
@@ -244,7 +244,7 @@ monitors:
           type: snmpTable
           continueOnFailure: true
           oid: 1.3.6.1.2.1.33.1.5.3.1
-          selectColumns: ID
+          selectColumns: [ ID ]
           computes:
           - type: prepend
             column: 1
@@ -290,7 +290,7 @@ monitors:
           type: snmpTable
           continueOnFailure: true
           oid: 1.3.6.1.2.1.33.1.3.3.1
-          selectColumns: "ID,3"
+          selectColumns: [ ID, 3 ]
           computes:
           # A voltage the UPS does not report stays empty: 0 V would cross the low.critical limit of the discovery
           # ID;UPSInputVoltage;
@@ -303,7 +303,7 @@ monitors:
           type: snmpTable
           continueOnFailure: true
           oid: 1.3.6.1.2.1.33.1.4.4.1
-          selectColumns: ID,2
+          selectColumns: [ ID, 2 ]
           computes:
           # A voltage the UPS does not report stays empty: 0 V would cross the low.critical limit of the discovery
           # ID;UPSOutputVoltage;
@@ -316,7 +316,7 @@ monitors:
           type: snmpTable
           continueOnFailure: true
           oid: 1.3.6.1.2.1.33.1.5.3.1
-          selectColumns: ID,2
+          selectColumns: [ ID, 2 ]
           computes:
           # upsBypassVoltage is in Volts, so multiply by 1000 to get mv.
           # ID;UPSBypassVoltage;

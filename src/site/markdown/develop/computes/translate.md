@@ -19,7 +19,7 @@ sources:
     # DeviceID;Model;StatusCode
     type: snmpTable
     oid: 1.3.6.1.4.1.4413.1.5.2.1
-    selectColumns: ID,2,5
+    selectColumns: [ ID, 2, 5 ]
     computes:
     - type: translate
       column: 3
