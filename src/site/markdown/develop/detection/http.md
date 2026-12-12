@@ -37,7 +37,7 @@ connector:
 | `body` | No | none | Request body string or embedded-file reference. |
 | `resultContent` | No | `body` | Which response part to match: `body`, `header`, `all`, `http_status`. |
 | `authenticationToken` | No | none | Optional token injected in request content. |
-| `expectedResult` | No | none | Regex matched against selected `resultContent`. |
+| `expectedResult` | No | none | [Regular expression](../references-and-expressions.html#regular-expressions) matched against selected `resultContent`. |
 | `errorMessage` | No | none | Connector-authored failure context (for logs/reporting). |
 | `forceSerialization` | No | `false` | Guarantees operations are performed sequentially against one host. |
 

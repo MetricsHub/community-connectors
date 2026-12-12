@@ -41,8 +41,8 @@ sources:
 | `executeLocally` | No | `false` | Run on local agent instead of remote target. |
 | `beginAtLineNumber` | No | None | Keep lines starting at this 1-based line index. |
 | `endAtLineNumber` | No | None | Keep lines up to this 1-based line index. |
-| `keep` | No | None | Regex to keep matching lines. |
-| `exclude` | No | None | Regex to drop matching lines. |
+| `keep` | No | None | Case-insensitive [Java regular expression](../references-and-expressions.html#regular-expressions); only the lines in which it is found are kept. Start it with `(?-i)` to make it case-sensitive. |
+| `exclude` | No | None | Case-insensitive [Java regular expression](../references-and-expressions.html#regular-expressions); the lines in which it is found are dropped. Start it with `(?-i)` to make it case-sensitive. |
 | `separators` | No | whitespace/tab | Input split regex used before `selectColumns`. |
 | `selectColumns` | No | None | YAML list of column numbers and ranges, e.g. `[ 1, 2, 4-6, 8- ]` (`8-` means from column 8 to the last one). |
 | `executeForEachEntryOf` | No | None | Run once per row of another source table. |

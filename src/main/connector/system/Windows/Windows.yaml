@@ -704,7 +704,7 @@ tools:
         default: ''
         pattern: '|[A-Za-z0-9.][A-Za-z0-9 ._$/-]{0,255}'
       match:
-        description: Basic regular expression, as with grep without -E, that the returned events must contain, e.g. Spooler\|spouleur (empty for all events)
+        description: Java regular expression, case-insensitive, that the returned events must contain, e.g. Spooler|spouleur (empty for all events)
         default: ''
         # Never sent to the host: MetricsHub keeps the matching lines
         pattern: '.*'
@@ -728,7 +728,7 @@ tools:
           try { Get-WinEvent -FilterHashtable $f -MaxEvents ${param::count} -ErrorAction Stop | ForEach-Object { '{0:o};{1};{2};{3};{4}' -f $_.TimeCreated, $names[$_.Level], $_.Id, $_.ProviderName, (($_.Message -replace '\s+', ' ') -replace ';', ',') } }
           catch { if ($_.FullyQualifiedErrorId -like 'NoMatchingEventsFound*') { ';;;;No events match' } else { ';;;;Failed: ' + $_.Exception.Message } }" 2>&1
         # The matching events, and the messages, whatever the expression (an empty one matches all)
-        keep: '${param::match}\|^;;;;'
+        keep: '${param::match}|^;;;;'
         computes:
         - type: toTable
     result:
@@ -744,7 +744,7 @@ tools:
         # A drive, then names starting with a letter, a digit, _ or $: no "..", no wildcard, no quote
         pattern: '[A-Za-z]:(\\[A-Za-z0-9_$][A-Za-z0-9_ .$@()~+#,-]*)+\.log'
       match:
-        description: Basic regular expression, as with grep without -E, that the returned lines must contain, e.g. ERROR\|WARN (empty for all lines)
+        description: Java regular expression, case-insensitive, that the returned lines must contain, e.g. ERROR|WARN (empty for all lines)
         default: ''
         # Never sent to the host: MetricsHub keeps the matching lines
         pattern: '.*'
@@ -765,7 +765,7 @@ tools:
           elseif ($link) { 'Refused: ' + $link + ' is a link' }
           else { Get-Content -LiteralPath $i.FullName -Tail ${param::lines} -ErrorAction Stop } } catch { 'Failed: ' + $_.Exception.Message }" 2>&1
         # The matching lines, and the refusals and failures whatever the expression (an empty one matches all)
-        keep: '${param::match}\|^Refused: \|^Failed: '
+        keep: '${param::match}|^Refused: |^Failed: '
     result:
       source: ${source::log}
 

@@ -31,7 +31,7 @@ sources:
 | --- | --- | --- | --- |
 | `type` | Yes | None | `keepOnlyMatchingLines`. |
 | `column` | Yes | None | **1-based** index of the column tested on each row. Rows shorter than this index are discarded. |
-| `regExp` | No | None | Case-insensitive regular expression. A row is kept when the regex is found anywhere in the column value (unanchored, like `grep`); use `^` and `$` to force a full match. Follows PSL regex conventions: alternation is a backslash-escaped pipe (see Common Mistakes). Often set from a connector variable, e.g. `${var::matchName}`. |
+| `regExp` | No | None | Case-insensitive [Java regular expression](../references-and-expressions.html#regular-expressions). A row is kept when the regex is found anywhere in the column value (unanchored, like `grep`); use `^` and `$` to force a full match. Often set from a connector variable, e.g. `${var::matchName}`. |
 | `valueList` | No | None | YAML list of exact values, e.g. `[ temperature, fan ]`. Quote a value that holds a comma: `[ "a,b" ]`. A row is kept when the column value equals one of the listed values (case-insensitive, whole-value comparison). |
 
 Provide `regExp`, `valueList`, or both. When both are specified, both are applied one after the other: a row is kept only if it matches the `regExp` **and** its value is in the `valueList`.
@@ -64,7 +64,7 @@ Note that `Temperature` is kept: `valueList` comparison is case-insensitive.
 
 - Prefer `valueList` for exact category values (`temperature`, `fan`, `enclosure`); reserve `regExp` for real patterns.
 - Filter as early as possible in the `computes` pipeline so subsequent computes process fewer rows.
-- Drive `regExp` from a connector variable (`regExp: ${var::serviceNames}`) when the user should choose what to monitor, as done in `LinuxService` and `WindowsProcess`.
+- Drive `regExp` from a connector variable (`regExp: ${var::serviceNames}`) when the user should choose what to monitor, as done in `LinuxService` and `WindowsProcess`. The value set by the user is a Java regular expression too (`serviceNames: cron|snmp`).
 - Anchor the regex (`^value$`) when you need an exact match with regex features; otherwise `abc` also keeps `xabcy`.
 - In a `discovery` or `simple` job, whose rows create the instances, keep on a type, a class or a name, never on a state (`Enabled`, `up`, `running`) or a value. An instance whose row is filtered out is removed (see [When Instances Are Removed](../monitors-and-jobs.html#when-instances-are-removed)), which hides the very failure the state should report. Keep every row and map the state as a metric.
 
@@ -75,7 +75,7 @@ Note that `Temperature` is kept: `valueList` comparison is case-insensitive.
 - Expecting `valueList` to support patterns; it is a list of literal values only.
 - Combining `regExp` and `valueList` and expecting an OR: the two criteria are ANDed.
 - Counting columns from 0: `column` is 1-based.
-- Writing Java-style alternation `a|b` where PSL-style `a\|b` is expected.
+- Writing the PSL alternation `a\|b` of older connectors: in Java, `\|` matches a literal `|`. Write `a|b`.
 
 ## Community Examples
 

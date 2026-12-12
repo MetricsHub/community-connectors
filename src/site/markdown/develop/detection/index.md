@@ -71,7 +71,7 @@ Individual criteria additionally accept `forceSerialization: true` — see the `
 ## Result Matching Basics
 
 Most criteria support `expectedResult`.
-When present, it is evaluated as a regular expression.
+When present, it is evaluated as a case-insensitive Java regular expression, found anywhere in the result: use `^` and `$` to anchor it. In the `commandLine`, `snmpGet`, `snmpGetNext`, `wbem` and `wmi` criteria, `^` and `$` also match at each line. See [Regular Expressions](../references-and-expressions.html#regular-expressions).
 
 When `expectedResult` is not provided, behavior depends on criterion type, but usually means "non-empty result is enough".
 

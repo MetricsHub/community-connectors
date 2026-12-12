@@ -21,7 +21,7 @@ connector:
     tags: [ system, windows ]
   variables:
     serviceNames:
-      description: Regular expression pattern to identify the services to monitor.
+      description: Java regular expression (case-insensitive) of the names of the services to monitor.
       defaultValue: .*
 monitors:
   service:
@@ -45,7 +45,7 @@ monitors:
           computes:
           - type: keepOnlyMatchingLines
             column: 1
-            regExp: ${var::serviceNames} # In metricshub.yaml, the regex should be set this way "serviceNames: UserDataSvc\|ConsentUxUserSvc"
+            regExp: ${var::serviceNames} # In metricshub.yaml, for example "serviceNames: UserDataSvc|ConsentUxUserSvc"
           - type: translate
             column: 2
             translationTable: ${translation::serviceStateTranslationTable}

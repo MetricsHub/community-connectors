@@ -16,16 +16,16 @@ connector:
     tags: [ system, windows ]
   variables:
     matchName:
-      description: Regular expression pattern to match process names for monitoring.
+      description: Java regular expression (case-insensitive) to match process names for monitoring.
       defaultValue: .* 
     matchCommand:
-      description: Regular expression pattern to match process command lines for monitoring.
+      description: Java regular expression (case-insensitive) to match process command lines for monitoring.
       defaultValue: .*
     matchDomain:
-      description: Regular expression pattern to match domain names for monitoring.
+      description: Java regular expression (case-insensitive) to match domain names for monitoring.
       defaultValue: .*
     matchUser:
-      description: Regular expression pattern to match user names for monitoring.
+      description: Java regular expression (case-insensitive) to match user names for monitoring.
       defaultValue: .*
 monitors:
   process:

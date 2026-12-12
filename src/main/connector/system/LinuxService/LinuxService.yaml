@@ -20,7 +20,7 @@ connector:
     tags: [ system, linux ]
   variables:
     serviceNames:
-      description: Regular expression pattern to identify the services to monitor.
+      description: Java regular expression (case-insensitive) of the names of the services to monitor.
       defaultValue: .*
 monitors:
   service:
@@ -71,7 +71,7 @@ monitors:
             output: table
           - type: keepOnlyMatchingLines
             column: 1
-            regExp: ${var::serviceNames} # In metricshub.yaml, the regex should be set this way "serviceNames: cron\|PatrolAgent\|snmp"
+            regExp: ${var::serviceNames} # In metricshub.yaml, for example "serviceNames: cron|PatrolAgent|snmp"
           # START SNIPPET: translateCompute
           - type: translate
             column: 2

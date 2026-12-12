@@ -28,7 +28,7 @@ connector:
 | --- | --- | --- | --- |
 | `type` | Yes | - | `commandLine` |
 | `commandLine` | Yes | - | Command string to execute. Must be non-blank. |
-| `expectedResult` | No | none | Regex used to validate command output. |
+| `expectedResult` | No | none | [Regular expression](../references-and-expressions.html#regular-expressions) used to validate command output. |
 | `executeLocally` | No | `false` | Run on the agent host instead of remote target. |
 | `timeout` | No | protocol default | Timeout in seconds. Must be `> 0` when provided. |
 | `errorMessage` | No | none | Connector-authored failure context (for logs/reporting). |

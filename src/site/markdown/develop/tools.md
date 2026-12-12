@@ -95,7 +95,7 @@ A parameter that needs more characters (a path, free text, a search pattern) dec
 | `query` of a `wmi` or `wbem` source | Between single or double quotes of a comparison: `'${esc(wql)::param::x}'` | `\`, `'` and `"` preceded with `\`. Not in a `LIKE` pattern, where WQL does not read `\` as an escape |
 | `url` or `path` of an `http` source | In the path or the query: `/api/${esc(url)::param::x}` | Percent-encoded, `/` included, the dots of a `.` or `..` segment too |
 | `body` of an `http` source | `"${esc(json)::param::x}"` in JSON, `${esc(xml)::param::x}` in XML character data or a quoted attribute, `${esc(url)::param::x}` in a form | `\`, `"` and the control characters for JSON; `& < > " '` as entities for XML, where a quoted attribute still turns tabs and line breaks into spaces (keep them out of the `pattern` there); percent-encoding for a form |
-| `keep`, `exclude`, `regExp` | A regular expression: `${param::x}`, with a `pattern` such as `.*`. Text to find in a regular expression of the connector: `${esc(regex)::param::x}`, outside of a `[...]` character class | None for a regular expression, which is only matched against the rows. `esc(regex)` puts `\` before `^ $ . * + ? [ ] \`, so that the text matches literally |
+| `keep`, `exclude`, `regExp` | A [Java regular expression](references-and-expressions.html#regular-expressions), case-insensitive: `${param::x}`, with a `pattern` such as `.*`. Text to find in a regular expression of the connector: `${esc(regex)::param::x}`, outside of a `[...]` character class | None for a regular expression, which is only matched against the rows. `esc(regex)` puts `\` before `\ ^ $ . \| ? * + ( ) [ ] { }`, so that the text matches literally |
 
 ### What the Review Checks
 
