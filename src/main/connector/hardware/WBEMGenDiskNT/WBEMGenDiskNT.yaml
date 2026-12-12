@@ -22,7 +22,7 @@ connector:
     - type: wmi
       namespace: root\WMI
       query: SELECT InstanceName FROM MSStorageDriver_FailurePredictStatus WHERE Active=TRUE
-      expectedResult: "\\(^[^M]...\\)\\|\\(^.[^P]..\\)\\|\\(^..[^I].\\)\\|\\(^...[^O]\\)"
+      expectedResult: "(^[^M]...)|(^.[^P]..)|(^..[^I].)|(^...[^O])"
     tags: [ hardware, windows ]
 monitors:
   disk_controller:
@@ -91,7 +91,7 @@ monitors:
             # ControllerPnPDeviceID;DiskPnPDeviceID;DiskInstanceName;DiskPnPDeviceID;DiskInstanceName
           - type: excludeMatchingLines
             column: 2
-            regExp: \(^MPIO\)\|\(PROD_LOGICAL_VOLUME\)
+            regExp: (^MPIO)|(PROD_LOGICAL_VOLUME)
         source(6):
           # Source(6) = the CIM_ControllerTable (more information about them)
           # Name;PnPDeviceID
@@ -102,7 +102,7 @@ monitors:
             # Name;PnPDeviceID
           - type: excludeMatchingLines
             column: 1
-            regExp: \(Emulex\)\|\(QLogic\)\|\(EMS Device Bus\)
+            regExp: (Emulex)|(QLogic)|(EMS Device Bus)
         source(7):
           # Source(7) = jointure of source(6) and source(5) (will contain only one line per disk controller)
           # ControllerName;ControllerPnPDeviceID;ControllerPnPDeviceID;DiskPnPDeviceID;DiskInstanceName;DiskInstanceName;DiskPnPDeviceID

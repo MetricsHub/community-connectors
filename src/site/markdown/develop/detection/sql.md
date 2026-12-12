@@ -31,7 +31,7 @@ connector:
 | `type` | Yes | - | Must be `sql`. |
 | `query` | Yes | - | SQL query used for detection. Must be non-blank. |
 | `database` | No | host config database | Optional database name to override user's configuration  |
-| `expectedResult` | No | none | Regex matched against serialized SQL result. |
+| `expectedResult` | No | none | [Regular expression](../references-and-expressions.html#regular-expressions) matched against serialized SQL result. |
 | `errorMessage` | No | none | Connector-authored failure context (for logs/reporting). |
 | `forceSerialization` | No | `false` | Guarantees operations are performed sequentially against one host. |
 

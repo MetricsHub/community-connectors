@@ -31,7 +31,7 @@ connector:
 | `type` | Yes | - | `wbem`. |
 | `query` | Yes | - | WQL query. Must be non-blank. |
 | `namespace` | No | `root/cimv2` | WBEM namespace. Can also be `automatic` for namespace discovery. |
-| `expectedResult` | No | none | Regex matched against serialized query result. |
+| `expectedResult` | No | none | [Regular expression](../references-and-expressions.html#regular-expressions) matched against serialized query result. |
 | `errorMessage` | No | none | Connector-authored failure context (for logs/reporting). |
 | `forceSerialization` | No | `false` | Guarantees operations are performed sequentially against one host. |
 

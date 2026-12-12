@@ -21,7 +21,7 @@ connector:
     # Test the multipath command
     - type: commandLine
       commandLine: "%{SUDO:multipath} multipath -l"
-      expectedResult: \(^\\_\)\|\(^\`\-\+\-\)
+      expectedResult: (^\\_)|(^`-\+-)
     tags: [ hardware, linux ]
 sudoCommands:
 - multipath

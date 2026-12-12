@@ -31,7 +31,7 @@ sources:
 | --- | --- | --- | --- |
 | `type` | Yes | None | `excludeMatchingLines`. |
 | `column` | Yes | None | **1-based** index of the column tested on each row. |
-| `regExp` | No | None | Case-insensitive regular expression. A row is removed when the regex is found anywhere in the column value (unanchored, like `grep`); use `^` and `$` to force a full match. Follows PSL regex conventions: alternation is a backslash-escaped pipe, as in `keepOnlyMatchingLines`. Can be set from a connector variable, e.g. `${var::excludedDevices}`. |
+| `regExp` | No | None | Case-insensitive [Java regular expression](../references-and-expressions.html#regular-expressions). A row is removed when the regex is found anywhere in the column value (unanchored, like `grep`); use `^` and `$` to force a full match. Can be set from a connector variable, e.g. `${var::excludedDevices}`. |
 | `valueList` | No | None | YAML list of exact values, e.g. `[ CD-ROM, DVD-ROM, Removable ]`. Quote a value that holds a comma: `[ "a,b" ]`. A row is removed when the column value equals one of the listed values (case-insensitive, whole-value comparison). |
 
 Provide `regExp`, `valueList`, or both. When both are specified, both filters are applied one after the other: a row is removed if it matches the `regExp` **or** its value is in the `valueList` (only rows that pass both filters survive).
@@ -73,6 +73,7 @@ With `column: 4` and `valueList: [ CD-ROM, DVD-ROM, Removable ]`:
 - Expecting `valueList` entries to support wildcards; they are literal values only (the comparison is case-insensitive, though).
 - Using `excludeMatchingLines` with a long value list when an anchored `keepOnlyMatchingLines` on the wanted values would be shorter and safer.
 - Counting columns from 0: `column` is 1-based.
+- Writing the PSL alternation `a\|b` of older connectors: in Java, `\|` matches a literal `|`. Write `a|b`.
 
 ## Community Examples
 
