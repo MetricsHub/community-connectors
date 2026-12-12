@@ -1,5 +1,5 @@
-keywords: references, expressions, source reference, translation reference, protocol reference, mapping expression, awk variables, awk review checklist, rate, fakeCounter
-description: Complete reference syntax for source/file/translation/constants/protocol expressions used in MetricsHub connector YAML, mapping expressions (`= ...`), connector values in AWK, and the AWK review checklist.
+keywords: references, expressions, source reference, translation reference, protocol reference, mapping expression, awk variables, awk review checklist, rate, fakeCounter, regular expression, regex
+description: Complete reference syntax for source/file/translation/constants/protocol expressions used in MetricsHub connector YAML, mapping expressions (`= ...`), connector values in AWK, the AWK review checklist, and regular expressions.
 
 # References and Expressions
 
@@ -499,7 +499,7 @@ Most types escape the **inside** of a string of their syntax, the quotes being w
 | `json` | Between double quotes of a JSON string | `\`, `"` and the control characters escaped |
 | `xml` | In XML character data or a quoted attribute value | `&`, `<`, `>`, `"`, `'` as entities |
 | `url` | In the path or the query of a URL, or in a form body; not in the scheme or the host of an absolute URL, where a value would send the request, credentials included, elsewhere (`localhost` needs no encoding); not in a header: a header value is not URL-decoded, so a token would change (`+`, `/`, `=`) | Percent-encoded, `/` included, and a value of dots only. A server decoding `%2F` before routing may still climb with `..%2F` |
-| `regex` | In a regular expression of the connector (`keep`, `exclude`, `keepOnlyMatchingLines`...), **outside** of a `[...]` character class, where `-` would still form a range (references only) | `\` before `^ $ . * + ? [ ] \` |
+| `regex` | In a [regular expression](#regular-expressions) of the connector (`keep`, `exclude`, `keepOnlyMatchingLines`...), **outside** of a `[...]` character class, where `-` would still form a range (references only) | `\` before `\ ^ $ . \| ? * + ( ) [ ] { }` |
 
 The [tools](tools.html#validation-and-review) section lists which escape each field of a tool takes, and what the review of a tool checks.
 
@@ -507,6 +507,31 @@ The [tools](tools.html#validation-and-review) section lists which escape each fi
 > Macro names must be written in full and in uppercase. A misspelled or unknown macro (e.g. `%{BASICAUTH}`) is silently replaced with an **empty string**. Token-based macros (`%{AUTHENTICATIONTOKEN}`, `%{SHA256_AUTH}`) resolve to empty in command lines.
 
 The related `%{SUDO:command}` macro (command elevation) is tied to the connector's `sudoCommands` list — see [Reuse and Configuration](reuse-and-configuration.html).
+
+## Regular Expressions
+
+Every regular expression of a connector is a Java regular expression ([`java.util.regex.Pattern`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/regex/Pattern.html)), compiled as written: `(a|b)` groups and alternates, `\s` is a whitespace, `\d` a digit, `\b` a word boundary, `{2}` a quantifier, and lookaheads and inline flags (`(?i)`, `(?-i)`, `(?s)`) work. Escape a literal `(`, `)`, `|`, `{` or `}`: `\(`, `\|`.
+
+MetricsHub searches the text for the expression: a match anywhere is enough (unanchored, like `grep`). Use `^` and `$` to anchor it.
+
+| Field | Flags |
+| --- | --- |
+| `expectedResult` of the [`http`](detection/http.html), [`sql`](detection/sql.html) and [`jmx`](detection/jmx.html) criteria | Case-insensitive. `^` and `$` match at the start and the end of the whole text |
+| `expectedResult` of the [`commandLine`](detection/command-line.html), [`snmpGet`](detection/snmp-get.html), [`snmpGetNext`](detection/snmp-getnext.html), [`wbem`](detection/wbem.html) and [`wmi`](detection/wmi.html) criteria | Case-insensitive and multiline: `^` and `$` match at the start and the end of each line |
+| `regExp` of the [`keepOnlyMatchingLines`](computes/keep-only-matching-lines.html) and [`excludeMatchingLines`](computes/exclude-matching-lines.html) computes | Case-insensitive |
+| `keep` and `exclude` of the [`commandLine`](sources/command-line.html) source and of the [`toTable`](computes/to-table.html) compute | Case-insensitive |
+
+Start an expression with `(?-i)` to make it case-sensitive.
+
+The references (`${var::...}`, `${param::...}`, `${constant::...}`, `${attribute::...}`) are replaced before the expression is compiled: a connector variable that lands in a regular expression, such as `matchName` or `serviceNames` set in `metricshub.yaml`, is a Java regular expression too (`serviceNames: cron|snmp`). To match the value of a reference literally, write it as `${esc(regex)::...}` (the `regex` type above).
+
+> [!NOTE]
+> MetricsHub no longer reads the PSL (PATROL Script Language) syntax of the regular expressions of older connectors. To port one:
+>
+> - `\(a\)\|\(b\)` becomes `(a)|(b)`: in PSL, `\(`, `\)`, `\|`, `\{` and `\}` were the operators, and a bare `(`, `)`, `|`, `{` or `}` a literal character.
+> - `HBA(s)` becomes `HBA\(s\)`.
+> - `\<word\>` becomes `\bword\b`.
+> - `\s` is now a whitespace, where PSL dropped the backslash and matched the letter `s`. Inside `[...]`, a backslash now escapes the next character, where PSL matched a literal backslash.
 
 ## A `;` in a Cell
 

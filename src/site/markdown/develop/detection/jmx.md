@@ -30,7 +30,7 @@ connector:
 | `type` | Yes | - | `jmx`. |
 | `objectName` | Yes | - | MBean object name/pattern to query. Must be non-blank. |
 | `attributes` | Yes | - | List of attributes read from the MBean. |
-| `expectedResult` | No | none | Regex matched against serialized JMX result. |
+| `expectedResult` | No | none | [Regular expression](../references-and-expressions.html#regular-expressions) matched against serialized JMX result. |
 | `errorMessage` | No | none | Connector-authored failure context (for logs/reporting). |
 | `forceSerialization` | No | `false` | Guarantees operations are performed sequentially against one host. |
 

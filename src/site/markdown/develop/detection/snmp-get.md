@@ -26,14 +26,14 @@ connector:
 | --- | --- | --- | --- |
 | `type` | Yes | - | `snmpGet`. |
 | `oid` | Yes | - | Scalar OID to read. Must be non-blank. |
-| `expectedResult` | No | none | Regex matched against returned value. |
+| `expectedResult` | No | none | [Regular expression](../references-and-expressions.html#regular-expressions) matched against returned value. |
 | `forceSerialization` | No | `false` | Guarantees operations are performed sequentially against one host. |
 
 ## Runtime Behavior
 
 - Performs an SNMP Get on the specified OID.
 - No `expectedResult`: success when SNMP value is non-null and non-blank.
-- With `expectedResult`: case-insensitive, regex match.
+- With `expectedResult`: case-insensitive, multiline regex match (`^` and `$` match at each line).
 - Returned value is treated as plain text for matching.
 
 See below example on how the returned SNMP value is matched with `expectedResult`:

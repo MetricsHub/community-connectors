@@ -26,7 +26,7 @@ connector:
 | --- | --- | --- | --- |
 | `type` | Yes | - | `snmpGetNext`. |
 | `oid` | Yes | - | Base OID subtree expected to return at least one row. |
-| `expectedResult` | No | none | Regex matched against extracted value from GETNEXT response. |
+| `expectedResult` | No | none | [Regular expression](../references-and-expressions.html#regular-expressions) matched against extracted value from GETNEXT response. |
 | `forceSerialization` | No | `false` | Guarantees operations are performed sequentially against one host. |
 
 ## Runtime Behavior
@@ -34,7 +34,7 @@ connector:
 - An SNMP GetNext operation is attempted for the specified SNMP OID.
 - Returned OID must stay under requested subtree.
 - With no `expectedResult`, response must be non-empty.
-- With `expectedResult`, response must match the specified regular expression (case insensitive).
+- With `expectedResult`, response must match the specified regular expression (case-insensitive, multiline: `^` and `$` match at each line).
 
 See below example on how the value returned by SNMP GetNext is matched with `expectedResult`:
 
