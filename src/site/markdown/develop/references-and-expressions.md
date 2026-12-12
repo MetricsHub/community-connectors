@@ -111,6 +111,8 @@ header: "Authorization: Bearer ${resource.attribute::api.token}"
 - `${protocol::<type>.<property>}` accesses configured protocol data.
 - `${resource.attribute::<key>}` accesses host/resource-level attributes.
 
+The `<type>` is the protocol of the host's configuration: `snmp` for SNMP v1/v2c, `snmpv3` for SNMPv3, `http`, `jdbc`, `wmi`... A `${protocol::...}` reference that does not resolve (unknown property, protocol not configured for the host, value not set) is left as is, and the agent logs a warning naming it. The source runs with the literal reference, and fails or not on its own.
+
 A failed source quotes its request (command line, URL, query) in the agent's log and in the answer of a [tool](tools.html), with these references already replaced. Put a credential in a request with the runtime credential macros (`%{...}`, below), replaced only when the request is sent: the error shows `%{PASSWORD}`, not the password. A credential from `${protocol::...}` belongs in the `variables` of an AWK script, which no error quotes.
 
 ## Mono-Instance Attribute References
