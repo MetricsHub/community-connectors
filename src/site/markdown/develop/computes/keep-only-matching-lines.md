@@ -22,7 +22,7 @@ sources:
     - type: toTable
     - type: keepOnlyMatchingLines
       column: 1
-      valueList: temperature
+      valueList: [ temperature ]
 ```
 
 ## Properties
@@ -32,13 +32,13 @@ sources:
 | `type` | Yes | None | `keepOnlyMatchingLines`. |
 | `column` | Yes | None | **1-based** index of the column tested on each row. Rows shorter than this index are discarded. |
 | `regExp` | No | None | Case-insensitive regular expression. A row is kept when the regex is found anywhere in the column value (unanchored, like `grep`); use `^` and `$` to force a full match. Follows PSL regex conventions: alternation is a backslash-escaped pipe (see Common Mistakes). Often set from a connector variable, e.g. `${var::matchName}`. |
-| `valueList` | No | None | Comma-separated list of exact values, e.g. `temperature,fan`. A row is kept when the column value equals one of the listed values (case-insensitive, whole-value comparison). |
+| `valueList` | No | None | YAML list of exact values, e.g. `[ temperature, fan ]`. Quote a value that holds a comma: `[ "a,b" ]`. A row is kept when the column value equals one of the listed values (case-insensitive, whole-value comparison). |
 
 Provide `regExp`, `valueList`, or both. When both are specified, both are applied one after the other: a row is kept only if it matches the `regExp` **and** its value is in the `valueList`.
 
 ## Table Transformation Example
 
-With `column: 1` and `valueList: temperature`:
+With `column: 1` and `valueList: [ temperature ]`:
 
 > [!TABS]
 >
@@ -71,7 +71,7 @@ Note that `Temperature` is kept: `valueList` comparison is case-insensitive.
 ## Common Mistakes
 
 - Keeping only the `Enabled`, `up` or `running` rows in a `discovery` or `simple` job: the instance is removed as soon as its state changes. Map the state instead.
-- Forgetting that `regExp` is unanchored: `regExp: 5` keeps every row whose column merely *contains* `5` — use `valueList: 5` or `regExp: ^5$` for an exact match.
+- Forgetting that `regExp` is unanchored: `regExp: 5` keeps every row whose column merely *contains* `5` — use `valueList: [ 5 ]` or `regExp: ^5$` for an exact match.
 - Expecting `valueList` to support patterns; it is a list of literal values only.
 - Combining `regExp` and `valueList` and expecting an OR: the two criteria are ANDed.
 - Counting columns from 0: `column` is 1-based.

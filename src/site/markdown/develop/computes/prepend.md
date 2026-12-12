@@ -18,7 +18,7 @@ sources:
   upsInputVoltage:
     type: snmpTable
     oid: 1.3.6.1.2.1.33.1.3.3.1
-    selectColumns: ID
+    selectColumns: [ ID ]
     computes:
       # Add an "Input " label prefix
       # Input <lineID>;

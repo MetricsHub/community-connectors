@@ -23,7 +23,7 @@ sources:
     computes:
     - type: perBitTranslation
       column: 2
-      bitList: "0,2,3,6,7,8,9,10,11,12,13,14"
+      bitList: [ 0, 2, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14 ]
       translationTable: ${translation::PowerSupplyStatusInformationTranslationTable}
 
 # Translation tables are declared in the top-level `translations:` section
@@ -48,7 +48,7 @@ translations:
 | --- | --- | --- | --- |
 | `type` | Yes | None | `perBitTranslation`. |
 | `column` | Yes | None | **1-based** index of the column holding the numeric value to decode. The value must parse as a number (a decimal form such as `520.0` left by an earlier arithmetic compute is accepted). |
-| `bitList` | Yes | None | Comma-separated list of bit positions to test, e.g. `"0,2,3,6"`. Bit `0` is the least-significant bit. Bits are evaluated in `bitList` order. |
+| `bitList` | Yes | None | YAML list of bit positions to test, e.g. `[ 0, 2, 3, 6 ]`. Bit `0` is the least-significant bit. Bits are evaluated in `bitList` order. |
 | `translationTable` | Yes | None | Reference to a table declared under the top-level `translations:` section, written `${translation::TableName}`. Keys have the form `"<bit>,1"` (bit set) or `"<bit>,0"` (bit clear). Unlike `translate` and `arrayTranslate`, the `default` key is **not** used by this compute. |
 
 ## Table Transformation Example

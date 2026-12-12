@@ -76,7 +76,7 @@ monitors:
             # Keep only the network card name and PNPDeviceID (which will be referred to in the root/WMI namespace)
             # MACAddress;Name;PNPDeviceID;
           - type: keepColumns
-            columnNumbers: 2,3,4
+            columnNumbers: [ 2, 3, 4 ]
         source(2):
           # Source(2) = Win32_PnPEntity WMI class
           # MSNdisID;PNPDeviceID;

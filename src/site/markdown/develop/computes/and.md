@@ -21,7 +21,7 @@ sources:
   sensorStatus:
     type: snmpTable
     oid: 1.3.6.1.4.1.9999.1.2.1
-    selectColumns: "ID,2"
+    selectColumns: [ ID, 2 ]
     computes:
     # Keep only the 10 low-order bits of the raw status word
     - type: and

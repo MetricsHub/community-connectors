@@ -21,7 +21,7 @@ sources:
     computes:
     - type: toTable
     - type: keepColumns
-      columnNumbers: 1,2,3,7,8,9
+      columnNumbers: [ 1, 2, 3, 7, 8, 9 ]
 ```
 
 ## Properties
@@ -29,11 +29,11 @@ sources:
 | Property | Required | Default | Description |
 | --- | --- | --- | --- |
 | `type` | Yes | None | `keepColumns`. |
-| `columnNumbers` | Yes | None | Comma-separated list of **1-based** column indexes to keep, e.g. `1,2,4,6,8`. The kept columns always appear in ascending index order, regardless of the order in which they are listed. If any listed index does not exist in a row, the table is left unchanged. |
+| `columnNumbers` | Yes | None | YAML list of **1-based** column indexes to keep, e.g. `[ 1, 2, 4, 6, 8 ]`. The kept columns always appear in ascending index order, regardless of the order in which they are listed. If any listed index does not exist in a row, the table is left unchanged. |
 
 ## Table Transformation Example
 
-With `columnNumbers: 1,3,5`:
+With `columnNumbers: [ 1, 3, 5 ]`:
 
 > [!TABS]
 >
@@ -59,7 +59,7 @@ With `columnNumbers: 1,3,5`:
 
 ## Common Mistakes
 
-- Expecting `keepColumns` to reorder columns: `columnNumbers: 3,1` yields columns 1 then 3, not 3 then 1. Use `duplicateColumn` or an `awk` compute when you really need reordering.
+- Expecting `keepColumns` to reorder columns: `columnNumbers: [ 3, 1 ]` yields columns 1 then 3, not 3 then 1. Use `duplicateColumn` or an `awk` compute when you really need reordering.
 - Forgetting that every subsequent compute and the mapping must use the **new** column numbering, not the original one.
 - Listing an index larger than the row width: the compute logs a warning and leaves the table unchanged, which can silently break the mapping.
 - Counting columns from 0: `columnNumbers` is 1-based.
