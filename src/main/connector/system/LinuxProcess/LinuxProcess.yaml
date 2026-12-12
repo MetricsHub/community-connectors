@@ -20,13 +20,13 @@ connector:
     tags: [ system, linux ]
   variables:
     matchName:
-      description: Regular expression pattern to match process names for monitoring.
+      description: Java regular expression (case-insensitive) to match process names for monitoring.
       defaultValue: .* 
     matchCommand:
-      description: Regular expression pattern to match process command lines for monitoring.
+      description: Java regular expression (case-insensitive) to match process command lines for monitoring.
       defaultValue: .*
     matchUser:
-      description: Regular expression pattern to match process users for inclusion.
+      description: Java regular expression (case-insensitive) to match process users for inclusion.
       defaultValue: .*
 monitors:
   process:

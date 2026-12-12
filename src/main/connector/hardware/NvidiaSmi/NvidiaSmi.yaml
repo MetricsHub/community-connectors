@@ -19,7 +19,7 @@ connector:
     criteria:
     - type: commandLine
       commandLine: nvidia-smi
-      expectedResult: \(Driver\|KMD\) Version
+      expectedResult: (Driver|KMD) Version
       errorMessage: nvidia-smi not found at target host.
     tags: [ hardware , nvidia, windows, linux ]
 
@@ -241,7 +241,7 @@ tools:
         # The script counts an error found in both once. On Windows, the first command is not recognized: the echo keeps
         # the output over WinRM.
         commandLine: "%{SUDO:dmesg} dmesg 2>&1; %{SUDO:journalctl} journalctl -k -o short-iso --no-pager 2>&1 || echo journalctl is not available"
-        keep: 'NVRM: Xid\|^dmesg: \|^journalctl\|^No journal files\|is not recognized as'
+        keep: 'NVRM: Xid|^dmesg: |^journalctl|^No journal files|is not recognized as'
         computes:
         - type: awk
           script: ${file::xidErrors.awk}

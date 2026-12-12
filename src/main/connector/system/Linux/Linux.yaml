@@ -887,7 +887,7 @@ tools:
         # Under /var/log, or a .log file, each name starting with a letter, a digit or _: no "..", no hidden file
         pattern: '/var/log(/[A-Za-z0-9_][A-Za-z0-9_.@-]*)+|(/[A-Za-z0-9_][A-Za-z0-9_.@-]*)+\.log'
       match:
-        description: Basic regular expression, as with grep without -E, that the returned lines must contain, e.g. ERROR\|WARN (empty for all lines)
+        description: Java regular expression, case-insensitive, that the returned lines must contain, e.g. ERROR|WARN (empty for all lines)
         default: ''
         # Never sent to the host: MetricsHub keeps the matching lines
         pattern: '.*'
@@ -912,6 +912,6 @@ tools:
           esac
         # The matching lines, and the refusals and failures whatever the expression (an empty one matches all). A failed
         # sudo prints its own message, which varies with the elevation command: the exit code tells the failure.
-        keep: '${param::match}\|^Refused: \|^tail: \|^Failed: '
+        keep: '${param::match}|^Refused: |^tail: |^Failed: '
     result:
       source: ${source::log}

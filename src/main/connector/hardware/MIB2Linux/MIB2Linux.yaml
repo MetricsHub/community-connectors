@@ -24,7 +24,7 @@ monitors:
             # PortID;Description;PortType;MacAddress;AdminStatus;
           - type: keepOnlyMatchingLines
             column: 2
-            regExp: "\\(^eth[0-9]+$\\)\\|\\(^vmnic[0-9]+$\\)\\|\\(^em[0-9]+$\\)\\|\\(^[Pp][0-9]+[Pp][0-9]+$\\)\\|\\(^en[ospx]\\)"
+            regExp: "(^eth[0-9]+$)|(^vmnic[0-9]+$)|(^em[0-9]+$)|(^[Pp][0-9]+[Pp][0-9]+$)|(^en[ospx])"
       mapping:
         # InstanceTable = Source(1)
         # PortID;Description;PortType;MacAddress;AdminStatus;
