@@ -10,9 +10,12 @@ connector:
   detection:
     appliesTo:
     - Linux
+    # MIB2 also matches a Linux host whose type is not declared: it must not report its ports twice.
+    # Not the switch connectors: switches that run Linux also say Linux, and they supersede this connector.
     supersedes:
     - LinuxIPNetwork
     - LinuxIfConfigNetwork
+    - MIB2
     tags: [ hardware, linux ]
 monitors:
   network:
