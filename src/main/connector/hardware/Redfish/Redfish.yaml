@@ -22,6 +22,12 @@ connector:
       kmVersion: 10.2.00
     # DETECTION
     # START SNIPPET: httpCriterion
+    # The service root answers without credentials: they are sent only to a Redfish service
+    - type: http
+      method: GET
+      path: /redfish/v1/
+      expectedResult: '"RedfishVersion"'
+      errorMessage: Not a Redfish service
     - type: http
       method: GET
       header: "Authorization: Basic %{BASIC_AUTH_BASE64}"

@@ -96,6 +96,6 @@ See below example on how the selected HTTP response content is matched with `exp
 
 ## Examples
 
-Community example — the `http` criterion of [Redfish](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/Redfish/Redfish.yaml), included directly from the connector source (`resultContent` is not set, so it defaults to `body`):
+Community example — the two `http` criteria of [Redfish](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/Redfish/Redfish.yaml), included directly from the connector source: the service root first, without credentials, then the authenticated request (`resultContent` is not set, so it defaults to `body`):
 
 <!-- MACRO{snippet|id=httpCriterion|file=src/main/connector/hardware/Redfish/Redfish.yaml} -->

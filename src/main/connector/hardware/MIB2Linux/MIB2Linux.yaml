@@ -10,9 +10,13 @@ connector:
   detection:
     appliesTo:
     - Linux
+    # The generic SNMP connectors of the other host types also match a Linux host whose type is not declared: they must not report its ports twice
     supersedes:
     - LinuxIPNetwork
     - LinuxIfConfigNetwork
+    - MIB2
+    - GenericSwitchEnclosure
+    - MIB2Switch
     tags: [ hardware, linux ]
 monitors:
   network:

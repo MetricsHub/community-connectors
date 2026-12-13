@@ -30,9 +30,17 @@ MetricsHub evaluates the loaded connectors against that resource and keeps only 
 A connector is considered applicable only if all of the following are true:
 
 - the runtime can execute the connector with the protocols configured on the resource (for example, `commandLine` requires SSH, WMI, or WinRM, while `http` requires HTTP)
-- `connector.detection.appliesTo` contains the resource `host.type` configured by the user
+- `connector.detection.appliesTo` contains the resource `host.type` configured by the user, or one of the types the host may be when the user configures none
 - every criterion in `connector.detection.criteria` succeeds
 - the connector is not superseded by another applicable connector through `connector.detection.supersedes`
+
+### Criteria Must Identify the Product
+
+`appliesTo` is not a criterion. When the user does not configure `host.type`, MetricsHub guesses the types the host may be from its protocols (a Linux SNMP agent may be a Linux server, a storage system, a network device or a management card) and tests the connectors of all of them. It then keeps the type that the matching connectors agree on.
+
+- The criteria of a connector must recognize its product, not only a protocol: a criterion that every SNMP agent passes, like the interface table, makes a storage system look like a switch. [GenericSwitchEnclosure](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/GenericSwitchEnclosure/GenericSwitchEnclosure.yaml) also requires the BRIDGE-MIB.
+- A connector that applies to an operating system supersedes the generic connectors of the other types that match the same host, or the host reports its devices twice. [MIB2Linux](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/MIB2Linux/MIB2Linux.yaml) supersedes `MIB2`, `GenericSwitchEnclosure` and `MIB2Switch`.
+- A connector that sends credentials first checks, without them, that the host is the expected service. See the `http` criteria of [Redfish](http.html#examples).
 
 ## Detection Properties Reference
 
