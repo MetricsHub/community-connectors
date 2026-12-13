@@ -22,17 +22,20 @@ connector:
     appliesTo:
     - Network
     # MIB2Linux: a switch that runs Linux also says Linux when its type is not declared, and its ports do not match the Linux names
+    # MIB2: GenericSwitchEnclosure, which supersedes it, does not match a router (no BRIDGE-MIB)
     supersedes:
     - GenericSwitchEnclosure
+    - MIB2
     - MIB2Linux
     tags: [ hardware, network ]
     criteria:
-    # Criteria(2): the BRIDGE-MIB (dot1dBase) is there, as on every managed Ethernet switch.
+    # Criteria(2): the ENTITY-SENSOR-MIB sensor table (entPhySensorTable) is there, as on switches and routers with sensors.
     # appliesTo is not enough: when the user does not declare the host type, the connector is also tested on hosts
     # that may be storage systems, management cards or UPS cards, which all have an interface table.
-    # Limit: routers, firewalls and Fibre Channel switches do not implement the BRIDGE-MIB and get MIB2 instead (ports, no enclosure)
+    # Not the BRIDGE-MIB: routers and firewalls do not implement it, and vendor network connectors supersede this connector.
+    # Limit: an undeclared management card or storage system that serves this table and has no connector of its own looks like a switch
     - type: snmpGetNext
-      oid: 1.3.6.1.2.1.17.1
+      oid: 1.3.6.1.2.1.99.1.1
 monitors:
   network:
     discovery:
