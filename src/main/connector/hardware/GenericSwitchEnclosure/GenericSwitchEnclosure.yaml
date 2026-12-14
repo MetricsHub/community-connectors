@@ -22,6 +22,8 @@ connector:
     - MIB2
     - MIB2Linux
     - MIB2Router
+    # Last resort: dropped when another connector reports the ports (network monitors), as the vendor connectors do
+    onLastResort: network
     tags: [ hardware, network ]
     criteria:
     # Criteria(2): the BRIDGE-MIB (dot1dBase) is there, as on every managed Ethernet switch.

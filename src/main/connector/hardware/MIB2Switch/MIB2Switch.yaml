@@ -21,12 +21,16 @@ connector:
     - local
     appliesTo:
     - Network
+    # MIB2: this connector reports the same ports, and MIB2 must not survive to discard it as a last resort
     # MIB2Linux: a switch that runs Linux also says Linux when its type is not declared, and its ports do not match the Linux names
     # MIB2Router: a switch with sensors matches it too
     supersedes:
     - GenericSwitchEnclosure
+    - MIB2
     - MIB2Linux
     - MIB2Router
+    # Last resort: dropped when another connector reports the ports (network monitors), as the vendor connectors do
+    onLastResort: network
     tags: [ hardware, network ]
     criteria:
     # Criteria(2): the BRIDGE-MIB (dot1dBase) is there, as on every managed Ethernet switch.

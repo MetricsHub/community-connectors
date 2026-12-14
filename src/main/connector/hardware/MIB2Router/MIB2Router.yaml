@@ -24,6 +24,8 @@ connector:
     supersedes:
     - MIB2
     - MIB2Linux
+    # Last resort: dropped when another connector reports the ports (network monitors), as the vendor connectors do
+    onLastResort: network
     tags: [ hardware, network ]
     criteria:
     # Criteria(2): the ENTITY-SENSOR-MIB sensor table (entPhySensorTable) is there.
