@@ -1,33 +1,35 @@
 BEGIN {
-	deviceID = ""
+	ifIndex = ""
 }
 
+# 7: ipsec1@eno1: <NOARP,UP,LOWER_UP> ...: the interface is known by its index, ip writes the parent of a link
+# after a @ and a name may hold a @ too
 $1 ~/^[0-9]+:/ && $2 ~ /^.*:/ {
-	deviceID = $2
-	gsub(":", "", deviceID)
-	ports[deviceID] = deviceID
+	ifIndex = $1
+	sub(":", "", ifIndex)
+	ports[ifIndex] = ifIndex
 	if ($2 ~ /UP/ || $3 ~ /UP/) {
-		portActive[deviceID] = 1
+		portActive[ifIndex] = 1
 	}
 }
 
 $1 ~ /link.ether/ {
-	macAddress[deviceID] = $2
+	macAddress[ifIndex] = $2
 }
 
 / +inet [0-9]+/ {
-	ipAddress[deviceID] = $2
-	gsub("/.*", "", ipAddress[deviceID])
+	ipAddress[ifIndex] = $2
+	gsub("/.*", "", ipAddress[ifIndex])
 }
 
 (/ UP /) {
-	portActive[deviceID] = 1
+	portActive[ifIndex] = 1
 }
 
 END {
-	for (deviceID in ports) {
-		if (ports[deviceID] != "" && portActive[deviceID] == 1) {
-			print deviceID, macAddress[deviceID], ipAddress[deviceID]
+	for (ifIndex in ports) {
+		if (ports[ifIndex] != "" && portActive[ifIndex] == 1) {
+			print ifIndex, macAddress[ifIndex], ipAddress[ifIndex]
 		}
 	}
 }
