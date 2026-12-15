@@ -84,7 +84,6 @@ connector:
 
 ```yaml
 detection:
-  connectionTypes: [ remote, local ]
   appliesTo: [ Network ]
   supersedes: [ LegacyConnector ]
   criteria:
