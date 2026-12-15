@@ -364,7 +364,7 @@ Then:
 - MetricsHub logs one warning.
 - Nothing is mapped for that run. In a `monoInstance` collect, nothing is mapped for that instance, and the others are collected.
 - The existing instances are kept: the run is not trusted, so no instance is removed (see [When Instances Are Removed](monitors-and-jobs.html#when-instances-are-removed)).
-- The incremental sources (`eventLog`, `ipmiSel`, `readFile` with `log: true`) return the same entries again at the next run.
+- The incremental sources (`eventLog`, `ipmiSel`, `readFile` with `log: true`, `listFiles` with `modifiedSince: lastPoll`) return the same entries again at the next run.
 
 ```text
 Hostname myhost - Connector MyConnector - temperature simple mapping: the prepare script exited with code 3: nothing is mapped.
