@@ -22,12 +22,12 @@ monitors:
       sources:
         source(3):
           computes:
-            # When the port has no ifXTable row (blank ifXTable index in column 7), use the ifTable Description
+            # When the port has no ifXTable Name (no ifXTable row, or a blank ifName in column 8), use the ifTable Description
             # PortID;Description;PortType;MacAddress;AdminStatus;bandwidth;ID;Name;Alias;
           - type: awk
             output: table
             script: |
-              $7 == "" { $7 = $2 }
+              $8 == "" { $8 = $2 }
               { print }
       mapping:
         # InstanceTable = Source(1)
@@ -40,6 +40,6 @@ monitors:
           physical_address_type: MAC
           device_type: = $3
           hw.parent.type: enclosure
-          name: = $7 " (" $3 ")"
+          name: = $8 " (" $3 ")"
           hw.network.name: = $8
           hw.network.alias: = $9
