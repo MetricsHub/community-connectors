@@ -15,7 +15,7 @@ connector:
       keep:
       - Linux
     - type: commandLine
-      commandLine: "${sudo::/usr/bin/sensors} /usr/bin/sensors -h"
+      commandLine: "${sudo::/usr/bin/sensors} -h"
       expectedResult: "Usage: sensors "
       errorMessage: lm_sensors is not installed on this server.
     onLastResort: temperature
@@ -30,7 +30,7 @@ monitors:
         source(1):
           # Discovery Enclosure
           type: commandLine
-          commandLine: "${sudo::/usr/sbin/dmidecode} /usr/sbin/dmidecode -t system"
+          commandLine: "${sudo::/usr/sbin/dmidecode} -t system"
           computes:
           # "MSHW";"Manufacturer";"Type";"SN" (MSHW: constant key to join the BIOS row of source(2))
           - type: awk
@@ -38,7 +38,7 @@ monitors:
             output: table
         source(2):
           type: commandLine
-          commandLine: "${sudo::/usr/sbin/dmidecode} /usr/sbin/dmidecode -t bios"
+          commandLine: "${sudo::/usr/sbin/dmidecode} -t bios"
           computes:
           # "MSHW";"Bios Info" (MSHW: constant key to join source(1))
           - type: awk
@@ -71,7 +71,7 @@ monitors:
         source(1):
           # Discovery Temperature
           type: commandLine
-          commandLine: "${sudo::/usr/bin/sensors} /usr/bin/sensors -u -A"
+          commandLine: "${sudo::/usr/bin/sensors} -u -A"
           computes:
           - type: awk
             script: ${file::temperature.awk}
@@ -95,7 +95,7 @@ monitors:
       sources:
         source(1):
           type: commandLine
-          commandLine: "${sudo::/usr/bin/sensors} /usr/bin/sensors -u -A"
+          commandLine: "${sudo::/usr/bin/sensors} -u -A"
           computes:
           - type: awk
             script: ${file::temperature.awk}
@@ -116,7 +116,7 @@ monitors:
         source(1):
           # Discovery Voltage
           type: commandLine
-          commandLine: "${sudo::/usr/bin/sensors} /usr/bin/sensors -A"
+          commandLine: "${sudo::/usr/bin/sensors} -A"
           computes:
           - type: awk
             script: "${file::voltage.awk}"
@@ -141,7 +141,7 @@ monitors:
       sources:
         source(1):
           type: commandLine
-          commandLine: "${sudo::/usr/bin/sensors} /usr/bin/sensors -A"
+          commandLine: "${sudo::/usr/bin/sensors} -A"
           computes:
           - type: awk
             script: ${file::voltage.awk}
@@ -162,7 +162,7 @@ monitors:
         source(1):
           # Discovery FAN
           type: commandLine
-          commandLine: "${sudo::/usr/bin/sensors} /usr/bin/sensors -u -A"
+          commandLine: "${sudo::/usr/bin/sensors} -u -A"
           computes:
           - type: awk
             script: ${file::fan.awk}
@@ -187,7 +187,7 @@ monitors:
       sources:
         source(1):
           type: commandLine
-          commandLine: "${sudo::/usr/bin/sensors} /usr/bin/sensors -u -A"
+          commandLine: "${sudo::/usr/bin/sensors} -u -A"
           computes:
           - type: awk
             script: ${file::fan.awk}

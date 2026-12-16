@@ -90,7 +90,7 @@ Constants are inlined at load time by plain text substitution, and the `constant
 The flagship use case is parameterizing a header connector: `LinuxNetwork-header` runs `${constant::GLOBAL_COMMAND_LINE}`, and each child (`LinuxIPNetwork` with `ip`, `LinuxIfConfigNetwork` with `ifconfig`) supplies its own command through `constants`.
 
 > [!NOTE]
-> Constant substitution is a **single, non-recursive pass**: do not chain constants (a constant referencing another constant) and do not expect `${var::...}` inside a constant value to be expanded — variables are resolved *before* constants.
+> Constant substitution is a **single, non-recursive pass**: do not chain constants (a constant referencing another constant). A `${var::...}` inside a constant value works: constants are inlined first, then the connector variables are replaced in the result.
 
 ## `connector.variables`
 
@@ -161,7 +161,7 @@ Authoring rules:
 
 ## `sudoCommands`
 
-Some Linux/Unix commands need elevation. Declare the commands under top-level `sudoCommands` and prefix their invocations with the `${sudo::command}` macro:
+Some Linux/Unix commands need elevation. Write each such command as the `${sudo::command}` macro, followed by its arguments, and declare the commands under top-level `sudoCommands`:
 
 ```yaml
 sudoCommands:
@@ -173,21 +173,25 @@ monitors:
       sources:
         sensors:
           type: commandLine
-          commandLine: "${sudo::/usr/bin/sensors} /usr/bin/sensors"
+          commandLine: "${sudo::/usr/bin/sensors}"
 ```
 
-At runtime, `${sudo::/usr/bin/sensors}` expands to the configured sudo command (`sudo` by default) **only if** the user enabled sudo in their OS-command protocol configuration (`useSudo: true`) *and* whitelisted the command. Otherwise the macro silently expands to an **empty string** and the command runs without elevation — so the command line must remain valid without the prefix (note the pattern above: the macro is a prefix, the real command follows).
+At runtime, `${sudo::/usr/bin/sensors}` becomes `sudo /usr/bin/sensors` (the configured sudo command, a space and the command) **only if** the user enabled sudo in their OS-command protocol configuration (`useSudo: true`) *and* listed the command in `useSudoCommands`. Only file names are compared: `sensors`, `/usr/bin/sensors` or `/usr/local/bin/sensors` in `useSudoCommands` elevates `${sudo::/usr/bin/sensors}`, as any command named `sensors`. Otherwise it becomes `/usr/bin/sensors`, which runs without elevation. Through WMI and WinRM, it is always the command alone.
+
+The macro is the command itself, never a prefix: write `${sudo::/usr/bin/sensors} -u`, not `${sudo::/usr/bin/sensors} /usr/bin/sensors -u`. Name the command that runs, with the path that runs it, so the line that sudo needs in sudoers is that path. To test in a script whether sudo is enabled for a command, compare the macro with the command: `[ "${sudo::/usr/sbin/shutdown}" != /usr/sbin/shutdown ]`.
+
+`sudoCommands` documents the commands a user may list in `useSudoCommands`: MetricsHub does not read it.
 
 The macro is replaced the same way in the embedded files that a command line runs (`${file::script.sh}`), before they run. In a shell, `${sudo::/usr/bin/sensors}` would be a parameter expansion: never run such a script by hand without that replacement, it fails with a bad substitution.
 
-The former `%{SUDO:command}` form is deprecated: MetricsHub still replaces it, and logs a warning when it loads a connector that writes it.
+The former `%{SUDO:command}` form is deprecated: it was a prefix, written before the command (`%{SUDO:/usr/bin/sensors} /usr/bin/sensors -u`), and became the sudo command alone or nothing. MetricsHub still replaces it that way, only when `useSudoCommands` lists exactly the same text, and logs a warning when it loads a connector that writes it. Replace `%{SUDO:command} command` with `${sudo::command}`.
 
 Community examples: [lmsensors](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/lmsensors/lmsensors.yaml), [LinuxMultipath](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/LinuxMultipath/LinuxMultipath.yaml), [SmartMonLinux](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/SmartMonLinux/SmartMonLinux.yaml).
 
 ## Common Mistakes
 
 - Expecting a child connector to *remove* a parent's detection criterion or compute — object-arrays only append; restructure the hierarchy instead.
-- Chaining constants or embedding `${var::}` in a constant value — substitution is a single pass.
+- Chaining constants — substitution is a single pass.
 - Declaring a variable without `defaultValue`, leaving `${var::name}` unresolved for users who force the connector without configuration.
-- Forgetting to whitelist a command in `sudoCommands` while using `${sudo::...}` — the macro silently disappears and the command runs unprivileged.
+- Writing the command after `${sudo::command}`, as after the former `%{SUDO:command}` prefix: the command gets its own path as first argument (`/usr/bin/sensors /usr/bin/sensors -u`).
 - Duplicating metric definitions locally instead of extending the right `semconv/*` dictionary.

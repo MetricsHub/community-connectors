@@ -507,7 +507,7 @@ tools:
     sources:
       du:
         type: commandLine
-        commandLine: "${sudo::du} du -xam -t ${param::minimumMegabytes}M -- '${esc(bash)::param::path}' 2>&1"
+        commandLine: "${sudo::du} -xam -t ${param::minimumMegabytes}M -- '${esc(bash)::param::path}' 2>&1"
         # du reads the whole tree
         timeout: 300
         # megabytes;path, or an error in the first column
@@ -552,7 +552,7 @@ tools:
         type: commandLine
         # Without lsof, the file descriptors and the memory mappings of /proc that point to a deleted file, without their
         # size. The processes that cannot be read are left out, rather than one error each.
-        commandLine: "if command -v lsof >/dev/null 2>&1; then ${sudo::lsof} lsof -nP +L1 2>&1; else ${sudo::find} find /proc/[0-9]*/fd /proc/[0-9]*/map_files -lname '*(deleted)' -printf '%p -> %l\\n' 2>/dev/null; fi"
+        commandLine: "if command -v lsof >/dev/null 2>&1; then ${sudo::lsof} -nP +L1 2>&1; else ${sudo::find} /proc/[0-9]*/fd /proc/[0-9]*/map_files -lname '*(deleted)' -printf '%p -> %l\\n' 2>/dev/null; fi"
         computes:
         # pid;command;user;fd;sizeBytes;file, from lsof (COMMAND PID USER FD TYPE DEVICE SIZE/OFF NLINK NODE NAME) or from
         # find (/proc/<pid>/fd/<n> -> <file> (deleted)). Any other line, such as a warning of lsof, in the file column.
@@ -586,7 +586,7 @@ tools:
         type: commandLine
         # Both: the ring buffer may have wrapped, and the journal may have rotated the messages away, or never read them.
         # Where dmesg is restricted to root, the journal, which the adm or systemd-journal group may read.
-        commandLine: "${sudo::dmesg} dmesg -T -l emerg,alert,crit,err,warn 2>&1; ${sudo::journalctl} journalctl -k -p warning --no-pager 2>&1"
+        commandLine: "${sudo::dmesg} -T -l emerg,alert,crit,err,warn 2>&1; ${sudo::journalctl} -k -p warning --no-pager 2>&1"
     result:
       source: ${source::kernel}
 
@@ -614,9 +614,9 @@ tools:
         # end of the syslog file, whatever the priority and the time
         commandLine: |
           if ls /var/log/journal/*/*.journal >/dev/null 2>&1 || ls /run/log/journal/*/*.journal >/dev/null 2>&1; then
-            ${sudo::journalctl} journalctl -p ${param::priority} --since=-${param::minutes}min -n ${param::lines} --no-pager 2>&1
+            ${sudo::journalctl} -p ${param::priority} --since=-${param::minutes}min -n ${param::lines} --no-pager 2>&1
           else
-            ${sudo::tail} tail -n ${param::lines} /var/log/messages 2>&1 || ${sudo::tail} tail -n ${param::lines} /var/log/syslog 2>&1
+            ${sudo::tail} -n ${param::lines} /var/log/messages 2>&1 || ${sudo::tail} -n ${param::lines} /var/log/syslog 2>&1
           fi
     result:
       source: ${source::log}
@@ -646,7 +646,7 @@ tools:
       sockets:
         type: commandLine
         commandLine: |
-          ${sudo::ss} ss -tulpn 2>&1
+          ${sudo::ss} -tulpn 2>&1
           ss -s 2>&1
         computes:
         - type: toTable
@@ -712,7 +712,7 @@ tools:
     sources:
       vacuum:
         type: commandLine
-        commandLine: "${sudo::journalctl} journalctl --vacuum-size=${param::megabytes}M 2>&1"
+        commandLine: "${sudo::journalctl} --vacuum-size=${param::megabytes}M 2>&1"
     result:
       source: ${source::vacuum}
 
@@ -728,7 +728,7 @@ tools:
     sources:
       shutdown:
         type: commandLine
-        commandLine: "${sudo::shutdown} shutdown -r +${param::minutes} 'Reboot requested through MetricsHub' 2>&1"
+        commandLine: "${sudo::shutdown} -r +${param::minutes} 'Reboot requested through MetricsHub' 2>&1"
     result:
       source: ${source::shutdown}
 
@@ -738,7 +738,7 @@ tools:
     sources:
       cancel:
         type: commandLine
-        commandLine: "${sudo::shutdown} shutdown -c 2>&1 && echo No shutdown is scheduled any more"
+        commandLine: "${sudo::shutdown} -c 2>&1 && echo No shutdown is scheduled any more"
     result:
       source: ${source::cancel}
 
@@ -774,7 +774,7 @@ tools:
       files:
         type: commandLine
         # Without lsof, the file descriptors of /proc, which only the owner of the process and root can list
-        commandLine: "if command -v lsof >/dev/null 2>&1; then ${sudo::lsof} lsof -nP -p ${param::pid} 2>&1; [ -d /proc/${param::pid} ] || echo No process ${param::pid}; else ${sudo::ls} ls -l /proc/${param::pid}/fd 2>&1; fi"
+        commandLine: "if command -v lsof >/dev/null 2>&1; then ${sudo::lsof} -nP -p ${param::pid} 2>&1; [ -d /proc/${param::pid} ] || echo No process ${param::pid}; else ${sudo::ls} -l /proc/${param::pid}/fd 2>&1; fi"
     result:
       source: ${source::files}
 
@@ -795,7 +795,7 @@ tools:
     sources:
       kill:
         type: commandLine
-        commandLine: "${sudo::kill} kill -s ${param::signal} ${param::pid} 2>&1 && echo Signal ${param::signal} sent to process ${param::pid}"
+        commandLine: "${sudo::kill} -s ${param::signal} ${param::pid} 2>&1 && echo Signal ${param::signal} sent to process ${param::pid}"
     result:
       source: ${source::kill}
 
@@ -821,7 +821,7 @@ tools:
       status:
         type: commandLine
         commandLine: |
-          ${sudo::systemctl} systemctl status -l -n 20 --no-pager -- ${param::service} 2>&1
+          ${sudo::systemctl} status -l -n 20 --no-pager -- ${param::service} 2>&1
           systemctl show -p Restart,NRestarts,Result,ExecMainStatus,ActiveEnterTimestamp -- ${param::service} 2>&1
           systemctl cat --no-pager -- ${param::service} 2>&1
     result:
@@ -851,7 +851,7 @@ tools:
         commandLine: |
           unit=$(systemctl show -p Id --value -- ${param::service} 2>/dev/null)
           [ -n "$unit" ] || unit=${param::service}
-          ${sudo::journalctl} journalctl --no-pager -n ${param::lines} -p ${param::priority} -u "$unit" 2>&1
+          ${sudo::journalctl} --no-pager -n ${param::lines} -p ${param::priority} -u "$unit" 2>&1
     result:
       source: ${source::journal}
 
@@ -872,7 +872,7 @@ tools:
       control:
         type: commandLine
         commandLine: |
-          ${sudo::systemctl} systemctl ${param::action} -- ${param::service} 2>&1
+          ${sudo::systemctl} ${param::action} -- ${param::service} 2>&1
           systemctl status -l -n 10 --no-pager -- ${param::service} 2>&1
     result:
       source: ${source::control}
@@ -906,7 +906,7 @@ tools:
           case "$file" in
           "") echo "Refused: the path cannot be resolved, a directory on the way is missing or cannot be read" ;;
           */.*) echo "Refused: the path leads to $file, a hidden file or directory" ;;
-          /var/log/*) ${sudo::tail} tail -n ${param::lines} -- "$file" 2>&1 || echo "Failed: exit code $?" ;;
+          /var/log/*) ${sudo::tail} -n ${param::lines} -- "$file" 2>&1 || echo "Failed: exit code $?" ;;
           *.log) tail -n ${param::lines} -- "$file" 2>&1 ;;
           *) echo "Refused: the path leads to $file, neither under /var/log nor a .log file" ;;
           esac
