@@ -1,9 +1,9 @@
 #!/bin/sh
 
 # Read a few blocks from the target device/file to validate accessibility.
-# The %{SUDO:/bin/dd} macro lets MetricsHub prepend sudo when configured.
+# The ${sudo::/bin/dd} macro lets MetricsHub prepend sudo when configured.
 # We discard the data itself and keep only stderr/stdout for status analysis.
-ERRORMESSAGE=`%{SUDO:/bin/dd}/bin/dd if=$1 of=/dev/null count=20 2>&1`
+ERRORMESSAGE=`${sudo::/bin/dd}/bin/dd if=$1 of=/dev/null count=20 2>&1`
 
 # dd exited successfully: report a healthy status.
 if [ "$?" = "0" ]; then

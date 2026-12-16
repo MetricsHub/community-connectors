@@ -20,7 +20,7 @@ connector:
       errorMessage: nvidia-smi not found at target host.
     tags: [ hardware , nvidia, windows, linux ]
 
-# The commands of the tools that %{SUDO:...} elevates, when the configuration enables sudo for them
+# The commands of the tools that ${sudo::...} elevates, when the configuration enables sudo for them
 sudoCommands:
 - dmesg
 - journalctl
@@ -237,7 +237,7 @@ tools:
         # Both: the ring buffer may have wrapped, and the journal may have rotated the messages away, or never read them.
         # The script counts an error found in both once. On Windows, the first command is not recognized: the echo keeps
         # the output over WinRM.
-        commandLine: "%{SUDO:dmesg} dmesg 2>&1; %{SUDO:journalctl} journalctl -k -o short-iso --no-pager 2>&1 || echo journalctl is not available"
+        commandLine: "${sudo::dmesg} dmesg 2>&1; ${sudo::journalctl} journalctl -k -o short-iso --no-pager 2>&1 || echo journalctl is not available"
         keep: 'NVRM: Xid|^dmesg: |^journalctl|^No journal files|is not recognized as'
         computes:
         - type: awk
@@ -310,7 +310,7 @@ tools:
     sources:
       reset:
         type: commandLine
-        commandLine: "%{SUDO:nvidia-smi} nvidia-smi --gpu-reset -i ${param::gpu} 2>&1 || echo GPU reset failed"
+        commandLine: "${sudo::nvidia-smi} nvidia-smi --gpu-reset -i ${param::gpu} 2>&1 || echo GPU reset failed"
         timeout: 90
     result:
       source: ${source::reset}

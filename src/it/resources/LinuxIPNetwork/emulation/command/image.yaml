@@ -8,17 +8,17 @@ image:
   result: f2cbfceb-8987-401b-9ea1-b16a49192e98.txt
 - command: "printf '%s\\n' 'eno1'; /sbin/ip -s link show dev 'eno1'"
   result: 9d243933-8570-47c4-97c3-319095d88c71.txt
-- command: "if [ -e /sys/class/net/'eno1'/device ]; then %{SUDO:ethtool} /usr/sbin/ethtool 'eno1'; else echo VIRTUAL; fi"
+- command: "if [ -e /sys/class/net/'eno1'/device ]; then ${sudo::ethtool} /usr/sbin/ethtool 'eno1'; else echo VIRTUAL; fi"
   result: d23ec768-be1f-46d2-bb61-a095475a7539.txt
 - command: "printf '%s\\n' 'eno2'; /sbin/ip -s link show dev 'eno2'"
   result: 69ac969e-f44a-4b45-ac19-5be96b19808b.txt
-- command: "if [ -e /sys/class/net/'eno2'/device ]; then %{SUDO:ethtool} /usr/sbin/ethtool 'eno2'; else echo VIRTUAL; fi"
+- command: "if [ -e /sys/class/net/'eno2'/device ]; then ${sudo::ethtool} /usr/sbin/ethtool 'eno2'; else echo VIRTUAL; fi"
   result: 17a6c43a-0067-4912-a12c-4ac30cb06a8f.txt
 - command: "printf '%s\\n' 'ipsec1'; /sbin/ip -s link show dev 'ipsec1'"
   result: ip-link-ipsec1.txt
-- command: "if [ -e /sys/class/net/'ipsec1'/device ]; then %{SUDO:ethtool} /usr/sbin/ethtool 'ipsec1'; else echo VIRTUAL; fi"
+- command: "if [ -e /sys/class/net/'ipsec1'/device ]; then ${sudo::ethtool} /usr/sbin/ethtool 'ipsec1'; else echo VIRTUAL; fi"
   result: ethtool-ipsec1.txt
 - command: "printf '%s\\n' 'swg0'; /sbin/ip -s link show dev 'swg0'"
   result: ip-link-swg0.txt
-- command: "if [ -e /sys/class/net/'swg0'/device ]; then %{SUDO:ethtool} /usr/sbin/ethtool 'swg0'; else echo VIRTUAL; fi"
+- command: "if [ -e /sys/class/net/'swg0'/device ]; then ${sudo::ethtool} /usr/sbin/ethtool 'swg0'; else echo VIRTUAL; fi"
   result: ethtool-swg0.txt

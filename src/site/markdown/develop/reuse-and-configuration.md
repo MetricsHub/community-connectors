@@ -161,7 +161,7 @@ Authoring rules:
 
 ## `sudoCommands`
 
-Some Linux/Unix commands need elevation. Declare the commands under top-level `sudoCommands` and prefix their invocations with the `%{SUDO:command}` macro:
+Some Linux/Unix commands need elevation. Declare the commands under top-level `sudoCommands` and prefix their invocations with the `${sudo::command}` macro:
 
 ```yaml
 sudoCommands:
@@ -173,10 +173,14 @@ monitors:
       sources:
         sensors:
           type: commandLine
-          commandLine: "%{SUDO:/usr/bin/sensors} /usr/bin/sensors"
+          commandLine: "${sudo::/usr/bin/sensors} /usr/bin/sensors"
 ```
 
-At runtime, `%{SUDO:/usr/bin/sensors}` expands to the configured sudo command (`sudo` by default) **only if** the user enabled sudo in their OS-command protocol configuration (`useSudo: true`) *and* whitelisted the command. Otherwise the macro silently expands to an **empty string** and the command runs without elevation — so the command line must remain valid without the prefix (note the pattern above: the macro is a prefix, the real command follows).
+At runtime, `${sudo::/usr/bin/sensors}` expands to the configured sudo command (`sudo` by default) **only if** the user enabled sudo in their OS-command protocol configuration (`useSudo: true`) *and* whitelisted the command. Otherwise the macro silently expands to an **empty string** and the command runs without elevation — so the command line must remain valid without the prefix (note the pattern above: the macro is a prefix, the real command follows).
+
+The macro is replaced the same way in the embedded files that a command line runs (`${file::script.sh}`), before they run. In a shell, `${sudo::/usr/bin/sensors}` would be a parameter expansion: never run such a script by hand without that replacement, it fails with a bad substitution.
+
+The former `%{SUDO:command}` form is deprecated: MetricsHub still replaces it, and logs a warning when it loads a connector that writes it.
 
 Community examples: [lmsensors](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/lmsensors/lmsensors.yaml), [LinuxMultipath](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/LinuxMultipath/LinuxMultipath.yaml), [SmartMonLinux](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/SmartMonLinux/SmartMonLinux.yaml).
 
@@ -185,5 +189,5 @@ Community examples: [lmsensors](https://github.com/metricshub/community-connecto
 - Expecting a child connector to *remove* a parent's detection criterion or compute — object-arrays only append; restructure the hierarchy instead.
 - Chaining constants or embedding `${var::}` in a constant value — substitution is a single pass.
 - Declaring a variable without `defaultValue`, leaving `${var::name}` unresolved for users who force the connector without configuration.
-- Forgetting to whitelist a command in `sudoCommands` while using `%{SUDO:...}` — the macro silently disappears and the command runs unprivileged.
+- Forgetting to whitelist a command in `sudoCommands` while using `${sudo::...}` — the macro silently disappears and the command runs unprivileged.
 - Duplicating metric definitions locally instead of extending the right `semconv/*` dictionary.

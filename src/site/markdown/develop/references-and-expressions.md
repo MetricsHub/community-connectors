@@ -508,7 +508,7 @@ The [tools](tools.html#validation-and-review) section lists which escape each fi
 > [!WARNING]
 > Macro names must be written in full and in uppercase. A misspelled or unknown macro (e.g. `%{BASICAUTH}`) is silently replaced with an **empty string**. Token-based macros (`%{AUTHENTICATIONTOKEN}`, `%{SHA256_AUTH}`) resolve to empty in command lines.
 
-The related `%{SUDO:command}` macro (command elevation) is tied to the connector's `sudoCommands` list — see [Reuse and Configuration](reuse-and-configuration.html).
+The related `${sudo::command}` macro (command elevation, formerly `%{SUDO:command}`, now deprecated) is tied to the connector's `sudoCommands` list — see [Reuse and Configuration](reuse-and-configuration.html).
 
 ## Regular Expressions
 
