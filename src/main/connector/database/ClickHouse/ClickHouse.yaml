@@ -15,7 +15,6 @@ connector:
   reliesOn: ClickHouse Server version 25.8 or higher
   information: Monitors performance and operational metrics for a ClickHouse database. Configure one resource per directly addressed ClickHouse node, not a load balancer or ClickHouse Cloud service endpoint. For HTTPS, set the JDBC URL explicitly (for example, jdbc:clickhouse:https://host:8443/default). Every monitored node reports every remote replica of each configured cluster, so monitoring all nodes in an N-node cluster yields approximately N² clickhouse_cluster_replica instances.
   detection:
-    connectionTypes: [ remote, local ]
     appliesTo: [ windows, linux ]
     criteria:
     - type: sql

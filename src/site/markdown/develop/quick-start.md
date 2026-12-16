@@ -134,7 +134,6 @@ connector:
   # Detection criteria must all match for the connector to be
   # activated on the targeted platform
   detection:
-    connectionTypes: [ remote ]
     appliesTo: [ Storage ]
     criteria:
     - type: http
