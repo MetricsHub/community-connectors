@@ -168,6 +168,10 @@ PING 10.0.0.1 (10.0.0.1) 56(84) bytes of data.
 
 MetricsHub Central receives the same results as JSON. The response of each host has a `type`: `table`, with the `columns` and `rows` of the table, or `text`, with the `text` itself.
 
+## Sudo in Tools
+
+A tool writes the commands that may need root privileges as `${sudo::command}`, like a source of a monitor (see [`sudoCommands`](reuse-and-configuration.md#sudocommands)), but neither `useSudoCommands` nor `sudoCommands` applies: a tool runs them without elevation, so that `du /tmp` works on a host whose administrator allows `sudo` for monitoring commands only. MetricsHub adds a `useSudo` boolean parameter (default `false`) to a tool whose sources use `${sudo::`; with `true`, every `${sudo::command}` of the tool is elevated, on a host whose configuration sets `useSudo: true` only. A destructive tool takes it directly; a tool that changes nothing runs with `sudo` through the destructive `InvokeHostToolWithSudo`, so that the user approves each call. Do not declare a parameter named `useSudo`. A `${sudo::command}` in an embedded file of the tool is elevated with the others, but does not add the parameter: write at least one in the command line.
+
 ## Destructive Tools
 
 A tool that changes the host (power control, a command, a configuration write) must declare `destructive: true`. The agent prefixes its description with `DESTRUCTIVE:`; its own MCP server and chat advertise it only when the agent runs with the JVM flag `-Dmetricshub.mcp.tool.destructive.enabled=true`, while MetricsHub Central receives every tool and applies its own approval policy.

@@ -176,11 +176,13 @@ monitors:
           commandLine: "${sudo::/usr/bin/sensors}"
 ```
 
-At runtime, `${sudo::/usr/bin/sensors}` becomes `sudo /usr/bin/sensors` (the configured sudo command, a space and the command) **only if** the user enabled sudo in their OS-command protocol configuration (`useSudo: true`) *and* listed the command in `useSudoCommands`. Only file names are compared: `sensors`, `/usr/bin/sensors` or `/usr/local/bin/sensors` in `useSudoCommands` elevates `${sudo::/usr/bin/sensors}`, as any command named `sensors`. Otherwise it becomes `/usr/bin/sensors`, which runs without elevation. Through WMI and WinRM, it is always the command alone.
+At runtime, `${sudo::/usr/bin/sensors}` becomes `sudo /usr/bin/sensors` (the configured sudo command, a space and the command) **only if** the user enabled sudo in their `osCommand` or `ssh` configuration (`useSudo: true`) *and* the command is listed in `useSudoCommands` or, when the user lists none, in the connector's `sudoCommands`. Only file names are compared: `sensors`, `/usr/bin/sensors` or `/usr/local/bin/sensors` elevates `${sudo::/usr/bin/sensors}`, as any command named `sensors`. Otherwise it becomes `/usr/bin/sensors`, which runs without elevation. Through WMI and WinRM, it is always the command alone.
 
 The macro is the command itself, never a prefix: write `${sudo::/usr/bin/sensors} -u`, not `${sudo::/usr/bin/sensors} /usr/bin/sensors -u`. Name the command that runs, with the path that runs it, so the line that sudo needs in sudoers is that path. To test in a script whether sudo is enabled for a command, compare the macro with the command: `[ "${sudo::/usr/sbin/shutdown}" != /usr/sbin/shutdown ]`.
 
-`sudoCommands` documents the commands a user may list in `useSudoCommands`: MetricsHub does not read it.
+`sudoCommands` is what `useSudo: true` alone elevates, and what users allow in their sudoers file: declare every command that the sources and criteria elevate. A user who lists `useSudoCommands` elevates those only.
+
+The [tools](tools.md) ignore both lists: a tool runs its `${sudo::command}` without elevation unless the call asks for `sudo`, which the user approves (see [Sudo in Tools](tools.md#sudo-in-tools)).
 
 The macro is replaced the same way in the embedded files that a command line runs (`${file::script.sh}`), before they run. In a shell, `${sudo::/usr/bin/sensors}` would be a parameter expansion: never run such a script by hand without that replacement, it fails with a bad substitution.
 
