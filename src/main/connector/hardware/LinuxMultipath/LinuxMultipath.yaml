@@ -17,7 +17,7 @@ connector:
       - Linux
     # Test the multipath command
     - type: commandLine
-      commandLine: "%{SUDO:multipath} multipath -l"
+      commandLine: "${sudo::multipath} -l"
       expectedResult: ^\\_|^`-\+-
     tags: [ hardware, linux ]
 sudoCommands:
@@ -31,7 +31,7 @@ monitors:
         source(1):
           # Get the list of Ports from multipath -l
           type: commandLine
-          commandLine: "%{SUDO:multipath} multipath -l"
+          commandLine: "${sudo::multipath} -l"
           computes:
             # AWK it
             # LunName;LunInfo;NumberPaths;LunStatus;LunStatusInfo;AvailablePaths
@@ -54,7 +54,7 @@ monitors:
         source(1):
           # Get the list of Ports from multipath -l
           type: commandLine
-          commandLine: "%{SUDO:multipath} multipath -l"
+          commandLine: "${sudo::multipath} -l"
           computes:
             # AWK it
             # LunName;LunInfo;NumberPaths;LunStatus;LunStatusInfo;AvailablePaths
@@ -84,6 +84,6 @@ tools:
     sources:
       topology:
         type: commandLine
-        commandLine: "%{SUDO:multipath} multipath -ll ${param::device} 2>&1"
+        commandLine: "${sudo::multipath} -ll ${param::device} 2>&1"
     result:
       source: ${source::topology}

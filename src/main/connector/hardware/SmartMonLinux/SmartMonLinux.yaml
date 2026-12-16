@@ -23,22 +23,23 @@ connector:
       expectedResult: ^/usr/sbin/smartctl$
       errorMessage: Unable to find the smartctl program in /usr/sbin
     - type: commandLine
-      commandLine: "%{SUDO:/usr/sbin/smartctl}/usr/sbin/smartd -q onecheck"
+      commandLine: "${sudo::/usr/sbin/smartd} -q onecheck"
       expectedResult: "Device: .* opened"
       errorMessage: Unable to run the smartd/smartctl utility (not enough privilege?)
     - type: commandLine
-      commandLine: "%{SUDO:/usr/sbin/smartctl}/usr/sbin/smartd -q onecheck"
+      commandLine: "${sudo::/usr/sbin/smartd} -q onecheck"
       expectedResult: "Device: .* is SMART capable"
       errorMessage: No S.M.A.R.T-capable disk found.
     tags: [ hardware, storage, linux ]
 sudoCommands:
 - /usr/sbin/smartctl
+- /usr/sbin/smartd
 - /bin/dd
 beforeAll:
   smartctlAll:
     # smartctl -a command output delimited with ###DEVICE and ###ENDDEVICE
     type: commandLine
-    commandLine: "sh ${file::smartctlAll.sh} \"%{SUDO:/usr/sbin/smartctl}/usr/sbin/smartd\" \"%{SUDO:/usr/sbin/smartctl}/usr/sbin/smartctl\""
+    commandLine: "sh ${file::smartctlAll.sh} \"${sudo::/usr/sbin/smartd}\" \"${sudo::/usr/sbin/smartctl}\""
 monitors:
   physical_disk:
     discovery:
@@ -70,7 +71,7 @@ monitors:
         health:
           # Output of smartctl -H
           type: commandLine
-          commandLine: "%{SUDO:/usr/sbin/smartctl}/usr/sbin/smartctl -H ${attribute::id} ${attribute::__device_type_option}"
+          commandLine: "${sudo::/usr/sbin/smartctl} -H ${attribute::id} ${attribute::__device_type_option}"
           computes:
           # Process smartctl's output through awk physical_disk_smart_health.awk
           # SMARTstatus
@@ -94,7 +95,7 @@ monitors:
           - type: toTable
         errors:
           type: commandLine
-          commandLine: "%{SUDO:/usr/sbin/smartctl}/usr/sbin/smartctl -a ${attribute::id} ${attribute::__device_type_option}"
+          commandLine: "${sudo::/usr/sbin/smartctl} -a ${attribute::id} ${attribute::__device_type_option}"
           computes:
             - type: awk
               # Output: ecc_fast_read; ecc_delayed_read; rereads_rewrites_read; corrected_read; invocations_read; uncorrected_read; ecc_fast_write; ecc_delayed_write; rereads_rewrites_write; corrected_write; invocations_write; uncorrected_write; non_medium
@@ -153,7 +154,7 @@ monitors:
         source(1):
           # Source(1) = output of smartctl
           type: commandLine
-          commandLine: "%{SUDO:/usr/sbin/smartctl}/usr/sbin/smartctl -a ${attribute::id} ${attribute::__device_type_option}"
+          commandLine: "${sudo::/usr/sbin/smartctl} -a ${attribute::id} ${attribute::__device_type_option}"
           computes:
           # Process smartctl's output through awk smartctl_temperature_collect.awk
           # Temperature
@@ -205,7 +206,7 @@ tools:
     sources:
       smart:
         type: commandLine
-        commandLine: "%{SUDO:/usr/sbin/smartctl} /usr/sbin/smartctl -a /dev/${param::device} 2>&1"
+        commandLine: "${sudo::/usr/sbin/smartctl} -a /dev/${param::device} 2>&1"
     result:
       source: ${source::smart}
 
@@ -224,6 +225,6 @@ tools:
     sources:
       test:
         type: commandLine
-        commandLine: "%{SUDO:/usr/sbin/smartctl} /usr/sbin/smartctl -t ${param::test} /dev/${param::device} 2>&1"
+        commandLine: "${sudo::/usr/sbin/smartctl} -t ${param::test} /dev/${param::device} 2>&1"
     result:
       source: ${source::test}
