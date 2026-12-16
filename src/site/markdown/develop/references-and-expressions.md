@@ -345,6 +345,13 @@ MetricsHub does not check the AWK code of a connector when it loads it. The revi
   hw.network.io{direction="transmit"}: = fakeCounter($4, "out")
   ```
 
+### Persistent Scripts
+
+- **No state set in `BEGIN`.** A `persistent` script runs `BEGIN` on every run: `BEGIN { total = 0 }` starts the total again each time. Rely on a variable never assigned (0 or the empty text), or set an initial value once behind a test (`if (!started) { ...; started = 1 }`). See [Persistent Variables](computes/awk.html#persistent-variables).
+- **A state of its own name.** A variable named like a constant, a connector variable, a source or a `variables` entry is given again on every run, and keeps nothing.
+- **A state that does not grow.** An array keyed by a name, a file or an id keeps every key it was ever given: delete the keys that are gone.
+- **No `NR` as a total.** `NR` starts from 0 on every run: count with a variable of the script.
+
 ### Scripts and Sources
 
 - **A source that ran before the script.** A script sees only the sources of its job (or of its `beforeAll`, `afterAll` or tool) that ran before it in this run. A source that runs after the script, or the source of the script itself, is an empty variable there. Reading a source by its name does not make it run first: a `${source::}` reference orders the sources, a name does not. Declare the source before the source of the script: sources with no reference between them run in the order they are declared, and a source that references another runs after it. When the source read by name references sources that the source of the script does not, reference it in a `variables` entry of the script instead (`raw: ${source::raw}` for a table source), which makes it run first. Use `executionOrder` only as a last resort, see [Source Ordering Within a Job](sources/index.html#source-ordering-within-a-job).

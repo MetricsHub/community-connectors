@@ -39,6 +39,7 @@ sources:
 | `variables` | No | `{}` | Map of AWK variable names to values. Source references become arrays of rows, lists and maps become arrays, other values become scalars. See [Variables](#variables). |
 | `exitCodes` | No | `{}` | Map of exit codes to error messages: the error of the source when the script ends with `exit` and that code. See [Exit Codes](#exit-codes). |
 | `output` | No | `text` | What the script produces: `text` (the printed lines, exactly as the script prints them) or `table` (each `print a, b, c` is one row `[a, b, c]`; a `print` without argument is one row of the record's fields `$1..$NF`; `printf` text is split into rows on `ORS` and into cells on `OFS`). |
+| `persistent` | No | `false` | `true` to keep the global variables and arrays of the script from one run to the next. See [Persistent Variables](#persistent-variables). |
 
 The script selects its lines and its columns itself: the `awk` compute has no `keep`, `exclude`, `separators`, `selectColumns` or `input` property, and a connector that sets one does not load (`DEPRECATED_SYNTAX`, see [Legacy and Compatibility](../legacy-and-compatibility.html)).
 
@@ -101,6 +102,53 @@ To access the table of another source of the job that ran before the script, rea
 In the computes of each entry of an [`executeForEachEntryOf`](../sources/index.html#computes-of-each-entry) source, the array `entry` is the entry, indexed from 0 like a row of such a table: `entry[0]` is its first column.
 
 The constants, the connector variables and the sources of the job that ran before the script are variables too, read by their name without a `variables` entry: a text source as its text, a table source as an array of rows, or a map when it declares [`keyColumns`](../sources/index.html#keycolumns). See [Connector Values in AWK](../references-and-expressions.html#connector-values-in-awk), and review the script against the [AWK Review Checklist](../references-and-expressions.html#awk-review-checklist).
+
+## Persistent Variables
+
+By default, each run of the script starts with no variable. With `persistent: true`, the script starts with the global variables and the arrays that its last successful run left: a total since MetricsHub started, the previous value of a counter, the entries already seen.
+
+```yaml
+sources:
+  interfaces:
+    # One line per interface: its name and its error counter, which the device resets when it restarts
+    type: commandLine
+    commandLine: /opt/acme/bin/acmecli interface errors
+    computes:
+    - type: awk
+      output: table
+      persistent: true
+      script: |
+        {
+          # The errors since the previous collect, none the first time and after a reset
+          delta = ($1 in last) && $2 >= last[$1] ? $2 - last[$1] : ""
+          print $1, delta
+          last[$1] = $2
+          seen[$1] = 1
+        }
+        END {
+          # Forget the interfaces that are gone, unless the run read nothing
+          if (NR) for (name in last) if (!(name in seen)) delete last[name]
+          delete seen
+        }
+```
+
+What is kept, and for whom:
+
+- The variables and the arrays that the script assigns, and nothing else. `BEGIN` and `END` run on every run: `BEGIN { count = 0 }` sets `count` to 0 on every run. A variable never assigned is already 0 or the empty text; to set an initial value once, test a variable of your own: `BEGIN { if (!started) { limit = 100; started = 1 } }`.
+- The special variables (`NR`, `FNR`, `NF`, `FS`, `OFS`, `OFMT`...) start from their defaults on every run: count the lines of all the runs with a variable of your own (`{ lines++ }`), not with `NR`.
+- The variables that MetricsHub gives the script, its `variables`, the constants, the connector variables and the sources it reads, are given again on every run and never kept. Give the state names of its own: a connector variable that the script changes starts again from its connector value on the next run.
+- One state per host and per compute: the same connector on two hosts, two computes of one source, or the same source in the `discovery` and in the `collect` of a monitor never share it. In a `monoInstance` collect, each instance has its own, forgotten when the instance is gone.
+- The computes of the entries of an [`executeForEachEntryOf`](../sources/index.html#computes-of-each-entry) share one state, one entry at a time: key the arrays by the entry (`entry[0]`).
+
+When it changes:
+
+- A run that fails keeps nothing: an exit code other than 0, a runtime error. The next run starts with what the last successful run left. `exit` and `exit 0` are successful runs.
+- When the job stops (a source fails, the job runs out of time, the `prepare` script of the mapping fails), the state goes back to what it was before the job, as the cursors of the [incremental sources](../sources/read-file.html#incremental-source) do: the next run reads the same lines again, and counts them once. With [`continueOnFailure`](../sources/index.html#continueonfailure), a compute that fails does not stop the job: the lines of that run are not counted, and the cursors move on.
+- A source that fails with `continueOnFailure`, or that gives nothing (an incremental source with no new line, a source still empty after its retry), gives the compute an empty input: the run succeeds, and its state is kept. Do not forget the keys that are gone when the run read nothing (`if (NR)`), as the example does.
+- The state lives in memory: a restart of MetricsHub starts it again, and so does a new script (the connector changed). A reload of the configuration of the resource keeps it when the hostname and the protocols of the resource do not change, as it keeps the cursors.
+- The state has no size limit: delete the keys that are gone, as the example does.
+
+To count the lines of a log, a compute that prints the counts of each run in `END`, and `accumulate()` in the mapping, are enough (see [readFile](../sources/read-file.html#recommended-pattern)). Keep a state in the script when the values of a run depend on the runs before: a difference with the previous value, the entries already seen, a total by key that no single monitor holds.
 
 ## Functions
 
@@ -200,6 +248,7 @@ MetricsHub [compiles the script the first time it runs](../sources/awk.html#comp
 - Writing a row with `printf` and `OFS = ";"` with `output: table`: a value holding a `;` becomes two cells. Use `print` with one argument per cell, a `print` without argument for the record's fields, or set `OFS = SUBSEP` for a `printf` row.
 - A script that prints nothing empties the table, and every downstream compute and mapping silently gets no rows.
 - Confusing zero-based source-table array indexes (`aTable[0][0]`) with one-based AWK record fields (`$1`).
+- Initializing a `persistent` state in `BEGIN` (`BEGIN { total = 0 }`): `BEGIN` runs on every run, and the state starts again from 0 each time. See [Persistent Variables](#persistent-variables).
 
 ## Community Examples
 

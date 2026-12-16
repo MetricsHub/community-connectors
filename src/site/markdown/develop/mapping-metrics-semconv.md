@@ -273,10 +273,13 @@ monitors:
 | --- | --- |
 | `input` | Optional. Exactly one `${source::...}` reference, as in `forEachRowOf`: a bare name does not load (`NOT_A_REFERENCE`), nor does a source the connector does not have (`UNRESOLVED_REFERENCE`). The source ends in a text or in a table. The script reads a text line by line, its fields split as in any AWK script. It reads a table row by row: the cells are `$1`...`$NF`, whatever they hold, as an `awk` source or compute reads a table (see [Table Input And Output](computes/awk.html#table-input-and-output)). Without `input`, the script has only its `BEGIN` and `END` rules. |
 | `script` | An AWK program, written in the mapping or in an embedded file (`${file::prepare.awk}`). |
+| `persistent` | Optional, `false` by default. `true` to start the script with the global variables and the arrays that it left at its last successful run, as an [`awk` compute](computes/awk.html#persistent-variables) does. See [When It Runs](#when-it-runs). |
 
 ### When It Runs
 
 The script runs once per evaluation of the mapping, before any value: once per run of the job, and once per instance in a `monoInstance` collect. With `forEachRowOf`, it runs once for the whole table, not once per row.
+
+With `persistent: true`, each run of the script starts with the variables and the arrays that it left at its last successful run, on the same host, in the same job, and for the same instance in a `monoInstance` collect. Only what the script leaves is kept: what the values assign (`= ++n`) is not. A collect whose `forEachRowOf` table is empty does not run the script. The other rules are those of the [`awk` compute](computes/awk.html#persistent-variables): `BEGIN` runs on every run, the connector values and the sources are given again, a failed script keeps nothing.
 
 ### What the Values Read
 
