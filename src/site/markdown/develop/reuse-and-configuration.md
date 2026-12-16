@@ -184,7 +184,7 @@ The macro is the command itself, never a prefix: write `${sudo::/usr/bin/sensors
 
 The macro is replaced the same way in the embedded files that a command line runs (`${file::script.sh}`), before they run. In a shell, `${sudo::/usr/bin/sensors}` would be a parameter expansion: never run such a script by hand without that replacement, it fails with a bad substitution.
 
-The former `%{SUDO:command}` form is deprecated: it was a prefix, written before the command (`%{SUDO:/usr/bin/sensors} /usr/bin/sensors -u`), and became the sudo command alone or nothing. MetricsHub still replaces it that way, only when `useSudoCommands` lists exactly the same text, and logs a warning when it loads a connector that writes it. Replace `%{SUDO:command} command` with `${sudo::command}`.
+The former `%{SUDO:command}` prefix (`%{SUDO:/usr/bin/sensors} /usr/bin/sensors -u`) is no longer replaced: rewrite `%{SUDO:command} command` as `${sudo::command}`.
 
 Community examples: [lmsensors](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/lmsensors/lmsensors.yaml), [LinuxMultipath](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/LinuxMultipath/LinuxMultipath.yaml), [SmartMonLinux](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/SmartMonLinux/SmartMonLinux.yaml).
 
