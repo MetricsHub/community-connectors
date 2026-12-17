@@ -4,7 +4,7 @@
 
 ## Purpose and source of truth
 
-This document defines the metric naming and modeling rules for MetricsHub connectors. This file is maintained in `MetricsHub/community-connectors` and applies to Community and Enterprise connectors. Other repositories should link to this file rather than keep their own copy; the enterprise-connectors copy will be replaced by a link in a follow-up.
+This document defines the metric naming and modeling rules for MetricsHub connectors. This file is maintained in `MetricsHub/community-connectors` and applies to Community and Enterprise connectors. Other repositories link to this file rather than keep their own copy: enterprise-connectors links to it, and its own catalog lists only the Enterprise signatures.
 
 All connectors:
 
@@ -248,7 +248,7 @@ MetricsHub network-service families are aligned with OpenTelemetry concepts but 
 
 `semconv/K8s.yaml` is the metadata source for the `k8s.*` and `openshift.*` metrics listed in the catalog. Preserve Kubernetes resource terminology and do not fold these metrics into `system.*`.
 
-`gen_ai.server.*` is a MetricsHub extension for inference-server telemetry, used by Enterprise connectors. Reuse their established signatures and `gen_ai.*` attributes. Do not assume that use of the OpenTelemetry `gen_ai` namespace makes every such metric an OpenTelemetry standard metric. MetricsHub's `request_time`, `first_token_time`, and `inter_token_time` are cumulative-time counters; for averages, divide `request_time` by `operations`, `first_token_time` by `first_outputs`, and `inter_token_time` by `token_intervals`; OpenTelemetry's corresponding `request.duration`, `time_to_first_token`, and `time_per_output_token` metrics are histograms, which connectors cannot emit.
+`gen_ai.server.*` is a MetricsHub extension for inference-server telemetry, used by Enterprise connectors. Reuse their established signatures and `gen_ai.*` attributes. Do not assume that use of the OpenTelemetry `gen_ai` namespace makes every such metric an OpenTelemetry standard metric. MetricsHub's `request_time`, `first_token_time`, and `inter_token_time` are cumulative-time counters, because OpenTelemetry's corresponding `request.duration`, `time_to_first_token`, and `time_per_output_token` metrics are histograms, which connectors cannot emit. For averages, divide `request_time` by `operations` and `first_token_time` by `first_outputs`; `inter_token_time` divided by `token_intervals` is the average time between engine outputs, which can hold several tokens, not the time per output token.
 
 ## 9. Metric metadata, units, and instrument types
 
