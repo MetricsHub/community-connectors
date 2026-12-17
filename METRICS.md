@@ -1012,3 +1012,41 @@ _None_
 ### Vendor-Specific
 
 _None_
+
+## gen_ai (Generative AI)
+
+### Standard OpenTelemetry
+
+The `gen_ai.server.*` metrics listed here are vendor-neutral extensions defined by MetricsHub, except `gen_ai.server.request.queued`, `gen_ai.server.request.running` and `gen_ai.server.kv_cache.utilization`, which have the names of the [model server contract](https://github.com/kubernetes-sigs/model-serving-signals/blob/main/site-src/reference/contract.md) of the Kubernetes model-serving-signals project. They use the OpenTelemetry `gen_ai` namespace.
+
+- gen_ai.server.errors{error.type="admission_rejected"}
+- gen_ai.server.errors{error.type="corrupted"}
+- gen_ai.server.first_outputs
+- gen_ai.server.first_token_time
+- gen_ai.server.gpu.count
+- gen_ai.server.inter_token_time
+- gen_ai.server.kv_cache.limit
+- gen_ai.server.kv_cache.utilization
+- gen_ai.server.operation_time{gen_ai.operation.phase="decode"}
+- gen_ai.server.operation_time{gen_ai.operation.phase="prefill"}
+- gen_ai.server.operation_time{gen_ai.operation.phase="queue"}
+- gen_ai.server.operations{gen_ai.response.finish_reason="abort"}
+- gen_ai.server.operations{gen_ai.response.finish_reason="error"}
+- gen_ai.server.operations{gen_ai.response.finish_reason="length"}
+- gen_ai.server.operations{gen_ai.response.finish_reason="other"}
+- gen_ai.server.operations{gen_ai.response.finish_reason="repetition"}
+- gen_ai.server.operations{gen_ai.response.finish_reason="stop"}
+- gen_ai.server.preemptions
+- gen_ai.server.prefix_cache.queries{gen_ai.cache.state="hit"}
+- gen_ai.server.prefix_cache.queries{gen_ai.cache.state="miss"}
+- gen_ai.server.request.queued
+- gen_ai.server.request.running
+- gen_ai.server.request_time
+- gen_ai.server.token_intervals
+- gen_ai.server.tokens{gen_ai.cache.state="hit",gen_ai.token.type="input"}
+- gen_ai.server.tokens{gen_ai.cache.state="miss",gen_ai.token.type="input"}
+- gen_ai.server.tokens{gen_ai.token.type="output"}
+
+### Vendor-Specific
+
+_None_

@@ -162,7 +162,7 @@ With this option set, MetricsHub executes commands locally as the current user.
 - `serial_number` contains an actual serial number, not a WWN or unrelated ID.
 - Parent/child topology is valid (no self-referential `hw.parent.id`).
 - Vendor string and metric naming align with existing/superseded connectors unless a deliberate migration is documented.
-- Temperature monitors expose limits when applicable (`hw.temperature.limit` with `limit_type` values that combine direction and severity, such as `high.degraded`, `high.critical`, `low.degraded`, or `low.critical`).
+- Temperature monitors expose limits when applicable (`hw.temperature.limit` with `limit_type` labels such as `degraded` / `failed`).
 - Connector tools (`tools:` section) are documented in the user documentation's AI Agent Integration page.
 
 ## Commit and PR Hygiene

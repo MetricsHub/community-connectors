@@ -50,6 +50,7 @@ The **first segment defines the domain**. This is critical.
 | `ssl`         | SSL/TLS components                              |
 | `service`     | Logical services (load balancers, app services) |
 | `lb_server`   | Load balancer server metrics                    |
+| `gen_ai`      | Generative AI inference servers                 |
 
 Never mix domains.
 
@@ -90,11 +91,11 @@ Metric names represent **what is measured**, not variants.
 
 Before creating a new metric:
 
-1. Search the metric catalog.
+1. Search both metric lists.
 2. Check OpenTelemetry semantic conventions.
 3. Check if an attribute can model your case.
 
-If a metric already exists in the catalog, reuse it.
+If a metric already exists in Enterprise or Community lists, reuse it.
 
 Examples of reusable patterns:
 
@@ -436,7 +437,7 @@ If OpenTelemetry defines it → use it exactly.
 
 ## 3.2 Step 2 — Check Existing MetricsHub Patterns
 
-Look in the metric catalog.
+Look in both metric reference files.
 
 ## 3.3 Step 3 — Extend Conservatively
 
