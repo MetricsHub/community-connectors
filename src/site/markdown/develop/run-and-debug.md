@@ -86,13 +86,13 @@ metricshub localhost -t network --snmp 2 --community public --snmp-port 1161 \
   -pd src/main/connector -c +MyConnector -vvv
 ```
 
-To capture a walk from a real device, use the `snmpcli` tool that ships with MetricsHub:
+To capture a recording from a real device for snmpsim, use snmpsim's own recorder. The file name is the community that serves it:
 
 ```bash
-snmpcli my-device --walk 1.3.6.1 --community public --version v2c > snmp-data/my-device.snmpwalk
+snmpsim-record-commands --agent-udpv4-endpoint=my-device --protocol-version=2c --community=public --output-file=./snmp-data/public.snmprec
 ```
 
-(`snmpcli ... --walk <oid> -rec` alternatively saves `<oid>.walk` into the MetricsHub logs directory.)
+`snmpcli my-device --walk <oid> -rec` instead saves a MetricsHub `<oid>.walk` file into the MetricsHub logs directory. Replay that file with `--emulate-snmp` (see [Record and Replay](#record-and-replay)), not with snmpsim.
 
 ### HTTP/REST Connectors: a Quick Emulator
 
@@ -124,7 +124,7 @@ Once the connector works, capture the real protocol exchanges so they can replay
 
 - `metricshub ... -rec` (`--record`) writes every source and criterion result as YAML into protocol subfolders (`http/`, `ssh/`, `wmi/`, ...) under the MetricsHub logs directory.
 - Replay one protocol directory with its protocol-specific option: `--emulate-http`, `--emulate-snmp`, `--emulate-ssh`, `--emulate-wbem`, `--emulate-jdbc`, `--emulate-ipmi`, `--emulate-jmx`, or `--emulate-wmi`. For example: `metricshub localhost -t network --emulate-snmp src/it/resources/MIB2/emulation/snmp -pd src/main/connector -c +MIB2 -vvv`. Do not also pass the live protocol flag.
-- SNMP walks are captured with `snmpcli --walk` (above), not with `--record`.
+- MetricsHub SNMP walk fixtures are captured with `snmpcli --walk <oid> -rec`, not with `metricshub --record`.
 
 These recordings become the `src/it/resources/<ConnectorId>/emulation/` content of your replay integration test — the full workflow is on the [Integration Testing](integration-testing.html) page.
 

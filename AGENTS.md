@@ -49,7 +49,7 @@ MetricsHub is not a raw metric exporter. It is a **semantic normalization layer*
 2. Implement the YAML change.
 3. Implement or update an emulator/script when needed.
 4. Run `metricshub` against the emulator or device with `-c +<ConnectorId>` to force the connector while developing.
-5. Run it again with bare `-c <ConnectorId>`: forcing skips the `appliesTo`, `connectionTypes`, `disableAutoDetection`, `supersedes`, and `onLastResort` filters, so only the bare run proves that automatic detection selects the connector on its own.
+5. Run it again with bare `-c <ConnectorId>`: forcing skips the `appliesTo`, `connectionTypes`, `disableAutoDetection`, `supersedes`, and `onLastResort` filters, so only the bare run proves that automatic detection selects the connector on its own. For a connector with `disableAutoDetection: true`, which runs only when forced with `+`, the bare run must select nothing.
 6. Verify:
    - `metricshub.connector.status` is `ok`
    - discovered topology is coherent (no self-parenting, no fake IDs)
@@ -59,6 +59,7 @@ MetricsHub is not a raw metric exporter. It is a **semantic normalization layer*
    - `src/it/resources/<ConnectorId>/emulation/<protocol>/`, recorded with `metricshub ... --record` (SNMP uses `.walk` files captured with `snmpcli --walk`)
    - `src/it/resources/<ConnectorId>/expected/expected.json`
    - `src/it/java/org/metricshub/connector/it/<ConnectorId>IT.java`, extending `AbstractConnectorReplayIT`
+
    Generate `expected.json` only for a new connector with the documented `writeExpectedJson` workflow; review and rename `expected-gen.json`, then remove the temporary generation method. For an existing connector, edit `expected.json` by hand and limit the diff to the intended behavior.
 8. Run `mvn verify -DfailIfNoTests=false -Dit.test=<ConnectorId>IT`, then the full `mvn verify` validation that CI runs, including `ConnectorLibraryIT` and `ConnectorToolsIT`.
 
@@ -175,7 +176,7 @@ Because the host is `localhost`, MetricsHub runs `commandLine` sources locally a
 
 Follow the complete [Review Checklist](src/site/markdown/develop/contributing.md#review-checklist). In particular:
 
-- Detection is deterministic, follows the documented cheap-first order, and passes without `+` forcing.
+- Detection is deterministic, follows the documented cheap-first order, and passes without `+` forcing (unless `disableAutoDetection: true`).
 - Translation tables resolve, and `hw.status` produces only its declared state set: `ok`, `degraded`, or `failed`; map vendor critical/non-recoverable states to `failed`. `state="present"` and `state="predicted_failure"` are separate boolean (`0`/`1`) series, not translated health values, and connectors do not map `state="present"` because MetricsHub supplies it.
 - `hw.type` appears on generic metrics shared by component types (`hw.status`, `hw.errors`, `hw.energy`, `hw.power`, `hw.power.limit`, `hw.power_state`), never on type-specific metrics such as `hw.temperature`, `hw.fan.speed`, or `hw.voltage`.
 - Units and instrument types match inherited semconv metadata; ratios use unit `1`.

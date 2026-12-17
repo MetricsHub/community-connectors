@@ -10,7 +10,7 @@ See **[Project Documentation](https://metricshub.org/community-connectors/)** fo
 
 ## Developing connectors
 
-- Start with the [Connector Developer Guide](src/site/markdown/develop/index.md).
+- Start with the [Connector Developer Guide](https://metricshub.org/community-connectors/develop/index.html).
 - Apply the complete [metric and attribute naming rules](RULES_FOR_METRICS.md).
 - Reuse names from the [Metrics Catalog](METRICS.md).
 - Follow the repository instructions for AI agents in [AGENTS.md](AGENTS.md).

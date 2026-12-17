@@ -1,11 +1,13 @@
 # Metrics Catalog
 
-This is the canonical catalog of existing MetricsHub metric names and literal signatures for Community and Enterprise connectors. This file is maintained in `MetricsHub/community-connectors`; other repositories link to it instead of keeping an independent copy. It does not claim that every entry is reusable or an OpenTelemetry standard metric.
+<!-- MACRO{toc|fromDepth=2|toDepth=3|id=toc} -->
 
-A bare name can be a metadata declaration inherited from `src/main/connector/semconv/` or declared in a connector's local `metrics:` section; it does not necessarily mean that a connector emits that name without attributes. Inspect the actual connector mappings before reusing a literal signature. The inherited dictionary or local `metrics:` entry, not this catalog, defines the description, unit, and instrument type.
+This is the canonical catalog of existing MetricsHub metric names and literal signatures for Community and Enterprise connectors. This file is maintained in `MetricsHub/community-connectors`. Other repositories should link to this file (and [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md)) rather than keep their own copies; the enterprise-connectors copies will be replaced by links in a follow-up. It does not claim that every entry is reusable or an OpenTelemetry standard metric.
+
+A bare name can be a metadata declaration inherited from `src/main/connector/semconv/` or declared in a connector's local `metrics:` section; it does not necessarily mean that a connector emits that name without attributes. Inspect the actual connector mappings before reusing a literal signature. The inherited dictionary or local `metrics:` entry, not this catalog, defines the description, unit, and instrument type. A metric whose dictionary declares a `stateSet` type is listed by its bare name; MetricsHub emits one series per declared state with a `state` attribute (`name{state="<value>"}`).
 
 - **Community and shared signatures** are declared by a Community connector or by a dictionary in `src/main/connector/semconv/`. Enterprise connectors import the Community dictionaries.
-- **Enterprise-only signatures** are verified in the imported Enterprise catalog, Enterprise connector sources, or generated Enterprise connector documentation, but are not declared by a Community connector in this revision.
+- **Enterprise-only signatures** are verified in the imported Enterprise catalog, Enterprise connector sources, or generated Enterprise connector documentation, but are not declared by a Community connector in this revision. Enterprise-only entries are a snapshot of enterprise-connectors at the last catalog update and can lag behind it (for example, the NvidiaDCGMExporter GPU signatures are not listed yet); check the Enterprise connector sources before concluding that a signature does not exist.
 - **Legacy signatures** are retained only to recognize existing telemetry and MUST NOT be copied into new mappings.
 - **Vendor-neutral signatures** contain no vendor or product namespace in either the metric name or an attribute key. A signature is **vendor-specific** when a metric-name segment or attribute key contains such a namespace, for example `db.server.mariadb.*` or `netapp.storage.type`. Provenance remains the primary section classification, so vendor-specific entries are identified by their signature rather than duplicated in another list.
 
@@ -152,7 +154,6 @@ Before reusing a signature, apply [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), 
 - `hw.gpu.speed.limit{limit_type="high.critical"}`
 - `hw.gpu.speed.limit{limit_type="high.degraded"}`
 - `hw.gpu.speed.limit{limit_type="low.degraded"}`
-- `hw.logical_disk.usage{state="used"}`
 - `hw.lun.paths.limit{limit_type="low.degraded"}`
 - `hw.network.bandwidth.utilization{direction="receive"}`
 - `hw.network.bandwidth.utilization{direction="transmit"}`
@@ -206,7 +207,7 @@ Before reusing a signature, apply [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), 
 - `hw.host.energy`
 - `hw.host.heating_margin`
 - `hw.host.power`
-- `hw.status{hw.type="controller",netapp.storage.type="node",state="present"}` (historical Enterprise output supplied by the engine; connectors must not map `state="present"`)
+- `hw.status{hw.type="controller",netapp.storage.type="node",state="present"}` (mapped by the Enterprise NetAppRESTv2 connector; the engine already emits `hw.status{hw.type=...,state="present"}` for hardware monitors, so new connectors must not map `state="present"`)
 - `hw.vm.power_ratio` (map only when the platform reports a real value)
 - `hw.power{hw.type="vm"}` (map only when the platform reports a real value)
 
@@ -305,7 +306,6 @@ Before reusing a signature, apply [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), 
 
 ### Enterprise-only signatures
 
-- `system.memory.limit{netapp.storage.type="node",storage.type="controller"}`
 - `system.network.connections{network.connection.state="flushed",network.transport="tcp"}`
 - `system.network.connections{network.connection.state="opened",network.io.direction="receive",network.transport="tcp"}`
 - `system.network.connections{network.connection.state="opened",network.io.direction="transmit",network.transport="tcp"}`
@@ -722,11 +722,25 @@ Before reusing a signature, apply [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), 
 - `db.server.cache.io{db.cache.state="hit",db.io.direction="write"}`
 - `db.server.cache.io{db.cache.state="miss",db.io.direction="read"}`
 - `db.server.cache.io{db.cache.state="miss",db.io.direction="write"}`
+- `db.server.cache.operations{db.cache.state="hit",db.cache.type="buffer_cache",db.io.direction="read",db.sub_cache.name="16k"}`
+- `db.server.cache.operations{db.cache.state="hit",db.cache.type="buffer_cache",db.io.direction="read",db.sub_cache.name="2k"}`
+- `db.server.cache.operations{db.cache.state="hit",db.cache.type="buffer_cache",db.io.direction="read",db.sub_cache.name="32k"}`
+- `db.server.cache.operations{db.cache.state="hit",db.cache.type="buffer_cache",db.io.direction="read",db.sub_cache.name="4k"}`
+- `db.server.cache.operations{db.cache.state="hit",db.cache.type="buffer_cache",db.io.direction="read",db.sub_cache.name="8k"}`
 - `db.server.cache.operations{db.cache.state="hit",db.cache.type="buffer_cache",db.io.direction="read",db.sub_cache.name="default"}`
+- `db.server.cache.operations{db.cache.state="hit",db.cache.type="buffer_cache",db.io.direction="read",db.sub_cache.name="keep"}`
+- `db.server.cache.operations{db.cache.state="hit",db.cache.type="buffer_cache",db.io.direction="read",db.sub_cache.name="recycle"}`
 - `db.server.cache.operations{db.cache.state="hit",db.cache.type="library_cache",db.io.direction="read"}`
 - `db.server.cache.operations{db.cache.state="hit",db.io.direction="read"}`
 - `db.server.cache.operations{db.cache.state="hit",db.io.direction="write"}`
+- `db.server.cache.operations{db.cache.state="miss",db.cache.type="buffer_cache",db.io.direction="read",db.sub_cache.name="16k"}`
+- `db.server.cache.operations{db.cache.state="miss",db.cache.type="buffer_cache",db.io.direction="read",db.sub_cache.name="2k"}`
+- `db.server.cache.operations{db.cache.state="miss",db.cache.type="buffer_cache",db.io.direction="read",db.sub_cache.name="32k"}`
+- `db.server.cache.operations{db.cache.state="miss",db.cache.type="buffer_cache",db.io.direction="read",db.sub_cache.name="4k"}`
+- `db.server.cache.operations{db.cache.state="miss",db.cache.type="buffer_cache",db.io.direction="read",db.sub_cache.name="8k"}`
 - `db.server.cache.operations{db.cache.state="miss",db.cache.type="buffer_cache",db.io.direction="read",db.sub_cache.name="default"}`
+- `db.server.cache.operations{db.cache.state="miss",db.cache.type="buffer_cache",db.io.direction="read",db.sub_cache.name="keep"}`
+- `db.server.cache.operations{db.cache.state="miss",db.cache.type="buffer_cache",db.io.direction="read",db.sub_cache.name="recycle"}`
 - `db.server.cache.operations{db.cache.state="miss",db.cache.type="library_cache",db.io.direction="read"}`
 - `db.server.cache.operations{db.cache.state="miss",db.io.direction="read"}`
 - `db.server.cache.operations{db.cache.state="miss",db.io.direction="write"}`
@@ -763,9 +777,23 @@ Before reusing a signature, apply [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), 
 - `db.server.oracle.resource.limit{limit_type="soft"}`
 - `db.server.oracle.resource.usage`
 - `db.server.oracle.sub_cache.buffers`
+- `db.server.oracle.sub_cache.buffers{db.cache.type="buffer_cache",db.sub_cache.name="16k"}`
+- `db.server.oracle.sub_cache.buffers{db.cache.type="buffer_cache",db.sub_cache.name="2k"}`
+- `db.server.oracle.sub_cache.buffers{db.cache.type="buffer_cache",db.sub_cache.name="32k"}`
+- `db.server.oracle.sub_cache.buffers{db.cache.type="buffer_cache",db.sub_cache.name="4k"}`
+- `db.server.oracle.sub_cache.buffers{db.cache.type="buffer_cache",db.sub_cache.name="8k"}`
 - `db.server.oracle.sub_cache.buffers{db.cache.type="buffer_cache",db.sub_cache.name="default"}`
+- `db.server.oracle.sub_cache.buffers{db.cache.type="buffer_cache",db.sub_cache.name="keep"}`
+- `db.server.oracle.sub_cache.buffers{db.cache.type="buffer_cache",db.sub_cache.name="recycle"}`
 - `db.server.oracle.sub_cache.size`
+- `db.server.oracle.sub_cache.size{db.cache.type="buffer_cache",db.sub_cache.name="16k"}`
+- `db.server.oracle.sub_cache.size{db.cache.type="buffer_cache",db.sub_cache.name="2k"}`
+- `db.server.oracle.sub_cache.size{db.cache.type="buffer_cache",db.sub_cache.name="32k"}`
+- `db.server.oracle.sub_cache.size{db.cache.type="buffer_cache",db.sub_cache.name="4k"}`
+- `db.server.oracle.sub_cache.size{db.cache.type="buffer_cache",db.sub_cache.name="8k"}`
 - `db.server.oracle.sub_cache.size{db.cache.type="buffer_cache",db.sub_cache.name="default"}`
+- `db.server.oracle.sub_cache.size{db.cache.type="buffer_cache",db.sub_cache.name="keep"}`
+- `db.server.oracle.sub_cache.size{db.cache.type="buffer_cache",db.sub_cache.name="recycle"}`
 - `db.server.oracle.tablespace.limit`
 - `db.server.oracle.tablespace.usage`
 - `db.server.oracle.tablespace.usage{db.space.state="free"}`
@@ -817,6 +845,12 @@ Before reusing a signature, apply [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), 
 
 ### Enterprise-only signatures
 
+- `storage.data_reduction.logical_usage{netapp.storage.type="cluster",storage.type="storage_system"}`
+- `storage.data_reduction.logical_usage{storage.type="storage_system"}`
+- `storage.data_reduction.physical_usage{netapp.storage.type="cluster",storage.type="storage_system"}`
+- `storage.data_reduction.physical_usage{storage.type="storage_system"}`
+- `storage.data_reduction.ratio{netapp.storage.type="cluster",storage.type="storage_system"}`
+- `storage.data_reduction.ratio{storage.type="storage_system"}`
 - `storage.io{netapp.storage.type="aggregate",storage.io.direction="read",storage.type="pool"}`
 - `storage.io{netapp.storage.type="aggregate",storage.io.direction="write",storage.type="pool"}`
 - `storage.io{netapp.storage.type="cluster",storage.io.direction="read",storage.type="storage_system"}`
@@ -837,18 +871,34 @@ Before reusing a signature, apply [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), 
 - `storage.io{netapp.storage.type="svm",storage.io.direction="write",storage.protocol="nfs_v41",storage.type="filer"}`
 - `storage.io{netapp.storage.type="volume",storage.io.direction="read",storage.type="filesystem"}`
 - `storage.io{netapp.storage.type="volume",storage.io.direction="write",storage.type="filesystem"}`
+- `storage.io{storage.io.direction="read",storage.protocol="nas",storage.type="pool"}`
+- `storage.io{storage.io.direction="read",storage.protocol="nas",storage.type="storage_system"}`
+- `storage.io{storage.io.direction="read",storage.protocol="s3",storage.type="storage_system"}`
+- `storage.io{storage.io.direction="read",storage.protocol="san",storage.type="pool"}`
+- `storage.io{storage.io.direction="read",storage.protocol="san",storage.type="storage_system"}`
+- `storage.io{storage.io.direction="read",storage.type="controller"}`
+- `storage.io{storage.io.direction="read",storage.type="disk"}`
 - `storage.io{storage.io.direction="read",storage.type="file_system"}`
 - `storage.io{storage.io.direction="read",storage.type="network"}`
 - `storage.io{storage.io.direction="read",storage.type="physical_disk"}`
 - `storage.io{storage.io.direction="read",storage.type="pool"}`
 - `storage.io{storage.io.direction="read",storage.type="storage_system"}`
 - `storage.io{storage.io.direction="read",storage.type="volume"}`
+- `storage.io{storage.io.direction="write",storage.protocol="nas",storage.type="pool"}`
+- `storage.io{storage.io.direction="write",storage.protocol="nas",storage.type="storage_system"}`
+- `storage.io{storage.io.direction="write",storage.protocol="s3",storage.type="storage_system"}`
+- `storage.io{storage.io.direction="write",storage.protocol="san",storage.type="pool"}`
+- `storage.io{storage.io.direction="write",storage.protocol="san",storage.type="storage_system"}`
+- `storage.io{storage.io.direction="write",storage.type="controller"}`
+- `storage.io{storage.io.direction="write",storage.type="disk"}`
 - `storage.io{storage.io.direction="write",storage.type="file_system"}`
 - `storage.io{storage.io.direction="write",storage.type="network"}`
 - `storage.io{storage.io.direction="write",storage.type="physical_disk"}`
 - `storage.io{storage.io.direction="write",storage.type="pool"}`
 - `storage.io{storage.io.direction="write",storage.type="storage_system"}`
 - `storage.io{storage.io.direction="write",storage.type="volume"}`
+- `storage.io{storage.protocol="fc",storage.type="network"}`
+- `storage.io{storage.type="file_system"}`
 - `storage.io{storage.type="physical_disk"}`
 - `storage.latency{netapp.storage.type="svm",storage.protocol="cifs",storage.type="filer"}`
 - `storage.latency{netapp.storage.type="svm",storage.protocol="fcp",storage.type="filer"}`
@@ -866,14 +916,24 @@ Before reusing a signature, apply [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), 
 - `storage.limit{netapp.storage.type="lun",storage.type="volume"}`
 - `storage.limit{netapp.storage.type="volume",storage.type="filesystem"}`
 - `storage.limit{storage.type="pool"}`
+- `storage.limit{storage.type="s3_bucket"}`
 - `storage.limit{storage.type="storage_system"}`
 - `storage.limit{storage.type="volume"}`
+- `storage.objects`
+- `storage.objects{storage.type="s3_bucket"}`
+- `storage.operation_time{netapp.storage.type="aggregate",storage.io.direction="read",storage.type="pool"}`
+- `storage.operation_time{netapp.storage.type="aggregate",storage.io.direction="write",storage.type="pool"}`
 - `storage.operation_time{netapp.storage.type="cluster",storage.io.direction="read",storage.type="storage_system"}`
 - `storage.operation_time{netapp.storage.type="cluster",storage.io.direction="write",storage.type="storage_system"}`
 - `storage.operation_time{netapp.storage.type="lun",storage.io.direction="read",storage.type="volume"}`
 - `storage.operation_time{netapp.storage.type="lun",storage.io.direction="write",storage.type="volume"}`
 - `storage.operation_time{netapp.storage.type="volume",storage.io.direction="read",storage.type="filesystem"}`
 - `storage.operation_time{netapp.storage.type="volume",storage.io.direction="write",storage.type="filesystem"}`
+- `storage.operation_time{storage.io.direction="read",storage.protocol="nas",storage.type="pool"}`
+- `storage.operation_time{storage.io.direction="read",storage.protocol="nas",storage.type="storage_system"}`
+- `storage.operation_time{storage.io.direction="read",storage.protocol="s3",storage.type="storage_system"}`
+- `storage.operation_time{storage.io.direction="read",storage.protocol="san",storage.type="pool"}`
+- `storage.operation_time{storage.io.direction="read",storage.protocol="san",storage.type="storage_system"}`
 - `storage.operation_time{storage.io.direction="read",storage.type="controller"}`
 - `storage.operation_time{storage.io.direction="read",storage.type="file_system"}`
 - `storage.operation_time{storage.io.direction="read",storage.type="network"}`
@@ -881,6 +941,11 @@ Before reusing a signature, apply [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), 
 - `storage.operation_time{storage.io.direction="read",storage.type="pool"}`
 - `storage.operation_time{storage.io.direction="read",storage.type="storage_system"}`
 - `storage.operation_time{storage.io.direction="read",storage.type="volume"}`
+- `storage.operation_time{storage.io.direction="write",storage.protocol="nas",storage.type="pool"}`
+- `storage.operation_time{storage.io.direction="write",storage.protocol="nas",storage.type="storage_system"}`
+- `storage.operation_time{storage.io.direction="write",storage.protocol="s3",storage.type="storage_system"}`
+- `storage.operation_time{storage.io.direction="write",storage.protocol="san",storage.type="pool"}`
+- `storage.operation_time{storage.io.direction="write",storage.protocol="san",storage.type="storage_system"}`
 - `storage.operation_time{storage.io.direction="write",storage.type="controller"}`
 - `storage.operation_time{storage.io.direction="write",storage.type="file_system"}`
 - `storage.operation_time{storage.io.direction="write",storage.type="network"}`
@@ -888,7 +953,10 @@ Before reusing a signature, apply [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), 
 - `storage.operation_time{storage.io.direction="write",storage.type="pool"}`
 - `storage.operation_time{storage.io.direction="write",storage.type="storage_system"}`
 - `storage.operation_time{storage.io.direction="write",storage.type="volume"}`
+- `storage.operation_time{storage.protocol="fc",storage.type="network"}`
 - `storage.operation_time{storage.type="physical_disk"}`
+- `storage.operation_time{storage.type="storage_system"}`
+- `storage.operation_time{storage.type="volume"}`
 - `storage.operations{netapp.storage.type="aggregate",storage.io.direction="read",storage.type="pool"}`
 - `storage.operations{netapp.storage.type="aggregate",storage.io.direction="write",storage.type="pool"}`
 - `storage.operations{netapp.storage.type="cluster",storage.io.direction="read",storage.type="storage_system"}`
@@ -909,6 +977,11 @@ Before reusing a signature, apply [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), 
 - `storage.operations{netapp.storage.type="svm",storage.io.direction="write",storage.protocol="nfs_v41",storage.type="filer"}`
 - `storage.operations{netapp.storage.type="volume",storage.io.direction="read",storage.type="filesystem"}`
 - `storage.operations{netapp.storage.type="volume",storage.io.direction="write",storage.type="filesystem"}`
+- `storage.operations{storage.io.direction="read",storage.protocol="nas",storage.type="pool"}`
+- `storage.operations{storage.io.direction="read",storage.protocol="nas",storage.type="storage_system"}`
+- `storage.operations{storage.io.direction="read",storage.protocol="s3",storage.type="storage_system"}`
+- `storage.operations{storage.io.direction="read",storage.protocol="san",storage.type="pool"}`
+- `storage.operations{storage.io.direction="read",storage.protocol="san",storage.type="storage_system"}`
 - `storage.operations{storage.io.direction="read",storage.type="controller"}`
 - `storage.operations{storage.io.direction="read",storage.type="file_system"}`
 - `storage.operations{storage.io.direction="read",storage.type="network"}`
@@ -916,6 +989,11 @@ Before reusing a signature, apply [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), 
 - `storage.operations{storage.io.direction="read",storage.type="pool"}`
 - `storage.operations{storage.io.direction="read",storage.type="storage_system"}`
 - `storage.operations{storage.io.direction="read",storage.type="volume"}`
+- `storage.operations{storage.io.direction="write",storage.protocol="nas",storage.type="pool"}`
+- `storage.operations{storage.io.direction="write",storage.protocol="nas",storage.type="storage_system"}`
+- `storage.operations{storage.io.direction="write",storage.protocol="s3",storage.type="storage_system"}`
+- `storage.operations{storage.io.direction="write",storage.protocol="san",storage.type="pool"}`
+- `storage.operations{storage.io.direction="write",storage.protocol="san",storage.type="storage_system"}`
 - `storage.operations{storage.io.direction="write",storage.type="controller"}`
 - `storage.operations{storage.io.direction="write",storage.type="file_system"}`
 - `storage.operations{storage.io.direction="write",storage.type="network"}`
@@ -923,28 +1001,43 @@ Before reusing a signature, apply [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), 
 - `storage.operations{storage.io.direction="write",storage.type="pool"}`
 - `storage.operations{storage.io.direction="write",storage.type="storage_system"}`
 - `storage.operations{storage.io.direction="write",storage.type="volume"}`
+- `storage.operations{storage.protocol="fc",storage.type="network"}`
 - `storage.operations{storage.type="physical_disk"}`
 - `storage.provisioning{netapp.storage.type="aggregate",storage.provisioning.state="configured",storage.type="pool"}`
 - `storage.provisioning{netapp.storage.type="aggregate",storage.provisioning.state="subscribed",storage.type="pool"}`
 - `storage.provisioning{netapp.storage.type="cluster",storage.provisioning.state="committed",storage.type="storage_system"}`
 - `storage.provisioning{netapp.storage.type="cluster",storage.provisioning.state="configured",storage.type="storage_system"}`
 - `storage.provisioning{netapp.storage.type="cluster",storage.provisioning.state="subscribed",storage.type="storage_system"}`
+- `storage.provisioning{storage.provisioning.state="configured",storage.provisioning.type="block",storage.type="pool"}`
+- `storage.provisioning{storage.provisioning.state="configured",storage.provisioning.type="block",storage.type="storage_system"}`
+- `storage.provisioning{storage.provisioning.state="configured",storage.provisioning.type="file",storage.type="storage_system"}`
+- `storage.provisioning{storage.provisioning.state="configured",storage.type="file_system"}`
 - `storage.provisioning{storage.provisioning.state="configured",storage.type="pool"}`
 - `storage.provisioning{storage.provisioning.state="configured",storage.type="storage_system"}`
+- `storage.provisioning{storage.provisioning.state="configured",storage.type="volume"}`
 - `storage.provisioning{storage.provisioning.state="configured"}`
+- `storage.provisioning{storage.provisioning.state="oversubscribed",storage.provisioning.type="block",storage.type="pool"}`
 - `storage.provisioning{storage.provisioning.state="oversubscribed",storage.type="pool"}`
+- `storage.provisioning{storage.provisioning.state="subscribed",storage.provisioning.type="block",storage.type="pool"}`
+- `storage.provisioning{storage.provisioning.state="subscribed",storage.provisioning.type="block",storage.type="storage_system"}`
 - `storage.provisioning{storage.provisioning.state="subscribed",storage.type="pool"}`
 - `storage.provisioning{storage.provisioning.state="subscribed",storage.type="storage_system"}`
+- `storage.provisioning{storage.provisioning.state="subscribed",storage.type="volume"}`
 - `storage.provisioning{storage.provisioning.state="subscribed"}`
 - `storage.size{netapp.storage.type="cluster",storage.type="storage_system"}`
+- `storage.size{storage.type="disk"}`
 - `storage.size{storage.type="file_system"}`
 - `storage.size{storage.type="physical_disk"}`
 - `storage.size{storage.type="pool"}`
 - `storage.size{storage.type="storage_system"}`
+- `storage.size{storage.type="volume"}`
 - `storage.status{netapp.storage.type="aggregate",storage.type="pool"}`
 - `storage.status{netapp.storage.type="lun",storage.type="volume"}`
 - `storage.status{netapp.storage.type="svm",storage.type="filer"}`
 - `storage.status{netapp.storage.type="volume",storage.type="filesystem"}`
+- `storage.status{storage.type="controller"}`
+- `storage.status{storage.type="disk"}`
+- `storage.status{storage.type="file_system"}`
 - `storage.status{storage.type="pool"}`
 - `storage.status{storage.type="storage_system"}`
 - `storage.status{storage.type="volume"}`
@@ -956,18 +1049,24 @@ Before reusing a signature, apply [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), 
 - `storage.usage{netapp.storage.type="cluster",storage.provisioning.state="used",storage.type="storage_system"}`
 - `storage.usage{netapp.storage.type="lun",storage.provisioning.state="free",storage.type="volume"}`
 - `storage.usage{netapp.storage.type="lun",storage.provisioning.state="used",storage.type="volume"}`
+- `storage.usage{netapp.storage.type="volume",storage.provisioning.state="free",storage.type="filesystem"}`
 - `storage.usage{netapp.storage.type="volume",storage.provisioning.state="used",storage.type="filesystem"}`
+- `storage.usage{storage.provisioning.state="free",storage.type="disk"}`
 - `storage.usage{storage.provisioning.state="free",storage.type="file_system"}`
 - `storage.usage{storage.provisioning.state="free",storage.type="physical_disk"}`
 - `storage.usage{storage.provisioning.state="free",storage.type="pool"}`
 - `storage.usage{storage.provisioning.state="free",storage.type="storage_system"}`
+- `storage.usage{storage.provisioning.state="free",storage.type="volume",storage.usage.scope="pool_footprint"}`
 - `storage.usage{storage.provisioning.state="free",storage.type="volume"}`
 - `storage.usage{storage.provisioning.state="free_for_pools",storage.type="storage_system"}`
 - `storage.usage{storage.provisioning.state="free_in_pools",storage.type="storage_system"}`
+- `storage.usage{storage.provisioning.state="used",storage.type="disk"}`
 - `storage.usage{storage.provisioning.state="used",storage.type="file_system"}`
 - `storage.usage{storage.provisioning.state="used",storage.type="physical_disk"}`
 - `storage.usage{storage.provisioning.state="used",storage.type="pool"}`
+- `storage.usage{storage.provisioning.state="used",storage.type="s3_bucket"}`
 - `storage.usage{storage.provisioning.state="used",storage.type="storage_system"}`
+- `storage.usage{storage.provisioning.state="used",storage.type="volume",storage.usage.scope="pool_footprint"}`
 - `storage.usage{storage.provisioning.state="used",storage.type="volume"}`
 
 ## `http` (HTTP)
@@ -1116,11 +1215,16 @@ Before reusing a signature, apply [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), 
 
 ### Enterprise-only signatures
 
+- `tcp.client.errors`
 - `tcp.client.errors{error.type="out_of_order",network.io.direction="receive"}`
+- `tcp.client.packets`
 - `tcp.client.packets{network.io.direction="receive",tcp.method="FIN"}`
+- `tcp.server.errors`
 - `tcp.server.errors{error.type="out_of_order",network.io.direction="receive"}`
+- `tcp.server.io`
 - `tcp.server.io{network.io.direction="receive"}`
 - `tcp.server.io{network.io.direction="transmit"}`
+- `tcp.server.packets`
 - `tcp.server.packets{network.io.direction="receive",tcp.method="FIN"}`
 - `tcp.server.packets{network.io.direction="receive",tcp.method="SYN"}`
 
@@ -1128,10 +1232,13 @@ Before reusing a signature, apply [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), 
 
 ### Enterprise-only signatures
 
+- `udp.server.errors`
 - `udp.server.errors{error.type="limit_exceeded"}`
+- `udp.server.io`
 - `udp.server.io{network.io.direction="receive"}`
 - `udp.server.io{network.io.direction="transmit"}`
 - `udp.server.limit`
+- `udp.server.packets`
 - `udp.server.packets{network.io.direction="receive"}`
 - `udp.server.packets{network.io.direction="transmit"}`
 
@@ -1139,14 +1246,20 @@ Before reusing a signature, apply [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), 
 
 ### Enterprise-only signatures
 
+- `lb_server.connections`
 - `lb_server.connections{connection.type="backend"}`
 - `lb_server.connections{connection.type="client"}`
+- `lb_server.connections{connection.type="server"}`
 - `lb_server.hits`
+- `lb_server.io`
 - `lb_server.io{network.io.direction="receive"}`
 - `lb_server.io{network.io.direction="transmit"}`
+- `lb_server.packets`
 - `lb_server.packets{network.io.direction="receive"}`
 - `lb_server.packets{network.io.direction="transmit"}`
+- `lb_server.queue_size`
 - `lb_server.queue_size{queue.type="surge"}`
+- `lb_server.requests`
 - `lb_server.requests{network.io.direction="receive"}`
 - `lb_server.requests{network.io.direction="transmit"}`
 - `lb_server.vserver.spillovers`
@@ -1155,13 +1268,19 @@ Before reusing a signature, apply [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), 
 
 ### Enterprise-only signatures
 
+- `service.connections`
+- `service.connections{connection.type="client"}`
+- `service.connections{connection.type="server"}`
 - `service.connections{state="established"}`
 - `service.current_transactions`
 - `service.hits`
 - `service.limit`
+- `service.queue_size`
 - `service.queue_size{queue.type="reuse"}`
 - `service.queue_size{queue.type="surge"}`
 - `service.response_time`
+- `service.transactions`
+- `service.transactions.io`
 - `service.transactions.io{transaction.type="request"}`
 - `service.transactions.io{transaction.type="response"}`
 - `service.transactions{transaction.type="request"}`
@@ -1178,8 +1297,9 @@ Before reusing a signature, apply [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), 
 
 ### Enterprise-only signatures
 
-The `gen_ai.server.request.queued`, `gen_ai.server.request.running`, and `gen_ai.server.kv_cache.utilization` names follow the [Kubernetes model-serving-signals contract](https://github.com/kubernetes-sigs/model-serving-signals/blob/main/site-src/overview/contract/index.md). MetricsHub's `request_time`, `first_token_time`, and `inter_token_time` are cumulative-time counters (divide them by `operations` or `token_intervals` for averages), because OpenTelemetry's `gen_ai.server.request.duration`, `gen_ai.server.time_to_first_token`, and `gen_ai.server.time_per_output_token` are histograms, which connectors cannot emit.
+The `gen_ai.server.request.queued`, `gen_ai.server.request.running`, and `gen_ai.server.kv_cache.utilization` names follow the [Kubernetes model-serving-signals contract](https://github.com/kubernetes-sigs/model-serving-signals/blob/main/site-src/overview/contract/index.md). MetricsHub's `request_time`, `first_token_time`, and `inter_token_time` are cumulative-time counters (for averages, divide `request_time` by `operations`, `first_token_time` by `first_outputs`, and `inter_token_time` by `token_intervals`), because OpenTelemetry's `gen_ai.server.request.duration`, `gen_ai.server.time_to_first_token`, and `gen_ai.server.time_per_output_token` are histograms, which connectors cannot emit.
 
+- `gen_ai.server.errors`
 - `gen_ai.server.errors{error.type="admission_rejected"}`
 - `gen_ai.server.errors{error.type="corrupted"}`
 - `gen_ai.server.first_outputs`
@@ -1188,9 +1308,11 @@ The `gen_ai.server.request.queued`, `gen_ai.server.request.running`, and `gen_ai
 - `gen_ai.server.inter_token_time`
 - `gen_ai.server.kv_cache.limit`
 - `gen_ai.server.kv_cache.utilization`
+- `gen_ai.server.operation_time`
 - `gen_ai.server.operation_time{gen_ai.operation.phase="decode"}`
 - `gen_ai.server.operation_time{gen_ai.operation.phase="prefill"}`
 - `gen_ai.server.operation_time{gen_ai.operation.phase="queue"}`
+- `gen_ai.server.operations`
 - `gen_ai.server.operations{gen_ai.response.finish_reason="abort"}`
 - `gen_ai.server.operations{gen_ai.response.finish_reason="error"}`
 - `gen_ai.server.operations{gen_ai.response.finish_reason="length"}`
@@ -1198,19 +1320,21 @@ The `gen_ai.server.request.queued`, `gen_ai.server.request.running`, and `gen_ai
 - `gen_ai.server.operations{gen_ai.response.finish_reason="repetition"}`
 - `gen_ai.server.operations{gen_ai.response.finish_reason="stop"}`
 - `gen_ai.server.preemptions`
+- `gen_ai.server.prefix_cache.queries`
 - `gen_ai.server.prefix_cache.queries{gen_ai.cache.state="hit"}`
 - `gen_ai.server.prefix_cache.queries{gen_ai.cache.state="miss"}`
 - `gen_ai.server.request.queued`
 - `gen_ai.server.request.running`
 - `gen_ai.server.request_time`
 - `gen_ai.server.token_intervals`
+- `gen_ai.server.tokens`
 - `gen_ai.server.tokens{gen_ai.cache.state="hit",gen_ai.token.type="input"}`
 - `gen_ai.server.tokens{gen_ai.cache.state="miss",gen_ai.token.type="input"}`
 - `gen_ai.server.tokens{gen_ai.token.type="output"}`
 
 ## `k8s` (Kubernetes)
 
-The bare shared names below come from `src/main/connector/semconv/K8s.yaml`. Literal Kubernetes and OpenShift attribute combinations are verified against the generated [OpenShift Enterprise connector documentation](https://metricshub.com/docs/latest/connectors/openshift); the OpenShift connector source is not present in the available Enterprise source checkout.
+The bare shared names below come from `src/main/connector/semconv/K8s.yaml`. The literal attribute combinations in the Enterprise-only lists are emitted by the Enterprise OpenShift connector (see its [generated documentation](https://metricshub.com/docs/latest/connectors/openshift)).
 
 ### Community and shared signatures
 
@@ -1284,20 +1408,6 @@ The bare shared names below come from `src/main/connector/semconv/K8s.yaml`. Lit
 
 ### Enterprise-only signatures
 
-- `k8s.container.status.reason{state="Completed"}`
-- `k8s.container.status.reason{state="ContainerCannotRun"}`
-- `k8s.container.status.reason{state="ContainerCreating"}`
-- `k8s.container.status.reason{state="CrashLoopBackOff"}`
-- `k8s.container.status.reason{state="CreateContainerConfigError"}`
-- `k8s.container.status.reason{state="ErrImagePull"}`
-- `k8s.container.status.reason{state="Error"}`
-- `k8s.container.status.reason{state="ImagePullBackOff"}`
-- `k8s.container.status.reason{state="OOMKilled"}`
-- `k8s.container.status.state{state="running"}`
-- `k8s.container.status.state{state="terminated"}`
-- `k8s.container.status.state{state="waiting"}`
-- `k8s.namespace.phase{state="active"}`
-- `k8s.namespace.phase{state="terminating"}`
 - `k8s.node.condition.status{k8s.node.condition.status="false",k8s.node.condition.type="DiskPressure"}`
 - `k8s.node.condition.status{k8s.node.condition.status="true",k8s.node.condition.type="DiskPressure"}`
 - `k8s.node.condition.status{k8s.node.condition.status="unknown",k8s.node.condition.type="DiskPressure"}`
@@ -1313,24 +1423,6 @@ The bare shared names below come from `src/main/connector/semconv/K8s.yaml`. Lit
 - `k8s.node.condition.status{k8s.node.condition.status="false",k8s.node.condition.type="Ready"}`
 - `k8s.node.condition.status{k8s.node.condition.status="true",k8s.node.condition.type="Ready"}`
 - `k8s.node.condition.status{k8s.node.condition.status="unknown",k8s.node.condition.type="Ready"}`
-- `k8s.persistentvolume.status.phase{state="Available"}`
-- `k8s.persistentvolume.status.phase{state="Bound"}`
-- `k8s.persistentvolume.status.phase{state="Failed"}`
-- `k8s.persistentvolume.status.phase{state="Pending"}`
-- `k8s.persistentvolume.status.phase{state="Released"}`
-- `k8s.persistentvolumeclaim.status.phase{state="Bound"}`
-- `k8s.persistentvolumeclaim.status.phase{state="Lost"}`
-- `k8s.persistentvolumeclaim.status.phase{state="Pending"}`
-- `k8s.pod.status.phase{state="Failed"}`
-- `k8s.pod.status.phase{state="Pending"}`
-- `k8s.pod.status.phase{state="Running"}`
-- `k8s.pod.status.phase{state="Succeeded"}`
-- `k8s.pod.status.phase{state="Unknown"}`
-- `k8s.pod.status.reason{state="Evicted"}`
-- `k8s.pod.status.reason{state="NodeAffinity"}`
-- `k8s.pod.status.reason{state="NodeLost"}`
-- `k8s.pod.status.reason{state="Shutdown"}`
-- `k8s.pod.status.reason{state="UnexpectedAdmissionError"}`
 - `k8s.resourcequota.object_count.hard{k8s.resourcequota.resource_name="configmaps"}`
 - `k8s.resourcequota.object_count.hard{k8s.resourcequota.resource_name="count/pods"}`
 - `k8s.resourcequota.object_count.hard{k8s.resourcequota.resource_name="pods"}`
@@ -1396,6 +1488,7 @@ The bare shared names below come from `src/main/connector/semconv/K8s.yaml`. Lit
 - `openshift.appliedclusterquota.memory.limit.used`
 - `openshift.appliedclusterquota.memory.request.hard`
 - `openshift.appliedclusterquota.memory.request.used`
+- `openshift.appliedclusterquota.object_count.hard`
 - `openshift.appliedclusterquota.object_count.hard{k8s.resourcequota.resource_name="configmaps"}`
 - `openshift.appliedclusterquota.object_count.hard{k8s.resourcequota.resource_name="count/pods"}`
 - `openshift.appliedclusterquota.object_count.hard{k8s.resourcequota.resource_name="pods"}`
@@ -1405,6 +1498,7 @@ The bare shared names below come from `src/main/connector/semconv/K8s.yaml`. Lit
 - `openshift.appliedclusterquota.object_count.hard{k8s.resourcequota.resource_name="services"}`
 - `openshift.appliedclusterquota.object_count.hard{k8s.resourcequota.resource_name="services.loadbalancers"}`
 - `openshift.appliedclusterquota.object_count.hard{k8s.resourcequota.resource_name="services.nodeports"}`
+- `openshift.appliedclusterquota.object_count.used`
 - `openshift.appliedclusterquota.object_count.used{k8s.resourcequota.resource_name="configmaps"}`
 - `openshift.appliedclusterquota.object_count.used{k8s.resourcequota.resource_name="count/pods"}`
 - `openshift.appliedclusterquota.object_count.used{k8s.resourcequota.resource_name="pods"}`
@@ -1419,9 +1513,6 @@ The bare shared names below come from `src/main/connector/semconv/K8s.yaml`. Lit
 - `openshift.appliedclusterquota.storage.request.hard`
 - `openshift.appliedclusterquota.storage.request.used`
 - `openshift.clusteroperator.status`
-- `openshift.clusteroperator.status{state="degraded"}`
-- `openshift.clusteroperator.status{state="failed"}`
-- `openshift.clusteroperator.status{state="ok"}`
 - `openshift.clusterquota.object_count.hard{k8s.resourcequota.resource_name="configmaps"}`
 - `openshift.clusterquota.object_count.hard{k8s.resourcequota.resource_name="count/pods"}`
 - `openshift.clusterquota.object_count.hard{k8s.resourcequota.resource_name="pods"}`
@@ -1441,22 +1532,14 @@ The bare shared names below come from `src/main/connector/semconv/K8s.yaml`. Lit
 - `openshift.clusterquota.object_count.used{k8s.resourcequota.resource_name="services.loadbalancers"}`
 - `openshift.clusterquota.object_count.used{k8s.resourcequota.resource_name="services.nodeports"}`
 - `openshift.clusterversion.status`
-- `openshift.clusterversion.status{state="degraded"}`
-- `openshift.clusterversion.status{state="failed"}`
-- `openshift.clusterversion.status{state="ok"}`
 - `openshift.clusterversion.update.available`
 - `openshift.machineconfigpool.machine.count`
 - `openshift.machineconfigpool.machine.degraded`
 - `openshift.machineconfigpool.machine.ready`
 - `openshift.machineconfigpool.machine.unavailable`
 - `openshift.machineconfigpool.machine.updated`
-- `openshift.machineconfigpool.status{state="degraded"}`
-- `openshift.machineconfigpool.status{state="failed"}`
-- `openshift.machineconfigpool.status{state="ok"}`
+- `openshift.machineconfigpool.status`
 - `openshift.operator.status`
-- `openshift.operator.status{state="degraded"}`
-- `openshift.operator.status{state="failed"}`
-- `openshift.operator.status{state="ok"}`
 - `openshift.operator.update.available`
 
 ## `metricshub` (Internal)
@@ -1472,31 +1555,34 @@ The bare shared names below come from `src/main/connector/semconv/K8s.yaml`. Lit
 
 These signatures are historical, misspelled, structurally misleading, or metadata-only names that no connector emits without additional attributes. They are retained for recognition and migration only. Never reuse them as patterns.
 
-- `db.server.cache.read_head.evicted` -- typo; use the established `read_ahead` spelling.
-- `db.server.cache.read_head.evicted{db.mariadb.engine="innodb"}` -- typo; use `db.server.cache.read_ahead.evicted{db.mariadb.engine="innodb"}`.
-- `db.server.cache.read_head.evicted{db.mysql.engine="innodb"}` -- typo; use `db.server.cache.read_ahead.evicted{db.mysql.engine="innodb"}`.
+- `db.server.cache.read_head.evicted` -- typo; planned (not yet emitted) target `db.server.cache.read_ahead.evicted`.
+- `db.server.cache.read_head.evicted{db.mariadb.engine="innodb"}` -- typo; planned (not yet emitted) target `db.server.cache.read_ahead.evicted{db.mariadb.engine="innodb"}`.
+- `db.server.cache.read_head.evicted{db.mysql.engine="innodb"}` -- typo; planned (not yet emitted) target `db.server.cache.read_ahead.evicted{db.mysql.engine="innodb"}`.
 - `db.server.mariadb.galera_replication.flow_control.utilisation` -- misspelling; use `utilization` when this connector is migrated.
 - `db.server.mariadb.doublewrite_buffer.operations` -- metadata base only; emitted mappings include `db.mariadb.engine="innodb"`.
 - `db.server.mariadb.doublewrite_buffer.usage` -- metadata base only; emitted mappings include `db.mariadb.engine="innodb"`.
 - `db.server.mysql.doublewrite_buffer.operations` -- metadata base only; emitted mappings include `db.mysql.engine="innodb"`.
 - `db.server.mysql.doublewrite_buffer.usage` -- metadata base only; emitted mappings include `db.mysql.engine="innodb"`.
-- `db.server.mariadb.galera_replication.queue_size{db.server.write-sets="receive"}` -- non-conforming hyphenated key currently emitted by MariaDB; do not reuse.
-- `db.server.mariadb.galera_replication.queue_size{db.server.write-sets="send"}` -- non-conforming hyphenated key currently emitted by MariaDB; do not reuse.
-
-The planned migration targets are `db.server.mariadb.galera_replication.queue_size{db.server.write_sets="receive"}` and `db.server.mariadb.galera_replication.queue_size{db.server.write_sets="send"}`. They are not currently emitted signatures and therefore are not catalog entries.
+- `db.server.mariadb.galera_replication.queue_size{db.server.write-sets="receive"}` -- non-conforming hyphenated key currently emitted by MariaDB; planned (not yet emitted) target `db.server.mariadb.galera_replication.queue_size{db.server.write_sets="receive"}`.
+- `db.server.mariadb.galera_replication.queue_size{db.server.write-sets="send"}` -- non-conforming hyphenated key currently emitted by MariaDB; planned (not yet emitted) target `db.server.mariadb.galera_replication.queue_size{db.server.write_sets="send"}`.
 - `db.server.cache.operations{db.cache.state="hit",db.io.direction="read_sort"}` -- `read_sort` is not a direction; model the operation with a reviewed operation/type attribute.
 - `db.server.cache.operations{db.cache.state="miss",db.io.direction="read_sort"}` -- `read_sort` is not a direction; model the operation with a reviewed operation/type attribute.
 - `db.server.oracle.cache.io{db.cache.type="global_cache",db.io.direction="read_consistent"}` -- `read_consistent` is not a direction; use `read` plus a separate reviewed cache/operation attribute.
 - `firewall.connections{state="highest"}` -- a peak gauge must not share a counter series; define a reviewed peak representation instead.
 - `firewall.palo_alto.gpg.utilization` -- inconsistent with the sibling tunnel metrics; use `firewall.palo_alto.gpg.tunnels.utilization` when migrated.
 - `policy.undefhits` -- raw vendor counter spelling; model undefined hits as an attribute of `policy.hits` after model review.
+- `service.connections.limit` -- declared by the Enterprise CitrixNetScalerREST connector but not emitted; do not use without model review.
+- `storage.data_reduction_ratio{storage.type="s3_bucket"}` -- non-conforming name (Enterprise InfiniboxREST); use `storage.data_reduction.ratio`.
 - `storage.usage{limit_type="quota_hard",storage.type="file_system"}` -- `limit_type` belongs on `storage.limit`, not usage.
 - `storage.usage{limit_type="quota_soft",storage.type="file_system"}` -- `limit_type` belongs on `storage.limit`, not usage.
 - `storage.netapp.svm.state` -- vendor in the metric name and `.state` measurement; use `storage.status{netapp.storage.type="svm",storage.type="filer"}`.
-- `system.cpu.time{system.cpu.state="iowait"}` -- duplicate spelling; Community emits `system.cpu.state="io_wait"`.
-- `system.cpu.utilization{system.cpu.state="iowait"}` -- duplicate spelling; Community emits `system.cpu.state="io_wait"`.
+- `system.cpu.time{system.cpu.state="iowait"}` -- non-canonical MetricsHub spelling (Enterprise Aix only); Linux and HPUXSystem emit `system.cpu.state="io_wait"`. OpenTelemetry spells this value `iowait`, but do not switch without migrating the existing series.
+- `system.cpu.utilization{system.cpu.state="iowait"}` -- non-canonical MetricsHub spelling (Enterprise Aix only); Linux and HPUXSystem emit `system.cpu.state="io_wait"`. OpenTelemetry spells this value `iowait`, but do not switch without migrating the existing series.
 - `system.cpu.utilization{netapp.storage.type="node",storage.type="controller"}` -- mixes storage dimensions into a system metric; choose the system or storage model.
 - `system.cpu.utilization{storage.type="controller"}` -- mixes storage dimensions into a system metric; choose the system or storage model.
+- `system.memory.limit{netapp.storage.type="node",storage.type="controller"}` -- mixes storage dimensions into a system metric; choose the system or storage model.
+- `system.memory.limit{storage.type="controller"}` -- mixes storage dimensions into a system metric; choose the system or storage model.
+- `system.memory.utilization{storage.type="controller"}` -- mixes storage dimensions into a system metric; choose the system or storage model.
 - `system.memory.limit{system.memory.state="cached"}` -- a limit is total capacity; use `system.memory.usage{system.memory.state="cached"}` for the cached amount.
 - `system.disk.io_average_queue` -- unused averaged legacy name; model the underlying current or cumulative measurement instead.
 - `system.disk.io_average_size` -- unused averaged legacy name; model the underlying current or cumulative measurement instead.

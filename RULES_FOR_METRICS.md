@@ -1,12 +1,14 @@
 # Rules for Metric and Attribute Naming
 
+<!-- MACRO{toc|fromDepth=2|toDepth=3|id=toc} -->
+
 ## Purpose and source of truth
 
-This document defines the metric naming and modeling rules for MetricsHub connectors. This file is maintained in `MetricsHub/community-connectors`, the canonical source for the shared metric model used by Community and Enterprise connectors. Other repositories link to this file and [METRICS.md](METRICS.md) instead of keeping independent copies.
+This document defines the metric naming and modeling rules for MetricsHub connectors. This file is maintained in `MetricsHub/community-connectors`, the canonical source for the shared metric model used by Community and Enterprise connectors. Other repositories should link to this file (and [METRICS.md](METRICS.md)) rather than keep their own copies; the enterprise-connectors copies will be replaced by links in a follow-up.
 
 All connectors:
 
-- MUST reuse an established MetricsHub metric signature from the catalog before introducing a new one.
+- MUST reuse an established MetricsHub metric signature from the catalog ([METRICS.md](METRICS.md)) before introducing a new one.
 - MUST check the [OpenTelemetry semantic conventions](https://opentelemetry.io/docs/specs/semconv/) for the concept and preserve their meaning whenever a convention exists.
 - MUST preserve an established MetricsHub representation when it deliberately differs from OpenTelemetry for engine or compatibility reasons.
 - MUST extend conventions consistently, using attributes for dimensions rather than multiplying metric names.
@@ -54,7 +56,7 @@ Examples include `hw.temperature`, `system.cpu.utilization`, `db.server.connecti
 
 `service`, `lb_server`, and `policy` are established specialized roots. Reuse them only for a signature already present in the catalog. Do not create a new root domain without model review.
 
-Reserved and never mapped directly by a connector: `metricshub.*` and `hw.host.*`, which MetricsHub computes. Map `hw.vm.power_ratio` or `hw.power{hw.type="vm"}` only when the platform reports the real value; see the **Virtual Machine Power** section of the Connector Developer Guide.
+Reserved and never mapped directly by a connector: `metricshub.*` and `hw.host.*`, which MetricsHub computes. Map `hw.vm.power_ratio` or `hw.power{hw.type="vm"}` only when the platform reports the real value; see [Virtual Machine Power](https://metricshub.org/community-connectors/develop/mapping-metrics-semconv.html) in the Connector Developer Guide.
 
 Never mix domains. In particular:
 
@@ -88,7 +90,7 @@ Common dimensions include:
 - state: `used`, `free`, `reserved`, `cached`, `idle`;
 - component type: `physical_disk`, `gpu`, `controller`;
 - protocol: `tcp`, `udp`, `nfs_v4`;
-- threshold type (`limit_type`): `high.degraded`, `high.critical`, `low.degraded`, and `low.critical` for directional thresholds such as temperature, voltage, fan speed, and power; `degraded` and `critical` for error-count or ratio thresholds; `max` for a design maximum such as `hw.cpu.speed.limit`;
+- threshold type (`limit_type`): `high.degraded`, `high.critical`, `low.degraded`, and `low.critical` for directional thresholds such as temperature, voltage, fan speed, and power; `degraded` and `critical` for error-count or ratio thresholds; `max` for a design maximum such as `hw.cpu.speed.limit`; `hard` and `soft` for resource limits such as `db.server.oracle.resource.limit`; `quota_hard` and `quota_soft` for file-system quotas on `storage.limit` (never on `storage.usage`);
 - cache result: `hit`, `miss`.
 
 Use the attribute key already established for that metric family. MetricsHub has intentional historical divergences from OpenTelemetry:
@@ -106,6 +108,7 @@ New attributes use dotted lowercase snake_case notation (`<domain>.<name>`). Pre
 | Dropped/system network direction | `network.io.direction` on `hw.network.dropped`, `system.network.*`, and established `http.*`, `tcp.*`, `udp.*`, and `lb_server.*` signatures |
 | Disk direction | `disk.io.direction` on SmartMonLinux physical-disk `hw.errors`, `system.disk.*`, and `process.disk.*` |
 | Storage direction | `storage.io.direction` on `storage.*` |
+| Paging direction | `system.paging.direction` (`in`, `out`) on `system.paging.*` |
 | Database direction | `db.io.direction` on `db.server.*` |
 | Threshold | `limit_type` |
 | Hardware component | `hw.type` on the generic hardware families listed below |
@@ -124,7 +127,7 @@ MetricsHub predates several OpenTelemetry renames. Use the established MetricsHu
 | `direction` on `hw.network.io`, `hw.network.packets`, and `hw.gpu.io` | `network.io.direction` |
 | `task` on `hw.gpu.utilization` | `hw.gpu.task` |
 | `hw.memory.limit` | `hw.memory.size` |
-| `system.cpu.state` | `cpu.mode` |
+| `system.cpu.state` on `system.cpu.*` (`db.server.cpu.time` already uses `cpu.mode`) | `cpu.mode` |
 | `system.processes.count`, `system.processes.created` | `system.process.count`, `system.process.created` |
 | `system.network.packets`, `system.network.dropped`, `system.network.connections` | `system.network.packet.count`, `system.network.packet.dropped`, `system.network.connection.count` |
 | `db.server.*` | No server-side equivalent; OpenTelemetry defines `db.client.*` |
@@ -145,14 +148,20 @@ Hardware metrics cover physical components such as CPUs, GPUs, memory modules, d
 `hw.status` mappings must produce only `ok`, `degraded`, or `failed`. Translate vendor values through a declared table whose reference resolves:
 
 ```yaml
-computes:
-- type: translate
-  column: 2
-  translationTable: ${translation::statusTranslation}
-
-mapping:
-  metrics:
-    hw.status{hw.type="fan"}: = $2
+monitors:
+  fan:
+    simple:
+      sources:
+        fans:
+          # type, oid/query, selectColumns ...
+          computes:
+          - type: translate
+            column: 2
+            translationTable: ${translation::statusTranslation}
+      mapping:
+        forEachRowOf: ${source::fans}
+        metrics:
+          hw.status{hw.type="fan"}: = $2
 
 translations:
   statusTranslation:
@@ -243,14 +252,14 @@ MetricsHub network-service families are aligned with OpenTelemetry concepts but 
 
 ## 9. Metric metadata, units, and instrument types
 
-Every emitted metric obtains metadata from an inherited semconv dictionary or a justified local `metrics:` entry:
+Every emitted metric obtains metadata from an inherited semconv dictionary or, for a name no dictionary defines, a local `metrics:` entry:
 
 ```yaml
 metrics:
-  hw.fan.speed:
-    description: Fan speed.
-    type: Gauge
-    unit: rpm
+  db.server.mysql.doublewrite_buffer.operations:
+    description: The number of doublewrite operations that have been performed.
+    type: Counter
+    unit: "{operation}"
 ```
 
 Metadata consists of `description`, `type`, and `unit`:
@@ -264,13 +273,13 @@ Metadata consists of `description`, `type`, and `unit`:
 
 Inherit `Hardware`, `System`, `Storage`, `Database`, or `K8s` metadata before declaring a local entry. A local declaration is appropriate only for a name missing from the dictionaries or for a documented override.
 
-Convert vendor units in the mapping expression, for example with `= megaBit2Byte($n)`, `= mebiByte2Byte($n)`, `= megaHertz2Hertz($n)`, `= milliVolt2Volt($n)`, or `= percent2Ratio($n)`; see the **Mapping Helper Functions** section of the Connector Developer Guide. The `*.io`, `*.operations`, `*.operation_time`, `*.errors`, and `*.energy` families are cumulative counters: map a device's running total as-is. If the device reports only a per-second rate for a cumulative family, use `= fakeCounter($n)` instead of mapping the rate directly as a counter.
+Convert vendor units in the mapping expression, for example with `= megaBit2Byte($n)`, `= mebiByte2Byte($n)`, `= megaHertz2Hertz($n)`, `= milliVolt2Volt($n)`, or `= percent2Ratio($n)`; see [Mapping Helper Functions](https://metricshub.org/community-connectors/develop/mapping-metrics-semconv.html) in the Connector Developer Guide. The `*.io`, `*.operations`, `*.operation_time`, `*.errors`, and `*.energy` families are cumulative counters: map a device's running total as-is. If the device reports only a per-second rate for a cumulative family, use `= fakeCounter($n)` instead of mapping the rate directly as a counter.
 
 ## 10. Limits, usage, utilization, and size
 
 | Pattern | Meaning |
 | --- | --- |
-| `*.limit` | A capacity, design/link limit, or alert threshold. Thresholds use a directional severity in `limit_type` |
+| `*.limit` | A capacity, design/link limit, or alert threshold. The kind of limit or threshold is given by `limit_type` (see section 3 for its values) |
 | `*.usage` | An absolute amount (`By`, `W`, and so on), commonly split by a state such as `used`, `free`, `reserved`, or `cached`; complementary states sum to the matching limit when they describe a full capacity |
 | `*.utilization` | A ratio with unit `1`, normally between 0 and 1; it can exceed 1 when measured against a soft limit |
 | `*.size` | Fixed size of an item without a `*.usage` breakdown, such as `hw.physical_disk.size` or `system.file.size`; when usage exists, its capacity is `*.limit`. Memory modules retain the established `hw.memory.limit` name |
