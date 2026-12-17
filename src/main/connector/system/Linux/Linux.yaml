@@ -130,7 +130,7 @@ monitors:
       type: multiInstance
       sources:
         cpuInfo:
-          # cpuId;user;nice;system;idle;iowait
+          # cpuId;user;nice;system;idle;iowait;total
           type: copy
           from: "${source::beforeAll.systemSnapshot}"
           computes:
@@ -140,7 +140,8 @@ monitors:
               /^##[A-Z_]+##$/ { if (insec) exit; next }
               insec && /^cpu[0-9]/ {
                 sub("cpu","");
-                print $1, $2 / 100, $3 / 100, $4 / 100, $5 / 100, $6 / 100
+                # total: user, nice, system, idle, iowait, irq, softirq and steal (guest is already in user and nice)
+                print $1, $2 / 100, $3 / 100, $4 / 100, $5 / 100, $6 / 100, ($2 + $3 + $4 + $5 + $6 + $7 + $8 + $9) / 100
               }
             output: table
       mapping:
@@ -150,11 +151,15 @@ monitors:
           name: = "cpu " $1
           system.cpu.logical_number: = $1
         metrics:
-          system.cpu.utilization{system.cpu.state="user"}: = rate($2)
-          system.cpu.utilization{system.cpu.state="nice"}: = rate($3)
-          system.cpu.utilization{system.cpu.state="system"}: = rate($4)
-          system.cpu.utilization{system.cpu.state="idle"}: = rate($5)
-          system.cpu.utilization{system.cpu.state="io_wait"}: = rate($6)
+          # Records the total at each collect, even when a state has no rate yet (first collect, counter reset)
+          __total: = rate($7, "total")
+          # The increase of each state over the increase of all the states, read on the same line: exact however late
+          # /proc/stat is read in the collect (not timed by the agent's clock). No value when no jiffy elapsed.
+          system.cpu.utilization{system.cpu.state="user"}: = rate($2) / rate($7, "total")
+          system.cpu.utilization{system.cpu.state="nice"}: = rate($3) / rate($7, "total")
+          system.cpu.utilization{system.cpu.state="system"}: = rate($4) / rate($7, "total")
+          system.cpu.utilization{system.cpu.state="idle"}: = rate($5) / rate($7, "total")
+          system.cpu.utilization{system.cpu.state="io_wait"}: = rate($6) / rate($7, "total")
           system.cpu.time{system.cpu.state="user"}: = $2
           system.cpu.time{system.cpu.state="nice"}: = $3
           system.cpu.time{system.cpu.state="system"}: = $4
