@@ -437,7 +437,7 @@ tools:
           cat /proc/uptime /proc/[0-9]*/stat 2>/dev/null; echo ---
           sleep ${param::seconds}
           cat /proc/uptime /proc/[0-9]*/stat 2>/dev/null; echo ---
-          ps -e -o pid=,ppid=,user:32=,pmem=,rss=,etime=,stat=,args= 2>&1
+          ps -e -o pid= -o ppid= -o user:32= -o pmem= -o rss= -o etime= -o stat= -o args= 2>&1
         computes:
         # pid;ppid;user;cpuPercent;memoryPercent;residentKiB;elapsed;state;command;sortKey
         # The fields of /proc/<pid>/stat counted after the process name, which may hold spaces and parentheses
