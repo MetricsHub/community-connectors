@@ -4,7 +4,7 @@
 
 ## Purpose and source of truth
 
-This document defines the metric naming and modeling rules for MetricsHub connectors. This file is maintained in `MetricsHub/community-connectors`, the canonical source for the shared metric model used by Community and Enterprise connectors. Other repositories should link to this file (and [METRICS.md](METRICS.md)) rather than keep their own copies; the enterprise-connectors copies will be replaced by links in a follow-up.
+This document defines the metric naming and modeling rules for MetricsHub connectors. This file is maintained in `MetricsHub/community-connectors` and applies to Community and Enterprise connectors. Other repositories should link to this file rather than keep their own copy; the enterprise-connectors copy will be replaced by a link in a follow-up.
 
 All connectors:
 
@@ -14,7 +14,7 @@ All connectors:
 - MUST extend conventions consistently, using attributes for dimensions rather than multiplying metric names.
 - MUST NOT copy raw names from a MIB, REST payload, SQL column, or vendor document into the metric namespace.
 
-The catalog is a snapshot of metric names and literal attribute sets declared by the two connector editions. A catalog entry proves that a signature exists; it does not override the rules on semantics, metadata, or legacy names.
+The catalog lists the metric names and literal attribute sets of the Community connectors and of the shared semconv dictionaries; Enterprise connectors also check the catalog of their own repository. A catalog entry proves that a signature exists; it does not override the rules on semantics, metadata, or legacy names.
 
 ## 1. One lookup workflow
 
@@ -54,7 +54,7 @@ Examples include `hw.temperature`, `system.cpu.utilization`, `db.server.connecti
 | `service`, `lb_server` | Logical services and load-balancer backends |
 | `policy` | Load-balancer and ADC policy counters |
 
-`service`, `lb_server`, and `policy` are established specialized roots. Reuse them only for a signature already present in the catalog. Do not create a new root domain without model review.
+`service`, `lb_server`, and `policy` are established specialized roots, used by Enterprise connectors. Reuse them only for a signature they already establish. Do not create a new root domain without model review.
 
 Reserved and never mapped directly by a connector: `metricshub.*` and `hw.host.*`, which MetricsHub computes. Map `hw.vm.power_ratio` or `hw.power{hw.type="vm"}` only when the platform reports the real value; see [Virtual Machine Power](https://metricshub.org/community-connectors/develop/mapping-metrics-semconv.html) in the Connector Developer Guide.
 
@@ -90,7 +90,7 @@ Common dimensions include:
 - state: `used`, `free`, `reserved`, `cached`, `idle`;
 - component type: `physical_disk`, `gpu`, `controller`;
 - protocol: `tcp`, `udp`, `nfs_v4`;
-- threshold type (`limit_type`): `high.degraded`, `high.critical`, `low.degraded`, and `low.critical` for directional thresholds such as temperature, voltage, fan speed, and power; `degraded` and `critical` for error-count or ratio thresholds; `max` for a design maximum such as `hw.cpu.speed.limit`; `hard` and `soft` for resource limits such as `db.server.oracle.resource.limit`; `quota_hard` and `quota_soft` for file-system quotas on `storage.limit` (never on `storage.usage`);
+- threshold type (`limit_type`): `high.degraded`, `high.critical`, `low.degraded`, and `low.critical` for directional thresholds such as temperature, voltage, fan speed, and power; `degraded` and `critical` for error-count or ratio thresholds; `max` for a design maximum such as `hw.cpu.speed.limit`; `hard` and `soft` for resource limits such as the Enterprise `db.server.oracle.resource.limit`; `quota_hard` and `quota_soft` for file-system quotas on `storage.limit` (never on `storage.usage`);
 - cache result: `hit`, `miss`.
 
 Use the attribute key already established for that metric family. MetricsHub has intentional historical divergences from OpenTelemetry:
@@ -104,7 +104,7 @@ New attributes use dotted lowercase snake_case notation (`<domain>.<name>`). Pre
 
 | Dimension | Established MetricsHub key |
 | --- | --- |
-| Hardware/network direction | `direction` on `hw.network.io`, `hw.network.packets`, `hw.gpu.io`, and another hardware or `firewall.*` signature only where the catalog establishes it |
+| Hardware/network direction | `direction` on `hw.network.io`, `hw.network.packets`, `hw.gpu.io`, and another hardware or `firewall.*` signature only where an established signature uses it |
 | Dropped/system network direction | `network.io.direction` on `hw.network.dropped`, `system.network.*`, and established `http.*`, `tcp.*`, `udp.*`, and `lb_server.*` signatures |
 | Disk direction | `disk.io.direction` on SmartMonLinux physical-disk `hw.errors`, `system.disk.*`, and `process.disk.*` |
 | Storage direction | `storage.io.direction` on `storage.*` |
@@ -242,13 +242,13 @@ storage.io{netapp.storage.type="aggregate",storage.io.direction="read",storage.t
 
 The NetApp example comes from the Enterprise connector library, but the pattern applies to both editions. A vendor attribute refines the generic type and never replaces it: always retain `storage.type` (or `hw.type` on a generic hardware metric). In database metrics, a vendor attribute uses `db.<vendor>.<name>`; storage and hardware vendor attributes use the established `<vendor>.storage.<name>` namespace.
 
-MetricsHub network-service families are aligned with OpenTelemetry concepts but are not all OpenTelemetry metric names. Reuse the catalog for `http.*`, `tcp.*`, `udp.*`, `ssl.*`, and `firewall.*`; do not infer a new name solely from an OpenTelemetry attribute example. Established keys include `http.method.type`, `protocol.version`, `network.io.direction`, and `tcp.method` on the corresponding families.
+MetricsHub network-service families are aligned with OpenTelemetry concepts but are not all OpenTelemetry metric names. These families are used by Enterprise connectors: reuse their established `http.*`, `tcp.*`, `udp.*`, `ssl.*`, and `firewall.*` signatures; do not infer a new name solely from an OpenTelemetry attribute example. Established keys include `http.method.type`, `protocol.version`, `network.io.direction`, and `tcp.method` on the corresponding families.
 
 ## 8. Kubernetes, OpenShift, and generative AI
 
 `semconv/K8s.yaml` is the metadata source for the `k8s.*` and `openshift.*` metrics listed in the catalog. Preserve Kubernetes resource terminology and do not fold these metrics into `system.*`.
 
-`gen_ai.server.*` is a MetricsHub extension for inference-server telemetry. Reuse the catalog signatures and their `gen_ai.*` attributes. Do not assume that use of the OpenTelemetry `gen_ai` namespace makes every listed metric an OpenTelemetry standard metric. MetricsHub's `request_time`, `first_token_time`, and `inter_token_time` are cumulative-time counters that are divided by `operations` or `token_intervals` for averages; OpenTelemetry's corresponding `request.duration`, `time_to_first_token`, and `time_per_output_token` metrics are histograms, which connectors cannot emit.
+`gen_ai.server.*` is a MetricsHub extension for inference-server telemetry, used by Enterprise connectors. Reuse their established signatures and `gen_ai.*` attributes. Do not assume that use of the OpenTelemetry `gen_ai` namespace makes every such metric an OpenTelemetry standard metric. MetricsHub's `request_time`, `first_token_time`, and `inter_token_time` are cumulative-time counters; for averages, divide `request_time` by `operations`, `first_token_time` by `first_outputs`, and `inter_token_time` by `token_intervals`; OpenTelemetry's corresponding `request.duration`, `time_to_first_token`, and `time_per_output_token` metrics are histograms, which connectors cannot emit.
 
 ## 9. Metric metadata, units, and instrument types
 
