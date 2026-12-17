@@ -75,6 +75,77 @@ image:
   result: system-snapshot.txt
 - command: |
     export LC_ALL=C
+    echo '##NET##'
+    if ipLinkOutput=$(/usr/sbin/ip -s link 2>/dev/null); then
+      printf '%s\n' "$ipLinkOutput"
+    else
+      cat /proc/net/dev
+    fi
+
+    echo '##CPU##'; cat /proc/stat
+
+    echo '##MEM##'
+    if lsmemOutput=$(/usr/bin/lsmem -b 2>/dev/null); then
+      printf '%s\n' "$lsmemOutput"
+    fi
+    cat /proc/meminfo
+
+    echo '##SWAPS##'; cat /proc/swaps
+
+    echo '##VMSTAT##'; cat /proc/vmstat
+
+    echo '##SYSCLASSNET##'
+    for p in /sys/class/net/*; do [ -e "$p/device" ] && printf '%s\n' "${p##*/}"; done
+
+    echo '##LINKSPEED##'
+    for iface in `ls /sys/class/net`; do
+      speed=$(cat "/sys/class/net/$iface/speed" 2>/dev/null)
+      sysfsSpeed="$speed"
+
+      # Legacy fallback: some old kernels/drivers do not expose
+      # /sys/class/net/<iface>/speed.
+      case "$speed" in
+        ''|-1|*[!0-9]*)
+          ethtoolOutput=""
+
+          if [ -x /sbin/ethtool ]; then
+            ethtoolOutput=$(/sbin/ethtool "$iface" 2>/dev/null)
+          elif [ -x /usr/sbin/ethtool ]; then
+            ethtoolOutput=$(/usr/sbin/ethtool "$iface" 2>/dev/null)
+          fi
+
+          speed=$(printf '%s\n' "$ethtoolOutput" | sed -n 's/^[[:space:]]*Speed:[[:space:]]*\([0-9][0-9]*\)Mb\/s.*$/\1/p')
+          
+          if [ -z "$speed" ]; then
+            if [ "$sysfsSpeed" = "-1" ]; then
+              speed=-1
+            else
+              # Preserve unknown speed when neither sysfs nor ethtool provides a valid value.
+              speed=""
+            fi
+          fi
+      esac
+
+      echo "$iface;$speed"
+    done
+
+    echo '##DISK##'; cat /proc/diskstats
+
+    echo '##OS##'
+    n=""
+    v=""
+    if [ -r /etc/os-release ]; then
+      . /etc/os-release
+      n="$NAME"
+      v="$VERSION"
+    fi
+    [ -z "$n" ] && n=`head -n1 /etc/redhat-release 2>/dev/null`
+    k=`/usr/bin/uname -r 2>/dev/null || /bin/uname -r 2>/dev/null || uname -r`
+    u=`cut -d. -f1 /proc/uptime`
+    echo "$n;$v;$k;$u"
+  result: system-snapshot-2.txt
+- command: |
+    export LC_ALL=C
     if dfOutput=$(/usr/bin/df -B1 --output=source,target,fstype,used,avail,size 2>/dev/null); then
       printf '%s\n' "$dfOutput"
     elif dfOutput=$(/usr/bin/df -k -P -T 2>/dev/null); then
