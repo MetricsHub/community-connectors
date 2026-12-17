@@ -20,12 +20,6 @@ connector:
       errorMessage: nvidia-smi not found at target host.
     tags: [ hardware , nvidia, windows, linux ]
 
-# The commands of the tools that ${sudo::...} elevates, when the configuration enables sudo for them
-sudoCommands:
-- dmesg
-- journalctl
-- nvidia-smi
-
 monitors:
   enclosure:
     discovery:

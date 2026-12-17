@@ -1,4 +1,4 @@
-keywords: extends, constants, variables, translations, sudoCommands, header connector, inheritance, reuse
+keywords: extends, constants, variables, translations, sudo, header connector, inheritance, reuse
 description: Connector-level building blocks for reuse and configuration: extends inheritance and merge rules, constants, connector variables, translation tables, and sudo commands.
 
 # Reuse and Configuration
@@ -38,7 +38,7 @@ Parents are merged in list order, then the child is merged last — **the child 
 | --- | --- |
 | Objects (maps: `monitors`, `metrics`, `translations`, `sources`, `mapping.attributes`, ...) | Deep-merged **key by key**. Redefining one key overrides that entry only; sibling keys survive. |
 | Arrays of objects (`detection.criteria`, `computes`, ...) | Child items are **appended after** the parent's items. |
-| Arrays of scalars (`keys`, `appliesTo`, `sudoCommands`, ...) | Child array **replaces** the parent's array entirely. |
+| Arrays of scalars (`keys`, `appliesTo`, ...) | Child array **replaces** the parent's array entirely. |
 | Scalars (`connector.displayName`, a monitor's `removalDelay`, ...) | Child value overrides the parent's. |
 
 One exception, in a `mapping`: `forEachRowOf` and the legacy `source` are two spellings of the same property. The one that the child writes replaces the one it inherits (see [Legacy Spelling](mapping-metrics-semconv.html#legacy-spelling)).
@@ -159,14 +159,11 @@ Authoring rules:
 - Translate into the exact state names your metric's `stateSet` declares (`ok`, `degraded`, `failed`), so mapping can use the column directly.
 - Declare each table once and reference it from every source that needs it; tables inherited via `extends` merge key by key.
 
-## `sudoCommands`
+## Elevated Commands
 
-Some Linux/Unix commands need elevation. Write each such command as the `${sudo::command}` macro, followed by its arguments, and declare the commands under top-level `sudoCommands`:
+Some Linux/Unix commands need elevation. Write each such command as the `${sudo::command}` macro, followed by its arguments:
 
 ```yaml
-sudoCommands:
-- /usr/bin/sensors
-
 monitors:
   temperature:
     simple:
@@ -176,13 +173,13 @@ monitors:
           commandLine: "${sudo::/usr/bin/sensors}"
 ```
 
-At runtime, `${sudo::/usr/bin/sensors}` becomes `sudo /usr/bin/sensors` (the configured sudo command, a space and the command) **only if** the user enabled sudo in their `osCommand` or `ssh` configuration (`useSudo: true`) *and* the command is listed in `useSudoCommands` or, when the user lists none, in the connector's `sudoCommands`. Only file names are compared: `sensors`, `/usr/bin/sensors` or `/usr/local/bin/sensors` elevates `${sudo::/usr/bin/sensors}`, as any command named `sensors`. Otherwise it becomes `/usr/bin/sensors`, which runs without elevation. Through WMI and WinRM, it is always the command alone.
+At runtime, `${sudo::/usr/bin/sensors}` becomes `sudo /usr/bin/sensors` (the configured sudo command, a space and the command) **only if** the user enabled sudo in their `osCommand` or `ssh` configuration (`useSudo: true`) *and*, when the user lists commands in `useSudoCommands`, the command is one of them. Only file names are compared: `sensors`, `/usr/bin/sensors` or `/usr/local/bin/sensors` elevates `${sudo::/usr/bin/sensors}`, as any command named `sensors`. Otherwise it becomes `/usr/bin/sensors`, which runs without elevation. Through WMI and WinRM, it is always the command alone.
 
 The macro is the command itself, never a prefix: write `${sudo::/usr/bin/sensors} -u`, not `${sudo::/usr/bin/sensors} /usr/bin/sensors -u`. Name the command that runs, with the path that runs it, so the line that sudo needs in sudoers is that path. To test in a script whether sudo is enabled for a command, compare the macro with the command: `[ "${sudo::/usr/sbin/shutdown}" != /usr/sbin/shutdown ]`.
 
-`sudoCommands` is what `useSudo: true` alone elevates, and what users allow in their sudoers file: declare every command that the sources and criteria elevate. A user who lists `useSudoCommands` elevates those only.
+`useSudo: true` alone elevates every `${sudo::command}` of the sources and criteria: they are what users allow in their sudoers file. A user who lists `useSudoCommands` elevates those only.
 
-The [tools](tools.md) ignore both lists: a tool runs its `${sudo::command}` without elevation unless the call asks for `sudo`, which the user approves (see [Sudo in Tools](tools.md#sudo-in-tools)).
+The [tools](tools.md) ignore `useSudoCommands`: a tool runs its `${sudo::command}` without elevation unless the call asks for `sudo`, which the user approves (see [Sudo in Tools](tools.md#sudo-in-tools)).
 
 The macro is replaced the same way in the embedded files that a command line runs (`${file::script.sh}`), before they run. In a shell, `${sudo::/usr/bin/sensors}` would be a parameter expansion: never run such a script by hand without that replacement, it fails with a bad substitution.
 
