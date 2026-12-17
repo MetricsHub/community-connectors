@@ -30,16 +30,23 @@ MetricsHub evaluates the loaded connectors against that resource and keeps only 
 A connector is considered applicable only if all of the following are true:
 
 - the runtime can execute the connector with the protocols configured on the resource (for example, `commandLine` requires SSH, WMI, or WinRM, while `http` requires HTTP)
-- `connector.detection.appliesTo` contains the resource `host.type` configured by the user
+- `connector.detection.appliesTo` contains the resource `host.type` configured by the user, or one of the types the host may be when the user configures none
 - every criterion in `connector.detection.criteria` succeeds
 - the connector is not superseded by another applicable connector through `connector.detection.supersedes`
+
+### Criteria Must Identify the Product
+
+`appliesTo` is not a criterion. When the user does not configure `host.type`, MetricsHub guesses the types the host may be from its protocols (a Linux SNMP agent may be a Linux server, a storage system, a network device or a management card) and tests the connectors of all of them. It then keeps the type that the matching connectors agree on.
+
+- The criteria of a connector must recognize its product, not only a protocol: a criterion that every SNMP agent passes, like the interface table, makes a storage system look like a switch. The switch connectors ([GenericSwitchEnclosure](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/GenericSwitchEnclosure/GenericSwitchEnclosure.yaml), [MIB2Switch](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/MIB2Switch/MIB2Switch.yaml)) also require the BRIDGE-MIB, and [MIB2Router](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/MIB2Router/MIB2Router.yaml), for routers and firewalls, which do not implement it, the ENTITY-SENSOR-MIB sensor table.
+- When connectors of different types match the same host, one supersedes the others, or the host reports its devices twice. The more specific criterion wins: [MIB2Linux](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/MIB2Linux/MIB2Linux.yaml) supersedes `MIB2`, `MIB2Router` supersedes `MIB2` and `MIB2Linux`, and the switch connectors, which require the BRIDGE-MIB, supersede `MIB2Linux` and `MIB2Router`, because a switch that runs Linux also says Linux, and a switch with sensors also passes the criterion of `MIB2Router`.
+- A connector that sends credentials first checks, without them, that the host is the expected service. See the `http` criteria of [Redfish](http.html#examples).
 
 ## Detection Properties Reference
 
 ```yaml
 connector:
   detection:
-    connectionTypes: [ remote, local ]
     appliesTo: [ Linux ]
     supersedes: [ GenericConnector ]
     disableAutoDetection: false
@@ -51,13 +58,14 @@ connector:
 
 | Property | Required | Description |
 | --- | --- | --- |
-| `connectionTypes` | No | `remote`, `local`, or both: whether the connector works against a remote host, the local machine MetricsHub runs on, or either. When omitted, defaults to **both**. |
 | `appliesTo` | Yes | Resource `host.type` values the connector supports (e.g. `Linux`, `Windows`, `Network`, `Storage`, `OOB`). |
 | `criteria` | Yes | Ordered list of checks; all must succeed. |
 | `supersedes` | No | Connector IDs this connector replaces: when both match, the superseded one is dropped. |
 | `disableAutoDetection` | No | `true` excludes the connector from automatic detection entirely; users must select it explicitly (`connectors: [ +YourConnector ]`). Use for connectors that depend on user-configured [variables](../reuse-and-configuration.html) or are intrusive. |
 | `onLastResort` | No | A monitor type (e.g. `temperature`, `enclosure`). The connector is activated only if no other detected connector already discovers that monitor type — the fallback pattern for generic connectors (see [lmsensors](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/lmsensors/lmsensors.yaml)). |
 | `tags` | No | Free-form labels (`hardware`, `linux`, `database`, ...). Users can include/exclude connectors in bulk with `#tag` / `!#tag` in their `connectors:` configuration; the `hardware` tag also drives the engine's hardware-specific post-processing. |
+
+The host type (declared or detected) and the criteria choose the connectors, wherever the host is: the machine MetricsHub runs on or a remote one.
 
 Individual criteria additionally accept `forceSerialization: true` — see the `forceSerialization` section of [Sources](../sources/index.html) for semantics.
 
@@ -71,7 +79,7 @@ Individual criteria additionally accept `forceSerialization: true` — see the `
 ## Result Matching Basics
 
 Most criteria support `expectedResult`.
-When present, it is evaluated as a regular expression.
+When present, it is evaluated as a case-insensitive Java regular expression, found anywhere in the result: use `^` and `$` to anchor it. In the `commandLine`, `snmpGet`, `snmpGetNext`, `wbem` and `wmi` criteria, `^` and `$` also match at each line. See [Regular Expressions](../references-and-expressions.html#regular-expressions).
 
 When `expectedResult` is not provided, behavior depends on criterion type, but usually means "non-empty result is enough".
 

@@ -15,7 +15,6 @@ connector:
   reliesOn: ClickHouse Server version 25.8 or higher
   information: Monitors performance and operational metrics for a ClickHouse database. Configure one resource per directly addressed ClickHouse node, not a load balancer or ClickHouse Cloud service endpoint. For HTTPS, set the JDBC URL explicitly (for example, jdbc:clickhouse:https://host:8443/default). Every monitored node reports every remote replica of each configured cluster, so monitoring all nodes in an N-node cluster yields approximately N² clickhouse_cluster_replica instances.
   detection:
-    connectionTypes: [ remote, local ]
     appliesTo: [ windows, linux ]
     criteria:
     - type: sql
@@ -320,7 +319,7 @@ monitors:
               WHERE name IN ('max_server_memory_usage','max_concurrent_queries','max_connections')
             ) AS s;
       mapping:
-        source: ${source::clickhouseInfo}
+        forEachRowOf: ${source::clickhouseInfo}
         attributes:
           db.system.name: clickhouse
           db.server.name: = $3
@@ -421,7 +420,7 @@ monitors:
             WHERE d.name NOT IN ('system','information_schema','INFORMATION_SCHEMA')
               AND d.engine NOT IN ('MySQL','PostgreSQL','DataLakeCatalog');
       mapping:
-        source: ${source::databases}
+        forEachRowOf: ${source::databases}
         attributes:
           db.system.name: clickhouse
           db.server.name: = $5
@@ -466,7 +465,7 @@ monitors:
             ) AS q ON q.database=r.database AND q.table=r.table AND q.replica_name=r.replica_name
             SETTINGS join_use_nulls = 1;
       mapping:
-        source: ${source::replicas}
+        forEachRowOf: ${source::replicas}
         attributes:
           db.system.name: clickhouse
           db.server.name: = $23
@@ -511,7 +510,7 @@ monitors:
               hostName(), toString(serverUUID())
             FROM system.disks;
       mapping:
-        source: ${source::disks}
+        forEachRowOf: ${source::disks}
         attributes:
           db.system.name: clickhouse
           db.server.name: = $14
@@ -593,7 +592,7 @@ monitors:
               AND (t.engine LIKE '%MergeTree' OR t.engine='Distributed')
             SETTINGS join_use_nulls = 1;
       mapping:
-        source: ${source::tables}
+        forEachRowOf: ${source::tables}
         attributes:
           db.system.name: clickhouse
           db.server.name: = $22
@@ -641,7 +640,7 @@ monitors:
             FROM system.clusters
             WHERE is_local=0 AND cluster NOT LIKE 'all_groups.%';
       mapping:
-        source: ${source::clusterReplicas}
+        forEachRowOf: ${source::clusterReplicas}
         attributes:
           db.system.name: clickhouse
           db.server.name: = $13

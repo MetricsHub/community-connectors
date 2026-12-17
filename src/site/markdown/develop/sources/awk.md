@@ -38,10 +38,12 @@ Here `inventoryRaw` is a table: each of its rows is a record whose cells are `$1
 | `output` | No | `text` | What the script produces: `text` (the printed lines as they are: write a `toTable` in `computes` to split them on `;` where they are read as a table, see the [content types](../computes/index.html#content-types)) or `table` (each `print a, b, c` is one row; a `print` without argument is one row of the record's fields `$1..$NF`, while `print $0` writes `$0` in one cell; `printf` text is split into rows on `ORS` and into cells on `OFS`, so a `printf` row sets `OFS = SUBSEP`). See the [`awk` compute](../computes/awk.html#table-input-and-output). |
 | `variables` | No | `{}` | Map of AWK variable names to values. Source references become arrays of rows, lists and maps become arrays, other values become scalars. See [Variables](#variables). |
 | `exitCodes` | No | `{}` | Map of exit codes to error messages: the error of the source when the script ends with `exit` and that code. See [Exit Codes](#exit-codes). |
+| `persistent` | No | `false` | `true` to keep the global variables and arrays of the script from one run to the next, as in the [`awk` compute](../computes/awk.html#persistent-variables). The entries of an `executeForEachEntryOf` share one state, one entry at a time. A persistent source that returns nothing after it returned data is retried with the state it had before the run. |
 | `executeForEachEntryOf` | No | None | Run once per row from another source table. |
 | `computes` | No | `[]` | Optional post-processing computes. |
 | `forceSerialization` | No | `false` | Serialize execution via a per-connector, per-host lock (see the Sources overview). Default `false`. |
 | `continueOnFailure` | No | `false` | `true` to go on with the empty result of the source when it fails, instead of stopping the job or the tool (see [continueOnFailure](./index.html#continueonfailure)). |
+| `keyColumns` | No | None | The column numbers, 1-based, that key the table of the source: its name in AWK is then a map of its rows by these columns (see [keyColumns](./index.html#keycolumns)). |
 
 > [!NOTE]
 > An `awk` source does not filter or split what its script prints: filter in the script, and declare `output: table` to write columns. A connector that sets `separators` or `inputFormat` on an `awk` source does not load (`DEPRECATED_SYNTAX`, see [Legacy and Compatibility](../legacy-and-compatibility.html)).
@@ -59,7 +61,7 @@ Both AWK sources and [AWK computes](../computes/awk.html#variables) accept a `va
 | A YAML list | An array indexed from 0: `aList[0]`, `length(aList)`. See [Lists And Maps](#lists-and-maps). |
 | A YAML map | An array indexed by its keys: `aMap["key"]`, `for (key in aMap)`. See [Lists And Maps](#lists-and-maps). |
 
-The constants, the connector variables and the sources of the job that ran before the script are variables too, read by their name without a `variables` entry: a text source as its text, a table source as an array of rows, like a source reference above. See [Connector Values in AWK](../references-and-expressions.html#connector-values-in-awk), and review the script against the [AWK Review Checklist](../references-and-expressions.html#awk-review-checklist).
+The constants, the connector variables and the sources of the job that ran before the script are variables too, read by their name without a `variables` entry: a text source as its text, a table source as an array of rows, like a source reference above, or a map when it declares [`keyColumns`](./index.html#keycolumns). See [Connector Values in AWK](../references-and-expressions.html#connector-values-in-awk), and review the script against the [AWK Review Checklist](../references-and-expressions.html#awk-review-checklist).
 
 ### Read A Source Table
 
@@ -123,7 +125,7 @@ On top of the AWK language, MetricsHub gives a script its own functions.
 
 ### In Every Script
 
-These functions are available to the `awk` source, to the [`awk` compute](../computes/awk.html) and to the [mapping expressions](../references-and-expressions.html#mapping-expressions) (`= ...`).
+These functions are available to the `awk` source, to the [`awk` compute](../computes/awk.html), to the [mapping expressions](../references-and-expressions.html#mapping-expressions) (`= ...`) and to the [`prepare`](../mapping-metrics-semconv.html#prepare) script of a mapping.
 
 | Function | Result |
 | --- | --- |
@@ -145,7 +147,7 @@ A source script can also query the monitored resource. Each `execute...` functio
 | `executeHttpRequest(args)` | An [http](./http.html) source: `args["method"]`, `args["path"]`, `args["header"]`, `args["body"]`, `args["resultContent"]`, ... The body may be an array: see [Send JSON](#send-json). |
 | `executeHttpJsonRequest(args, response)` | The same request, with the body of its response parsed as JSON into the `response` array. Returns the HTTP status code. See [Read JSON](#read-json). |
 | `executeSnmpGet(args)` | An [snmpGet](./snmp-get.html) source: `args["oid"]`. Returns the value, its line breaks as LF, or an empty string when the OID has no value. |
-| `executeSnmpTable(args)` | An [snmpTable](./snmp-table.html) source: `args["oid"]`, `args["selectColumns"]`. |
+| `executeSnmpTable(args)` | An [snmpTable](./snmp-table.html) source: `args["oid"]`, `args["selectColumns"]` (one string, the columns separated by `,`: `"ID,1,3"`). |
 | `executeWbemRequest(args)` | A [wbem](./wbem.html) source: `args["query"]`, `args["namespace"]`. |
 | `executeWmiRequest(args)` | A [wmi](./wmi.html) source: `args["query"]`, `args["namespace"]`. |
 | `executeIpmiRequest()` | An [ipmi](./ipmi.html) source. |
@@ -306,7 +308,7 @@ The `awk` compute has the same [`exitCodes`](../computes/awk.html#exit-codes).
 
 ## Sandbox
 
-A script runs in a sandbox, in the `awk` source, in the `awk` compute and in the mapping expressions (`= ...`). It cannot:
+A script runs in a sandbox, in the `awk` source, in the `awk` compute, in the mapping expressions (`= ...`) and in the `prepare` script of a mapping. It cannot:
 
 - run a command: `system()`, `"command" | getline`, `print | "command"`;
 - read or write a file: `getline < "file"`, `print > "file"`, `printf >> "file"`;

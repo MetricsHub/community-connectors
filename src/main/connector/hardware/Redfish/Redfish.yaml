@@ -8,8 +8,6 @@ connector:
   information: "This connector enables hardware monitoring for Redfish Systems via the Redfish REST API. It monitors the enclosures and physical disks as well as various environment sensors (CPUs, temperatures, fans, power supplies, memory modules and network cards)."
   reliesOn: RedFish REST API
   detection:
-    connectionTypes:
-    - remote
     appliesTo:
     - OOB
     supersedes:
@@ -22,6 +20,12 @@ connector:
       kmVersion: 10.2.00
     # DETECTION
     # START SNIPPET: httpCriterion
+    # The service root answers without credentials: they are sent only to a Redfish service
+    - type: http
+      method: GET
+      path: /redfish/v1/
+      expectedResult: '"RedfishVersion"'
+      errorMessage: Not a Redfish service
     - type: http
       method: GET
       header: "Authorization: Basic %{BASIC_AUTH_BASE64}"
@@ -152,7 +156,7 @@ monitors:
       mapping:
         # Enclosure Instance Table
         # Json;odata.id;Name;SerialNumber;PartNumber;Manufacturer;Model
-        source: "${source::source(3)}"
+        forEachRowOf: "${source::source(3)}"
         attributes:
           id: = $2
           __display_id: = $3
@@ -231,7 +235,7 @@ monitors:
       mapping:
         # Enclosure Value Table
         # JsonID;odata.id;PatrolStatus;StatusInformation
-        source: "${source::source(3)}"
+        forEachRowOf: "${source::source(3)}"
         attributes:
           id: = $2
         metrics:
@@ -277,7 +281,7 @@ monitors:
             properties: [ ../Column(2), /Id, /Socket, /Manufacturer, /Model, /MaxSpeedMHz ]
       mapping:
         # JSONID;<system>;Id;Socket;Manufacturer;Model;MaxSpeedMHz
-        source: "${source::source(2)}"
+        forEachRowOf: "${source::source(2)}"
         attributes:
           id: = $3
           vendor: = $5
@@ -331,7 +335,7 @@ monitors:
       mapping:
         # CPU value table
         # JSONID;ID;PatrolStatus;StatusInformation;
-        source: "${source::source(2)}"
+        forEachRowOf: "${source::source(2)}"
         attributes:
           id: = $2
         metrics:
@@ -375,7 +379,7 @@ monitors:
             properties: [ ../Column(2), /Id, /DeviceLocator, /CapacityMiB, /Manufacturer, /PartNumber, /SerialNumber, /MemoryDeviceType ]
       mapping:
         # JSON;<System>;Id;DeviceLocator;CapacityMiB;Manufacturer;PartNumber;SerialNumber;MemoryDeviceType;
-        source: "${source::source(2)}"
+        forEachRowOf: "${source::source(2)}"
         attributes:
           id: = $3
           __display_id: = $4
@@ -431,7 +435,7 @@ monitors:
       mapping:
         # Memory Value Table
         # JSONID;ID;PatrolStatus;StatusInformation;
-        source: "${source::source(2)}"
+        forEachRowOf: "${source::source(2)}"
         attributes:
           id: = $2
         metrics:
@@ -465,7 +469,7 @@ monitors:
       mapping:
         # Fan Instance Table
         # JsonID;<System>;MemberId;FanName;Status/State;LowerThresholdNonCritical;LowerThresholdCritical;Reading
-        source: "${source::source(1)}"
+        forEachRowOf: "${source::source(1)}"
         attributes:
           id: = $3
           __display_id: = $4
@@ -512,7 +516,7 @@ monitors:
       mapping:
         # Fan Value Table
         # JSONID;MemberId;PatrolStatus;StatusInformation;Reading;MinReadingRange;MaxReadingRange;
-        source: "${source::source(1)}"
+        forEachRowOf: "${source::source(1)}"
         attributes:
           id: = $2
         metrics:
@@ -594,7 +598,7 @@ monitors:
       mapping:
         # PhysicalDisk Instance Table
         # JSONID;<System>;Name;Manufacturer;Model;
-        source: "${source::source(5)}"
+        forEachRowOf: "${source::source(5)}"
         attributes:
           id: = $3
           __display_id: = $3
@@ -672,7 +676,7 @@ monitors:
       mapping:
         # PhysicalDisk Value Table
         # JSONID;Name;PatrolStatus;StatusInformation;
-        source: "${source::source(4)}"
+        forEachRowOf: "${source::source(4)}"
         attributes:
           id: = $2
         metrics:
@@ -710,7 +714,7 @@ monitors:
               { $8 = "Model: " $8; $9 = "Firmware Version: " $9; $10 = "Serial Number: " $10; print }
       mapping:
         # PowerSupply Instance Table
-        source: "${source::source(1)}"
+        forEachRowOf: "${source::source(1)}"
         attributes:
           id: = $3
           __display_id: = $4
@@ -749,7 +753,7 @@ monitors:
       mapping:
         # PowerSupply Value Table
         # JSONID;MemberId;PatrolStatus;StatusInformation;
-        source: "${source::source(1)}"
+        forEachRowOf: "${source::source(1)}"
         attributes:
           id: = $2
         metrics:
@@ -784,7 +788,7 @@ monitors:
       mapping:
         # Temperature Instance Table
         # JSONID;<System>;MemberId;Name;State;UpperThresholdNoncritical;UpperThresholdCritical;
-        source: "${source::source(1)}"
+        forEachRowOf: "${source::source(1)}"
         attributes:
           id: = $3
           __display_id: = $4
@@ -828,7 +832,7 @@ monitors:
       mapping:
         # Temperature Value Table
         # JSONID;MemberID;PatrolStatus;StatusInformation;ReadingCelsius;State;
-        source: "${source::source(1)}"
+        forEachRowOf: "${source::source(1)}"
         attributes:
           id: = $2
         metrics:
@@ -863,7 +867,7 @@ monitors:
       mapping:
         # Voltage Instance Table
         # JSONID;<System>;MemberId;Name;State;UpperThresholdNoncritical;UpperThresholdCritical;
-        source: "${source::source(1)}"
+        forEachRowOf: "${source::source(1)}"
         attributes:
           id: = $3
           __display_id: = $4
@@ -906,7 +910,7 @@ monitors:
       mapping:
         # Voltage Value Table
         # JSONID;MemberID;PatrolStatus;StatusInformation;ReadingVolts;State;
-        source: "${source::source(1)}"
+        forEachRowOf: "${source::source(1)}"
         attributes:
           id: = $2
         metrics:
@@ -955,7 +959,7 @@ monitors:
       mapping:
         # NetworkCard Instance Table
         # JsonID;System;Id;Name;MACAddress;State;
-        source: "${source::source(2)}"
+        forEachRowOf: "${source::source(2)}"
         attributes:
           id: = $3
           __display_id: = $4
@@ -1012,7 +1016,7 @@ monitors:
       mapping:
         # NetworkCard Value Table
         # JSONID;Id;NetworkCardStatus;LinkStatus;StatusInformation;SpeedMbps;
-        source: "${source::source(2)}"
+        forEachRowOf: "${source::source(2)}"
         attributes:
           id: = $2
         metrics:

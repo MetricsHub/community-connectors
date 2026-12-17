@@ -11,14 +11,24 @@ connector:
   version: 1.0
   information: This connector discovers the enclosure and Ethernet ports of a system equipped with an MIB-2 standard SNMP Agent.
   detection:
-    connectionTypes:
-    - remote
-    - local
     appliesTo:
     - Network
+    # MIB2Linux: a switch that runs Linux also says Linux when its type is not declared, and its ports do not match the Linux names
+    # MIB2Router: a switch with sensors matches it too
     supersedes:
     - MIB2
+    - MIB2Linux
+    - MIB2Router
+    # Last resort: dropped when another connector reports the ports (network monitors), as the vendor connectors do
+    onLastResort: network
     tags: [ hardware, network ]
+    criteria:
+    # Criteria(2): the BRIDGE-MIB (dot1dBase) is there, as on every managed Ethernet switch.
+    # appliesTo is not enough: when the user does not declare the host type, the connector is also tested on hosts
+    # that may be storage systems, management cards or UPS cards, which all have an interface table.
+    # Limit: routers and firewalls do not implement the BRIDGE-MIB: they get MIB2Router if they have ENTITY-SENSOR-MIB sensors, MIB2 otherwise (ports, no enclosure)
+    - type: snmpGetNext
+      oid: 1.3.6.1.2.1.17.1
 monitors:
   enclosure:
     discovery:
@@ -27,9 +37,9 @@ monitors:
           # sysdecr
           type: snmpTable
           oid: 1.3.6.1.2.1.1
-          selectColumns: 1
+          selectColumns: [ 1 ]
       mapping:
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: EthernetSwitch
           __display_id: = $1
@@ -43,12 +53,12 @@ monitors:
           # PortID;OperationalStatus
           type: snmpTable
           oid: 1.3.6.1.2.1.2.2.1
-          selectColumns: ID,8
+          selectColumns: [ ID, 8 ]
           computes:
           # Exclude OperationalStatus 6 = Component Not Present
           - type: excludeMatchingLines
             column: 2
-            valueList: 6
+            valueList: [ 6 ]
         source(5):
           # PortID;OperationalStatus;PortID;Description;TypeCode;MacAddress;AdminStatus;Bandwidth;ID;Name;Alias;
           type: tableJoin
@@ -59,15 +69,15 @@ monitors:
           rightKeyColumn: 1
       mapping:
         # PortID;OperationalStatus;PortID;Description;TypeCode;MacAddress;AdminStatus;Bandwidth;ID;Name;Alias;
-        source: ${source::source(5)}
+        forEachRowOf: ${source::source(5)}
         attributes:
           id: = $1
-          __display_id: = $9
+          __display_id: = $10
           physical_address: = $6
           physical_address_type: MAC
           device_type: = $5
           hw.parent.type: enclosure
           hw.parent.id: EthernetSwitch
-          name: = $9 " (" $5 ")"
+          name: = $10 " (" $5 ")"
           hw.network.name: = $10
           hw.network.alias: = $11

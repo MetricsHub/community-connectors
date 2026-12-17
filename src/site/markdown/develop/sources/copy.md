@@ -40,6 +40,7 @@ sources:
 | `computes` | No | `[]` | Additional transforms applied after copy. |
 | `forceSerialization` | No | `false` | Serialize execution via a per-connector, per-host lock (see the Sources overview). Default `false`. |
 | `continueOnFailure` | No | `false` | `true` to go on with the empty result of the source when it fails, instead of stopping the job or the tool (see [continueOnFailure](./index.html#continueonfailure)). |
+| `keyColumns` | No | None | The column numbers, 1-based, that key the table of the source: its name in AWK is then a map of its rows by these columns (see [keyColumns](./index.html#keycolumns)). |
 
 A copy produces what the chain of the source it copies ends in, also when that source comes back empty, or fails with [`continueOnFailure: true`](./index.html#continueonfailure): a copy of a text is a text (an empty text), a copy of a table is a table (an empty table). The copy is separate from the original: the computes of the copy do not change the original source.
 

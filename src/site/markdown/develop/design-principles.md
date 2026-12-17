@@ -32,6 +32,7 @@ Use source composition to minimize remote calls:
 - `beforeAll` for login/bootstrap/shared data
 - `copy` for branching
 - `tableJoin` and `tableUnion` for composition, `textUnion` to parse several command outputs together
+- [`keyColumns`](sources/index.html#keycolumns) to read a source by key from the mapping: `= status["Uptime"]`, `= serials[$1]`
 - `internalDbQuery` for dedup/aggregation when joins alone are not enough
 
 ## 4. Normalize Early
@@ -50,7 +51,7 @@ Good mapping is mostly straightforward column assignment.
 
 ```yaml
 mapping:
-  source: ${source::sensors}
+  forEachRowOf: ${source::sensors}
   attributes:
     id: = $1
     name: = $2
@@ -90,8 +91,9 @@ No connector change is complete until replay test behavior is understood.
 
 An instance that a trusted `discovery` or `simple` run no longer returns is removed (see [When Instances Are Removed](monitors-and-jobs.html#when-instances-are-removed)). The rows that create the instances must list every entity that **exists**, not only the ones that are active, healthy, or reporting a value.
 
-- Take the mapping source from an inventory, and attach the statistics to it:
-  - keep the inventory as the **left** table of a [`tableJoin`](sources/table-join.html) with `joinType: left` and `rightColumns`, so an entity without statistics keeps its row with empty cells (or look the statistics up from the inventory in an `awk` compute);
+- Take the table of the mapping (`forEachRowOf`) from an inventory, and attach the statistics to it:
+  - key the statistics with [`keyColumns`](sources/index.html#keycolumns) and read them from the rows of the inventory (`= serials[$1]`): an entity without statistics keeps its row, see [A Keyed Source Read from the Rows](mapping-metrics-semconv.html#a-keyed-source-read-from-the-rows);
+  - or keep the inventory as the **left** table of a [`tableJoin`](sources/table-join.html) with `joinType: left` and `rightColumns`, so an entity without statistics keeps its row with empty cells (or look the statistics up from the inventory in an `awk` compute);
   - or split the monitor: `discovery` maps the inventory, `collect` maps the statistics. A row missing from a `collect` job never removes anything.
 - Do not filter on a state or a value in a job that creates monitors: `Enabled` sensors only, interfaces `up` only, non-zero readings only, sensors that have a reading, `virsh list` without `--all`, `systemctl list-units` (only the units loaded in memory). Filter on a type or a class, and map the state as a metric.
 - In a fan-out, a failed request must not drop the entity's row. Join the `executeForEachEntryOf` result back onto the inventory (left table, `joinType: left`); in an `awk` script calling `executeHttpRequest`, print the row with empty cells instead of skipping it with `next`.
@@ -103,6 +105,51 @@ A `tableJoin` writes its `joinType`, `inner` or `left`, even though the engine d
 
 - No `right` join: a right join is a left join with the tables swapped. It keeps the same rows, only the order of the columns differs, and it is not faster: the join reads each table once either way. Offering both would give two ways to write every join, chosen arbitrarily, and make the reader check which side is the inventory. With left joins only, the table kept whole is always the left one, the inventory.
 - No `full` join, which keeps the unmatched rows of both tables: no connector needs one, since the rows that create instances come from one inventory. It will be added when a connector needs it.
+
+## 10. Read Named Values by Name
+
+Many sources list their values as name;value rows: `SHOW GLOBAL STATUS` and the other status tables of a database, `key=value` lines, a JSON document flattened by [`json2List`](computes/json2list.html) (key path;value). Do not pivot such data into one wide row, whose mapping reads each value by its position: key the source with [`keyColumns`](sources/index.html#keycolumns), and read each value by its name.
+
+Before, a pivot: each value is a SQL expression, and its position in the row is the only link between the query and the mapping.
+
+```yaml
+sources:
+  status:
+    type: sql
+    query: |
+      SELECT
+        MAX(CASE WHEN VARIABLE_NAME = 'Uptime' THEN VARIABLE_VALUE END) AS uptime,
+        ...
+        MAX(CASE WHEN VARIABLE_NAME = 'Com_stmt_reprepare' THEN VARIABLE_VALUE END) AS com_stmt_reprepare
+      FROM performance_schema.global_status
+mapping:
+  forEachRowOf: ${source::status}
+  metrics:
+    db.server.uptime: = $1
+    ...
+    db.server.mariadb.commands{db.mariadb.command.type="reprepare_statement"}: = $106
+```
+
+After, the rows as the server lists them, read by name in a [simple mapping](monitors-and-jobs.html#the-simple-mapping):
+
+```yaml
+sources:
+  status:
+    # Variable_name;Value: Uptime;86400
+    type: sql
+    query: SHOW GLOBAL STATUS
+    keyColumns: [ 1 ]
+mapping:
+  metrics:
+    db.server.uptime: = status["Uptime"]
+    db.server.queries{db.query.state="normal"}: = status["Queries"] - status["Slow_queries"]
+    db.server.mariadb.commands{db.mariadb.command.type="reprepare_statement"}: = status["Com_stmt_reprepare"]
+```
+
+- Each value names what it reads, and a new value is one line of the mapping, not a column of the query and a renumbering of the mapping.
+- Arithmetic between values moves from the query to the mapping. An operand that the server does not report gives no value: the metric is not collected.
+- A variable that the server reports only in some configurations (a Galera variable, a plugin) is tested with `in` before it is read, see [Keyed Sources](references-and-expressions.html#keyed-sources).
+- A value computed from several rows (a total of the `Com_` counters) is a [`prepare`](mapping-metrics-semconv.html#prepare) script that iterates the keyed source.
 
 ## Strict Content Types
 
@@ -128,12 +175,13 @@ These read a table. A text there is rejected (`TEXT_FEEDS_TABLE`): end its sourc
 
 - `leftTable` and `rightTable` of a [`tableJoin`](sources/table-join.html);
 - the members of a [`tableUnion`](sources/table-union.html), with their own rules: a union of texts only is rejected once (`TABLE_UNION_OF_TEXTS`), a union of texts and tables is rejected `MIXED_UNION` plus `TEXT_FEEDS_TABLE` for each text member;
-- `mapping.source` (a `type: simple` mapping has none and reads no table, see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping));
+- the `forEachRowOf` of a mapping (a mapping without it is simple and reads no table, see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping));
 - the result source of a tool that declares `columns` (see [tools](tools.html));
 - the computes that work on columns: every compute but `awk`, `json2Table`, `json2List`, `xml2Csv` and `toTable` (`toText` included), except `append`, `prepend`, `replace` and `substring` without a `column` (see [Text Or Table](#text-or-table));
 - the tables of an [`internalDbQuery`](sources/internal-db-query.html);
 - the `source` of `executeForEachEntryOf`;
-- a `${source::...}` reference in the `variables` of an `awk`.
+- a `${source::...}` reference in the `variables` of an `awk`;
+- the [`keyColumns`](sources/index.html#keycolumns) of a source, which key the table that its computes end in.
 
 ### Text Consumers
 
@@ -146,7 +194,7 @@ These read a text. A table there is rejected (`TABLE_FEEDS_TEXT`): end its sourc
 
 `append`, `prepend`, `replace` and `substring` read a table with a `column`, and a text without. The two other combinations are rejected (`COLUMN_ON_TEXT`, `NO_COLUMN_ON_TABLE`): write no `toTable` before the form without `column`.
 
-An `awk` compute reads either type as it is, and so does an `awk` source whose `input` is a single reference.
+An `awk` compute reads either type as it is, and so do an `awk` source whose `input` is a single reference and the [`prepare`](mapping-metrics-semconv.html#prepare) script of a mapping: its `input` references a text or a table.
 
 ### Interpolated Fields
 
@@ -156,7 +204,7 @@ A `${source::...}` reference inside a string field is replaced by the text of th
 - the command line of a `commandLine` source, and the other string fields of a source;
 - the cells of a [`static`](sources/static.html) source;
 - the values of computes, such as the `value` of `append` or `prepend`;
-- the fields of a `mapping` other than `source`: attributes, metrics, ...;
+- the values of a `mapping`: attributes, metrics, ... (not its `forEachRowOf` nor the `input` of its `prepare`, which read a source);
 - the `input` of an `awk` source written as a template, such as `MODE;${source::raw}`.
 
 The sources that read their references as sources interpolate nothing: `copy`, `tableUnion`, `textUnion`, `tableJoin`, and an `awk` source whose `input` is a single reference.
@@ -165,7 +213,7 @@ The sources that read their references as sources interpolate nothing: `copy`, `
 
 These fields name the source that MetricsHub reads: anything but a source reference there is rejected (`NOT_A_REFERENCE`). A hard-coded table belongs in a [`static`](sources/static.html) source, which they reference.
 
-- `mapping.source`;
+- the `forEachRowOf` of a mapping, and the `input` of its `prepare`: a bare source name is not a reference;
 - the `source` of a tool `result`;
 - the `source` of `executeForEachEntryOf`;
 - the `source` of each table of an `internalDbQuery`;
@@ -179,19 +227,18 @@ A `${source::...}` reference to a source the connector does not have is rejected
 
 | Rule | Hint | Rejected for |
 | --- | --- | --- |
-| `TEXT_FEEDS_TABLE` | write a toTable, or output: table on an awk or snmpGet source (for a mapping: write a toTable, output: table on an awk or snmpGet source, or type: simple) | A text read by a table consumer. |
+| `TEXT_FEEDS_TABLE` | write a toTable, or output: table on an awk or snmpGet source (for the table of a mapping: write a toTable, output: table on an awk or snmpGet source, or neither forEachRowOf nor source) | A text read by a table consumer. |
 | `TABLE_FEEDS_TEXT` | write a toText | A table read by a text consumer. |
 | `TABLE_UNION_OF_TEXTS` | use textUnion | A `tableUnion` whose members are all texts, once per union. |
 | `MIXED_UNION` | convert the members to one type | A `tableUnion` of texts and tables, once per union, plus a `TEXT_FEEDS_TABLE` for each text member. |
-| `STRING_LITERAL_ROWS` | write a list of rows | A string that is not a source reference in `tables`, `leftTable` or `rightTable` (see [Writing Table Literals](sources/table-union.html#writing-table-literals)). |
+| `STRING_LITERAL_ROWS` | write a list of rows, or exactly one source reference per table | A string that is not a source reference in `tables`, `leftTable` or `rightTable` (see [Writing Table Literals](sources/table-union.html#writing-table-literals)). |
 | `NOT_A_REFERENCE` | reference a source, a static source holds a hard-coded table | Anything but a source reference in a field listed in [Source References](#source-references). |
 | `TABLE_INTERPOLATED` | interpolate a text | A table referenced in an interpolated field. |
 | `UNRESOLVED_REFERENCE` | reference an existing source | A reference to a source the connector does not have. |
-| `TABLE_MAPPING_WITHOUT_SOURCE` | set the source, or write type: simple | A mapping of the default type `table` without `source` (see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping)). |
-| `SOURCE_IN_SIMPLE_MAPPING` | remove the source, or the type: simple | A `type: simple` mapping with a `source`. |
-| `COLUMN_IN_SIMPLE_MAPPING` | write a table mapping with a source, or reference a text source | A column (`$1` or `$0`) in a text value, not an `=` expression, of a `type: simple` mapping. |
-| `MIXED_MAPPING_TYPES` | give every mapping of the job the same type | A job whose mappings (`discovery`, `collect`) do not all have the same `type`. |
-| `KEYS_WITH_SIMPLE_MAPPING` | remove the keys | `keys` on a monitor whose job has a `type: simple` mapping, which has no key attributes. |
+| `COLUMN_IN_SIMPLE_MAPPING` | write forEachRowOf, or reference a text source | A column (`$1` or `$0`) in a text value, not an `=` expression, of a simple mapping: a mapping without `forEachRowOf` (see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping)). |
+| `KEYS_WITH_SIMPLE_MAPPING` | remove the keys, or write forEachRowOf | `keys` on a monitor whose instances a simple mapping creates (the mapping of its `simple` or `discovery` job): its one instance has no key attributes. |
+| `TABLE_MAPPING_WITHOUT_SOURCE` | write forEachRowOf, or remove the type | A mapping that writes the legacy `type: table` without `forEachRowOf` nor `source` (see [Legacy Spelling](mapping-metrics-semconv.html#legacy-spelling)). |
+| `SOURCE_IN_SIMPLE_MAPPING` | remove the type | A mapping that writes the legacy `type: simple` with a `forEachRowOf` or a `source`. |
 | `DEPRECATED_SYNTAX` | remove or rename it | The `json2Csv` or `json2csv` compute type (rename it `json2Table`), the `parsingMode` property of a `json2Table` compute, the `input`, `keep`, `exclude`, `separators` and `selectColumns` properties of an `awk` compute, and the `inputFormat` and `separators` properties of an `awk` source (remove them). See [Legacy and Compatibility](legacy-and-compatibility.html). |
 
 Each finding is logged at ERROR when the connector loads, and the load error lists every finding. The message names the rule, the source, the location, the expected and actual types, and the hint:
@@ -200,7 +247,7 @@ Each finding is logged at ERROR when the connector loads, and the load error lis
 Connector MyConnector - Content type check: TEXT_FEEDS_TABLE in ${source::monitors.disk.discovery.sources.disks} at keepColumns #0: expected TABLE, actual TEXT (write a toTable, or output: table on an awk or snmpGet source)
 ```
 
-The location is a compute with its position among the written computes, counted from 0 (`keepColumns #0`, `append #1 value`), a field (`tables[1]`, `leftTable`, `header`, `authenticationToken`, `variables.rows`), a mapping (`monitors.disk.discovery.mapping`, `monitors.disk.discovery.mapping.attributes.name`) or a tool result (`tools.listDisks.result`), followed by `-> ${source::...}` when a reference is at fault. For a mapping or a tool, the source named is the one the mapping or the tool reads.
+The location is a compute with its position among the written computes, counted from 0 (`keepColumns #0`, `append #1 value`), a field (`tables[1]`, `leftTable`, `header`, `authenticationToken`, `variables.rows`, `keyColumns`), a mapping (`monitors.disk.discovery.mapping`, `monitors.disk.discovery.mapping.forEachRowOf`, `monitors.disk.discovery.mapping.prepare.input`, `monitors.disk.discovery.mapping.attributes.name`) or a tool result (`tools.listDisks.result`), followed by `-> ${source::...}` when a reference is at fault. For a mapping or a tool, the source named is the one the mapping or the tool reads.
 
 The monitors defined in the configuration of a resource are checked too, with `(monitors of a resource)` as the connector: monitors that break a rule do not load.
 
@@ -214,3 +261,4 @@ The monitors defined in the configuration of a resource are checked too, with `(
 - filtering the rows that create monitors on a state or a value
 - an inner join or a fan-out that drops the row of an entity whose statistics are missing
 - a text read as a table, or a table interpolated in a string, without an explicit conversion
+- name;value data pivoted into one wide row read by position (`$106`), instead of a keyed source read by name

@@ -7,9 +7,6 @@ connector:
   reliesOn: Windows Storage Spaces
   information: This connector enables the monitoring of physical disks through the Windows Storage Management's WMI provider. It supports all disk types, including disks on NVMe bus and NVDIMM. When available, temperature sensors are also discovered and monitored.
   detection:
-    connectionTypes:
-    - remote
-    - local
     appliesTo:
     - NT
     supersedes:
@@ -46,14 +43,14 @@ monitors:
             # __PATH;BusType;DeviceId;FirmwareVersion;MediaType;Model;SerialNumber;Size;SpindleSpeed;
           - type: keepOnlyMatchingLines
             column: 5
-            valueList: 3,4,5
+            valueList: [ 3, 4, 5 ]
             # Filter on BusType: Keep only disks on bus that are on an actual physical disk bus (SCSI, ATA, SSA, SAS, SATA, NVMe)
             # Note: We exclude 6 (FC) because modern systems no longer use FC to attach disks, and that allows us to easily
             # exclude LUNs over HBAs.
             # __PATH;BusType;DeviceId;FirmwareVersion;MediaType;Model;SerialNumber;Size;SpindleSpeed;
           - type: keepOnlyMatchingLines
             column: 2
-            valueList: 1,3,5,10,11,17
+            valueList: [ 1, 3, 5, 10, 11, 17 ]
             # Translate BusType
             # __PATH;BusType;DeviceId;FirmwareVersion;MediaType;Model;SerialNumber;Size;SpindleSpeed;
           - type: translate
@@ -122,10 +119,12 @@ monitors:
           rightKeyColumn: 2
           keyType: Wbem
           computes:
+          # START SNIPPET: keepColumnsCompute
             # Keep only relevant columns (remove temporary garbage)
             # __PATH_MSFT_DiskDrive;DeviceID;Model;FirmwareVersion;SerialNumber;Size;PnPDeviceID;__PATH_Controller;
           - type: keepColumns
-            columnNumbers: 1,2,3,4,5,6,9,12
+            columnNumbers: [ 1, 2, 3, 4, 5, 6, 9, 12 ]
+          # END SNIPPET: keepColumnsCompute
         source(8):
           # Source(8) = CIM_Controller
           # __PATH;Name;
@@ -170,11 +169,11 @@ monitors:
             # Keep only the necessary columns
             # __PATH_MSFT_DiskDrive;DeviceID;Model;FirmwareVersion;SerialNumber;Size;__PATH_Controller;
           - type: keepColumns
-            columnNumbers: 1,2,3,4,5,6,8
+            columnNumbers: [ 1, 2, 3, 4, 5, 6, 8 ]
       mapping:
         # InstanceTable: Source(9) (not Source(10)!)
         # __PATH_Controller;ControllerName;__PATH_MSFT_DiskDrive;DeviceID;Model;FirmwareVersion;SerialNumber;Size;PnPDeviceID;__PATH_Controller;
-        source: ${source::source(9)}
+        forEachRowOf: ${source::source(9)}
         attributes:
           id: = $1
           model: = $2
@@ -198,7 +197,7 @@ monitors:
       mapping:
         # The instance table = Source(1)
         # __PATH_MSFT_DiskDrive;DeviceID;Model;FirmwareVersion;SerialNumber;Size;__PATH_Controller;DeviceId;ReadErrors;Wear;WriteErrors;Temperature;TemperatureMax;
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $2
           vendor: = $3
@@ -260,8 +259,8 @@ monitors:
             column: 5
             subColumn: 1
             subSeparators: '|'
-        source(2):
-          # Source(2) = ASSOCIATORS of each MSFT_PhysicalDisk, from the MSFT_StorageReliabilityCounter table
+        reliabilityCounters:
+          # ASSOCIATORS of each MSFT_PhysicalDisk, from the MSFT_StorageReliabilityCounter table, by DeviceId
           # Use DiskController.Discovery.Source(7) for the list of instances instead of PhysicalDisk.Collect.Source(1)
           # because non real physical disks have been filtered out from it, thus preventing unnecessary WMI queries
           # DeviceId;ReadErrors;Wear;WriteErrors;
@@ -283,27 +282,18 @@ monitors:
             script: |
               $3 != "" { $3 = 100 - $3 }
               { print $1, $2 + $4, $3, $4 }
-        source(3):
-          # Source(3) = Table join of Source(1) and Source(2)
-          # __PATH;DeviceId;Status;StatusInformation;OperationalStatus;DeviceId;TotalErrors;EnduranceRemaining;WriteErrors;
-          type: tableJoin
-          joinType: left
-          leftTable: ${source::source(1)}
-          rightTable: ${source::source(2)}
-          leftKeyColumn: 2
-          rightKeyColumn: 1
-          rightColumns: 4
+          keyColumns: [ 1 ]
       mapping:
-        # ValueTable = Source(3)
-        # __PATH;DeviceId;Status;StatusInformation;OperationalStatus;DeviceId;TotalErrors;EnduranceRemaining;WriteErrors;
-        source: ${source::source(3)}
+        # ValueTable = Source(1)
+        # __PATH;DeviceId;Status;StatusInformation;PredictedFailure
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $2
         metrics:
           hw.status{hw.type="physical_disk"}: = $3
           hw.status{hw.type="physical_disk", state="predicted_failure"}: = boolean($5)
-          hw.errors{hw.type="physical_disk"}: = $7
-          hw.physical_disk.endurance_utilization{state="remaining"}: = percent2Ratio($8)
+          hw.errors{hw.type="physical_disk"}: = reliabilityCounters[$2][1]
+          hw.physical_disk.endurance_utilization{state="remaining"}: = percent2Ratio(reliabilityCounters[$2][2])
         legacyTextParameters:
           StatusInformation: = $4
   logical_disk:
@@ -322,7 +312,7 @@ monitors:
             # ObjectId;DriveLetterNumber;DriveType;FileSystem;Name;Size;
           - type: keepOnlyMatchingLines
             column: 3
-            valueList: 3
+            valueList: [ 3 ]
             # Transform DriveLetterNumber into a letter, and change ObjectId for DriveLetter is possible
             # DeviceID;Label;Filesystem;Size;
           - type: awk
@@ -330,7 +320,7 @@ monitors:
             output: table
       mapping:
         # InstanceTable = Source(1)
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
           __display_id: = $2
@@ -372,7 +362,7 @@ monitors:
             output: table
       mapping:
         # ValueTable = Source(1)
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
         metrics:
@@ -395,7 +385,7 @@ monitors:
             # DeviceId;ReadErrors;Wear;WriteErrors;Temperature;TemperatureMax;
           - type: excludeMatchingLines
             column: 5
-            valueList: 0
+            valueList: [ 0 ]
         source(2):
           # Source(2) = Table join of Source(1) with PhysicalDisk.Discovery.Source(1)
           # DeviceId;ReadErrors;Wear;WriteErrors;Temperature;TemperatureMax;__PATH_MSFT_DiskDrive;DeviceID;Model;FirmwareVersion;SerialNumber;Size;PnPDeviceID;__PATH_Controller;__PATH_Controller;ControllerName;
@@ -415,7 +405,7 @@ monitors:
             output: table
       mapping:
         # InstanceTable = Source(2)
-        source: ${source::source(2)}
+        forEachRowOf: ${source::source(2)}
         attributes:
           id: = $1
           sensor_location: = $2
@@ -442,7 +432,7 @@ monitors:
           query: SELECT DeviceId,Temperature FROM ASSOCIATORS OF {$1} WHERE ResultClass = MSFT_StorageReliabilityCounter
       mapping:
         # ValueTable = Source(1)
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
         metrics:

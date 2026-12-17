@@ -47,9 +47,6 @@ connector:
   reliesOn: Files read by MetricsHub (locally, through SSH and SFTP, or through WinRM)
   information: Counts the lines appended to the files that match `matchPath`, and the lines that match `contentPattern`, and reports the size of each file.
   detection:
-    connectionTypes:
-    - local
-    - remote
     appliesTo:
     - linux
     - nt
@@ -126,7 +123,7 @@ monitors:
               pattern != "" && $0 ~ pattern { matchCount++ }
               END { print lineCount + 0, matchCount + 0, length(files) }
       mapping:
-        source: ${source::newLines}
+        forEachRowOf: ${source::newLines}
         attributes:
           # Constant: this job never removes instances, so an id built from matchPath would leave the old instance
           # behind when matchPath is changed
@@ -142,7 +139,7 @@ monitors:
     simple:
       mapping:
         # path;name;size;lastModified;lastAccessed;creationTime;readOnly
-        source: ${source::beforeAll.files}
+        forEachRowOf: ${source::beforeAll.files}
         attributes:
           id: = $1
           system.file.path: = $1

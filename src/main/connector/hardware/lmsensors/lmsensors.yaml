@@ -8,9 +8,6 @@ connector:
   information: This connector enables the monitoring of environment sensors on Linux, through the sensors command.
   version: 1.1
   detection:
-    connectionTypes:
-    - remote
-    - local
     appliesTo:
     - Linux
     criteria:
@@ -18,7 +15,7 @@ connector:
       keep:
       - Linux
     - type: commandLine
-      commandLine: "%{SUDO:/usr/bin/sensors} /usr/bin/sensors -h"
+      commandLine: "${sudo::/usr/bin/sensors} -h"
       expectedResult: "Usage: sensors "
       errorMessage: lm_sensors is not installed on this server.
     onLastResort: temperature
@@ -33,7 +30,7 @@ monitors:
         source(1):
           # Discovery Enclosure
           type: commandLine
-          commandLine: "%{SUDO:/usr/sbin/dmidecode} /usr/sbin/dmidecode -t system"
+          commandLine: "${sudo::/usr/sbin/dmidecode} -t system"
           computes:
           # "MSHW";"Manufacturer";"Type";"SN" (MSHW: constant key to join the BIOS row of source(2))
           - type: awk
@@ -41,7 +38,7 @@ monitors:
             output: table
         source(2):
           type: commandLine
-          commandLine: "%{SUDO:/usr/sbin/dmidecode} /usr/sbin/dmidecode -t bios"
+          commandLine: "${sudo::/usr/sbin/dmidecode} -t bios"
           computes:
           # "MSHW";"Bios Info" (MSHW: constant key to join source(1))
           - type: awk
@@ -58,7 +55,7 @@ monitors:
       mapping:
         # Enclosure Instance Table
         # "MSHW";"Manufacturer";"Type";"SN";"MSHW";"Bios Info"
-        source: ${source::source(3)}
+        forEachRowOf: ${source::source(3)}
         attributes:
           id: Computer
           __display_id: = $3
@@ -74,7 +71,7 @@ monitors:
         source(1):
           # Discovery Temperature
           type: commandLine
-          commandLine: "%{SUDO:/usr/bin/sensors} /usr/bin/sensors -u -A"
+          commandLine: "${sudo::/usr/bin/sensors} -u -A"
           computes:
           - type: awk
             script: ${file::temperature.awk}
@@ -82,7 +79,7 @@ monitors:
       mapping:
         # Temperature Instance Table
         # "Name";"Type";"Value";"Max";"Critical"
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
           __display_id: = $1
@@ -98,7 +95,7 @@ monitors:
       sources:
         source(1):
           type: commandLine
-          commandLine: "%{SUDO:/usr/bin/sensors} /usr/bin/sensors -u -A"
+          commandLine: "${sudo::/usr/bin/sensors} -u -A"
           computes:
           - type: awk
             script: ${file::temperature.awk}
@@ -106,7 +103,7 @@ monitors:
       mapping:
         # Temperature Value Table
         # "Name";"Type";"Value";"Max";"Critical"
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
         metrics:
@@ -119,7 +116,7 @@ monitors:
         source(1):
           # Discovery Voltage
           type: commandLine
-          commandLine: "%{SUDO:/usr/bin/sensors} /usr/bin/sensors -A"
+          commandLine: "${sudo::/usr/bin/sensors} -A"
           computes:
           - type: awk
             script: "${file::voltage.awk}"
@@ -127,7 +124,7 @@ monitors:
       mapping:
         # Voltage Instance Table
         # "Name";"Type";"Value";"Lower";"Upper"
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
           __display_id: = $1
@@ -144,7 +141,7 @@ monitors:
       sources:
         source(1):
           type: commandLine
-          commandLine: "%{SUDO:/usr/bin/sensors} /usr/bin/sensors -A"
+          commandLine: "${sudo::/usr/bin/sensors} -A"
           computes:
           - type: awk
             script: ${file::voltage.awk}
@@ -152,7 +149,7 @@ monitors:
       mapping:
         # Voltage Value Table
         # "Name";"Type";"Value";"Lower";"Upper"
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
         metrics:
@@ -165,7 +162,7 @@ monitors:
         source(1):
           # Discovery FAN
           type: commandLine
-          commandLine: "%{SUDO:/usr/bin/sensors} /usr/bin/sensors -u -A"
+          commandLine: "${sudo::/usr/bin/sensors} -u -A"
           computes:
           - type: awk
             script: ${file::fan.awk}
@@ -173,7 +170,7 @@ monitors:
       mapping:
         # FAN Instance Table
         # "DName-FName";"Value";"Min";"Max";"Alarm"
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
           __display_id: = $1
@@ -190,7 +187,7 @@ monitors:
       sources:
         source(1):
           type: commandLine
-          commandLine: "%{SUDO:/usr/bin/sensors} /usr/bin/sensors -u -A"
+          commandLine: "${sudo::/usr/bin/sensors} -u -A"
           computes:
           - type: awk
             script: ${file::fan.awk}
@@ -198,7 +195,7 @@ monitors:
       mapping:
         # FAN Value Table
         # "DName-FName";"Value";"Min";"Max";"Alarm"
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
         metrics:

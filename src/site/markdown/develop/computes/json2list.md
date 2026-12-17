@@ -78,6 +78,19 @@ The `awk` compute reads the table one row per record: `$1` is the key path and `
 
 - Set `resultContent: body` on the HTTP source and put `json2List` first in its `computes`.
 - Select the values with an `awk` compute on `$1` (the key path), and print `$2`.
+- When the mapping reads several values of the document, end the source with `json2List`, with no `awk` after it, declare `keyColumns: [ 1 ]`, and read each value by its key path (see [keyColumns](../sources/index.html#keycolumns)):
+
+  ```yaml
+  health:
+    # {"data":{"status":"ok","expires":"2027-01-31"}}
+    type: http
+    path: /api/health
+    computes:
+    - type: json2List
+    keyColumns: [ 1 ]
+  ```
+
+  The mapping reads `= health["/data/expires"]` and `= health["/data/status"]`.
 - End with an `awk` that prints a single value when the source must be a text, for example a token or an identifier used in another source's `path`.
 
 ## Common Mistakes

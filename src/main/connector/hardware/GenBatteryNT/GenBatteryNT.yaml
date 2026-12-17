@@ -8,9 +8,6 @@ connector:
   version: 1.0
   information: This connector enables hardware monitoring for batteries of Windows computers.
   detection:
-    connectionTypes:
-    - remote
-    - local
     appliesTo:
     - NT
     criteria:
@@ -43,7 +40,7 @@ monitors:
             translationTable: ${translation::ChemistryTranslationTable}
       mapping:
         # 
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $2
           chemistry: = $1
@@ -86,7 +83,7 @@ monitors:
               { gsub(/71582788/, "", $4); print $1, $2, $3, $4, $5, $6 $1 }
       mapping:
         # Battery StatusInformation (not used anymore at this point), DeviceID, Charge, Time Left (mins), Status, StatusInformation
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $2
         metrics:

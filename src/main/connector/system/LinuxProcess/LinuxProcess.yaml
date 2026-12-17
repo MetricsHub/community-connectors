@@ -6,9 +6,6 @@ connector:
   reliesOn: Linux ps command
   information: Monitors performance metrics (CPU, memory, etc.) of the processes that match the specified criteria in `matchName`, `matchCommand`, and `matchUser`.
   detection:
-    connectionTypes:
-    - remote
-    - local
     appliesTo:
     - linux
     disableAutoDetection: true
@@ -20,13 +17,13 @@ connector:
     tags: [ system, linux ]
   variables:
     matchName:
-      description: Regular expression pattern to match process names for monitoring.
+      description: Java regular expression (case-insensitive) to match process names for monitoring.
       defaultValue: .* 
     matchCommand:
-      description: Regular expression pattern to match process command lines for monitoring.
+      description: Java regular expression (case-insensitive) to match process command lines for monitoring.
       defaultValue: .*
     matchUser:
-      description: Regular expression pattern to match process users for inclusion.
+      description: Java regular expression (case-insensitive) to match process users for inclusion.
       defaultValue: .*
 monitors:
   process:
@@ -94,7 +91,7 @@ monitors:
             regExp: '${var::matchUser}'
       mapping:
         # pid;ppid;comm;user;cpuSeconds;mem;rss;vsz;thcount;elapsedSeconds;command
-        source: ${source::process}
+        forEachRowOf: ${source::process}
         attributes:
           id: = $1
           process.id: = $1

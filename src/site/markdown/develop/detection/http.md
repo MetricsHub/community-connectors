@@ -37,7 +37,7 @@ connector:
 | `body` | No | none | Request body string or embedded-file reference. |
 | `resultContent` | No | `body` | Which response part to match: `body`, `header`, `all`, `http_status`. |
 | `authenticationToken` | No | none | Optional token injected in request content. |
-| `expectedResult` | No | none | Regex matched against selected `resultContent`. |
+| `expectedResult` | No | none | [Regular expression](../references-and-expressions.html#regular-expressions) matched against selected `resultContent`. |
 | `errorMessage` | No | none | Connector-authored failure context (for logs/reporting). |
 | `forceSerialization` | No | `false` | Guarantees operations are performed sequentially against one host. |
 
@@ -96,6 +96,6 @@ See below example on how the selected HTTP response content is matched with `exp
 
 ## Examples
 
-Community example — the `http` criterion of [Redfish](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/Redfish/Redfish.yaml), included directly from the connector source (`resultContent` is not set, so it defaults to `body`):
+Community example — the two `http` criteria of [Redfish](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/Redfish/Redfish.yaml), included directly from the connector source: the service root first, without credentials, then the authenticated request (`resultContent` is not set, so it defaults to `body`):
 
 <!-- MACRO{snippet|id=httpCriterion|file=src/main/connector/hardware/Redfish/Redfish.yaml} -->

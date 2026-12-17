@@ -17,7 +17,7 @@ monitors:
             # Enclosure;Vendor;Model;SerialNumber;Status;StatusInformation;PowerConsumption;AdditionalInformation
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: enclosure
+            valueList: [ enclosure ]
             # Convert StatusArray to a simple (unique) PATROLStatus
             # Enclosure;Vendor;Model;SerialNumber;Status;StatusInformation;PowerConsumption
           - type: convert
@@ -25,7 +25,7 @@ monitors:
             conversion: array2SimpleStatus
       mapping:
         # InstanceTable = enclosures
-        source: ${source::enclosures}
+        forEachRowOf: ${source::enclosures}
         attributes:
           id: IPMI
           vendor: = $2
@@ -57,7 +57,7 @@ monitors:
           computes:
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: fan
+            valueList: [ fan ]
             # Add empty StatusArray, StatusInformation and AdditionalInformation1 columns
             # Fan;SensorID;SensorName;StatusArray;StatusInformation;Location;FanSpeed;WarningThreshold;AlarmThreshold;AdditionalInformation1
           - type: awk
@@ -73,10 +73,10 @@ monitors:
           computes:
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: Fan Device,Fan/cooling device
+            valueList: [ Fan Device, Fan/cooling device ]
             # Fan Device;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;
           - type: keepColumns
-            columnNumbers: 1,2,3,7,8,9
+            columnNumbers: [ 1, 2, 3, 7, 8, 9 ]
             # Fan Device;DeviceID;DisplayID;StatusArray;StatusInformation;AdditionalInformation1;
             # Convert StatusArray to a simple (unique) PATROLStatus
           - type: convert
@@ -98,7 +98,7 @@ monitors:
           - ${source::source(2)}
 
       mapping:
-        source: ${source::source(3)}
+        forEachRowOf: ${source::source(3)}
         attributes:
           id: = $2
           __display_id: = $3
@@ -135,10 +135,10 @@ monitors:
             # Temperature;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: temperature
+            valueList: [ temperature ]
       mapping:
         # The instance table
-        source: ${source::temperatures}
+        forEachRowOf: ${source::temperatures}
         attributes:
           id: = $2
           sensor_location: = $4
@@ -167,10 +167,10 @@ monitors:
             # Voltage;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: voltage
+            valueList: [ voltage ]
       mapping:
         # The instance table
-        source: ${source::voltages}
+        forEachRowOf: ${source::voltages}
         attributes:
           id: = $2
           sensor_location: = $4
@@ -194,7 +194,7 @@ monitors:
             # Power supply;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: Power supply
+            valueList: [ Power supply ]
             # Label Model and SerialNumber
           - type: awk
             output: table
@@ -207,7 +207,7 @@ monitors:
             conversion: array2SimpleStatus
       mapping:
         # InstanceTable = powerSupplySensors
-        source: ${source::powerSupplySensors}
+        forEachRowOf: ${source::powerSupplySensors}
         attributes:
           id: = $2
           name: = $1 " " $2
@@ -235,7 +235,7 @@ monitors:
             # Processor;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: Processor
+            valueList: [ Processor ]
           - type: prepend
             column: 6
             value: "SerialNumber: "
@@ -246,7 +246,7 @@ monitors:
             conversion: array2SimpleStatus
       mapping:
         # InstanceTable = processors
-        source: ${source::processors}
+        forEachRowOf: ${source::processors}
         attributes:
           id: = $2
           vendor: = $4
@@ -275,7 +275,7 @@ monitors:
             # Memory module;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: Memory module,Memory Device
+            valueList: [ Memory module, Memory Device ]
             # Duplicate the "Model" column because it is in the form of Model|Speed
             # Memory module;DeviceID;Entity ID;Vendor;Model|Speed;Model|Speed;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;
           - type: duplicateColumn
@@ -299,7 +299,7 @@ monitors:
             conversion: array2SimpleStatus
       mapping:
         # InstanceTable = memories
-        source: ${source::memories}
+        forEachRowOf: ${source::memories}
         attributes:
           id: = $2
           vendor: = $4
@@ -331,7 +331,7 @@ monitors:
             # Disk or disk bay;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: Disk or disk bay,Disk or Disk Bay,Disk Drive Bay
+            valueList: [ Disk or disk bay, Disk or Disk Bay, Disk Drive Bay ]
             # Convert StatusArray to a simple (unique) PATROLStatus
             # Disk or disk bay;DeviceID;Entity ID;Vendor;Model;SerialNumber;Status;StatusInformation
           - type: convert
@@ -339,7 +339,7 @@ monitors:
             conversion: array2SimpleStatus
       mapping:
         # InstanceTable = physicalDisks
-        source: ${source::physicalDisks}
+        forEachRowOf: ${source::physicalDisks}
         attributes:
           id: = $2
           vendor: = $4
@@ -369,10 +369,10 @@ monitors:
             # LED;DeviceID;Name;EntityID;Color;OnStatus;OffStatus;BlinkingStatus;Status;
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: led
+            valueList: [ led ]
       mapping:
         # InstanceTable = leds
-        source: ${source::leds}
+        forEachRowOf: ${source::leds}
         attributes:
           id: = $2
           hw.led.color: = $5
@@ -404,7 +404,7 @@ monitors:
             # DeviceType;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;
           - type: excludeMatchingLines
             column: 1
-            valueList: Battery,Disk or Disk Bay,Disk or disk bay,Disk Drive Bay,Memory module,Memory Device,LED,Temperature,Voltage,Power supply,Fan,Fan Device,Fan/cooling device,Enclosure,FRU,Processor,Current,PowerConsumption,EnergyUsage,Blade,Processing Blade
+            valueList: [ Battery, Disk or Disk Bay, Disk or disk bay, Disk Drive Bay, Memory module, Memory Device, LED, Temperature, Voltage, Power supply, Fan, Fan Device, Fan/cooling device, Enclosure, FRU, Processor, Current, PowerConsumption, EnergyUsage, Blade, Processing Blade ]
           - type: prepend
             column: 6
             value: "Serial Number: "
@@ -415,7 +415,7 @@ monitors:
             conversion: array2SimpleStatus
       mapping:
         # InstanceTable = otherDevices
-        source: ${source::otherDevices}
+        forEachRowOf: ${source::otherDevices}
         attributes:
           device_type: = $1
           id: = $1 " " $2
@@ -444,7 +444,7 @@ monitors:
             # Blade;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: "Blade,Processing Blade"
+            valueList: [ Blade, Processing Blade ]
             # Convert StatusArray to a simple (unique) PATROLStatus
             # Blade;DeviceID;Entity ID;Vendor;Model;SerialNumber;Status;StatusInformation
           - type: convert
@@ -452,7 +452,7 @@ monitors:
             conversion: array2SimpleStatus
       mapping:
         # InstanceTable = blades
-        source: ${source::blades}
+        forEachRowOf: ${source::blades}
         attributes:
           id: = $2
           model: = $5
@@ -482,7 +482,7 @@ monitors:
             # Battery;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: battery
+            valueList: [ battery ]
           - type: prepend
             column: 6
             value: "serialNumber: "
@@ -493,7 +493,7 @@ monitors:
             conversion: array2SimpleStatus
       mapping:
         # InstanceTable = batteries
-        source: ${source::batteries}
+        forEachRowOf: ${source::batteries}
         attributes:
           id: = $2
           model: = $5

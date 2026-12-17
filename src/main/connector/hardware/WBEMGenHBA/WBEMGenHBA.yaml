@@ -8,9 +8,6 @@ connector:
   version: 0.9
   information: This connector enables the monitoring of HBA cards on all Windows-based systems through the WMI layer (root/WMI namespace).
   detection:
-    connectionTypes:
-    - remote
-    - local
     appliesTo:
     - NT
     supersedes:
@@ -46,7 +43,7 @@ monitors:
             # Active;AdapterID;UniquePortId;PortSpeed;PortWWN-Decimal;PortWWN-Decimal;PortType;
           - type: keepOnlyMatchingLines
             column: 1
-            valueList: "True"
+            valueList: [ "True" ]
             # Translate PortType into a more readable string
             # Active;AdapterID;UniquePortId;PortSpeed;PortWWN-Decimal;PortWWN-Decimal;PortType;
           - type: translate
@@ -107,7 +104,7 @@ monitors:
         # Changed from UniquePortID to PortWWN as device ID as it seems this UniqueID is not fixed.
         # InstanceTable = Source(3)
         # Active;AdapterID;UniquePortId;PortSpeed;PortWWN-Decimal;PortWWN-Hex;PortType;AdapterID;Manufacturer;Model;Serial;InstanceName;TxFrames;RxFrames;ErrorCount;
-        source: ${source::source(5)}
+        forEachRowOf: ${source::source(5)}
         attributes:
           id: = $5
           vendor: = $9
@@ -181,7 +178,7 @@ monitors:
       mapping:
         # INSTANCE TABLE
         # AdapterID;Status;StatusInformation;LinkStatus;PortSpeed;PortWWN-Decimal;InstanceName;TxFrames;RxFrames;ErrorCount;
-        source: ${source::source(3)}
+        forEachRowOf: ${source::source(3)}
         attributes:
           id: = $6
         metrics:

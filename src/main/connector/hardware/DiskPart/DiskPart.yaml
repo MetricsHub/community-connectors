@@ -8,8 +8,6 @@ connector:
   information: This connector discovers and monitors the logical disks in a Microsoft Windows system through the DISKPART.EXE utility.
   version: 1.0
   detection:
-    connectionTypes:
-    - local
     appliesTo:
     - NT
     criteria:
@@ -45,10 +43,10 @@ monitors:
             # ID;Label;Letter;VolumeType;FileSystem;Size;Status;MoreInformation
           - type: excludeMatchingLines
             column: 4
-            valueList: CD-ROM,DVD-ROM,Removable
+            valueList: [ CD-ROM, DVD-ROM, Removable ]
       mapping:
         # The InstanceTable
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
           __display_id: = $2
@@ -82,7 +80,7 @@ monitors:
             translationTable: ${translation::LogicalDiskTranslationTable}
       mapping:
         # ValueTable = Source(1)
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
         metrics:

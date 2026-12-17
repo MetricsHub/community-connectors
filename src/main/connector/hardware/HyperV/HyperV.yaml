@@ -8,9 +8,6 @@ connector:
   version: 1.0
   information: This connector enables hardware monitoring for Hyper-V through Hyper-V PowerShell cmdlets. The user needs a Hyper-V Administrators membership.
   detection:
-    connectionTypes:
-    - remote
-    - local
     appliesTo:
     - NT
     criteria:
@@ -37,7 +34,7 @@ monitors:
             script: |
               { gsub(/"/, "", $1); gsub(/"/, "", $2); print $1, "GUID: " $2 }
       mapping:
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
           __display_id: = $1
@@ -64,7 +61,7 @@ monitors:
             column: 3
             translationTable: ${translation::stateTranslationTable}
       mapping:
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
         metrics:

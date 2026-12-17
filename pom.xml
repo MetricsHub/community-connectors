@@ -278,6 +278,10 @@
                          themselves take well under a second. More forks would each build the store at the same time. -->
                     <forkCount>1</forkCount>
                     <reuseForks>true</reuseForks>
+                    <!-- EmulationITBase builds an AgentContext: keep it away from the MetricsHub agent installed on the machine -->
+                    <environmentVariables>
+                        <ProgramData>${project.build.directory}/programdata</ProgramData>
+                    </environmentVariables>
                     <includes>
                         <include>**/*IT.java</include>
                     </includes>

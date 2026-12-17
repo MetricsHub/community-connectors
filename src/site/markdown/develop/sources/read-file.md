@@ -39,6 +39,7 @@ sources:
 | `computes` | No | `[]` | Post-processing computes. |
 | `forceSerialization` | No | `false` | Serialize execution via a per-connector, per-host lock (see the Sources overview). Default `false`. |
 | `continueOnFailure` | No | `false` | `true` to go on with the empty result of the source when it fails, instead of stopping the job or the tool (see [continueOnFailure](./index.html#continueonfailure)). |
+| `keyColumns` | No | None | The column numbers, 1-based, that key the table of the source: its name in AWK is then a map of its rows by these columns (see [keyColumns](./index.html#keycolumns)). |
 
 ## Result
 
@@ -56,7 +57,7 @@ With `log: true`, MetricsHub keeps a cursor for each file of the source: the off
 
 - The first poll of the source starts each file at its end: it returns nothing, and the next polls return the new lines. The existing content of a log is never read as if it were new.
 - A file that the first poll could not read (access denied, host unreachable) starts at its end at the first poll that reads it, as if it had been read by the first poll.
-- A file found by a later poll (a new log, a file that `listFiles` returns for the first time) is read from its start when it was created after the previous poll, so that the first lines of a new log are not lost: `maxSize` bytes at this poll, the rest at the next ones. The creation time is known on Windows (through WinRM and on a Windows localhost). It comes from the clock of the host, and the polls from the clock of MetricsHub: a file created up to one poll interval before the previous poll still counts as created after it, so that a host clock that is behind does not lose the first lines of a new file. Otherwise the file is read from its last `maxSize` bytes, from the first line that starts in them. This holds for an old file that the source never read since MetricsHub started, and that `listFiles` returns for the first time (a wider pattern after a reload, an old file written again past `modifiedSince`): the matching lines of these bytes count as new.
+- A file found by a later poll (a new log, a file that `listFiles` returns for the first time) is read from its start when it was created after the previous poll, so that the first lines of a new log are not lost: `maxSize` bytes at this poll, the rest at the next ones. The creation time is known on Windows (through WinRM and on a Windows localhost). It comes from the clock of the host, and is compared with the polls on that clock, with the clock offset that MetricsHub measures through the protocols of the host. A file created up to one poll interval before the previous poll still counts as created after it, so that a host whose clock offset is not measured yet does not lose the first lines of a new file. Otherwise the file is read from its last `maxSize` bytes, from the first line that starts in them. This holds for an old file that the source never read since MetricsHub started, and that `listFiles` returns for the first time (a wider pattern after a reload, an old file written again past `modifiedSince`): the matching lines of these bytes count as new.
 
 ### Complete Lines
 
@@ -91,7 +92,7 @@ A `readFile` source with `log: true` is incremental, like [eventLog](./event-log
 ## Recommended Pattern
 
 - Read the files that [listFiles](./list-files.html) returns, with `executeForEachEntryOf` and `concatMethod: list`: the texts of the files are joined, and the computes run once on all of them. Set `continueOnFailure: true` on the `readFile` source: one file that cannot be read (access denied, locked) must not stop the count of the others. That file is skipped and its cursor does not move. The source then counts as not answered, which costs nothing: a job that reads `log: true` never removes its instances. Keep the `listFiles` source of the job without `continueOnFailure`, so that a failed listing (host unreachable) stops the job instead of reporting `0` files. When the list comes from `beforeAll`, copy it into a source of the job (`type: copy`, without `continueOnFailure`) and read the copy: a source that reads a failed source fails too, and stops the job.
-- Count with an [awk](../computes/awk.html) compute whose `END` block prints the totals, so that a poll without any new line still gives `0`. Map the counts with `accumulate()`, which turns the counts of each poll into counters.
+- Count with an [awk](../computes/awk.html) compute whose `END` block prints the totals, so that a poll without any new line still gives `0`. Map the counts with `accumulate()`, which turns the counts of each poll into counters. Make the compute [`persistent`](../computes/awk.html#persistent-variables) only when it needs what the previous polls read: the entries already seen, for instance.
 - Pass the regular expressions to the script through its `variables`, never in its text: a `/`, a `"` or a `\` in the expression would break the script.
 - Leave `encoding: auto`: UTF-8 and the UTF-16 logs of Windows (with their byte order mark) need nothing more.
 
@@ -135,7 +136,7 @@ monitors:
               $0 ~ pattern { errorCount++ }
               END { print lineCount + 0, errorCount + 0, length(files) }
       mapping:
-        source: ${source::newLines}
+        forEachRowOf: ${source::newLines}
         attributes:
           # Constant: this job never removes instances, so an id built from the paths would leave the old instance
           # behind when the paths change

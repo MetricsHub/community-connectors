@@ -20,7 +20,7 @@ sources:
   fans:
     type: snmpTable
     oid: 1.3.6.1.4.1.674.10892.5.4.700.12.1
-    selectColumns: "ID,2,5,6"
+    selectColumns: [ ID, 2, 5, 6 ]
     computes:
     - type: toText
     - type: awk

@@ -32,6 +32,7 @@ sources:
 | `computes` | No | `[]` | Post-processing pipeline, typically required for shaping. |
 | `forceSerialization` | No | `true` | Always on: the IPMI requests of a connector to a host are serialized whatever the value, since a BMC accepts few simultaneous sessions. |
 | `continueOnFailure` | No | `false` | `true` to go on with the empty result of the source when it fails, instead of stopping the job or the tool (see [continueOnFailure](./index.html#continueonfailure)). |
+| `keyColumns` | No | None | The column numbers, 1-based, that key the table of the source: its name in AWK is then a map of its rows by these columns (see [keyColumns](./index.html#keycolumns)). |
 | `executeForEachEntryOf` | No | None | Fan-out context when needed. |
 
 ## Recommended Pattern

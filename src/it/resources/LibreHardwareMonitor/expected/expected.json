@@ -1,0 +1,2940 @@
+{
+  "total" : 44,
+  "monitors" : [ {
+    "metrics" : {
+      "metricshub.connector.status" : {
+        "name" : "metricshub.connector.status",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : "ok",
+        "previousValue" : "ok",
+        "stateSet" : [ "ok", "failed" ],
+        "type" : "StateSetMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "filename" : "LibreHardwareMonitor.yaml",
+      "name" : "Libre Hardware Monitor",
+      "connector_id" : "LibreHardwareMonitor",
+      "applies_to_os" : "windows",
+      "parent.id" : "localhost",
+      "id" : "LibreHardwareMonitor"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : {
+      "StatusInformation" : "Executed DeviceTypeCriterion Criterion:\n- Keep: [WINDOWS]\n- Exclude: []\n\nResult:\nConfigured OS type : WINDOWS\n\nMessage:\n====================================\nSuccessful OS detection operation\n====================================\n\n\nExecuted WmiCriterion Criterion:\n- WQL Query: SELECT Name FROM WMINET_InstrumentedAssembly\n- Namespace: root\\LibreHardwareMonitor\n\nResult:\nLibreHardwareMonitor_SN__Version_0.9.5.0;\nLibreHardwareMonitor_SN__Version_0.9.1.0;\nLibreHardwareMonitor_SN__Version_0.9.4.0;\n\nMessage:\n====================================\nWmiCriterion test succeeded:\n- WQL Query: SELECT Name FROM WMINET_InstrumentedAssembly\n- Namespace: root\\LibreHardwareMonitor\n\nResult: LibreHardwareMonitor_SN__Version_0.9.5.0;\nLibreHardwareMonitor_SN__Version_0.9.1.0;\nLibreHardwareMonitor_SN__Version_0.9.4.0;\n====================================\n\nConclusion:\nTest on localhost SUCCEEDED"
+    },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "connector",
+    "id" : "connector_LibreHardwareMonitor",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : true,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.status{hw.type=\"cpu\", state=\"present\"}" : {
+        "name" : "hw.status{hw.type=\"cpu\", state=\"present\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "state" : "present",
+          "hw.type" : "cpu"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "__hw.energy{hw.type=\"cpu\"}.fake_counter_from" : {
+        "name" : "__hw.energy{hw.type=\"cpu\"}.fake_counter_from",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "cpu"
+        },
+        "resetMetricTime" : false,
+        "metricType" : null,
+        "value" : 14.789094,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.cpu.speed" : {
+        "name" : "hw.cpu.speed",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 1.36210772857143E9,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.power{hw.type=\"cpu\"}" : {
+        "name" : "hw.power{hw.type=\"cpu\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "cpu"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 14.789094,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "/intelcpu/0",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "name" : "/intelcpu/0 (12th Gen Intel Core i7-1280P)",
+      "connector_id" : "LibreHardwareMonitor",
+      "model" : "12th Gen Intel Core i7-1280P",
+      "id" : "/intelcpu/0",
+      "__id_count" : "1"
+    },
+    "conditionalCollection" : {
+      "hw.power{hw.type=\"cpu\"}" : "14"
+    },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "cpu",
+    "id" : "LibreHardwareMonitor_cpu_/intelcpu/0",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.status{hw.type=\"enclosure\", state=\"present\"}" : {
+        "name" : "hw.status{hw.type=\"enclosure\", state=\"present\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "state" : "present",
+          "hw.type" : "enclosure"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "vendor" : "Framework",
+      "name" : "Computer: (Framework Laptop (12th Gen Intel Core))",
+      "connector_id" : "LibreHardwareMonitor",
+      "model" : "Laptop (12th Gen Intel Core)",
+      "id" : "PC",
+      "type" : "Computer",
+      "__id_count" : "1"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "enclosure",
+    "id" : "LibreHardwareMonitor_enclosure_PC",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.fan.speed" : {
+        "name" : "hw.fan.speed",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 1158.3127,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.fan.speed.limit{limit_type=\"low.degraded\"}" : {
+        "name" : "hw.fan.speed.limit{limit_type=\"low.degraded\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "limit_type" : "low.degraded"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 500.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.status{hw.type=\"fan\", state=\"present\"}" : {
+        "name" : "hw.status{hw.type=\"fan\", state=\"present\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "state" : "present",
+          "hw.type" : "fan"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.power{hw.type=\"fan\"}" : {
+        "name" : "hw.power{hw.type=\"fan\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "fan"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 1.1583127,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.fan.speed.limit{limit_type=\"low.critical\"}" : {
+        "name" : "hw.fan.speed.limit{limit_type=\"low.critical\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "limit_type" : "low.critical"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "Fan #1 - Nuvoton NCT6798D",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "name" : "Fan #1 - Nuvoton NCT6798D",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/lpc/nct6798d/0/fan/0",
+      "__id_count" : "1"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "fan",
+    "id" : "LibreHardwareMonitor_fan_/lpc/nct6798d/0/fan/0",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.fan.speed" : {
+        "name" : "hw.fan.speed",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 869.1543,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.fan.speed.limit{limit_type=\"low.degraded\"}" : {
+        "name" : "hw.fan.speed.limit{limit_type=\"low.degraded\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "limit_type" : "low.degraded"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 500.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.status{hw.type=\"fan\", state=\"present\"}" : {
+        "name" : "hw.status{hw.type=\"fan\", state=\"present\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "state" : "present",
+          "hw.type" : "fan"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.power{hw.type=\"fan\"}" : {
+        "name" : "hw.power{hw.type=\"fan\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "fan"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.8691543,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.fan.speed.limit{limit_type=\"low.critical\"}" : {
+        "name" : "hw.fan.speed.limit{limit_type=\"low.critical\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "limit_type" : "low.critical"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "Fan #2 - Nuvoton NCT6798D",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "name" : "Fan #2 - Nuvoton NCT6798D",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/lpc/nct6798d/0/fan/1",
+      "__id_count" : "2"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "fan",
+    "id" : "LibreHardwareMonitor_fan_/lpc/nct6798d/0/fan/1",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "__hw.gpu.io{direction=\"transmit\"}.fake_counter_from" : {
+        "name" : "__hw.gpu.io{direction=\"transmit\"}.fake_counter_from",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "direction" : "transmit"
+        },
+        "resetMetricTime" : false,
+        "metricType" : null,
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.gpu.utilization{task=\"decoder\"}" : {
+        "name" : "hw.gpu.utilization{task=\"decoder\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "task" : "decoder"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "__hw.gpu.io{direction=\"receive\"}.fake_counter_from" : {
+        "name" : "__hw.gpu.io{direction=\"receive\"}.fake_counter_from",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "direction" : "receive"
+        },
+        "resetMetricTime" : false,
+        "metricType" : null,
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.status{hw.type=\"gpu\", state=\"present\"}" : {
+        "name" : "hw.status{hw.type=\"gpu\", state=\"present\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "state" : "present",
+          "hw.type" : "gpu"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "Intel(R) UHD Graphics",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "vendor" : "GpuIntel",
+      "name" : "Intel(R) UHD Graphics (GpuIntel - )",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/gpu-intel-integrated/%5C%5C%3F%5CPCI%23VEN_8086%26DEV_4626%26SUBSYS_0002F111%26REV_0C%233%2611583659%260%2610%23%7B1ca05180-a699-450a-9a0c-de4fbe3ddd89%7D",
+      "__id_count" : "1"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "gpu",
+    "id" : "LibreHardwareMonitor_gpu_/gpu-intel-integrated/%5C%5C%3F%5CPCI%23VEN_8086%26DEV_4626%26SUBSYS_0002F111%26REV_0C%233%2611583659%260%2610%23%7B1ca05180-a699-450a-9a0c-de4fbe3ddd89%7D",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "__hw.gpu.io{direction=\"transmit\"}.fake_counter_from" : {
+        "name" : "__hw.gpu.io{direction=\"transmit\"}.fake_counter_from",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "direction" : "transmit"
+        },
+        "resetMetricTime" : false,
+        "metricType" : null,
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.gpu.utilization{task=\"general\"}" : {
+        "name" : "hw.gpu.utilization{task=\"general\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "task" : "general"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.15560729,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "__hw.gpu.io{direction=\"receive\"}.fake_counter_from" : {
+        "name" : "__hw.gpu.io{direction=\"receive\"}.fake_counter_from",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "direction" : "receive"
+        },
+        "resetMetricTime" : false,
+        "metricType" : null,
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.power{hw.type=\"gpu\"}" : {
+        "name" : "hw.power{hw.type=\"gpu\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "gpu"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 14.52345,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.status{hw.type=\"gpu\", state=\"present\"}" : {
+        "name" : "hw.status{hw.type=\"gpu\", state=\"present\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "state" : "present",
+          "hw.type" : "gpu"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "__hw.energy{hw.type=\"gpu\"}.fake_counter_from" : {
+        "name" : "__hw.energy{hw.type=\"gpu\"}.fake_counter_from",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "gpu"
+        },
+        "resetMetricTime" : false,
+        "metricType" : null,
+        "value" : 14.52345,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "Intel(R) UHD Graphics",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "vendor" : "GpuIntel",
+      "name" : "Intel(R) UHD Graphics (GpuIntel - )",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/gpu-intel/0x4626",
+      "__id_count" : "3"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "gpu",
+    "id" : "LibreHardwareMonitor_gpu_/gpu-intel/0x4626",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.gpu.memory.limit" : {
+        "name" : "hw.gpu.memory.limit",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : { },
+        "resetMetricTime" : true,
+        "metricType" : "UpDownCounter",
+        "value" : 1.2884901888E10,
+        "previousValue" : 1.2884901888E10,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "__hw.gpu.io{direction=\"transmit\"}.fake_counter_from" : {
+        "name" : "__hw.gpu.io{direction=\"transmit\"}.fake_counter_from",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "direction" : "transmit"
+        },
+        "resetMetricTime" : false,
+        "metricType" : null,
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "__hw.gpu.io{direction=\"receive\"}.fake_counter_from" : {
+        "name" : "__hw.gpu.io{direction=\"receive\"}.fake_counter_from",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "direction" : "receive"
+        },
+        "resetMetricTime" : false,
+        "metricType" : null,
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.status{hw.type=\"gpu\", state=\"present\"}" : {
+        "name" : "hw.status{hw.type=\"gpu\", state=\"present\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "state" : "present",
+          "hw.type" : "gpu"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "NVIDIA GeForce RTX 3060",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "vendor" : "GpuNvidia",
+      "name" : "NVIDIA GeForce RTX 3060 (GpuNvidia - 12.00 GiB)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/gpu-nvidia/0",
+      "__id_count" : "2"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "gpu",
+    "id" : "LibreHardwareMonitor_gpu_/gpu-nvidia/0",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"temperature\", connector_id=\"LibreHardwareMonitor\"}" : {
+        "name" : "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"temperature\", connector_id=\"LibreHardwareMonitor\"}",
+        "collectTime" : 1796995802534,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "job.type" : "discovery",
+          "connector_id" : "LibreHardwareMonitor",
+          "monitor.type" : "temperature"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.606,
+        "previousValue" : 0.606,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : false
+      },
+      "metricshub.job.duration{job.type=\"collect\", monitor.type=\"voltage\", connector_id=\"LibreHardwareMonitor\"}" : {
+        "name" : "metricshub.job.duration{job.type=\"collect\", monitor.type=\"voltage\", connector_id=\"LibreHardwareMonitor\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "job.type" : "collect",
+          "connector_id" : "LibreHardwareMonitor",
+          "monitor.type" : "voltage"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.344,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"cpu\", connector_id=\"LibreHardwareMonitor\"}" : {
+        "name" : "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"cpu\", connector_id=\"LibreHardwareMonitor\"}",
+        "collectTime" : 1796995802534,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "job.type" : "discovery",
+          "connector_id" : "LibreHardwareMonitor",
+          "monitor.type" : "cpu"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.291,
+        "previousValue" : 0.291,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : false
+      },
+      "metricshub.job.duration{job.type=\"collect\", monitor.type=\"cpu\", connector_id=\"LibreHardwareMonitor\"}" : {
+        "name" : "metricshub.job.duration{job.type=\"collect\", monitor.type=\"cpu\", connector_id=\"LibreHardwareMonitor\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "job.type" : "collect",
+          "connector_id" : "LibreHardwareMonitor",
+          "monitor.type" : "cpu"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.358,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"connector\", connector_id=\"LibreHardwareMonitor\"}" : {
+        "name" : "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"connector\", connector_id=\"LibreHardwareMonitor\"}",
+        "collectTime" : 1796995802534,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "job.type" : "discovery",
+          "connector_id" : "LibreHardwareMonitor",
+          "monitor.type" : "connector"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.021,
+        "previousValue" : 0.021,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : false
+      },
+      "metricshub.job.duration{job.type=\"collect\", monitor.type=\"fan\", connector_id=\"LibreHardwareMonitor\"}" : {
+        "name" : "metricshub.job.duration{job.type=\"collect\", monitor.type=\"fan\", connector_id=\"LibreHardwareMonitor\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "job.type" : "collect",
+          "connector_id" : "LibreHardwareMonitor",
+          "monitor.type" : "fan"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.068,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"enclosure\", connector_id=\"LibreHardwareMonitor\"}" : {
+        "name" : "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"enclosure\", connector_id=\"LibreHardwareMonitor\"}",
+        "collectTime" : 1796995802534,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "job.type" : "discovery",
+          "connector_id" : "LibreHardwareMonitor",
+          "monitor.type" : "enclosure"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.83,
+        "previousValue" : 0.83,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : false
+      },
+      "__hw.host.cpu.thermal_dissipation_rate" : {
+        "name" : "__hw.host.cpu.thermal_dissipation_rate",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : null,
+        "value" : 0.64,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"fan\", connector_id=\"LibreHardwareMonitor\"}" : {
+        "name" : "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"fan\", connector_id=\"LibreHardwareMonitor\"}",
+        "collectTime" : 1796995802534,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "job.type" : "discovery",
+          "connector_id" : "LibreHardwareMonitor",
+          "monitor.type" : "fan"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.271,
+        "previousValue" : 0.271,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : false
+      },
+      "__hw.host.average_warning_threshold" : {
+        "name" : "__hw.host.average_warning_threshold",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : null,
+        "value" : 86.88,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.host.heating_margin" : {
+        "name" : "hw.host.heating_margin",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 9.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "metricshub.host.up{protocol=\"emulation\"}" : {
+        "name" : "metricshub.host.up{protocol=\"emulation\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "protocol" : "emulation"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "metricshub.host.observed" : {
+        "name" : "metricshub.host.observed",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"physical_disk\", connector_id=\"LibreHardwareMonitor\"}" : {
+        "name" : "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"physical_disk\", connector_id=\"LibreHardwareMonitor\"}",
+        "collectTime" : 1796995802534,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "job.type" : "discovery",
+          "connector_id" : "LibreHardwareMonitor",
+          "monitor.type" : "physical_disk"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.039,
+        "previousValue" : 0.039,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : false
+      },
+      "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"voltage\", connector_id=\"LibreHardwareMonitor\"}" : {
+        "name" : "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"voltage\", connector_id=\"LibreHardwareMonitor\"}",
+        "collectTime" : 1796995802534,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "job.type" : "discovery",
+          "connector_id" : "LibreHardwareMonitor",
+          "monitor.type" : "voltage"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.148,
+        "previousValue" : 0.148,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : false
+      },
+      "__hw.host.average_cpu_temperature" : {
+        "name" : "__hw.host.average_cpu_temperature",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : null,
+        "value" : 68.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "metricshub.job.duration{job.type=\"collect\", monitor.type=\"physical_disk\", connector_id=\"LibreHardwareMonitor\"}" : {
+        "name" : "metricshub.job.duration{job.type=\"collect\", monitor.type=\"physical_disk\", connector_id=\"LibreHardwareMonitor\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "job.type" : "collect",
+          "connector_id" : "LibreHardwareMonitor",
+          "monitor.type" : "physical_disk"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.066,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "metricshub.job.duration{job.type=\"collect\", monitor.type=\"gpu\", connector_id=\"LibreHardwareMonitor\"}" : {
+        "name" : "metricshub.job.duration{job.type=\"collect\", monitor.type=\"gpu\", connector_id=\"LibreHardwareMonitor\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "job.type" : "collect",
+          "connector_id" : "LibreHardwareMonitor",
+          "monitor.type" : "gpu"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.406,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"memory\", connector_id=\"LibreHardwareMonitor\"}" : {
+        "name" : "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"memory\", connector_id=\"LibreHardwareMonitor\"}",
+        "collectTime" : 1796995802534,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "job.type" : "discovery",
+          "connector_id" : "LibreHardwareMonitor",
+          "monitor.type" : "memory"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.357,
+        "previousValue" : 0.357,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : false
+      },
+      "hw.host.power{quality=\"estimated\"}" : {
+        "name" : "hw.host.power{quality=\"estimated\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "quality" : "estimated"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 55.93,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "metricshub.job.duration{job.type=\"collect\", monitor.type=\"connector\", connector_id=\"LibreHardwareMonitor\"}" : {
+        "name" : "metricshub.job.duration{job.type=\"collect\", monitor.type=\"connector\", connector_id=\"LibreHardwareMonitor\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "job.type" : "collect",
+          "connector_id" : "LibreHardwareMonitor",
+          "monitor.type" : "connector"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.013,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"gpu\", connector_id=\"LibreHardwareMonitor\"}" : {
+        "name" : "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"gpu\", connector_id=\"LibreHardwareMonitor\"}",
+        "collectTime" : 1796995802534,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "job.type" : "discovery",
+          "connector_id" : "LibreHardwareMonitor",
+          "monitor.type" : "gpu"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.222,
+        "previousValue" : 0.222,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : false
+      },
+      "metricshub.host.configured" : {
+        "name" : "metricshub.host.configured",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "metricshub.job.duration{job.type=\"collect\", monitor.type=\"temperature\", connector_id=\"LibreHardwareMonitor\"}" : {
+        "name" : "metricshub.job.duration{job.type=\"collect\", monitor.type=\"temperature\", connector_id=\"LibreHardwareMonitor\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "job.type" : "collect",
+          "connector_id" : "LibreHardwareMonitor",
+          "monitor.type" : "temperature"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.114,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "metricshub.host.response_time{protocol=\"emulation\"}" : {
+        "name" : "metricshub.host.response_time{protocol=\"emulation\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "protocol" : "emulation"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.024,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "os.type" : "windows",
+      "host.name" : "localhost",
+      "host.type" : "compute"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995807587,
+    "type" : "host",
+    "id" : "endpoint_host_localhost",
+    "identifyingAttributeKeys" : [ "host.name" ],
+    "endpoint" : true,
+    "connector" : false,
+    "endpointHost" : true,
+    "is_endpoint" : true
+  }, {
+    "metrics" : {
+      "hw.status{hw.type=\"memory\", state=\"present\"}" : {
+        "name" : "hw.status{hw.type=\"memory\", state=\"present\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "state" : "present",
+          "hw.type" : "memory"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.memory.limit" : {
+        "name" : "hw.memory.limit",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : { },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 3.4054069840511E10,
+        "previousValue" : 3.4054069840511E10,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.power{hw.type=\"memory\"}" : {
+        "name" : "hw.power{hw.type=\"memory\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "memory"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 4.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "Total Memory",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "name" : "Total Memory (32476.491776 MB)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/ram",
+      "__id_count" : "2"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "memory",
+    "id" : "LibreHardwareMonitor_memory_/ram",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.status{hw.type=\"memory\", state=\"present\"}" : {
+        "name" : "hw.status{hw.type=\"memory\", state=\"present\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "state" : "present",
+          "hw.type" : "memory"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.memory.limit" : {
+        "name" : "hw.memory.limit",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : { },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 6.08976143667691E10,
+        "previousValue" : 6.08976143667691E10,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.power{hw.type=\"memory\"}" : {
+        "name" : "hw.power{hw.type=\"memory\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "memory"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 4.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "Virtual Memory",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "name" : "Virtual Memory (58076.490752 MB)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/vram",
+      "__id_count" : "1"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "memory",
+    "id" : "LibreHardwareMonitor_memory_/vram",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.power{hw.type=\"physical_disk\"}" : {
+        "name" : "hw.power{hw.type=\"physical_disk\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "physical_disk"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 11.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.status{hw.type=\"physical_disk\", state=\"present\"}" : {
+        "name" : "hw.status{hw.type=\"physical_disk\", state=\"present\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "state" : "present",
+          "hw.type" : "physical_disk"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.physical_disk.endurance_utilization{state=\"remaining\"}" : {
+        "name" : "hw.physical_disk.endurance_utilization{state=\"remaining\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "state" : "remaining"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 1.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "/nvme/0",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "vendor" : "WDS200T1X0E-00AFY0",
+      "name" : "/nvme/0 (WDS200T1X0E-00AFY0)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/nvme/0",
+      "__id_count" : "1"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "physical_disk",
+    "id" : "LibreHardwareMonitor_physical_disk_/nvme/0",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 90.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 100.0,
+        "previousValue" : 100.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature" : {
+        "name" : "hw.temperature",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 64.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "/intelcpu/0/temperature/10",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "__is_cpu_sensor" : "false",
+      "sensor_location" : "CPU /intelcpu/0 - CPU Core #9",
+      "name" : "/intelcpu/0/temperature/10 (CPU /intelcpu/0 - CPU Core #9)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/temperature/10",
+      "__id_count" : "9"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "temperature",
+    "id" : "LibreHardwareMonitor_temperature_/intelcpu/0/temperature/10",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 90.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 100.0,
+        "previousValue" : 100.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature" : {
+        "name" : "hw.temperature",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 62.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "/intelcpu/0/temperature/11",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "__is_cpu_sensor" : "false",
+      "sensor_location" : "CPU /intelcpu/0 - CPU Core #10",
+      "name" : "/intelcpu/0/temperature/11 (CPU /intelcpu/0 - CPU Core #10)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/temperature/11",
+      "__id_count" : "16"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "temperature",
+    "id" : "LibreHardwareMonitor_temperature_/intelcpu/0/temperature/11",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 90.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 100.0,
+        "previousValue" : 100.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature" : {
+        "name" : "hw.temperature",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 62.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "/intelcpu/0/temperature/12",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "__is_cpu_sensor" : "false",
+      "sensor_location" : "CPU /intelcpu/0 - CPU Core #11",
+      "name" : "/intelcpu/0/temperature/12 (CPU /intelcpu/0 - CPU Core #11)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/temperature/12",
+      "__id_count" : "6"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "temperature",
+    "id" : "LibreHardwareMonitor_temperature_/intelcpu/0/temperature/12",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 90.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 100.0,
+        "previousValue" : 100.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature" : {
+        "name" : "hw.temperature",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 62.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "/intelcpu/0/temperature/13",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "__is_cpu_sensor" : "false",
+      "sensor_location" : "CPU /intelcpu/0 - CPU Core #12",
+      "name" : "/intelcpu/0/temperature/13 (CPU /intelcpu/0 - CPU Core #12)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/temperature/13",
+      "__id_count" : "4"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "temperature",
+    "id" : "LibreHardwareMonitor_temperature_/intelcpu/0/temperature/13",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 90.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 100.0,
+        "previousValue" : 100.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature" : {
+        "name" : "hw.temperature",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 62.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "/intelcpu/0/temperature/14",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "__is_cpu_sensor" : "false",
+      "sensor_location" : "CPU /intelcpu/0 - CPU Core #13",
+      "name" : "/intelcpu/0/temperature/14 (CPU /intelcpu/0 - CPU Core #13)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/temperature/14",
+      "__id_count" : "3"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "temperature",
+    "id" : "LibreHardwareMonitor_temperature_/intelcpu/0/temperature/14",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 90.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 100.0,
+        "previousValue" : 100.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature" : {
+        "name" : "hw.temperature",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 62.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "/intelcpu/0/temperature/15",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "__is_cpu_sensor" : "false",
+      "sensor_location" : "CPU /intelcpu/0 - CPU Core #14",
+      "name" : "/intelcpu/0/temperature/15 (CPU /intelcpu/0 - CPU Core #14)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/temperature/15",
+      "__id_count" : "15"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "temperature",
+    "id" : "LibreHardwareMonitor_temperature_/intelcpu/0/temperature/15",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 80.0,
+        "previousValue" : 80.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 90.0,
+        "previousValue" : 90.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature" : {
+        "name" : "hw.temperature",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 68.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "/intelcpu/0/temperature/16",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "__is_cpu_sensor" : "true",
+      "sensor_location" : "CPU /intelcpu/0 - CPU Package",
+      "name" : "/intelcpu/0/temperature/16 (CPU /intelcpu/0 - CPU Package)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/temperature/16",
+      "__id_count" : "13"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "temperature",
+    "id" : "LibreHardwareMonitor_temperature_/intelcpu/0/temperature/16",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 90.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 100.0,
+        "previousValue" : 100.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature" : {
+        "name" : "hw.temperature",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 67.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "/intelcpu/0/temperature/2",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "__is_cpu_sensor" : "false",
+      "sensor_location" : "CPU /intelcpu/0 - CPU Core #1",
+      "name" : "/intelcpu/0/temperature/2 (CPU /intelcpu/0 - CPU Core #1)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/temperature/2",
+      "__id_count" : "8"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "temperature",
+    "id" : "LibreHardwareMonitor_temperature_/intelcpu/0/temperature/2",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 90.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 100.0,
+        "previousValue" : 100.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature" : {
+        "name" : "hw.temperature",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 66.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "/intelcpu/0/temperature/3",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "__is_cpu_sensor" : "false",
+      "sensor_location" : "CPU /intelcpu/0 - CPU Core #2",
+      "name" : "/intelcpu/0/temperature/3 (CPU /intelcpu/0 - CPU Core #2)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/temperature/3",
+      "__id_count" : "2"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "temperature",
+    "id" : "LibreHardwareMonitor_temperature_/intelcpu/0/temperature/3",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 90.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 100.0,
+        "previousValue" : 100.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature" : {
+        "name" : "hw.temperature",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 68.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "/intelcpu/0/temperature/4",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "__is_cpu_sensor" : "false",
+      "sensor_location" : "CPU /intelcpu/0 - CPU Core #3",
+      "name" : "/intelcpu/0/temperature/4 (CPU /intelcpu/0 - CPU Core #3)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/temperature/4",
+      "__id_count" : "7"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "temperature",
+    "id" : "LibreHardwareMonitor_temperature_/intelcpu/0/temperature/4",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 90.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 100.0,
+        "previousValue" : 100.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature" : {
+        "name" : "hw.temperature",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 67.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "/intelcpu/0/temperature/5",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "__is_cpu_sensor" : "false",
+      "sensor_location" : "CPU /intelcpu/0 - CPU Core #4",
+      "name" : "/intelcpu/0/temperature/5 (CPU /intelcpu/0 - CPU Core #4)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/temperature/5",
+      "__id_count" : "10"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "temperature",
+    "id" : "LibreHardwareMonitor_temperature_/intelcpu/0/temperature/5",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 90.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 100.0,
+        "previousValue" : 100.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature" : {
+        "name" : "hw.temperature",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 65.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "/intelcpu/0/temperature/6",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "__is_cpu_sensor" : "false",
+      "sensor_location" : "CPU /intelcpu/0 - CPU Core #5",
+      "name" : "/intelcpu/0/temperature/6 (CPU /intelcpu/0 - CPU Core #5)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/temperature/6",
+      "__id_count" : "12"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "temperature",
+    "id" : "LibreHardwareMonitor_temperature_/intelcpu/0/temperature/6",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 90.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 100.0,
+        "previousValue" : 100.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature" : {
+        "name" : "hw.temperature",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 64.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "/intelcpu/0/temperature/7",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "__is_cpu_sensor" : "false",
+      "sensor_location" : "CPU /intelcpu/0 - CPU Core #6",
+      "name" : "/intelcpu/0/temperature/7 (CPU /intelcpu/0 - CPU Core #6)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/temperature/7",
+      "__id_count" : "11"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "temperature",
+    "id" : "LibreHardwareMonitor_temperature_/intelcpu/0/temperature/7",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 90.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 100.0,
+        "previousValue" : 100.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature" : {
+        "name" : "hw.temperature",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 63.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "/intelcpu/0/temperature/8",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "__is_cpu_sensor" : "false",
+      "sensor_location" : "CPU /intelcpu/0 - CPU Core #7",
+      "name" : "/intelcpu/0/temperature/8 (CPU /intelcpu/0 - CPU Core #7)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/temperature/8",
+      "__id_count" : "5"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "temperature",
+    "id" : "LibreHardwareMonitor_temperature_/intelcpu/0/temperature/8",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 90.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 100.0,
+        "previousValue" : 100.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature" : {
+        "name" : "hw.temperature",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 62.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "/intelcpu/0/temperature/9",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "__is_cpu_sensor" : "false",
+      "sensor_location" : "CPU /intelcpu/0 - CPU Core #8",
+      "name" : "/intelcpu/0/temperature/9 (CPU /intelcpu/0 - CPU Core #8)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/temperature/9",
+      "__id_count" : "1"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "temperature",
+    "id" : "LibreHardwareMonitor_temperature_/intelcpu/0/temperature/9",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 50.0,
+        "previousValue" : 50.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : 1796995802534,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 70.0,
+        "previousValue" : 70.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature" : {
+        "name" : "hw.temperature",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 41.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "/nvme/0/temperature/0",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "__is_cpu_sensor" : "false",
+      "sensor_location" : "Storage /nvme/0",
+      "name" : "/nvme/0/temperature/0 (Storage /nvme/0)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/nvme/0/temperature/0",
+      "__id_count" : "14"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "temperature",
+    "id" : "LibreHardwareMonitor_temperature_/nvme/0/temperature/0",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.voltage" : {
+        "name" : "hw.voltage",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.23,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "Intel(R) UHD Graphics",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "sensor_location" : "GPU Core",
+      "name" : "Intel(R) UHD Graphics (GPU Core)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/gpu-intel/0x4626/voltage/0",
+      "__id_count" : "6"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "voltage",
+    "id" : "LibreHardwareMonitor_voltage_/gpu-intel/0x4626/voltage/0",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.voltage" : {
+        "name" : "hw.voltage",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.7076416,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "12th Gen Intel Core i7-1280P",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "sensor_location" : "CPU Core",
+      "name" : "12th Gen Intel Core i7-1280P (CPU Core)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/voltage/0",
+      "__id_count" : "16"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "voltage",
+    "id" : "LibreHardwareMonitor_voltage_/intelcpu/0/voltage/0",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.voltage" : {
+        "name" : "hw.voltage",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.7060547,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "12th Gen Intel Core i7-1280P",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "sensor_location" : "CPU Core #1",
+      "name" : "12th Gen Intel Core i7-1280P (CPU Core #1)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/voltage/1",
+      "__id_count" : "7"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "voltage",
+    "id" : "LibreHardwareMonitor_voltage_/intelcpu/0/voltage/1",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.voltage" : {
+        "name" : "hw.voltage",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.71325684,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "12th Gen Intel Core i7-1280P",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "sensor_location" : "CPU Core #10",
+      "name" : "12th Gen Intel Core i7-1280P (CPU Core #10)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/voltage/10",
+      "__id_count" : "10"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "voltage",
+    "id" : "LibreHardwareMonitor_voltage_/intelcpu/0/voltage/10",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.voltage" : {
+        "name" : "hw.voltage",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.7142334,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "12th Gen Intel Core i7-1280P",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "sensor_location" : "CPU Core #11",
+      "name" : "12th Gen Intel Core i7-1280P (CPU Core #11)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/voltage/11",
+      "__id_count" : "5"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "voltage",
+    "id" : "LibreHardwareMonitor_voltage_/intelcpu/0/voltage/11",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.voltage" : {
+        "name" : "hw.voltage",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.71691895,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "12th Gen Intel Core i7-1280P",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "sensor_location" : "CPU Core #12",
+      "name" : "12th Gen Intel Core i7-1280P (CPU Core #12)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/voltage/12",
+      "__id_count" : "11"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "voltage",
+    "id" : "LibreHardwareMonitor_voltage_/intelcpu/0/voltage/12",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.voltage" : {
+        "name" : "hw.voltage",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.7150879,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "12th Gen Intel Core i7-1280P",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "sensor_location" : "CPU Core #13",
+      "name" : "12th Gen Intel Core i7-1280P (CPU Core #13)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/voltage/13",
+      "__id_count" : "2"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "voltage",
+    "id" : "LibreHardwareMonitor_voltage_/intelcpu/0/voltage/13",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.voltage" : {
+        "name" : "hw.voltage",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.7067871,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "12th Gen Intel Core i7-1280P",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "sensor_location" : "CPU Core #14",
+      "name" : "12th Gen Intel Core i7-1280P (CPU Core #14)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/voltage/14",
+      "__id_count" : "3"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "voltage",
+    "id" : "LibreHardwareMonitor_voltage_/intelcpu/0/voltage/14",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.voltage" : {
+        "name" : "hw.voltage",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.7055664,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "12th Gen Intel Core i7-1280P",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "sensor_location" : "CPU Core #2",
+      "name" : "12th Gen Intel Core i7-1280P (CPU Core #2)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/voltage/2",
+      "__id_count" : "12"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "voltage",
+    "id" : "LibreHardwareMonitor_voltage_/intelcpu/0/voltage/2",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.voltage" : {
+        "name" : "hw.voltage",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.7056885,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "12th Gen Intel Core i7-1280P",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "sensor_location" : "CPU Core #3",
+      "name" : "12th Gen Intel Core i7-1280P (CPU Core #3)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/voltage/3",
+      "__id_count" : "1"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "voltage",
+    "id" : "LibreHardwareMonitor_voltage_/intelcpu/0/voltage/3",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.voltage" : {
+        "name" : "hw.voltage",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.71313477,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "12th Gen Intel Core i7-1280P",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "sensor_location" : "CPU Core #4",
+      "name" : "12th Gen Intel Core i7-1280P (CPU Core #4)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/voltage/4",
+      "__id_count" : "4"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "voltage",
+    "id" : "LibreHardwareMonitor_voltage_/intelcpu/0/voltage/4",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.voltage" : {
+        "name" : "hw.voltage",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.713501,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "12th Gen Intel Core i7-1280P",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "sensor_location" : "CPU Core #5",
+      "name" : "12th Gen Intel Core i7-1280P (CPU Core #5)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/voltage/5",
+      "__id_count" : "14"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "voltage",
+    "id" : "LibreHardwareMonitor_voltage_/intelcpu/0/voltage/5",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.voltage" : {
+        "name" : "hw.voltage",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.7089844,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "12th Gen Intel Core i7-1280P",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "sensor_location" : "CPU Core #6",
+      "name" : "12th Gen Intel Core i7-1280P (CPU Core #6)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/voltage/6",
+      "__id_count" : "13"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "voltage",
+    "id" : "LibreHardwareMonitor_voltage_/intelcpu/0/voltage/6",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.voltage" : {
+        "name" : "hw.voltage",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.71276855,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "12th Gen Intel Core i7-1280P",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "sensor_location" : "CPU Core #7",
+      "name" : "12th Gen Intel Core i7-1280P (CPU Core #7)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/voltage/7",
+      "__id_count" : "8"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "voltage",
+    "id" : "LibreHardwareMonitor_voltage_/intelcpu/0/voltage/7",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.voltage" : {
+        "name" : "hw.voltage",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.71520996,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "12th Gen Intel Core i7-1280P",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "sensor_location" : "CPU Core #8",
+      "name" : "12th Gen Intel Core i7-1280P (CPU Core #8)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/voltage/8",
+      "__id_count" : "15"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "voltage",
+    "id" : "LibreHardwareMonitor_voltage_/intelcpu/0/voltage/8",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.voltage" : {
+        "name" : "hw.voltage",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.71325684,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "12th Gen Intel Core i7-1280P",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "PC",
+      "sensor_location" : "CPU Core #9",
+      "name" : "12th Gen Intel Core i7-1280P (CPU Core #9)",
+      "connector_id" : "LibreHardwareMonitor",
+      "id" : "/intelcpu/0/voltage/9",
+      "__id_count" : "9"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1796995802534,
+    "type" : "voltage",
+    "id" : "LibreHardwareMonitor_voltage_/intelcpu/0/voltage/9",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "connector" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  } ]
+}

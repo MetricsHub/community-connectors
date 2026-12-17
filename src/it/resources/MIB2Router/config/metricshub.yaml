@@ -1,0 +1,14 @@
+#MetricsHub Configuration
+otel:
+  otel.exporter.otlp.metrics.protocol: noop
+patchDirectory: "src/main/connector"
+resources:
+  localhost:
+    attributes:
+      host.name: localhost
+      host.type: network
+    protocols:
+      emulation:
+        snmp:
+          directory: src/it/resources/MIB2Router/emulation/snmp
+    connectors: [ +MIB2Router ]

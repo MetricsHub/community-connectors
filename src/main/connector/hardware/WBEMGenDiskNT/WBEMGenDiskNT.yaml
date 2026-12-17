@@ -8,9 +8,6 @@ connector:
   version: 1.1
   information: This connector discovers and monitors S.M.A.R.T.-enabled disks that are directly handled by Windows through the WMI service.
   detection:
-    connectionTypes:
-    - remote
-    - local
     appliesTo:
     - NT
     criteria:
@@ -22,7 +19,7 @@ connector:
     - type: wmi
       namespace: root\WMI
       query: SELECT InstanceName FROM MSStorageDriver_FailurePredictStatus WHERE Active=TRUE
-      expectedResult: "\\(^[^M]...\\)\\|\\(^.[^P]..\\)\\|\\(^..[^I].\\)\\|\\(^...[^O]\\)"
+      expectedResult: "^[^M]...|^.[^P]..|^..[^I].|^...[^O]"
     tags: [ hardware, windows ]
 monitors:
   disk_controller:
@@ -91,7 +88,7 @@ monitors:
             # ControllerPnPDeviceID;DiskPnPDeviceID;DiskInstanceName;DiskPnPDeviceID;DiskInstanceName
           - type: excludeMatchingLines
             column: 2
-            regExp: \(^MPIO\)\|\(PROD_LOGICAL_VOLUME\)
+            regExp: ^MPIO|PROD_LOGICAL_VOLUME
         source(6):
           # Source(6) = the CIM_ControllerTable (more information about them)
           # Name;PnPDeviceID
@@ -102,7 +99,7 @@ monitors:
             # Name;PnPDeviceID
           - type: excludeMatchingLines
             column: 1
-            regExp: \(Emulex\)\|\(QLogic\)\|\(EMS Device Bus\)
+            regExp: Emulex|QLogic|EMS Device Bus
         source(7):
           # Source(7) = jointure of source(6) and source(5) (will contain only one line per disk controller)
           # ControllerName;ControllerPnPDeviceID;ControllerPnPDeviceID;DiskPnPDeviceID;DiskInstanceName;DiskInstanceName;DiskPnPDeviceID
@@ -113,7 +110,7 @@ monitors:
           leftKeyColumn: 2
           rightKeyColumn: 1
       mapping:
-        source: ${source::source(7)}
+        forEachRowOf: ${source::source(7)}
         attributes:
           id: = $2
           controller_number: = $2
@@ -151,7 +148,7 @@ monitors:
           rightKeyColumn: 2
       mapping:
         # The instance table...
-        source: ${source::source(3)}
+        forEachRowOf: ${source::source(3)}
         attributes:
           id: = $3
           __display_id: = $6
@@ -214,7 +211,7 @@ monitors:
             translationTable: ${translation::PhysicalDiskInformationStatusTranslationTable}
       mapping:
         # And here is the ValueTable
-        source: ${source::source(4)}
+        forEachRowOf: ${source::source(4)}
         attributes:
           id: = $6
         metrics:

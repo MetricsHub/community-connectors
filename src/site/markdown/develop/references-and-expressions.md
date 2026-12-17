@@ -1,5 +1,5 @@
-keywords: references, expressions, source reference, translation reference, protocol reference, mapping expression, awk variables, awk review checklist, rate, fakeCounter
-description: Complete reference syntax for source/file/translation/constants/protocol expressions used in MetricsHub connector YAML, mapping expressions (`= ...`), connector values in AWK, and the AWK review checklist.
+keywords: references, expressions, source reference, translation reference, protocol reference, mapping expression, awk variables, awk review checklist, rate, fakeCounter, regular expression, regex
+description: Complete reference syntax for source/file/translation/constants/protocol expressions used in MetricsHub connector YAML, mapping expressions (`= ...`), connector values in AWK, the AWK review checklist, and regular expressions.
 
 # References and Expressions
 
@@ -25,7 +25,9 @@ leftTable: ${source::ports}
 rightTable: ${source::aliases}
 ```
 
-A reference that is the whole value of a source field (`leftTable`, `tables`, `texts`, `mapping.source`, ...) reads that source as it is. A reference inside a string field (`url`, `header`, `commandLine`, a compute `value`, a mapping attribute, ...) is replaced by the text of the source: it must reference a text, and a table there is rejected when the connector loads. A mapping value that is exactly one reference is the text of that source as is (see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping)). A reference to a source the connector does not have is rejected too. See [Strict Content Types](design-principles.html#strict-content-types).
+A source is read by a `${source::...}` reference everywhere in a connector, the `forEachRowOf` of a mapping and the `input` of its `prepare` included. Only AWK reads a source by its bare name: an `=` value, the `prepare` script of a mapping, an `awk` source or compute (see [Connector Values in AWK](#connector-values-in-awk)). A bare name in `forEachRowOf` or in `prepare.input` does not load (`NOT_A_REFERENCE`).
+
+A reference that is the whole value of a source field (`leftTable`, `tables`, `texts`, the `forEachRowOf` of a mapping, ...) reads that source as it is. A reference inside a string field (`url`, `header`, `commandLine`, a compute `value`, a mapping attribute, ...) is replaced by the text of the source: it must reference a text, and a table there is rejected when the connector loads. A mapping value that is exactly one reference is the text of that source as is (see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping)). A reference to a source the connector does not have is rejected too. See [Strict Content Types](design-principles.html#strict-content-types).
 
 ### Relative vs Absolute
 
@@ -109,6 +111,8 @@ header: "Authorization: Bearer ${resource.attribute::api.token}"
 - `${protocol::<type>.<property>}` accesses configured protocol data.
 - `${resource.attribute::<key>}` accesses host/resource-level attributes.
 
+The `<type>` is the protocol of the host's configuration: `snmp` for SNMP v1/v2c, `snmpv3` for SNMPv3, `http`, `jdbc`, `wmi`... A `${protocol::...}` reference that does not resolve (unknown property, protocol not configured for the host, value not set) is left as is, and the agent logs a warning naming it. The source runs with the literal reference, and fails or not on its own.
+
 A failed source quotes its request (command line, URL, query) in the agent's log and in the answer of a [tool](tools.html), with these references already replaced. Put a credential in a request with the runtime credential macros (`%{...}`, below), replaced only when the request is sent: the error shows `%{PASSWORD}`, not the password. A credential from `${protocol::...}` belongs in the `variables` of an AWK script, which no error quotes.
 
 ## Mono-Instance Attribute References
@@ -132,12 +136,12 @@ Each type escapes the inside of a string of its syntax, the quotes being written
 
 A mapping value (under `attributes`, `metrics`, `conditionalCollection` and `legacyTextParameters`) is a text or an expression:
 
-- A value that starts with `=` is one AWK expression, evaluated for each row.
+- A value that starts with `=` is one AWK expression, evaluated for each row of the table that [`forEachRowOf`](mapping-metrics-semconv.html#foreachrowof) references, or once in a mapping without `forEachRowOf` (see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping)).
 - Any other value is a text, used as written. The references it holds (`${source::...}`, `${constant::...}`, `${var::...}`, `${attribute::...}`) are replaced.
 
 ```yaml
 mapping:
-  source: ${source::adapters}
+  forEachRowOf: ${source::adapters}
   attributes:
     id: = $1
     name: = $2 " (" $3 ")"
@@ -152,6 +156,7 @@ mapping:
 - The mapping functions (`megaBit2Bit`, `percent2Ratio`, `lookup`, `rate`, `fakeCounter`...) are functions of the expression, and can sit inside a larger one. Their names are case-sensitive, and their text arguments are written in double quotes.
 - A value has no value when a function cannot answer, the arithmetic meets an unassigned name or a text that is not a number, or the result is not a finite number. A number is written as `print` writes it in a script: an integer without decimals, any other number with 15 significant digits. A key attribute without a value skips the row, a metric without a value is not collected, and a `conditionalCollection` entry without a value is empty.
 - The values and rows of one table share the AWK global variables: a name that one value assigns, the later values and rows read.
+- The variables and the arrays that the [`prepare`](mapping-metrics-semconv.html#prepare) script of the mapping leaves are names an expression reads: `= name`, `= temp[$1]`. The script runs once, before any value.
 - MetricsHub compiles the expressions when it loads the connector, but a connector with an expression that does not compile still loads. Such an expression has no value, and a WARN in the log says so, once per run of the job. The review checks them: see the [AWK Review Checklist](#awk-review-checklist).
 
 ### One Record per Row
@@ -162,7 +167,7 @@ The expressions of a row run in this order: `attributes`, `conditionalCollection
 
 ```yaml
 mapping:
-  source: ${source::disks}
+  forEachRowOf: ${source::disks}
   attributes:
     id: '= gsub(/"/, "", $1) ? $1 : $1'  # removes the quotes from the cell
     name: = "Disk " $1                   # runs after id: the cell without its quotes
@@ -195,7 +200,7 @@ An expression differs from the legacy syntax on purpose:
 
 ## Connector Values in AWK
 
-The constants, the connector variables (`connector.variables`) and the sources of the job are AWK variables. Mapping expressions and every AWK script (`awk` sources and computes) read them by their name, without `${...}` and without a `variables` entry:
+The constants, the connector variables (`connector.variables`) and the sources of the job are AWK variables. Mapping expressions and every AWK script (`awk` sources and computes, the [`prepare`](mapping-metrics-semconv.html#prepare) script of a mapping) read them by their name, without `${...}` and without a `variables` entry:
 
 ```yaml
 constants:
@@ -216,17 +221,57 @@ monitors:
             script: |
               { print $1, $2 * BLOCK_SIZE }
       mapping:
-        source: ${source::disks}
+        forEachRowOf: ${source::disks}
         attributes:
           id: = $1
           vendor: = vendor
 ```
 
-- A name must be an AWK identifier. A text source is its text without its final line feeds. A table source is an array of rows, `name[row][column]` with zero-based indexes, as a source reference in `variables` gives it: `length(name)` is its row count.
-- A script sees only the sources that ran before it in this run of the job. A mapping sees every source of its job. Reading a source by its name does not change the order in which the sources run, see [Scripts and Sources](#scripts-and-sources).
+The name is for AWK only: `forEachRowOf` takes the reference `${source::disks}`, and the expression reads the text source by its name, `vendor`.
+
+- A name must be an AWK identifier. A text source is its text without its final line feeds. A table source is an array of rows, `name[row][column]` with zero-based indexes, as a source reference in `variables` gives it: `length(name)` is its row count. A table source that declares `keyColumns` is a map instead, see [Keyed Sources](#keyed-sources).
+- A script sees only the sources that ran before it in this run of the job. A mapping, in its expressions and in its `prepare` script, sees every source of its job. Reading a source by its name does not change the order in which the sources run, see [Scripts and Sources](#scripts-and-sources).
 - When two of them share a name, a source wins over a connector variable, which wins over a constant. An explicit `variables` entry of the script wins over all of them.
 - A constant whose value holds a reference (`${source::...}`, `${attribute::...}`) gives the reference as written: AWK does not resolve it. A constant that names an embedded file (`${file::...}`) is not a variable.
 - A script variable that has the name of a connector value starts with that value.
+
+### Keyed Sources
+
+A table source that declares [`keyColumns`](sources/index.html#keycolumns) is a map in AWK, keyed by the cells of these columns, instead of an array of rows. AWK reads it with its own syntax for arrays:
+
+```yaml
+sources:
+  status:
+    # Variable_name;Value: Uptime;86400, Threads_connected;12, ...
+    type: sql
+    query: SHOW GLOBAL STATUS
+    keyColumns: [ 1 ]
+  stats:
+    # role;name;value: master;CACHE_SIZE;1024, master;CACHE_HITS;90, ...
+    type: sql
+    query: SELECT role, name, value FROM cache_statistics
+    keyColumns: [ 1, 2 ]
+```
+
+| Syntax | Reads |
+| --- | --- |
+| `status["Uptime"]` | The element of the key `Uptime`. |
+| `stats["master", "CACHE_SIZE"]` | The element of a key of two columns, `master` and `CACHE_SIZE`. |
+| `("Wsrep_ready" in status)`, `(("master", "STATE") in stats)` | `1` when the key exists, `0` otherwise. |
+| `for (k in stats)` | Each key, in no order to rely on. `split(k, parts, SUBSEP)` gives the cells of a key of several columns: `parts[1]` is `master`, `parts[2]` is `CACHE_SIZE`. |
+| `length(status)` | The number of keys. |
+
+- **The element.** When the table has exactly one column besides the key columns, the element is the cell of that column: `status["Uptime"]` is `86400`. Otherwise, the element is the row, indexed from 0 as the rows of a table source are, key columns included: with the rows `disk1;SSD;500` and `keyColumns: [ 1 ]`, `disks["disk1"][1]` is `SSD` and `disks["disk1"][2]` is `500`. The key replaces the row number.
+- **Numbers.** A cell is a number when it looks like one, as a field of an input line: `= status["Uptime"] / 60` computes, and `= stats["master", "CACHE_HITS"] / stats["master", "CACHE_READS"]` gives a ratio. A key is a text: a number subscript reads the key it writes, `serials[5 * 2]` the key `10`.
+- **A missing key** is the empty text, as any AWK element never set, and so is a cell of the row of a missing key (`disks["disk9"][1]`). In a mapping value, arithmetic on it gives no value: `= status["Uptim"] / 60` is not collected. As the whole value, `= status["Uptim"]` is the empty text: an attribute is empty, and a number metric is not collected, with a `Cannot parse` WARN in the log at each run. In a `prepare` script and in an `awk` source or compute, a missing key counts as 0 in arithmetic, like any variable never set.
+- **Reading creates the key.** Reading an element that does not exist creates it, empty, as in any AWK program: an `in` test, `length` or `for (k in ...)` that comes later finds it. The `prepare` script and the values of a mapping share their variables for the whole table, so test an optional key with `in` before reading it, and give the default value yourself:
+
+  ```yaml
+  attributes:
+    galera.state: '= ("Wsrep_ready" in status) ? status["Wsrep_ready"] : "OFF"'
+  ```
+
+- **Only the name is a map.** The source still produces its table: `${source::status}`, `forEachRowOf`, a `tableJoin` or a tool `result` read its rows.
 
 ## AWK Review Checklist
 
@@ -254,7 +299,7 @@ MetricsHub does not check the AWK code of a connector when it loads it. The revi
   name: = model " " $2
   ```
 
-- **Only known names.** A name in an expression is a constant, a connector variable, a source of the job, an AWK special variable (`NF`, `NR`, `RSTART`...), or a name that a value of the mapping assigns (this value or another, for example the array that `split` fills). Any other name is an empty AWK variable: as a text it is empty, and in arithmetic the value has none, with no WARN. So is a source of another job (a collect does not read the sources of its discovery) or of `beforeAll`, and a key of the mapping (`= name` does not read the `name` attribute). Check the spelling, or write a text in quotes.
+- **Only known names.** A name in an expression is a constant, a connector variable, a source of the job, an AWK special variable (`NF`, `NR`, `RSTART`...), a name that a value of the mapping assigns (this value or another, for example the array that `split` fills), or a name that the `prepare` script of the mapping sets. Any other name is an empty AWK variable: as a text it is empty, and in arithmetic the value has none, with no WARN. So is a source of another job (a collect does not read the sources of its discovery) or of `beforeAll`, and a key of the mapping (`= name` does not read the `name` attribute). Check the spelling, or write a text in quotes.
 
   ```yaml
   # Wrong: a typo gives an empty model, and blockSize leaves the size without a value
@@ -265,14 +310,24 @@ MetricsHub does not check the AWK code of a connector when it loads it. The revi
   hw.physical_disk.size: = $3 * BLOCK_SIZE
   ```
 
+- **A keyed source read by its key.** A source with [`keyColumns`](sources/index.html#keycolumns) is a map: `disks[0][1]` reads the key `0`, not the first row, and `length(disks)` counts the keys, not the rows. Read it by key, `disks["disk1"][1]`, or remove `keyColumns`.
+- **An optional key tested with `in`.** A key that the device may not report (a status variable of a feature that is off, an entity without statistics) is tested before it is read: read alone, it gives an empty attribute, or a number metric that is not collected, with a WARN at each run, and it creates the key that a later `in` test finds (see [Keyed Sources](#keyed-sources)).
+
+  ```yaml
+  # Wrong: an empty attribute when the server does not report Wsrep_ready
+  galera.state: = status["Wsrep_ready"]
+  # Right
+  galera.state: '= ("Wsrep_ready" in status) ? status["Wsrep_ready"] : "OFF"'
+  ```
+
 ### Names
 
 - **No reserved name.** Name no constant or connector variable after an AWK keyword, built-in function or special variable (`FS`, `NR`, `length`, `index`, `log`...). In AWK, `log` stays the function, so the value cannot be read, and a constant named `FS` or `NR` replaces the special variable in every expression and script that reads it. Rename the constant or the connector variable.
 - **No constant that holds a reference, read by its name.** A constant such as `QUERY: ${file::query.sql}` is not a variable: read by its name, it is empty. A constant that holds another reference gives the reference as written, unresolved. Write `${constant::QUERY}` in a text, or pass it to a script through a `variables` entry of another name (`query: ${constant::QUERY}`).
 - **A text is not an array, a table is not a text.** A constant, a connector variable or a text source is a text: a program that uses its name as an array (`BLOCK_SIZE[1] = 2`) fails when it starts. A table source is an array: a program that reads it or assigns it as a text (`print disks`, `disks = $1`) fails when it gets there. The expression has no value, the script fails.
 - **No program variable named like a source of the job.** A variable of the program that has the name of a source that ran before it starts with that source: a scalar assigned over a table source fails, as above, and an array of the program that is named like a table source starts with its rows, which the program then reads back as its own (`for (k in pools)`). Rename the variable.
-- **No function named like a connector value.** A script function named like a constant, a connector variable or a source hides that value: the script cannot read it, and a reader takes one for the other. Rename the function.
-- **No `variables` entry named like a connector value.** The entry wins over the connector value of that name, silently. Remove the entry, since the script already has the name, or rename it. Two exceptions: a constant that holds a reference passes its resolved value under another name, as above; and an entry that names the table source it references (`raw: ${source::raw}`) gives the same table, and makes that source run first (see [Scripts and Sources](#scripts-and-sources)): keep it. An entry that references a text source gives the table the text converts to, not the text: rename it.
+- **No function named like a connector value.** A script function named like a constant, a connector variable or a source hides that value: the script cannot read it, and a reader takes one for the other. In the `prepare` script of a mapping, such a function fails the script when a value of the mapping reads that name. Rename the function.
+- **No `variables` entry named like a connector value.** The entry wins over the connector value of that name, silently. Remove the entry, since the script already has the name, or rename it. Two exceptions: a constant that holds a reference passes its resolved value under another name, as above; and an entry that names the table source it references (`raw: ${source::raw}`) gives the same table, and makes that source run first (see [Scripts and Sources](#scripts-and-sources)): keep it, unless that source declares `keyColumns`, since the entry gives its table and hides the map: give the entry another name. An entry that references a text source gives the table the text converts to, not the text: rename it.
 
 ### State Ids
 
@@ -289,6 +344,13 @@ MetricsHub does not check the AWK code of a connector when it loads it. The revi
   hw.network.io{direction="receive"}: = fakeCounter($3, "in")
   hw.network.io{direction="transmit"}: = fakeCounter($4, "out")
   ```
+
+### Persistent Scripts
+
+- **No state set in `BEGIN`.** A `persistent` script runs `BEGIN` on every run: `BEGIN { total = 0 }` starts the total again each time. Rely on a variable never assigned (0 or the empty text), or set an initial value once behind a test (`if (!started) { ...; started = 1 }`). See [Persistent Variables](computes/awk.html#persistent-variables).
+- **A state of its own name.** A variable named like a constant, a connector variable, a source or a `variables` entry is given again on every run, and keeps nothing.
+- **A state that does not grow.** An array keyed by a name, a file or an id keeps every key it was ever given: delete the keys that are gone.
+- **No `NR` as a total.** `NR` starts from 0 on every run: count with a variable of the script.
 
 ### Scripts and Sources
 
@@ -404,7 +466,7 @@ sources:
         properties: [ /id, /url ]
       - type: keepOnlyMatchingLines
         column: 3
-        valueList: "https://${resource.attribute::host.name}"
+        valueList: [ "https://${resource.attribute::host.name}" ]
 ```
 
 ## Runtime Credential Macros (`%{...}`)
@@ -446,14 +508,39 @@ Most types escape the **inside** of a string of their syntax, the quotes being w
 | `json` | Between double quotes of a JSON string | `\`, `"` and the control characters escaped |
 | `xml` | In XML character data or a quoted attribute value | `&`, `<`, `>`, `"`, `'` as entities |
 | `url` | In the path or the query of a URL, or in a form body; not in the scheme or the host of an absolute URL, where a value would send the request, credentials included, elsewhere (`localhost` needs no encoding); not in a header: a header value is not URL-decoded, so a token would change (`+`, `/`, `=`) | Percent-encoded, `/` included, and a value of dots only. A server decoding `%2F` before routing may still climb with `..%2F` |
-| `regex` | In a regular expression of the connector (`keep`, `exclude`, `keepOnlyMatchingLines`...), **outside** of a `[...]` character class, where `-` would still form a range (references only) | `\` before `^ $ . * + ? [ ] \` |
+| `regex` | In a [regular expression](#regular-expressions) of the connector (`keep`, `exclude`, `keepOnlyMatchingLines`...), **outside** of a `[...]` character class, where `-` would still form a range (references only) | `\` before `\ ^ $ . \| ? * + ( ) [ ] { }` |
 
 The [tools](tools.html#validation-and-review) section lists which escape each field of a tool takes, and what the review of a tool checks.
 
 > [!WARNING]
 > Macro names must be written in full and in uppercase. A misspelled or unknown macro (e.g. `%{BASICAUTH}`) is silently replaced with an **empty string**. Token-based macros (`%{AUTHENTICATIONTOKEN}`, `%{SHA256_AUTH}`) resolve to empty in command lines.
 
-The related `%{SUDO:command}` macro (command elevation) is tied to the connector's `sudoCommands` list — see [Reuse and Configuration](reuse-and-configuration.html).
+The related `${sudo::command}` macro is the command, elevated when the user enables sudo for it (`useSudo` and `useSudoCommands`); the connector documents its commands in `sudoCommands` — see [Reuse and Configuration](reuse-and-configuration.html).
+
+## Regular Expressions
+
+Every regular expression of a connector is a Java regular expression ([`java.util.regex.Pattern`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/regex/Pattern.html)), compiled as written: `(a|b)` groups and alternates, `\s` is a whitespace, `\d` a digit, `\b` a word boundary, `{2}` a quantifier, and lookaheads and inline flags (`(?i)`, `(?-i)`, `(?s)`) work. Escape a literal `(`, `)`, `|`, `{` or `}`: `\(`, `\|`.
+
+MetricsHub searches the text for the expression: a match anywhere is enough (unanchored, like `grep`). Use `^` and `$` to anchor it.
+
+| Field | Flags |
+| --- | --- |
+| `expectedResult` of the [`http`](detection/http.html), [`sql`](detection/sql.html) and [`jmx`](detection/jmx.html) criteria | Case-insensitive. `^` and `$` match at the start and the end of the whole text |
+| `expectedResult` of the [`commandLine`](detection/command-line.html), [`snmpGet`](detection/snmp-get.html), [`snmpGetNext`](detection/snmp-getnext.html), [`wbem`](detection/wbem.html) and [`wmi`](detection/wmi.html) criteria | Case-insensitive and multiline: `^` and `$` match at the start and the end of each line |
+| `regExp` of the [`keepOnlyMatchingLines`](computes/keep-only-matching-lines.html) and [`excludeMatchingLines`](computes/exclude-matching-lines.html) computes | Case-insensitive |
+| `keep` and `exclude` of the [`commandLine`](sources/command-line.html) source and of the [`toTable`](computes/to-table.html) compute | Case-insensitive |
+
+Start an expression with `(?-i)` to make it case-sensitive.
+
+The references (`${var::...}`, `${param::...}`, `${constant::...}`, `${attribute::...}`) are replaced before the expression is compiled: a connector variable that lands in a regular expression, such as `matchName` or `serviceNames` set in `metricshub.yaml`, is a Java regular expression too (`serviceNames: cron|snmp`). To match the value of a reference literally, write it as `${esc(regex)::...}` (the `regex` type above).
+
+> [!NOTE]
+> MetricsHub no longer reads the PSL (PATROL Script Language) syntax of the regular expressions of older connectors. To port one:
+>
+> - `\(a\)\|\(b\)` becomes `(a)|(b)`: in PSL, `\(`, `\)`, `\|`, `\{` and `\}` were the operators, and a bare `(`, `)`, `|`, `{` or `}` a literal character.
+> - `HBA(s)` becomes `HBA\(s\)`.
+> - `\<word\>` becomes `\bword\b`.
+> - `\s` is now a whitespace, where PSL dropped the backslash and matched the letter `s`. Inside `[...]`, a backslash now escapes the next character, where PSL matched a literal backslash.
 
 ## A `;` in a Cell
 

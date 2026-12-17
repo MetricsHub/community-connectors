@@ -10,9 +10,12 @@ connector:
   detection:
     appliesTo:
     - Linux
+    # MIB2 also matches a Linux host whose type is not declared: it must not report its ports twice.
+    # Not the switch connectors: switches that run Linux also say Linux, and they supersede this connector.
     supersedes:
     - LinuxIPNetwork
     - LinuxIfConfigNetwork
+    - MIB2
     tags: [ hardware, linux ]
 monitors:
   network:
@@ -24,11 +27,11 @@ monitors:
             # PortID;Description;PortType;MacAddress;AdminStatus;
           - type: keepOnlyMatchingLines
             column: 2
-            regExp: "\\(^eth[0-9]+$\\)\\|\\(^vmnic[0-9]+$\\)\\|\\(^em[0-9]+$\\)\\|\\(^[Pp][0-9]+[Pp][0-9]+$\\)\\|\\(^en[ospx]\\)"
+            regExp: "^eth[0-9]+$|^vmnic[0-9]+$|^em[0-9]+$|^p[0-9]+p[0-9]+$|^en[ospx]"
       mapping:
         # InstanceTable = Source(1)
         # PortID;Description;PortType;MacAddress;AdminStatus;
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
           __display_id: = $2

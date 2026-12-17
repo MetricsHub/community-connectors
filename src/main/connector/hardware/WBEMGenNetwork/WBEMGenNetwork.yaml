@@ -8,9 +8,6 @@ connector:
   version: 1.3
   information: This connector enables the monitoring of network cards on all Windows-based systems through the WMI layer (root/WMI namespace).
   detection:
-    connectionTypes:
-    - remote
-    - local
     appliesTo:
     - NT
     criteria:
@@ -76,7 +73,7 @@ monitors:
             # Keep only the network card name and PNPDeviceID (which will be referred to in the root/WMI namespace)
             # MACAddress;Name;PNPDeviceID;
           - type: keepColumns
-            columnNumbers: 2,3,4
+            columnNumbers: [ 2, 3, 4 ]
         source(2):
           # Source(2) = Win32_PnPEntity WMI class
           # MSNdisID;PNPDeviceID;
@@ -100,7 +97,7 @@ monitors:
             value: "PnP Device Id: "
       mapping:
         # InstanceTable = Source(3)
-        source: ${source::source(3)}
+        forEachRowOf: ${source::source(3)}
         attributes:
           id: = $4
           model: = $2
@@ -281,7 +278,7 @@ monitors:
           rightColumns: 3
       mapping:
         # And here is the ValueTable (at last!)
-        source: ${source::source(15)}
+        forEachRowOf: ${source::source(15)}
         attributes:
           id: = $1
         metrics:

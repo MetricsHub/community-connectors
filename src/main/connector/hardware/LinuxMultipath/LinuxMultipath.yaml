@@ -8,9 +8,6 @@ connector:
   version: 1.0
   information: This connector enables the monitoring of HBA cards on all Linux systems through the multipath utility.
   detection:
-    connectionTypes:
-    - remote
-    - local
     appliesTo:
     - Linux
     criteria:
@@ -20,8 +17,8 @@ connector:
       - Linux
     # Test the multipath command
     - type: commandLine
-      commandLine: "%{SUDO:multipath} multipath -l"
-      expectedResult: \(^\\_\)\|\(^\`\-\+\-\)
+      commandLine: "${sudo::multipath} -l"
+      expectedResult: ^\\_|^`-\+-
     tags: [ hardware, linux ]
 sudoCommands:
 - multipath
@@ -34,7 +31,7 @@ monitors:
         source(1):
           # Get the list of Ports from multipath -l
           type: commandLine
-          commandLine: "%{SUDO:multipath} multipath -l"
+          commandLine: "${sudo::multipath} -l"
           computes:
             # AWK it
             # LunName;LunInfo;NumberPaths;LunStatus;LunStatusInfo;AvailablePaths
@@ -44,7 +41,7 @@ monitors:
       mapping:
         # InstanceTable = Source(1)
         # LunName;LunInfo;NumberPaths;LunStatus;LunStatusInfo;AvailablePaths
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
           array_name: = $2
@@ -57,7 +54,7 @@ monitors:
         source(1):
           # Get the list of Ports from multipath -l
           type: commandLine
-          commandLine: "%{SUDO:multipath} multipath -l"
+          commandLine: "${sudo::multipath} -l"
           computes:
             # AWK it
             # LunName;LunInfo;NumberPaths;LunStatus;LunStatusInfo;AvailablePaths
@@ -67,7 +64,7 @@ monitors:
       mapping:
         # ValueTable = Source(1)
         # LunName;LunInfo;NumberPaths;LunStatus;LunStatusInfo;AvailablePaths
-        source: ${source::source(1)}
+        forEachRowOf: ${source::source(1)}
         attributes:
           id: = $1
         metrics:
@@ -87,6 +84,6 @@ tools:
     sources:
       topology:
         type: commandLine
-        commandLine: "%{SUDO:multipath} multipath -ll ${param::device} 2>&1"
+        commandLine: "${sudo::multipath} -ll ${param::device} 2>&1"
     result:
       source: ${source::topology}

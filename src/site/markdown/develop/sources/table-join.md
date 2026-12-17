@@ -9,6 +9,8 @@ description: Full reference for the tableJoin source: join types, key matching, 
 
 Use `tableJoin` to add to the rows of one table the columns of the matching rows of another table, matched on a key column.
 
+When the columns of the other table only feed the mapping, no join source is needed: key that table with [`keyColumns`](./index.html#keycolumns) and read it from the rows, `= serials[$1]` (see [A Keyed Source Read from the Rows](../mapping-metrics-semconv.html#a-keyed-source-read-from-the-rows)). A keyed read matches the key exactly (`Disk0` does not find `DISK0`) and takes the last row of a key, where `tableJoin` ignores the case and takes the first (see [How the Join Works](#how-the-join-works)).
+
 `leftKeyColumn` and `rightKeyColumn` are **1-based column indexes**.
 
 Both inputs must be tables. A text, such as a command output, needs a `toTable` (or an `awk` with `output: table`) in its source before the join: a text input is rejected (`TEXT_FEEDS_TABLE`, see [Strict Content Types](../design-principles.html#strict-content-types)).
@@ -46,6 +48,7 @@ Every disk of the inventory (`DiskId;Model`) keeps its row; a disk without healt
 | `computes` | No | `[]` | Post-join compute pipeline. |
 | `forceSerialization` | No | `false` | Serialize execution via a per-connector, per-host lock (see the Sources overview). Default `false`. |
 | `continueOnFailure` | No | `false` | `true` to go on with the empty result of the source when it fails, instead of stopping the job or the tool (see [continueOnFailure](./index.html#continueonfailure)). |
+| `keyColumns` | No | None | The column numbers, 1-based, that key the table of the source: its name in AWK is then a map of its rows by these columns (see [keyColumns](./index.html#keycolumns)). |
 
 The engine joins with `inner` when `joinType` is not written, but every `tableJoin` of this library writes it, `inner` included, so that a reader never has to know the default: the build fails on a `tableJoin` without `joinType` (`ConnectorLibraryIT`).
 

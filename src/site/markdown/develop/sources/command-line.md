@@ -23,7 +23,7 @@ sources:
     type: commandLine
     commandLine: cat /proc/stat
     keep: ^cpu[0-9] # Keep only lines that start with cpuN
-    selectColumns: 1,2,3,4,5,6 # Keep the columns from 1 to 6 (default separator: blank spaces)
+    selectColumns: [ 1, 2, 3, 4, 5, 6 ] # Keep the columns from 1 to 6 (default separator: blank spaces)
     computes:
     - type: toTable
     - type: awk
@@ -41,14 +41,15 @@ sources:
 | `executeLocally` | No | `false` | Run on local agent instead of remote target. |
 | `beginAtLineNumber` | No | None | Keep lines starting at this 1-based line index. |
 | `endAtLineNumber` | No | None | Keep lines up to this 1-based line index. |
-| `keep` | No | None | Regex to keep matching lines. |
-| `exclude` | No | None | Regex to drop matching lines. |
+| `keep` | No | None | Case-insensitive [Java regular expression](../references-and-expressions.html#regular-expressions); only the lines in which it is found are kept. Start it with `(?-i)` to make it case-sensitive. |
+| `exclude` | No | None | Case-insensitive [Java regular expression](../references-and-expressions.html#regular-expressions); the lines in which it is found are dropped. Start it with `(?-i)` to make it case-sensitive. |
 | `separators` | No | whitespace/tab | Input split regex used before `selectColumns`. |
-| `selectColumns` | No | None | Column selection expression (`1,2,4`, ranges, `ID` for SNMP-style indexes). |
+| `selectColumns` | No | None | YAML list of column numbers and ranges, e.g. `[ 1, 2, 4-6, 8- ]` (`8-` means from column 8 to the last one). |
 | `executeForEachEntryOf` | No | None | Run once per row of another source table. |
 | `computes` | No | `[]` | Post-processing pipeline. |
 | `forceSerialization` | No | `false` | Serialize execution via a per-connector, per-host lock (see the Sources overview). Default `false`. |
 | `continueOnFailure` | No | `false` | `true` to go on with the empty result of the source when it fails, instead of stopping the job or the tool (see [continueOnFailure](./index.html#continueonfailure)). |
+| `keyColumns` | No | None | The column numbers, 1-based, that key the table of the source: its name in AWK is then a map of its rows by these columns (see [keyColumns](./index.html#keycolumns)). |
 
 ## Recommended Pattern
 
