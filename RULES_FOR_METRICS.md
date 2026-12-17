@@ -1,560 +1,314 @@
-# Rules for Metrics and Attributes Naming
+# Rules for Metric and Attribute Naming
 
-## Purpose
+## Purpose and source of truth
 
-This document defines the **metric naming and modeling rules** that MUST be followed when implementing MetricsHub connectors.
+This document defines the metric naming and modeling rules for MetricsHub connectors. This file is maintained in `MetricsHub/community-connectors`, the canonical source for the shared metric model used by Community and Enterprise connectors. Other repositories link to this file and [METRICS.md](METRICS.md) instead of keeping independent copies.
 
 All connectors:
 
-- MUST use **OpenTelemetry semantic conventions** whenever they exist.
-- MUST reuse existing MetricsHub metric names before introducing new ones.
-- MUST extend conventions in a consistent, structured, and attribute-driven way.
-- MUST NOT invent arbitrary metric names directly from SNMP MIBs, REST payloads, or vendor documentation.
+- MUST reuse an established MetricsHub metric signature from the catalog before introducing a new one.
+- MUST check the [OpenTelemetry semantic conventions](https://opentelemetry.io/docs/specs/semconv/) for the concept and preserve their meaning whenever a convention exists.
+- MUST preserve an established MetricsHub representation when it deliberately differs from OpenTelemetry for engine or compatibility reasons.
+- MUST extend conventions consistently, using attributes for dimensions rather than multiplying metric names.
+- MUST NOT copy raw names from a MIB, REST payload, SQL column, or vendor document into the metric namespace.
 
-This [complete list](METRICS.md) is the authoritative reference of what already exists.
+The catalog is a snapshot of metric names and literal attribute sets declared by the two connector editions. A catalog entry proves that a signature exists; it does not override the rules on semantics, metadata, or legacy names.
 
----
+## 1. One lookup workflow
 
-# 1. Core Design Principles
+Use this order everywhere:
 
-## 1.1 Metrics Are Domain-Oriented
+1. Identify what is measured and which domain owns it.
+2. Search [METRICS.md](METRICS.md), the dictionaries in `src/main/connector/semconv/`, and comparable connectors for an established representation.
+3. Check OpenTelemetry for the concept, its semantic meaning, unit, and attributes.
+4. Reuse the established MetricsHub signature when one exists. Do not rename its attributes merely to make it look closer to a newer OpenTelemetry convention.
+5. If MetricsHub has no established equivalent and OpenTelemetry defines the measurement, use the OpenTelemetry metric name, semantics, unit, and compatible attributes.
+6. Otherwise, reuse an established MetricsHub measurement pattern and model variants as attributes. Add local metric metadata only when no inherited semconv dictionary defines the name.
 
-Metric names follow a structured namespace:
+Entries under **Legacy signatures -- do not reuse** in `METRICS.md` are migration references, not precedents. Never copy them into a new mapping.
 
-```
-<domain>.<subsystem>.<measurement>
-```
+When MetricsHub and OpenTelemetry differ, document the divergence in the connector or semantic-convention change. An established MetricsHub representation required by the engine, dashboards, alert rules, or backward compatibility takes precedence over a newer OpenTelemetry spelling.
 
-Examples:
+## 2. Domains
 
-- `hw.temperature`
-- `system.cpu.utilization`
-- `db.server.connections`
-- `storage.io`
-- `http.server.requests`
+Metric names use a structured namespace:
 
-The **first segment defines the domain**. This is critical.
-
-### Main domains currently used
-
-| Domain        | Scope                                           |
-| ------------- | ----------------------------------------------- |
-| `hw`          | Physical hardware components                    |
-| `system`      | OS-level metrics                                |
-| `process`     | Process-level metrics                           |
-| `db`          | Database server metrics                         |
-| `storage`     | Storage systems and arrays                      |
-| `http`        | HTTP services                                   |
-| `tcp` / `udp` | Network protocol metrics                        |
-| `firewall`    | Firewall appliances                             |
-| `ssl`         | SSL/TLS components                              |
-| `service`     | Logical services (load balancers, app services) |
-| `lb_server`   | Load balancer server metrics                    |
-| `gen_ai`      | Generative AI inference servers                 |
-
-Never mix domains.
-
----
-
-## 1.2 Attributes Over Metric Explosion
-
-If you are about to create:
-
-```
-hw.disk.read.bytes
-hw.disk.write.bytes
+```text
+<domain>[.<component>].<measurement>
 ```
 
-Stop.
+Examples include `hw.temperature`, `system.cpu.utilization`, `db.server.connections`, and `storage.io`.
 
-Correct approach:
+| Domain | Scope |
+| --- | --- |
+| `hw` | Physical component inventory, health, sensors, and device-level counters |
+| `system` | Operating-system resources and counters |
+| `process` | Individual process metrics |
+| `db` | Database instances and their logical resources |
+| `storage` | Storage arrays, pools, volumes, and storage services |
+| `http`, `tcp`, `udp`, `ssl`, `firewall` | Network services and appliances |
+| `k8s`, `openshift` | Kubernetes and OpenShift resources |
+| `gen_ai` | Generative-AI inference servers |
+| `service`, `lb_server` | Logical services and load-balancer backends |
+| `policy` | Load-balancer and ADC policy counters |
 
+`service`, `lb_server`, and `policy` are established specialized roots. Reuse them only for a signature already present in the catalog. Do not create a new root domain without model review.
+
+Reserved and never mapped directly by a connector: `metricshub.*` and `hw.host.*`, which MetricsHub computes. Map `hw.vm.power_ratio` or `hw.power{hw.type="vm"}` only when the platform reports the real value; see the **Virtual Machine Power** section of the Connector Developer Guide.
+
+Never mix domains. In particular:
+
+- Physical NIC inventory, health, link state, and hardware counters use `hw.network.*`; operating-system interface traffic and errors use `system.network.*`.
+- Physical-disk inventory and health use `hw.physical_disk.*`; operating-system block-device activity uses `system.disk.*`; array capacity and performance use `storage.*`.
+- A process is modeled with `process.*`, not `system.*`.
+
+The connector family decides which side of the hardware/system boundary applies. A hardware connector under `src/main/connector/hardware/`, inheriting `semconv/Hardware` and reporting `hw.status`, uses `hw.network.*`, `hw.physical_disk.*`, and `hw.errors`; the direction key still depends on the exact metric family. For example, `hw.network.io` and `hw.network.packets` use bare `direction`, `hw.network.dropped` uses `network.io.direction`, and SmartMonLinux physical-disk `hw.errors` uses `disk.io.direction`. An operating-system connector under `src/main/connector/system/`, inheriting `semconv/System`, uses `system.network.*` with `network.io.direction` and `system.disk.*` with `disk.io.direction`. Do not emit both domains for the same measurement from one connector. Host-wide process counts use `system.processes.*`; metrics for one process use `process.*`.
+
+## 3. Attributes model dimensions
+
+Metric names describe what is measured. Attributes describe direction, state, type, protocol, severity, cache outcome, or another dimension.
+
+Wrong:
+
+```text
+system.disk.read.bytes
+system.disk.write.bytes
 ```
+
+Correct:
+
+```text
 system.disk.io{disk.io.direction="read"}
 system.disk.io{disk.io.direction="write"}
 ```
 
-Use attributes to represent dimensions:
+Common dimensions include:
 
-- Direction (`read`, `write`, `receive`, `transmit`)
-- State (`used`, `free`, `idle`)
-- Type (`physical_disk`, `gpu`, `controller`)
-- Protocol (`tcp`, `udp`, `nfs_v4`)
-- Limit type (`high.critical`, `low.degraded`)
-- Cache state (`hit`, `miss`)
+- direction: `read`, `write`, `receive`, `transmit`;
+- state: `used`, `free`, `reserved`, `cached`, `idle`;
+- component type: `physical_disk`, `gpu`, `controller`;
+- protocol: `tcp`, `udp`, `nfs_v4`;
+- threshold type (`limit_type`): `high.degraded`, `high.critical`, `low.degraded`, and `low.critical` for directional thresholds such as temperature, voltage, fan speed, and power; `degraded` and `critical` for error-count or ratio thresholds; `max` for a design maximum such as `hw.cpu.speed.limit`;
+- cache result: `hit`, `miss`.
 
-Metric names represent **what is measured**, not variants.
+Use the attribute key already established for that metric family. MetricsHub has intentional historical divergences from OpenTelemetry:
 
----
+- `limit_type` is a bare key used by the engine for thresholds.
+- Existing signatures may use bare compatibility keys such as `direction`, `state`, `limit_type`, `task`, and `protocol`, or family-specific keys such as `disk.io.direction` and `network.io.direction`.
+- Hardware status uses `hw.type` to identify the component family.
+- Error classification uses `error.type`, including on `hw.errors`; do not introduce `hw.error.type`.
 
-## 1.3 Reuse Before Extending
+New attributes use dotted lowercase snake_case notation (`<domain>.<name>`). Preserve an established bare key where compatibility requires it, but do not introduce a new bare attribute when an appropriate existing or dotted attribute is available.
 
-Before creating a new metric:
+| Dimension | Established MetricsHub key |
+| --- | --- |
+| Hardware/network direction | `direction` on `hw.network.io`, `hw.network.packets`, `hw.gpu.io`, and another hardware or `firewall.*` signature only where the catalog establishes it |
+| Dropped/system network direction | `network.io.direction` on `hw.network.dropped`, `system.network.*`, and established `http.*`, `tcp.*`, `udp.*`, and `lb_server.*` signatures |
+| Disk direction | `disk.io.direction` on SmartMonLinux physical-disk `hw.errors`, `system.disk.*`, and `process.disk.*` |
+| Storage direction | `storage.io.direction` on `storage.*` |
+| Database direction | `db.io.direction` on `db.server.*` |
+| Threshold | `limit_type` |
+| Hardware component | `hw.type` on the generic hardware families listed below |
+| Error classification | `error.type` |
 
-1. Search both metric lists.
-2. Check OpenTelemetry semantic conventions.
-3. Check if an attribute can model your case.
+Do not rename an established key within the same metric family. For a new dimension, prefer the applicable OpenTelemetry attribute when it is compatible; otherwise follow the nearest catalog pattern.
 
-If a metric already exists in Enterprise or Community lists, reuse it.
+### Known divergences from current OpenTelemetry names
 
-Examples of reusable patterns:
+MetricsHub predates several OpenTelemetry renames. Use the established MetricsHub representation because the engine, dashboards, and alert rules depend on it.
 
-- `*.limit`
-- `*.usage`
-- `*.utilization`
-- `*.operations`
-- `*.operation_time`
-- `*.io`
-- `*.errors`
-- `*.status`
-- `*.size`
-- `*.connections`
-- `*.sessions`
+| MetricsHub representation | Current OpenTelemetry representation |
+| --- | --- |
+| `limit_type` | `hw.limit_type` |
+| `state` on `hw.status` | `hw.state` |
+| `direction` on `hw.network.io`, `hw.network.packets`, and `hw.gpu.io` | `network.io.direction` |
+| `task` on `hw.gpu.utilization` | `hw.gpu.task` |
+| `hw.memory.limit` | `hw.memory.size` |
+| `system.cpu.state` | `cpu.mode` |
+| `system.processes.count`, `system.processes.created` | `system.process.count`, `system.process.created` |
+| `system.network.packets`, `system.network.dropped`, `system.network.connections` | `system.network.packet.count`, `system.network.packet.dropped`, `system.network.connection.count` |
+| `db.server.*` | No server-side equivalent; OpenTelemetry defines `db.client.*` |
 
----
+## 4. Hardware
 
-# 2. Domain Guidelines
+Hardware metrics cover physical components such as CPUs, GPUs, memory modules, disks, fans, power supplies, batteries, enclosures, network interfaces, and tape devices.
 
----
+| Pattern | Meaning |
+| --- | --- |
+| `hw.status{hw.type="..."}` | Component health; metadata declares `stateSet: [degraded, failed, ok]` |
+| `hw.temperature` | A temperature sensor reading |
+| `hw.temperature.limit{limit_type="..."}` | A directional severity threshold for that reading |
+| `hw.power` / `hw.power.limit` | Power and its capacity or threshold |
+| `hw.errors` | Hardware error count, optionally classified by `error.type` |
+| `hw.network.io` | Physical-interface traffic |
 
-# 2.1 `hw` — Hardware Domain
+`hw.status` mappings must produce only `ok`, `degraded`, or `failed`. Translate vendor values through a declared table whose reference resolves:
 
-Covers physical components:
+```yaml
+computes:
+- type: translate
+  column: 2
+  translationTable: ${translation::statusTranslation}
 
-- CPU
-- GPU
-- Memory modules
-- Physical disks
-- Fans
-- Power supplies
-- Batteries
-- Enclosures
-- Network interfaces
-- Robotics / tape drives
+mapping:
+  metrics:
+    hw.status{hw.type="fan"}: = $2
 
-### Common hardware metrics
-
-| Pattern                 | Meaning               |
-| ----------------------- | --------------------- |
-| `hw.status`             | Component health      |
-| `hw.temperature`        | Temperature value     |
-| `hw.temperature.limit`  | Thresholds            |
-| `hw.power`              | Power consumption     |
-| `hw.power.limit`        | Power thresholds      |
-| `hw.errors`             | Hardware errors       |
-| `hw.network.io`         | Interface traffic     |
-| `hw.logical_disk.usage` | Logical storage usage |
-
-### Correct Modeling Example
-
-Wrong:
-```
-dellFanCriticalTemperature
-```
-
-Correct:
-```
-hw.temperature{hw.type="fan"}
-hw.temperature.limit{limit_type="high.critical", hw.type="fan"}
+translations:
+  statusTranslation:
+    "1": ok
+    "2": degraded
+    "3": failed
+    default: failed
 ```
 
-### Vendor-specific hardware
+Map vendor critical or non-recoverable states to `failed`. Boolean conditions are separate series: `hw.status{hw.type="physical_disk",state="predicted_failure"}` carries `0` or `1`. Do not map `state="present"`; MetricsHub supplies it.
 
-Use vendor attributes only when needed:
+Put `hw.type` on generic metrics shared by several component types (`hw.status`, `hw.errors`, `hw.energy`, `hw.power`, `hw.power.limit`, and `hw.power_state`). Do not put it on type-specific metrics such as `hw.temperature`, `hw.fan.speed`, or `hw.voltage`, whose names already identify the type.
 
+Temperature is its own monitor type; do not label it as a fan:
+
+```yaml
+metrics:
+  hw.temperature: = $2
+  hw.temperature.limit{limit_type="high.critical"}: = $3
 ```
-hw.status{hw.type="controller",netapp.storage.type="node"}
-hw.status{hw.type="controller",dell.storage.type="director"}
-```
 
-Do NOT encode vendor names in metric names.
+Put sensor location and parent information in resource attributes. Use vendor attributes only when they identify a real vendor-specific dimension; never put the vendor at the root of a generic hardware metric.
 
----
+## 5. System and process
 
-# 2.2 `system` — Operating System Domain
+Use state and direction attributes instead of name variants:
 
-Covers OS-level metrics:
-
-- CPU
-- Memory
-- Filesystem
-- Disk
-- Network
-- Paging
-- Processes
-
-### CPU
-
-```
+```text
 system.cpu.time{system.cpu.state="user"}
-system.cpu.utilization{system.cpu.state="idle"}
-```
-
-Do NOT create:
-
-```
-system.cpu.user_time
-system.cpu.idle_percent
-```
-
-Use state attributes.
-
----
-
-### Memory
-
-```
 system.memory.usage{system.memory.state="used"}
-system.memory.utilization{system.memory.state="cached"}
-```
-
----
-
-### Disk
-
-```
 system.disk.io{disk.io.direction="read"}
-system.disk.operations{disk.io.direction="write"}
+system.filesystem.usage{system.filesystem.state="free"}
 ```
 
----
+Do not create `system.cpu.user_time`, `system.cpu.idle_percent`, or `system.disk.read.bytes`.
 
-### Filesystem
+Process metrics remain under `process.*`, for example:
 
-```
-system.filesystem.usage{system.filesystem.state="used"}
-system.filesystem.utilization{system.filesystem.state="free"}
-```
-
----
-
-# 2.3 `process` — Process Domain
-
-Used for monitoring specific processes:
-
-```
+```text
 process.cpu.time
+process.cpu.utilization
 process.memory.usage
-process.disk.io{disk.io.direction="read"}
 process.thread.count
 ```
 
-Never mix process metrics into `system`.
+## 6. Databases
 
----
+OpenTelemetry does not define the MetricsHub `db.server.*` metric family. It is a MetricsHub extension for the database instance rather than the host. Reuse the catalog and `semconv/Database.yaml` before creating a database metric.
 
-# 2.4 `db` — Database Domain
+Generic examples:
 
-Structured as:
-
-```
-db.server.*
-```
-
-This models the database instance, not the host.
-
----
-
-## Core Database Patterns
-
-### Connections
-
-```
+```text
 db.server.connections
 db.server.current_connections{db.connection.state="active"}
-```
-
----
-
-### Cache
-
-```
 db.server.cache.operations{db.cache.state="hit"}
-db.server.cache.usage{db.cache.state="free"}
-```
-
-Use attributes to distinguish:
-
-- Engine (`db.mysql.engine="innodb"`)
-- Cache type (`db.postgresql.cache.type="shared_buffer"`)
-- Vendor implementation details
-
----
-
-### Queries
-
-```
 db.server.queries{db.query.state="slow"}
-db.server.queries{db.query.state="failed"}
-```
-
----
-
-### Storage
-
-```
 db.server.storage.io{db.io.direction="read"}
-db.server.storage.operations{db.io.direction="write"}
 ```
 
----
+Use `db.server.<vendor>.*` only for functionality unique to that product, such as a replication subsystem that has no generic equivalent. Keep reusable measurements generic and put vendor-specific variants in attributes where possible. Never mirror a vendor counter such as `mysql_connections_total` as a root metric.
 
-### Vendor-Specific DB Extensions
+## 7. Storage and network services
 
-Acceptable:
+Storage arrays and services use generic measurements plus `storage.type` and other established dimensions:
 
-```
-db.server.mariadb.galera_replication.status
-db.server.postgresql.replication.lag
-db.server.oracle.tablespace.usage
-```
-
-Rules:
-
-- Vendor appears after `db.server.<vendor>`
-- Only when functionality is vendor-unique
-- Reuse generic attributes whenever possible
-
-Never create:
-
-```
-mysql_connections_total
-oracle_tablespace_percent
+```text
+storage.io{storage.io.direction="read",storage.type="volume"}
+storage.operations{storage.io.direction="write",storage.type="pool"}
+storage.usage{storage.provisioning.state="used",storage.type="volume"}
+storage.status{storage.type="storage_system"}
 ```
 
----
+Use a vendor attribute, not a vendor-rooted metric, for a product-specific storage kind:
 
-# 2.5 `storage` — Storage Systems
-
-Used for SAN/NAS/storage arrays.
-
-Key pattern:
-
-```
-storage.<measurement>
+```text
+storage.io{netapp.storage.type="aggregate",storage.io.direction="read",storage.type="pool"}
 ```
 
-Examples:
+The NetApp example comes from the Enterprise connector library, but the pattern applies to both editions. A vendor attribute refines the generic type and never replaces it: always retain `storage.type` (or `hw.type` on a generic hardware metric). In database metrics, a vendor attribute uses `db.<vendor>.<name>`; storage and hardware vendor attributes use the established `<vendor>.storage.<name>` namespace.
 
-```
-storage.io{storage.type="volume"}
-storage.operations{storage.io.direction="read"}
-storage.usage{storage.provisioning.state="used"}
-storage.limit
-storage.status
-```
+MetricsHub network-service families are aligned with OpenTelemetry concepts but are not all OpenTelemetry metric names. Reuse the catalog for `http.*`, `tcp.*`, `udp.*`, `ssl.*`, and `firewall.*`; do not infer a new name solely from an OpenTelemetry attribute example. Established keys include `http.method.type`, `protocol.version`, `network.io.direction`, and `tcp.method` on the corresponding families.
 
-### NetApp-specific extension
+## 8. Kubernetes, OpenShift, and generative AI
 
-```
-storage.io{netapp.storage.type="aggregate"}
-```
+`semconv/K8s.yaml` is the metadata source for the `k8s.*` and `openshift.*` metrics listed in the catalog. Preserve Kubernetes resource terminology and do not fold these metrics into `system.*`.
 
-Vendor attribute, not vendor metric name.
+`gen_ai.server.*` is a MetricsHub extension for inference-server telemetry. Reuse the catalog signatures and their `gen_ai.*` attributes. Do not assume that use of the OpenTelemetry `gen_ai` namespace makes every listed metric an OpenTelemetry standard metric. MetricsHub's `request_time`, `first_token_time`, and `inter_token_time` are cumulative-time counters that are divided by `operations` or `token_intervals` for averages; OpenTelemetry's corresponding `request.duration`, `time_to_first_token`, and `time_per_output_token` metrics are histograms, which connectors cannot emit.
 
----
+## 9. Metric metadata, units, and instrument types
 
-# 2.6 `http`, `tcp`, `udp`
+Every emitted metric obtains metadata from an inherited semconv dictionary or a justified local `metrics:` entry:
 
-These follow OpenTelemetry network conventions.
-
-### HTTP
-
-```
-http.server.requests
-http.server.errors
-http.client.requests
+```yaml
+metrics:
+  hw.fan.speed:
+    description: Fan speed.
+    type: Gauge
+    unit: rpm
 ```
 
-Use attributes:
+Metadata consists of `description`, `type`, and `unit`:
 
-- `http.method.type`
-- `protocol.version`
-- `network.io.direction`
+- Use `Gauge` for a point-in-time value.
+- Use `Counter` for a monotonically increasing cumulative value.
+- Use `UpDownCounter` for an additive value that may increase or decrease.
+- Use a `stateSet` object for status metrics; the mapping and translations must emit only declared states.
+- Use OpenTelemetry/UCUM units such as `By`, `s`, `Cel`, `W`, `J`, `Hz`, `rpm`, and `1`.
+- Never encode the unit into the metric name.
 
-Never:
+Inherit `Hardware`, `System`, `Storage`, `Database`, or `K8s` metadata before declaring a local entry. A local declaration is appropriate only for a name missing from the dictionaries or for a documented override.
 
-```
-http_get_requests
-```
+Convert vendor units in the mapping expression, for example with `= megaBit2Byte($n)`, `= mebiByte2Byte($n)`, `= megaHertz2Hertz($n)`, `= milliVolt2Volt($n)`, or `= percent2Ratio($n)`; see the **Mapping Helper Functions** section of the Connector Developer Guide. The `*.io`, `*.operations`, `*.operation_time`, `*.errors`, and `*.energy` families are cumulative counters: map a device's running total as-is. If the device reports only a per-second rate for a cumulative family, use `= fakeCounter($n)` instead of mapping the rate directly as a counter.
 
----
+## 10. Limits, usage, utilization, and size
 
-### TCP
-
-```
-tcp.server.packets{tcp.method="SYN"}
-tcp.server.errors
-```
-
----
-
-### UDP
-
-```
-udp.server.io
-udp.server.errors
-```
-
----
-
-# 2.7 `firewall`
-
-Firewall-specific domain.
-
-Patterns:
-
-```
-firewall.sessions
-firewall.connections
-firewall.vpn.io
-firewall.ssl.io
-```
-
-Use:
-
-- `protocol`
-- `direction`
-- `tunnel.phase`
-
-Vendor example:
-
-```
-firewall.palo_alto.vsys.sessions
-```
-
-Vendor placed between domain and measurement.
-
----
-
-# 3. Extending the Model
-
-When extending:
-
-## 3.1 Step 1 — Check OTel
-
-If OpenTelemetry defines it → use it exactly.
-
-## 3.2 Step 2 — Check Existing MetricsHub Patterns
-
-Look in both metric reference files.
-
-## 3.3 Step 3 — Extend Conservatively
-
-Correct extension pattern:
-
-```
-<domain>.<component>.<measurement>
-```
-
-Avoid deep nesting unless justified.
-
----
-
-# 4. Modeling Vendor-Specific Metrics
-
-### Rule 1 — Prefer attributes
-
-If vendor-specific detail is just a variant:
-
-```
-storage.io{vendor.attribute="value"}
-```
-
-### Rule 2 — Use vendor namespace only for structural differences
-
-Example:
-
-```
-db.server.mariadb.galera_replication.status
-```
-
-### Rule 3 — Never encode vendor in root metric name
-
-Wrong:
-```
-netapp_volume_read_latency
-```
-
-Correct:
-```
-storage.latency{netapp.storage.type="volume"}
-```
-
----
-
-# 5. What NOT To Do
-
-❌ Do not mirror SNMP OID names
-❌ Do not encode units in metric names
-❌ Do not create one metric per state
-❌ Do not duplicate direction in metric name
-❌ Do not create vendor-prefixed root metrics
-
----
-
-# 6. Attribute Naming Rules
-
-Attributes follow OTel-style dotted notation:
-
-Examples:
-
-- `system.cpu.state`
-- `db.cache.state`
-- `storage.io.direction`
-- `network.transport`
-- `limit_type`
-- `error.type`
-- `hw.error.type`
-
-Use consistent casing and naming.
-
-Use `error.type` for non-hardware domains, and `hw.error.type` for hardware errors such as `hw.errors`.
-
----
-
-# 7. Limits, Usage, Utilization
-
-Follow strict semantic meaning:
-
-| Metric             | Meaning                          |
-| ------------------ | -------------------------------- |
-| `*.limit`          | A bound of the corresponding metric: a total capacity (`system.memory.limit`, `system.filesystem.limit`), a link/design speed (`hw.network.bandwidth.limit`), or an alerting threshold whose direction and severity `limit_type` gives (`hw.temperature.limit{limit_type="high.critical"}`, `hw.fan.speed.limit{limit_type="low.degraded"}`) |
-| `*.usage`          | Absolute used value              |
-| `*.utilization`    | Ratio with unit `1`, typically between 0 and 1 (it exceeds 1 past a soft limit) — always convert percentages, e.g. with `percent2Ratio($n)` |
-| `*.size`           | Total size                       |
-| `*.operations`     | Count of operations              |
+| Pattern | Meaning |
+| --- | --- |
+| `*.limit` | A capacity, design/link limit, or alert threshold. Thresholds use a directional severity in `limit_type` |
+| `*.usage` | An absolute amount (`By`, `W`, and so on), commonly split by a state such as `used`, `free`, `reserved`, or `cached`; complementary states sum to the matching limit when they describe a full capacity |
+| `*.utilization` | A ratio with unit `1`, normally between 0 and 1; it can exceed 1 when measured against a soft limit |
+| `*.size` | Fixed size of an item without a `*.usage` breakdown, such as `hw.physical_disk.size` or `system.file.size`; when usage exists, its capacity is `*.limit`. Memory modules retain the established `hw.memory.limit` name |
+| `*.operations` | Count of operations |
 | `*.operation_time` | Time spent performing operations |
-| `*.io`             | Volume of data transferred       |
+| `*.io` | Amount of data transferred |
 
-Do not mix these meanings.
+Convert percentages in the mapping expression, including the required `=` syntax:
 
----
+```yaml
+metrics:
+  hw.gpu.utilization: = percent2Ratio($3)
+```
 
-# 8. Decision Tree for AI Agents
+Do not use a raw percentage with unit `1`, and do not write deprecated function syntax without `=`.
 
-When implementing a connector:
+## 11. What not to do
 
-1. Identify the domain.
-2. Search existing metric names.
-3. Reuse measurement pattern.
-4. Use attributes for variants.
-5. Only introduce vendor namespace if structurally required.
-6. Validate against OTel semantics.
+- Do not mirror an SNMP OID, MIB object, API field, SQL column, or vendor counter name.
+- Do not encode units in metric names.
+- Do not create one metric per state when a state set or state attribute models the dimension.
+- Do not duplicate direction in a metric name.
+- Do not create vendor-prefixed root metrics.
+- Do not copy a cataloged legacy name into a new connector without checking these rules and comparable current connectors.
+- Do not declare metric metadata locally when an inherited semconv dictionary already provides it.
 
-If unsure, default to:
-- Generic metric
-- Rich attributes
-- No vendor prefix
+## 12. Final decision checklist
 
----
+Before adding or changing a mapping:
 
-# 9. Final Rule
+1. Is the domain correct, including the `hw`/`system`/`storage` and `system`/`process` boundaries?
+2. Does the exact metric or measurement pattern already exist in the catalog or semconv dictionaries?
+3. Did you check OpenTelemetry semantics without silently breaking an established MetricsHub encoding?
+4. Are variants attributes rather than separate metric names?
+5. Do attribute keys match the established metric family?
+6. Are unit and instrument type correct and inherited where possible?
+7. For status metrics, do translations emit only the declared state set?
+8. For ratios, does the mapping convert percentages with an `= percent2Ratio(...)` expression?
+9. For cumulative families, is the source a running total, or converted from a rate with `= fakeCounter(...)`?
 
-MetricsHub is not a raw metric exporter.
-
-It is a **semantic normalization layer** aligned with OpenTelemetry.
-
-Connectors must normalize vendor metrics into this model.
-
-If you find yourself copying a vendor metric name directly — you are almost certainly doing it wrong.
+When uncertain, prefer a generic established metric with precise attributes and request model review before creating a new namespace.

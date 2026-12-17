@@ -486,7 +486,7 @@ Map `hw.vm.power_ratio` or `hw.power{hw.type="vm"}` only when the platform repor
 - Do not create ad-hoc labels that explode cardinality.
 - Use existing key conventions before introducing new ones.
 
-The full naming rules — domains, attribute-driven dimensions, vendor handling — are on [Metric and Attribute Naming](metric-naming.html).
+The full naming rules — domains, attribute-driven dimensions, vendor handling — are on [Metric and Attribute Naming](RULES_FOR_METRICS.html).
 
 ## Recommended Pattern
 
