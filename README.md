@@ -6,7 +6,14 @@
 
 This project is a repository for the MetricsHub Community Connectors.
 
-See **[Project Documentation](https://github.com/metricshub/community-connectors)** for more information on how to use this library in your code.
+See **[Project Documentation](https://metricshub.org/community-connectors/)** for more information on how to use this library in your code.
+
+## Developing connectors
+
+- Start with the [Connector Developer Guide](src/site/markdown/develop/index.md).
+- Apply the complete [metric and attribute naming rules](RULES_FOR_METRICS.md).
+- Reuse names from the [Metrics Catalog](METRICS.md).
+- Follow the repository instructions for AI agents in [AGENTS.md](AGENTS.md).
 
 ## Build instructions
 
