@@ -96,7 +96,7 @@ Before requesting review, verify:
 
 - `metricshub.connector.status` is `ok` when run against your emulator or a real device.
 - Detection is deterministic and cheap-first — see [Detection](detection/index.html).
-- Metric and attribute names follow the [naming rules](metric-naming.html): reuse semconv, attributes over metric explosion, no vendor-prefixed root metrics.
+- Metric and attribute names follow the [naming rules](RULES_FOR_METRICS.html): reuse semconv, attributes over metric explosion, no vendor-prefixed root metrics.
 - Units are correct and consistent with existing connectors (declared in metric metadata, never encoded in names).
 - `hw.status` values map to the supported states (`ok`, `degraded`, `failed`) through `translations` that actually resolve.
 - Topology is coherent: no self-referential `hw.parent.id`, no fabricated instance IDs, `serial_number` contains an actual serial number (not a WWN or unrelated ID).

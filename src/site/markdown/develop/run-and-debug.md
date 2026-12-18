@@ -29,7 +29,7 @@ metricshub <hostname> -t <type> <protocol flags> [-u <user> [-p <password>]] [op
 | Option | Purpose |
 | --- | --- |
 | `-pd`, `--patch-directory <dir>` | Load connector YAML from a local directory **on top of** the bundled connectors. Point it at `src/main/connector` so your working copy is the one that runs. |
-| `-c`, `--connectors <list>` | Connector selection: `+Id` forces the connector (skips auto-detection), bare `Id` stages only it for detection, `!Id` excludes it, `#tag` / `!#tag` stage/exclude whole categories. |
+| `-c`, `--connectors <list>` | Connector selection: `+Id` forces selection (criteria still run, but automatic-selection filters are skipped), bare `Id` stages only it for automatic selection, `!Id` excludes it, `#tag` / `!#tag` stage/exclude whole categories. |
 | `-v`, `-vv`, `-vvv`, `-vvvv` | Verbosity: WARN, INFO, DEBUG, TRACE. Use `-vvv` to watch each detection criterion and source execute. |
 | `-s`, `--sequential` | Disable parallelism — easier-to-read logs while debugging. |
 | `-l`, `--list` | List the available connectors. |
@@ -55,7 +55,7 @@ metricshub my-host -t linux --ssh -u monitor -p \
 
 - `metricshub.connector.status` is `ok` — detection passed and jobs ran.
 - Discovered instances are coherent: expected count, stable `id` values, no self-referential `hw.parent.id`, real serial numbers.
-- Metric names, units, and attributes follow the [naming rules](metric-naming.html).
+- Metric names, units, and attributes follow the [naming rules](RULES_FOR_METRICS.html).
 - Status metrics resolve to `ok` / `degraded` / `failed` — if you see raw vendor codes, a translation table is missing or misreferenced.
 - Re-run twice: the second discovery must find the **same** instances (no duplicates from unstable keys).
 
@@ -75,7 +75,7 @@ To emulate a device, put stub scripts that print realistic output (and exit code
 
 ### SNMP Connectors: snmpsim
 
-Use [snmpsim](https://github.com/etingof/snmpsim) to simulate an SNMP agent from a walk recording:
+Use [snmpsim](https://github.com/lextudio/snmpsim) to simulate an SNMP agent from a supported `.snmprec` or Net-SNMP `.snmpwalk` recording. It cannot read MetricsHub's tab-separated `.walk` replay fixtures; use `--emulate-snmp` for those. The community string selects the snmpsim data file (`--community public` reads `public.snmprec`).
 
 ```bash
 # Terminal 1: serve the recorded data
@@ -86,20 +86,20 @@ metricshub localhost -t network --snmp 2 --community public --snmp-port 1161 \
   -pd src/main/connector -c +MyConnector -vvv
 ```
 
-To capture a walk from a real device, use the `snmpcli` tool that ships with MetricsHub:
+To capture a recording from a real device for snmpsim, use snmpsim's own recorder. The file name is the community that serves it:
 
 ```bash
-snmpcli my-device --walk 1.3.6.1 --community public --version v2c > snmp-data/my-device.snmpwalk
+snmpsim-record-commands --agent-udpv4-endpoint=my-device --protocol-version=2c --community=public --output-file=./snmp-data/public.snmprec
 ```
 
-(`snmpcli ... --walk <oid> -rec` alternatively saves `<oid>.walk` into the MetricsHub logs directory.)
+`snmpcli my-device --walk <oid> -rec` instead saves a MetricsHub `<oid>.walk` file into the MetricsHub logs directory. Replay that file with `--emulate-snmp` (see [Record and Replay](#record-and-replay)), not with snmpsim.
 
 ### HTTP/REST Connectors: a Quick Emulator
 
 A small FastAPI app is usually enough to emulate a REST API:
 
 ```python
-# emulator.py — run with: uvicorn emulator:app --host 0.0.0.0 --port 8080
+# emulator.py — run with: uvicorn emulator:app --host 127.0.0.1 --port 8080
 from fastapi import FastAPI
 app = FastAPI()
 
@@ -123,8 +123,8 @@ Keep emulators deterministic, and commit them with the connector's integration-t
 Once the connector works, capture the real protocol exchanges so they can replay forever without the device:
 
 - `metricshub ... -rec` (`--record`) writes every source and criterion result as YAML into protocol subfolders (`http/`, `ssh/`, `wmi/`, ...) under the MetricsHub logs directory.
-- `metricshub ... -e <dir>` (`--emulate`) replays a recorded directory instead of contacting the device.
-- SNMP walks are captured with `snmpcli --walk` (above), not with `--record`.
+- Replay one protocol directory with its protocol-specific option: `--emulate-http`, `--emulate-snmp`, `--emulate-ssh`, `--emulate-wbem`, `--emulate-jdbc`, `--emulate-ipmi`, `--emulate-jmx`, or `--emulate-wmi`. For example: `metricshub localhost -t network --emulate-snmp src/it/resources/MIB2/emulation/snmp -pd src/main/connector -c +MIB2 -vvv`. Do not also pass the live protocol flag.
+- MetricsHub SNMP walk fixtures are captured with `snmpcli --walk <oid> -rec`, not with `metricshub --record`.
 
 These recordings become the `src/it/resources/<ConnectorId>/emulation/` content of your replay integration test — the full workflow is on the [Integration Testing](integration-testing.html) page.
 
@@ -132,5 +132,5 @@ These recordings become the `src/it/resources/<ConnectorId>/emulation/` content 
 
 - Forgetting `-pd src/main/connector`: the **bundled** copy of the connector runs instead of your edited one, and your changes seem to have no effect.
 - Using `-t sto` or `-t net`: not accepted — write `storage` / `network`.
-- Testing detection only with `+MyConnector`: forcing skips auto-detection, so also run once with `-c MyConnector` (bare id) to verify the criteria actually match.
+- Testing only with `+MyConnector`: forcing still runs criteria but skips automatic-selection filters, so also run once with `-c MyConnector` (bare id) to verify `appliesTo`, `connectionTypes`, `supersedes`, and `onLastResort` behavior.
 - Unstable instance `id`s that create duplicates on the second run — watch for it before recording test resources.

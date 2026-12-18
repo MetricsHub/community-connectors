@@ -208,6 +208,51 @@
 		<sourceDirectory>${basedir}/src/main/connector</sourceDirectory>
 
 		<plugins>
+			<!-- Render the canonical root metric documents in the versioned site. -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-resources-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>copy-metric-rules-to-build-site</id>
+						<phase>generate-resources</phase>
+						<goals>
+							<goal>copy-resources</goal>
+						</goals>
+						<configuration>
+							<outputDirectory>${project.build.directory}/generated-site/markdown/develop</outputDirectory>
+							<resources>
+								<resource>
+									<directory>${basedir}</directory>
+									<includes>
+										<include>RULES_FOR_METRICS.md</include>
+										<include>METRICS.md</include>
+									</includes>
+								</resource>
+							</resources>
+						</configuration>
+					</execution>
+					<execution>
+						<id>copy-metric-rules-for-direct-site</id>
+						<phase>pre-site</phase>
+						<goals>
+							<goal>copy-resources</goal>
+						</goals>
+						<configuration>
+							<outputDirectory>${project.build.directory}/generated-site/markdown/develop</outputDirectory>
+							<resources>
+								<resource>
+									<directory>${basedir}</directory>
+									<includes>
+										<include>RULES_FOR_METRICS.md</include>
+										<include>METRICS.md</include>
+									</includes>
+								</resource>
+							</resources>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
 			<!-- site -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>

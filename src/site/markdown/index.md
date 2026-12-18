@@ -44,11 +44,12 @@ If you are new to connector development, read in this order:
 8. [Sources](develop/sources/index.html)
 9. [Computes](develop/computes/index.html)
 10. [Mapping, Metrics, and Semconv](develop/mapping-metrics-semconv.html)
-11. [Metric and Attribute Naming](develop/metric-naming.html)
-12. [Run and Debug Locally](develop/run-and-debug.html)
-13. [Integration Testing](develop/integration-testing.html)
-14. [Contributing](develop/contributing.html)
-15. [Legacy and Compatibility](develop/legacy-and-compatibility.html)
+11. [Metric and Attribute Naming](develop/RULES_FOR_METRICS.html)
+12. [Metrics Catalog](develop/METRICS.html)
+13. [Run and Debug Locally](develop/run-and-debug.html)
+14. [Integration Testing](develop/integration-testing.html)
+15. [Contributing](develop/contributing.html)
+16. [Legacy and Compatibility](develop/legacy-and-compatibility.html)
 
 ## Repository Layout (Developer View)
 

@@ -1,0 +1,796 @@
+# Metrics Catalog
+
+<!-- MACRO{toc|fromDepth=2|toDepth=3|id=toc} -->
+
+This is the catalog of the MetricsHub metric names and literal signatures emitted by the Community connectors or declared in the shared semconv dictionaries (`src/main/connector/semconv/`). Enterprise connectors import these dictionaries, so the names listed here are the shared model; the signatures specific to Enterprise connectors are cataloged in the enterprise-connectors repository. This catalog does not claim that every entry is reusable or an OpenTelemetry standard metric.
+
+A bare name can be a metadata declaration inherited from `src/main/connector/semconv/` or declared in a connector's local `metrics:` section; it does not necessarily mean that a connector emits that name without attributes. Inspect the actual connector mappings before reusing a literal signature. The inherited dictionary or local `metrics:` entry, not this catalog, defines the description, unit, and instrument type. A metric whose dictionary declares a `stateSet` type is listed without its `state` attribute; MetricsHub emits one series per declared state with a `state` attribute (`name{state="<value>"}`).
+
+- **Community and shared signatures** are emitted by a Community connector or declared by a dictionary in `src/main/connector/semconv/`.
+- **Engine-computed or restricted signatures** are computed by MetricsHub, or may be mapped only under the stated condition.
+- **Legacy signatures** are retained only to recognize existing telemetry and MUST NOT be copied into new mappings.
+- **Vendor-neutral signatures** contain no vendor or product namespace in either the metric name or an attribute key. A signature is **vendor-specific** when a metric-name segment or attribute key contains such a namespace, for example `db.server.mariadb.*` or `db.mysql.engine`. Vendor-specific entries are identified by their signature rather than listed separately.
+
+Before reusing a signature, apply [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), inherit the relevant semconv dictionary, and verify its unit and instrument type. Update this catalog whenever a connector or shared dictionary introduces a new signature.
+
+## `hw` (Hardware)
+
+### Community and shared signatures
+
+- `hw.battery.charge`
+- `hw.battery.charge.limit`
+- `hw.battery.time_left`
+- `hw.cpu.speed`
+- `hw.cpu.speed.limit`
+- `hw.cpu.speed.limit{limit_type="max"}`
+- `hw.enclosure.energy`
+- `hw.enclosure.power`
+- `hw.energy`
+- `hw.energy{hw.type="cpu"}`
+- `hw.energy{hw.type="gpu"}`
+- `hw.errors`
+- `hw.errors.limit`
+- `hw.errors{disk.io.direction="read",error.type="corrected",hw.type="physical_disk"}`
+- `hw.errors{disk.io.direction="read",error.type="ecc_delayed",hw.type="physical_disk"}`
+- `hw.errors{disk.io.direction="read",error.type="ecc_fast",hw.type="physical_disk"}`
+- `hw.errors{disk.io.direction="read",error.type="invocations",hw.type="physical_disk"}`
+- `hw.errors{disk.io.direction="read",error.type="rereads_rewrites",hw.type="physical_disk"}`
+- `hw.errors{disk.io.direction="read",error.type="uncorrected",hw.type="physical_disk"}`
+- `hw.errors{disk.io.direction="write",error.type="corrected",hw.type="physical_disk"}`
+- `hw.errors{disk.io.direction="write",error.type="ecc_delayed",hw.type="physical_disk"}`
+- `hw.errors{disk.io.direction="write",error.type="ecc_fast",hw.type="physical_disk"}`
+- `hw.errors{disk.io.direction="write",error.type="invocations",hw.type="physical_disk"}`
+- `hw.errors{disk.io.direction="write",error.type="rereads_rewrites",hw.type="physical_disk"}`
+- `hw.errors{disk.io.direction="write",error.type="uncorrected",hw.type="physical_disk"}`
+- `hw.errors{error.type="non_medium",hw.type="physical_disk"}`
+- `hw.errors{hw.type="network"}`
+- `hw.errors{hw.type="physical_disk"}`
+- `hw.fan.speed`
+- `hw.fan.speed.limit`
+- `hw.fan.speed.limit{limit_type="low.critical"}`
+- `hw.fan.speed.limit{limit_type="low.degraded"}`
+- `hw.fan.speed_ratio`
+- `hw.fan.speed_ratio.limit`
+- `hw.gpu.clock`
+- `hw.gpu.clock.limit`
+- `hw.gpu.io`
+- `hw.gpu.io{direction="receive"}`
+- `hw.gpu.io{direction="transmit"}`
+- `hw.gpu.memory.bandwidth` (AMDRadeon only; not declared in semconv)
+- `hw.gpu.memory.limit`
+- `hw.gpu.memory.usage`
+- `hw.gpu.memory.usage{hw.memory.state="free"}`
+- `hw.gpu.memory.usage{hw.memory.state="reserved"}`
+- `hw.gpu.memory.usage{hw.memory.state="used"}`
+- `hw.gpu.memory.utilization`
+- `hw.gpu.memory.utilization.limit`
+- `hw.gpu.memory.utilization.limit{limit_type="critical"}`
+- `hw.gpu.memory.utilization.limit{limit_type="degraded"}`
+- `hw.gpu.power`
+- `hw.gpu.speed` (AMDRadeon only; not declared in semconv; prefer `hw.gpu.clock` for new mappings)
+- `hw.gpu.utilization`
+- `hw.gpu.utilization.limit`
+- `hw.gpu.utilization{task="decoder"}`
+- `hw.gpu.utilization{task="encoder"}`
+- `hw.gpu.utilization{task="general"}`
+- `hw.logical_disk.limit`
+- `hw.logical_disk.usage`
+- `hw.logical_disk.usage{state="free"}`
+- `hw.logical_disk.utilization`
+- `hw.lun.paths`
+- `hw.lun.paths.limit`
+- `hw.memory.limit`
+- `hw.network.bandwidth.limit`
+- `hw.network.bandwidth.utilization`
+- `hw.network.dropped`
+- `hw.network.dropped{network.io.direction="receive"}`
+- `hw.network.dropped{network.io.direction="transmit"}`
+- `hw.network.error_ratio`
+- `hw.network.error_ratio.limit`
+- `hw.network.full_duplex`
+- `hw.network.io`
+- `hw.network.io{direction="receive"}`
+- `hw.network.io{direction="transmit"}`
+- `hw.network.packets`
+- `hw.network.packets{direction="receive"}`
+- `hw.network.packets{direction="transmit"}`
+- `hw.network.up`
+- `hw.other_device.uses`
+- `hw.other_device.uses.limit`
+- `hw.other_device.value`
+- `hw.other_device.value.limit`
+- `hw.physical_disk.endurance_utilization`
+- `hw.physical_disk.endurance_utilization{state="remaining"}`
+- `hw.physical_disk.size`
+- `hw.physical_disk.smart`
+- `hw.power`
+- `hw.power.limit`
+- `hw.power.limit{hw.type="gpu"}`
+- `hw.power_state`
+- `hw.power_state{hw.type="vm"}`
+- `hw.power_supply.limit`
+- `hw.power_supply.usage`
+- `hw.power_supply.utilization`
+- `hw.power{hw.type="cpu"}`
+- `hw.power{hw.type="gpu"}`
+- `hw.robotics.moves`
+- `hw.status`
+- `hw.status{hw.type="battery"}`
+- `hw.status{hw.type="blade"}`
+- `hw.status{hw.type="cpu"}`
+- `hw.status{hw.type="enclosure"}`
+- `hw.status{hw.type="fan"}`
+- `hw.status{hw.type="led"}`
+- `hw.status{hw.type="logical_disk"}`
+- `hw.status{hw.type="memory"}`
+- `hw.status{hw.type="network"}`
+- `hw.status{hw.type="other_device"}`
+- `hw.status{hw.type="physical_disk",state="predicted_failure"}`
+- `hw.status{hw.type="physical_disk"}`
+- `hw.status{hw.type="power_supply"}`
+- `hw.status{hw.type="temperature"}`
+- `hw.status{hw.type="voltage"}`
+- `hw.tape_drive.operations`
+- `hw.temperature`
+- `hw.temperature.limit`
+- `hw.temperature.limit{limit_type="high.critical"}`
+- `hw.temperature.limit{limit_type="high.degraded"}`
+- `hw.vm.vcpu.count`
+- `hw.voltage`
+- `hw.voltage.limit`
+- `hw.voltage.limit{limit_type="high.critical"}`
+- `hw.voltage.limit{limit_type="low.critical"}`
+
+### Engine-computed or restricted signatures -- do not map directly
+
+- `hw.host.ambient_temperature`
+- `hw.host.energy`
+- `hw.host.heating_margin`
+- `hw.host.power`
+- `hw.vm.power_ratio` (map only when the platform reports a real value)
+- `hw.power{hw.type="vm"}` (map only when the platform reports a real value)
+
+## `system` (Operating System)
+
+### Community and shared signatures
+
+- `system.cpu.frequency`
+- `system.cpu.logical.count`
+- `system.cpu.physical.count`
+- `system.cpu.time`
+- `system.cpu.time{system.cpu.state="idle"}`
+- `system.cpu.time{system.cpu.state="io_wait"}`
+- `system.cpu.time{system.cpu.state="nice"}`
+- `system.cpu.time{system.cpu.state="system"}`
+- `system.cpu.time{system.cpu.state="user"}`
+- `system.cpu.utilization`
+- `system.cpu.utilization{system.cpu.state="idle"}`
+- `system.cpu.utilization{system.cpu.state="io_wait"}`
+- `system.cpu.utilization{system.cpu.state="nice"}`
+- `system.cpu.utilization{system.cpu.state="system"}`
+- `system.cpu.utilization{system.cpu.state="user"}`
+- `system.disk.io`
+- `system.disk.io_time`
+- `system.disk.io{disk.io.direction="read"}`
+- `system.disk.io{disk.io.direction="write"}`
+- `system.disk.limit`
+- `system.disk.merged`
+- `system.disk.merged{disk.io.direction="read"}`
+- `system.disk.merged{disk.io.direction="write"}`
+- `system.disk.operation_time`
+- `system.disk.operation_time{disk.io.direction="read"}`
+- `system.disk.operation_time{disk.io.direction="write"}`
+- `system.disk.operations`
+- `system.disk.operations{disk.io.direction="read"}`
+- `system.disk.operations{disk.io.direction="write"}`
+- `system.file.atime`
+- `system.file.ctime`
+- `system.file.keywords`
+- `system.file.lines`
+- `system.file.mtime`
+- `system.file.size`
+- `system.files`
+- `system.filesystem.limit`
+- `system.filesystem.usage`
+- `system.filesystem.usage{system.filesystem.state="free"}`
+- `system.filesystem.usage{system.filesystem.state="reserved"}`
+- `system.filesystem.usage{system.filesystem.state="used"}`
+- `system.filesystem.utilization`
+- `system.filesystem.utilization{system.filesystem.state="free"}`
+- `system.filesystem.utilization{system.filesystem.state="reserved"}`
+- `system.filesystem.utilization{system.filesystem.state="used"}`
+- `system.memory.limit`
+- `system.memory.usage`
+- `system.memory.usage{system.memory.state="buffers"}`
+- `system.memory.usage{system.memory.state="cached"}`
+- `system.memory.usage{system.memory.state="free"}`
+- `system.memory.usage{system.memory.state="used"}`
+- `system.memory.utilization`
+- `system.memory.utilization{system.memory.state="buffers"}`
+- `system.memory.utilization{system.memory.state="cached"}`
+- `system.memory.utilization{system.memory.state="free"}`
+- `system.memory.utilization{system.memory.state="used"}`
+- `system.network.bandwidth.limit`
+- `system.network.connections`
+- `system.network.dropped`
+- `system.network.dropped{network.io.direction="receive"}`
+- `system.network.dropped{network.io.direction="transmit"}`
+- `system.network.errors`
+- `system.network.errors{network.io.direction="receive"}`
+- `system.network.errors{network.io.direction="transmit"}`
+- `system.network.io`
+- `system.network.io{network.io.direction="receive"}`
+- `system.network.io{network.io.direction="transmit"}`
+- `system.network.packets`
+- `system.network.packets{network.io.direction="receive"}`
+- `system.network.packets{network.io.direction="transmit"}`
+- `system.paging.faults`
+- `system.paging.faults{system.paging.type="major"}`
+- `system.paging.faults{system.paging.type="minor"}`
+- `system.paging.operations`
+- `system.paging.operations{system.paging.direction="in"}`
+- `system.paging.operations{system.paging.direction="out"}`
+- `system.paging.usage`
+- `system.paging.usage{system.paging.state="free"}`
+- `system.paging.usage{system.paging.state="used"}`
+- `system.paging.utilization`
+- `system.paging.utilization{system.paging.state="free"}`
+- `system.paging.utilization{system.paging.state="used"}`
+- `system.processes.count`
+- `system.processes.created`
+- `system.service.status`
+- `system.service.status{state="active"}`
+- `system.service.status{state="loaded"}`
+- `system.uptime`
+
+## `process` (Process)
+
+### Community and shared signatures
+
+- `process.cpu.time`
+- `process.cpu.utilization`
+- `process.disk.io{disk.io.direction="read"}`
+- `process.disk.io{disk.io.direction="write"}`
+- `process.disk.operations{disk.io.direction="read"}`
+- `process.disk.operations{disk.io.direction="write"}`
+- `process.handle.count`
+- `process.memory.usage`
+- `process.memory.utilization`
+- `process.memory.virtual`
+- `process.paging.faults`
+- `process.thread.count`
+- `process.time`
+
+## `db` (Database)
+
+### Community and shared signatures
+
+- `db.server.cache.io`
+- `db.server.cache.io{db.cache.state="hit",db.io.direction="read",db.postgresql.cache.type="shared_buffer"}`
+- `db.server.cache.io{db.cache.state="miss",db.io.direction="read",db.postgresql.cache.type="shared_buffer"}`
+- `db.server.cache.operations`
+- `db.server.cache.operations{db.cache.state="hit",db.clickhouse.cache.type="mark"}`
+- `db.server.cache.operations{db.cache.state="hit",db.clickhouse.cache.type="query_result"}`
+- `db.server.cache.operations{db.cache.state="hit",db.clickhouse.cache.type="uncompressed"}`
+- `db.server.cache.operations{db.cache.state="hit",db.io.direction="read",db.mariadb.engine="aria"}`
+- `db.server.cache.operations{db.cache.state="hit",db.io.direction="read",db.mariadb.engine="innodb"}`
+- `db.server.cache.operations{db.cache.state="hit",db.io.direction="read",db.mysql.engine="innodb"}`
+- `db.server.cache.operations{db.cache.state="hit",db.mariadb.cache.type="binlog"}`
+- `db.server.cache.operations{db.cache.state="hit",db.mariadb.cache.type="binlog_statement"}`
+- `db.server.cache.operations{db.cache.state="hit"}`
+- `db.server.cache.operations{db.cache.state="miss",db.clickhouse.cache.type="mark"}`
+- `db.server.cache.operations{db.cache.state="miss",db.clickhouse.cache.type="query_result"}`
+- `db.server.cache.operations{db.cache.state="miss",db.clickhouse.cache.type="uncompressed"}`
+- `db.server.cache.operations{db.cache.state="miss",db.io.direction="read",db.mariadb.engine="aria"}`
+- `db.server.cache.operations{db.cache.state="miss",db.io.direction="read",db.mariadb.engine="innodb"}`
+- `db.server.cache.operations{db.cache.state="miss",db.io.direction="read",db.mysql.engine="innodb"}`
+- `db.server.cache.operations{db.cache.state="miss",db.io.direction="write",db.postgresql.cache.type="wal_buffer"}`
+- `db.server.cache.operations{db.cache.state="miss",db.mariadb.cache.type="binlog"}`
+- `db.server.cache.operations{db.cache.state="miss",db.mariadb.cache.type="binlog_statement"}`
+- `db.server.cache.operations{db.cache.state="miss"}`
+- `db.server.cache.operations{db.io.direction="write",db.mariadb.engine="aria"}`
+- `db.server.cache.operations{db.io.direction="write",db.mariadb.engine="innodb"}`
+- `db.server.cache.operations{db.io.direction="write",db.mysql.engine="innodb"}`
+- `db.server.cache.queries`
+- `db.server.cache.read_ahead`
+- `db.server.cache.read_ahead.operations`
+- `db.server.cache.read_ahead.operations{db.cache.read_ahead.state="random",db.mariadb.engine="innodb"}`
+- `db.server.cache.read_ahead.operations{db.cache.read_ahead.state="random",db.mysql.engine="innodb"}`
+- `db.server.cache.read_ahead{db.mariadb.engine="innodb"}`
+- `db.server.cache.read_ahead{db.mysql.engine="innodb"}`
+- `db.server.cache.requests`
+- `db.server.cache.requests{db.cache.request.type="flushed",db.mariadb.engine="innodb"}`
+- `db.server.cache.requests{db.cache.request.type="flushed",db.mysql.engine="innodb"}`
+- `db.server.cache.size`
+- `db.server.cache.size{db.postgresql.cache.type="shared_buffer"}`
+- `db.server.cache.usage`
+- `db.server.cache.usage{db.cache.state="data_clean",db.mariadb.engine="aria"}`
+- `db.server.cache.usage{db.cache.state="data_clean",db.mariadb.engine="innodb"}`
+- `db.server.cache.usage{db.cache.state="data_clean",db.mysql.engine="innodb"}`
+- `db.server.cache.usage{db.cache.state="data_dirty",db.mariadb.engine="aria"}`
+- `db.server.cache.usage{db.cache.state="data_dirty",db.mariadb.engine="innodb"}`
+- `db.server.cache.usage{db.cache.state="data_dirty",db.mysql.engine="innodb"}`
+- `db.server.cache.usage{db.cache.state="free",db.mariadb.engine="aria"}`
+- `db.server.cache.usage{db.cache.state="free",db.mariadb.engine="innodb"}`
+- `db.server.cache.usage{db.cache.state="free",db.mysql.engine="innodb"}`
+- `db.server.cache.usage{db.cache.state="off_heap",db.cassandra.cache.type="memtable"}`
+- `db.server.cache.usage{db.cache.state="on_heap",db.cassandra.cache.type="memtable"}`
+- `db.server.cache.usage{db.cache.state="used",db.clickhouse.cache.type="mark"}`
+- `db.server.cache.usage{db.cache.state="used",db.clickhouse.cache.type="query_result"}`
+- `db.server.cache.usage{db.cache.state="used",db.clickhouse.cache.type="uncompressed"}`
+- `db.server.cassandra.hints`
+- `db.server.cassandra.nodes`
+- `db.server.cassandra.nodes{db.node.state="joining"}`
+- `db.server.cassandra.nodes{db.node.state="leaving"}`
+- `db.server.cassandra.nodes{db.node.state="live"}`
+- `db.server.cassandra.nodes{db.node.state="moving"}`
+- `db.server.cassandra.nodes{db.node.state="unreachable"}`
+- `db.server.clickhouse.async_insert.queue.bytes`
+- `db.server.clickhouse.async_insert.queue.tasks`
+- `db.server.clickhouse.background_pool.tasks`
+- `db.server.clickhouse.background_pool.tasks.limit`
+- `db.server.clickhouse.background_pool.tasks.limit{db.clickhouse.pool.name="distributed_send"}`
+- `db.server.clickhouse.background_pool.tasks.limit{db.clickhouse.pool.name="merges_mutations"}`
+- `db.server.clickhouse.background_pool.tasks.limit{db.clickhouse.pool.name="replication_fetch"}`
+- `db.server.clickhouse.background_pool.tasks{db.clickhouse.pool.name="distributed_send"}`
+- `db.server.clickhouse.background_pool.tasks{db.clickhouse.pool.name="merges_mutations"}`
+- `db.server.clickhouse.background_pool.tasks{db.clickhouse.pool.name="replication_fetch"}`
+- `db.server.clickhouse.cluster.replica.error_score`
+- `db.server.clickhouse.cluster.replica.recovery_time`
+- `db.server.clickhouse.cluster.replica.slowdown_score`
+- `db.server.clickhouse.cluster.replica.status`
+- `db.server.clickhouse.current_operations`
+- `db.server.clickhouse.current_operations.limit`
+- `db.server.clickhouse.current_operations.limit{db.operation.type="query"}`
+- `db.server.clickhouse.current_operations{db.operation.type="merge"}`
+- `db.server.clickhouse.current_operations{db.operation.type="query"}`
+- `db.server.clickhouse.current_operations{db.operation.type="replication_fetch"}`
+- `db.server.clickhouse.current_operations{db.operation.type="replication_send"}`
+- `db.server.clickhouse.data.size`
+- `db.server.clickhouse.databases`
+- `db.server.clickhouse.delay_time`
+- `db.server.clickhouse.delay_time{db.clickhouse.insert.scope="distributed",db.operation.type="insert"}`
+- `db.server.clickhouse.delay_time{db.clickhouse.insert.scope="local",db.operation.type="insert"}`
+- `db.server.clickhouse.delayed_operations`
+- `db.server.clickhouse.delayed_operations{db.clickhouse.insert.scope="distributed",db.operation.type="insert"}`
+- `db.server.clickhouse.delayed_operations{db.clickhouse.insert.scope="local",db.operation.type="insert"}`
+- `db.server.clickhouse.disk.keep_free`
+- `db.server.clickhouse.disk.unreserved`
+- `db.server.clickhouse.distributed.queue.bytes`
+- `db.server.clickhouse.distributed.queue.bytes{db.clickhouse.distributed.queue.state="broken"}`
+- `db.server.clickhouse.distributed.queue.bytes{db.clickhouse.distributed.queue.state="pending"}`
+- `db.server.clickhouse.distributed.queue.destinations`
+- `db.server.clickhouse.distributed.queue.destinations{db.clickhouse.distributed.queue.state="blocked"}`
+- `db.server.clickhouse.distributed.queue.destinations{db.clickhouse.distributed.queue.state="unblocked"}`
+- `db.server.clickhouse.distributed.queue.error_score`
+- `db.server.clickhouse.distributed.queue.files`
+- `db.server.clickhouse.distributed.queue.files{db.clickhouse.distributed.queue.state="broken"}`
+- `db.server.clickhouse.distributed.queue.files{db.clickhouse.distributed.queue.state="pending"}`
+- `db.server.clickhouse.distributed.queue.last_exception_age`
+- `db.server.clickhouse.distributed.queue.status`
+- `db.server.clickhouse.keeper.requests`
+- `db.server.clickhouse.keeper.sessions`
+- `db.server.clickhouse.memory.limit`
+- `db.server.clickhouse.memory.usage`
+- `db.server.clickhouse.memory.usage{db.memory.state="free"}`
+- `db.server.clickhouse.memory.usage{db.memory.state="used"}`
+- `db.server.clickhouse.merges_mutations.memory.usage`
+- `db.server.clickhouse.mutation.age`
+- `db.server.clickhouse.mutation.parts`
+- `db.server.clickhouse.mutation.status`
+- `db.server.clickhouse.parts`
+- `db.server.clickhouse.parts.per_partition.max`
+- `db.server.clickhouse.query.io`
+- `db.server.clickhouse.query.io{db.io.direction="read"}`
+- `db.server.clickhouse.query.io{db.io.direction="write"}`
+- `db.server.clickhouse.readonly_replicas`
+- `db.server.clickhouse.rejected_operations`
+- `db.server.clickhouse.rejected_operations{db.clickhouse.insert.scope="distributed",db.operation.type="insert"}`
+- `db.server.clickhouse.rejected_operations{db.clickhouse.insert.scope="local",db.operation.type="insert"}`
+- `db.server.clickhouse.replica.leader`
+- `db.server.clickhouse.replica.status`
+- `db.server.clickhouse.replication.lag.time`
+- `db.server.clickhouse.replication.parts`
+- `db.server.clickhouse.replication.parts{db.clickhouse.part.state="future"}`
+- `db.server.clickhouse.replication.parts{db.clickhouse.part.state="verification_pending"}`
+- `db.server.clickhouse.replication.queue`
+- `db.server.clickhouse.replication.queue.entries`
+- `db.server.clickhouse.replication.queue.entries{db.clickhouse.replication.operation="fetch"}`
+- `db.server.clickhouse.replication.queue.entries{db.clickhouse.replication.operation="merge"}`
+- `db.server.clickhouse.replication.queue.entries{db.clickhouse.replication.operation="mutation"}`
+- `db.server.clickhouse.replication.queue.entries{db.clickhouse.replication.operation="other"}`
+- `db.server.clickhouse.replication.queue.failed`
+- `db.server.clickhouse.replication.queue.last_attempt_age`
+- `db.server.clickhouse.replication.queue.last_postpone_age`
+- `db.server.clickhouse.replication.queue.oldest_age`
+- `db.server.clickhouse.replication.queue.postponed`
+- `db.server.clickhouse.replication.queue.retries`
+- `db.server.clickhouse.replication.queue{db.clickhouse.replication.queue.state="executing"}`
+- `db.server.clickhouse.replication.queue{db.clickhouse.replication.queue.state="waiting"}`
+- `db.server.clickhouse.rows`
+- `db.server.clickhouse.wait_time`
+- `db.server.clickhouse.wait_time{db.clickhouse.wait.type="cpu"}`
+- `db.server.clickhouse.wait_time{db.clickhouse.wait.type="io"}`
+- `db.server.clickhouse.wait_time{db.clickhouse.wait.type="keeper"}`
+- `db.server.commits`
+- `db.server.connections`
+- `db.server.connections.limit`
+- `db.server.connections{db.connection.state="aborted",error.type="client_disconnected"}`
+- `db.server.connections{db.connection.state="aborted",error.type="failed_attempt"}`
+- `db.server.connections{db.connection.state="success"}`
+- `db.server.cpu.time`
+- `db.server.cpu.time{cpu.mode="system"}`
+- `db.server.cpu.time{cpu.mode="user"}`
+- `db.server.current_connections`
+- `db.server.current_connections{db.connection.state="active"}`
+- `db.server.current_connections{db.connection.state="idle"}`
+- `db.server.current_locks`
+- `db.server.errors`
+- `db.server.errors{db.mariadb.engine="performance_schema",error.type="lost_account_insert"}`
+- `db.server.errors{db.mariadb.engine="performance_schema",error.type="lost_condition_instrument"}`
+- `db.server.errors{db.mariadb.engine="performance_schema",error.type="lost_digest_instance"}`
+- `db.server.errors{db.mariadb.engine="performance_schema",error.type="lost_file_handle"}`
+- `db.server.errors{db.mariadb.engine="performance_schema",error.type="lost_file_instance"}`
+- `db.server.errors{db.mariadb.engine="performance_schema",error.type="lost_file_instrument"}`
+- `db.server.errors{db.mariadb.engine="performance_schema",error.type="lost_hosts_insert"}`
+- `db.server.errors{db.mariadb.engine="performance_schema",error.type="lost_index_statistic"}`
+- `db.server.errors{db.mariadb.engine="performance_schema",error.type="lost_locker"}`
+- `db.server.errors{db.mariadb.engine="performance_schema",error.type="lost_memory_instrument"}`
+- `db.server.errors{db.mariadb.engine="performance_schema",error.type="lost_metadata_lock"}`
+- `db.server.errors{db.mariadb.engine="performance_schema",error.type="lost_mutex_instance"}`
+- `db.server.errors{db.mariadb.engine="performance_schema",error.type="lost_mutex_instrument"}`
+- `db.server.errors{db.mysql.engine="performance_schema",error.type="lost_account_insert"}`
+- `db.server.errors{db.mysql.engine="performance_schema",error.type="lost_condition_instrument"}`
+- `db.server.errors{db.mysql.engine="performance_schema",error.type="lost_digest_instance"}`
+- `db.server.errors{db.mysql.engine="performance_schema",error.type="lost_file_handle"}`
+- `db.server.errors{db.mysql.engine="performance_schema",error.type="lost_file_instance"}`
+- `db.server.errors{db.mysql.engine="performance_schema",error.type="lost_file_instrument"}`
+- `db.server.errors{db.mysql.engine="performance_schema",error.type="lost_hosts_insert"}`
+- `db.server.errors{db.mysql.engine="performance_schema",error.type="lost_index_statistic"}`
+- `db.server.errors{db.mysql.engine="performance_schema",error.type="lost_locker"}`
+- `db.server.errors{db.mysql.engine="performance_schema",error.type="lost_memory_instrument"}`
+- `db.server.errors{db.mysql.engine="performance_schema",error.type="lost_metadata_lock"}`
+- `db.server.errors{db.mysql.engine="performance_schema",error.type="lost_mutex_instance"}`
+- `db.server.errors{db.mysql.engine="performance_schema",error.type="lost_mutex_instrument"}`
+- `db.server.errors{error.type="deadlocks"}`
+- `db.server.errors{error.type="distributed_connection_failed"}`
+- `db.server.errors{error.type="keeper_hardware"}`
+- `db.server.errors{error.type="keeper_other"}`
+- `db.server.errors{error.type="read_timeout"}`
+- `db.server.errors{error.type="read_unavailable"}`
+- `db.server.errors{error.type="replication_data_loss"}`
+- `db.server.errors{error.type="replication_fetch_failed"}`
+- `db.server.errors{error.type="session_abandoned"}`
+- `db.server.errors{error.type="session_fatal_error"}`
+- `db.server.errors{error.type="session_killed"}`
+- `db.server.errors{error.type="write_timeout"}`
+- `db.server.errors{error.type="write_unavailable"}`
+- `db.server.files{db.file.state="open",db.mariadb.engine="innodb"}`
+- `db.server.files{db.file.state="open",db.mysql.engine="innodb"}`
+- `db.server.io`
+- `db.server.io{db.io.direction="receive"}`
+- `db.server.io{db.io.direction="transmit"}`
+- `db.server.lock_waits`
+- `db.server.locks`
+- `db.server.logons`
+- `db.server.mariadb.commands`
+- `db.server.mariadb.commands{db.mariadb.command.type="begin"}`
+- `db.server.mariadb.commands{db.mariadb.command.type="close_statement"}`
+- `db.server.mariadb.commands{db.mariadb.command.type="commit"}`
+- `db.server.mariadb.commands{db.mariadb.command.type="delete"}`
+- `db.server.mariadb.commands{db.mariadb.command.type="execute_statement"}`
+- `db.server.mariadb.commands{db.mariadb.command.type="insert"}`
+- `db.server.mariadb.commands{db.mariadb.command.type="insert_select"}`
+- `db.server.mariadb.commands{db.mariadb.command.type="prepare_statement"}`
+- `db.server.mariadb.commands{db.mariadb.command.type="replace"}`
+- `db.server.mariadb.commands{db.mariadb.command.type="reprepare_statement"}`
+- `db.server.mariadb.commands{db.mariadb.command.type="rollback"}`
+- `db.server.mariadb.commands{db.mariadb.command.type="rollback_to_savepoint"}`
+- `db.server.mariadb.commands{db.mariadb.command.type="savepoint"}`
+- `db.server.mariadb.commands{db.mariadb.command.type="select"}`
+- `db.server.mariadb.commands{db.mariadb.command.type="update"}`
+- `db.server.mariadb.doublewrite_buffer.operations{db.mariadb.engine="innodb"}`
+- `db.server.mariadb.doublewrite_buffer.usage{db.mariadb.engine="innodb"}`
+- `db.server.mariadb.galera_cluster.nodes`
+- `db.server.mariadb.galera_replication.parallel_transactions.limit`
+- `db.server.mariadb.galera_replication.queue_size`
+- `db.server.mariadb.galera_replication.status`
+- `db.server.mariadb.galera_replication.up`
+- `db.server.mariadb.handlers`
+- `db.server.mariadb.handlers{db.mariadb.handler.type="commit"}`
+- `db.server.mariadb.handlers{db.mariadb.handler.type="delete"}`
+- `db.server.mariadb.handlers{db.mariadb.handler.type="discover"}`
+- `db.server.mariadb.handlers{db.mariadb.handler.type="external_lock"}`
+- `db.server.mariadb.handlers{db.mariadb.handler.type="icp_attempts"}`
+- `db.server.mariadb.handlers{db.mariadb.handler.type="icp_match"}`
+- `db.server.mariadb.handlers{db.mariadb.handler.type="multi_range_read_init"}`
+- `db.server.mariadb.handlers{db.mariadb.handler.type="multi_range_read_key_refills"}`
+- `db.server.mariadb.handlers{db.mariadb.handler.type="multi_range_read_rowid_refills"}`
+- `db.server.mariadb.handlers{db.mariadb.handler.type="prepare"}`
+- `db.server.mariadb.handlers{db.mariadb.handler.type="read_first"}`
+- `db.server.mariadb.handlers{db.mariadb.handler.type="read_key"}`
+- `db.server.mariadb.handlers{db.mariadb.handler.type="read_last"}`
+- `db.server.mariadb.handlers{db.mariadb.handler.type="read_next"}`
+- `db.server.mariadb.handlers{db.mariadb.handler.type="read_previous"}`
+- `db.server.mariadb.handlers{db.mariadb.handler.type="read_random"}`
+- `db.server.mariadb.handlers{db.mariadb.handler.type="read_random_deleted"}`
+- `db.server.mariadb.handlers{db.mariadb.handler.type="read_random_next"}`
+- `db.server.mariadb.handlers{db.mariadb.handler.type="rollback"}`
+- `db.server.mariadb.handlers{db.mariadb.handler.type="savepoint"}`
+- `db.server.mariadb.handlers{db.mariadb.handler.type="savepoint_rollback"}`
+- `db.server.mariadb.handlers{db.mariadb.handler.type="tmp_delete"}`
+- `db.server.mariadb.handlers{db.mariadb.handler.type="tmp_update"}`
+- `db.server.mariadb.handlers{db.mariadb.handler.type="tmp_write"}`
+- `db.server.mariadb.handlers{db.mariadb.handler.type="update"}`
+- `db.server.mariadb.handlers{db.mariadb.handler.type="write"}`
+- `db.server.mariadb.replication.galera_cluster.status`
+- `db.server.mysql.doublewrite_buffer.operations{db.mysql.engine="innodb"}`
+- `db.server.mysql.doublewrite_buffer.usage{db.mysql.engine="innodb"}`
+- `db.server.operation_time`
+- `db.server.operation_time{db.operation.type="insert"}`
+- `db.server.operation_time{db.operation.type="merge"}`
+- `db.server.operation_time{db.operation.type="other"}`
+- `db.server.operation_time{db.operation.type="select"}`
+- `db.server.operation_time{db.operation.type="sql"}`
+- `db.server.operations{db.io.direction="read"}`
+- `db.server.operations{db.io.direction="write"}`
+- `db.server.page.size`
+- `db.server.page.size{db.mariadb.engine="innodb"}`
+- `db.server.page.size{db.mysql.engine="innodb"}`
+- `db.server.pending_operations`
+- `db.server.pending_operations{db.io.direction="read",db.mariadb.engine="innodb"}`
+- `db.server.pending_operations{db.io.direction="read",db.mysql.engine="innodb"}`
+- `db.server.pending_operations{db.io.direction="write",db.mariadb.engine="innodb"}`
+- `db.server.pending_operations{db.io.direction="write",db.mysql.engine="innodb"}`
+- `db.server.pending_operations{db.operation.type="compaction"}`
+- `db.server.pending_operations{db.operation.type="mutation"}`
+- `db.server.postgresql.bgwriter.buffers`
+- `db.server.postgresql.bgwriter.buffers{db.buffer.state="allocated"}`
+- `db.server.postgresql.bgwriter.buffers{db.buffer.state="clean"}`
+- `db.server.postgresql.bgwriter.clean_stops`
+- `db.server.postgresql.checkpointer.buffers`
+- `db.server.postgresql.checkpointer.operations`
+- `db.server.postgresql.checkpointer.operations{db.operation.trigger_type="requested"}`
+- `db.server.postgresql.checkpointer.operations{db.operation.trigger_type="scheduled"}`
+- `db.server.postgresql.checkpointer.sync_time`
+- `db.server.postgresql.checkpointer.write_time`
+- `db.server.postgresql.index.row_operations`
+- `db.server.postgresql.index.row_operations{db.row_operation.type="fetch"}`
+- `db.server.postgresql.replication.flush_lag.time`
+- `db.server.postgresql.replication.lag`
+- `db.server.postgresql.replication.replay_lag.time`
+- `db.server.postgresql.replication.status`
+- `db.server.postgresql.replication.write_lag.time`
+- `db.server.postgresql.session_time`
+- `db.server.postgresql.transaction_time`
+- `db.server.postgresql.transaction_time{db.transaction.state="idle"}`
+- `db.server.postgresql.wal.io`
+- `db.server.postgresql.wal.io{db.io.direction="write"}`
+- `db.server.queries`
+- `db.server.queries{db.operation.type="insert",db.query.state="failed"}`
+- `db.server.queries{db.operation.type="insert"}`
+- `db.server.queries{db.operation.type="other",db.query.state="failed"}`
+- `db.server.queries{db.operation.type="other"}`
+- `db.server.queries{db.operation.type="select",db.query.state="failed"}`
+- `db.server.queries{db.operation.type="select"}`
+- `db.server.queries{db.query.state="failed",error.type="set_timeout_failed"}`
+- `db.server.queries{db.query.state="failed",error.type="timeout"}`
+- `db.server.queries{db.query.state="normal"}`
+- `db.server.queries{db.query.state="slow"}`
+- `db.server.rollbacks`
+- `db.server.row_lock.current_waits`
+- `db.server.row_lock.current_waits{db.mariadb.engine="innodb"}`
+- `db.server.row_lock.current_waits{db.mysql.engine="innodb"}`
+- `db.server.row_lock.time`
+- `db.server.row_lock.time{db.mariadb.engine="innodb"}`
+- `db.server.row_lock.time{db.mysql.engine="innodb"}`
+- `db.server.row_lock.waits`
+- `db.server.row_lock.waits{db.mariadb.engine="innodb"}`
+- `db.server.row_lock.waits{db.mysql.engine="innodb"}`
+- `db.server.row_operations`
+- `db.server.row_operations{db.mariadb.engine="innodb",db.row_operation.type="delete"}`
+- `db.server.row_operations{db.mariadb.engine="innodb",db.row_operation.type="insert"}`
+- `db.server.row_operations{db.mariadb.engine="innodb",db.row_operation.type="read"}`
+- `db.server.row_operations{db.mariadb.engine="innodb",db.row_operation.type="update"}`
+- `db.server.row_operations{db.mysql.engine="innodb",db.row_operation.type="delete"}`
+- `db.server.row_operations{db.mysql.engine="innodb",db.row_operation.type="insert"}`
+- `db.server.row_operations{db.mysql.engine="innodb",db.row_operation.type="read"}`
+- `db.server.row_operations{db.mysql.engine="innodb",db.row_operation.type="update"}`
+- `db.server.row_operations{db.row_operation.type="delete"}`
+- `db.server.row_operations{db.row_operation.type="insert"}`
+- `db.server.row_operations{db.row_operation.type="read"}`
+- `db.server.row_operations{db.row_operation.type="update"}`
+- `db.server.sessions`
+- `db.server.size`
+- `db.server.storage.encrypted`
+- `db.server.storage.files`
+- `db.server.storage.files{db.file.state="open"}`
+- `db.server.storage.io`
+- `db.server.storage.io_time`
+- `db.server.storage.io{db.io.direction="read",db.mariadb.engine="innodb"}`
+- `db.server.storage.io{db.io.direction="read",db.mysql.engine="innodb"}`
+- `db.server.storage.io{db.io.direction="write",db.mariadb.engine="aria"}`
+- `db.server.storage.io{db.io.direction="write",db.mariadb.engine="innodb"}`
+- `db.server.storage.io{db.io.direction="write",db.mysql.engine="innodb"}`
+- `db.server.storage.io{db.io.direction="write"}`
+- `db.server.storage.limit`
+- `db.server.storage.mirrored`
+- `db.server.storage.operations`
+- `db.server.storage.operations{db.io.direction="read",db.mariadb.engine="innodb"}`
+- `db.server.storage.operations{db.io.direction="read",db.mysql.engine="innodb"}`
+- `db.server.storage.operations{db.io.direction="write",db.mariadb.engine="innodb"}`
+- `db.server.storage.operations{db.io.direction="write",db.mysql.engine="innodb"}`
+- `db.server.storage.size`
+- `db.server.storage.status`
+- `db.server.storage.usage`
+- `db.server.storage.usage{db.storage.state="free"}`
+- `db.server.storage.usage{db.storage.state="used"}`
+- `db.server.table_cache.operations`
+- `db.server.table_cache.operations{db.cache.state="hit"}`
+- `db.server.table_cache.operations{db.cache.state="miss"}`
+- `db.server.table_cache.operations{db.cache.state="overflow"}`
+- `db.server.table_locks`
+- `db.server.table_locks{db.lock.state="immediate"}`
+- `db.server.table_locks{db.lock.state="waited"}`
+- `db.server.tables`
+- `db.server.temp_tables`
+- `db.server.temp_tables{db.temp_table.storage="disk"}`
+- `db.server.temp_tables{db.temp_table.storage="memory"}`
+- `db.server.threads`
+- `db.server.threads{db.thread.state="active"}`
+- `db.server.threads{db.thread.state="blocked"}`
+- `db.server.threads{db.thread.state="cached"}`
+- `db.server.threads{db.thread.state="connected"}`
+- `db.server.threads{db.thread.state="created"}`
+- `db.server.threads{db.thread.state="pending"}`
+- `db.server.threads{db.thread.state="running"}`
+- `db.server.uptime`
+- `db.server.user.commits`
+- `db.server.user.rollbacks`
+
+## `storage` (Storage)
+
+### Community and shared signatures
+
+- `storage.compression`
+- `storage.data_reduction.logical_usage`
+- `storage.data_reduction.physical_usage`
+- `storage.data_reduction.ratio`
+- `storage.io`
+- `storage.io_time`
+- `storage.latency`
+- `storage.limit`
+- `storage.operation_time`
+- `storage.operations`
+- `storage.provisioning`
+- `storage.size`
+- `storage.status`
+- `storage.usage`
+
+## `k8s` (Kubernetes)
+
+The `k8s` and `openshift` names below are declared in `src/main/connector/semconv/K8s.yaml`.
+
+### Community and shared signatures
+
+- `k8s.container.cpu.limit.desired`
+- `k8s.container.cpu.limit.utilization`
+- `k8s.container.cpu.request.desired`
+- `k8s.container.cpu.request.utilization`
+- `k8s.container.memory.limit.desired`
+- `k8s.container.memory.request.desired`
+- `k8s.container.ready`
+- `k8s.container.restart.count`
+- `k8s.container.status.reason`
+- `k8s.container.status.state`
+- `k8s.cronjob.job.active`
+- `k8s.daemonset.node.current_scheduled`
+- `k8s.daemonset.node.desired_scheduled`
+- `k8s.daemonset.node.misscheduled`
+- `k8s.daemonset.node.ready`
+- `k8s.deployment.pod.available`
+- `k8s.deployment.pod.desired`
+- `k8s.hpa.pod.current`
+- `k8s.hpa.pod.desired`
+- `k8s.hpa.pod.max`
+- `k8s.hpa.pod.min`
+- `k8s.job.pod.active`
+- `k8s.job.pod.desired_successful`
+- `k8s.job.pod.failed`
+- `k8s.job.pod.max_parallel`
+- `k8s.job.pod.successful`
+- `k8s.namespace.phase`
+- `k8s.node.condition.status`
+- `k8s.node.cpu.allocatable`
+- `k8s.node.cpu.usage`
+- `k8s.node.ephemeral_storage.allocatable`
+- `k8s.node.memory.allocatable`
+- `k8s.node.memory.working_set`
+- `k8s.node.pod.allocatable`
+- `k8s.persistentvolume.status.phase`
+- `k8s.persistentvolume.storage.capacity`
+- `k8s.persistentvolumeclaim.status.phase`
+- `k8s.persistentvolumeclaim.storage.capacity`
+- `k8s.persistentvolumeclaim.storage.request`
+- `k8s.pod.cpu.usage`
+- `k8s.pod.memory.working_set`
+- `k8s.pod.status.phase`
+- `k8s.pod.status.reason`
+- `k8s.resourcequota.cpu.limit.hard`
+- `k8s.resourcequota.cpu.limit.used`
+- `k8s.resourcequota.cpu.request.hard`
+- `k8s.resourcequota.cpu.request.used`
+- `k8s.resourcequota.ephemeral_storage.limit.hard`
+- `k8s.resourcequota.ephemeral_storage.limit.used`
+- `k8s.resourcequota.ephemeral_storage.request.hard`
+- `k8s.resourcequota.ephemeral_storage.request.used`
+- `k8s.resourcequota.memory.limit.hard`
+- `k8s.resourcequota.memory.limit.used`
+- `k8s.resourcequota.memory.request.hard`
+- `k8s.resourcequota.memory.request.used`
+- `k8s.resourcequota.object_count.hard`
+- `k8s.resourcequota.object_count.used`
+- `k8s.resourcequota.persistentvolumeclaim_count.hard`
+- `k8s.resourcequota.persistentvolumeclaim_count.used`
+- `k8s.resourcequota.storage.request.hard`
+- `k8s.resourcequota.storage.request.used`
+- `k8s.service.endpoint.count`
+- `k8s.service.load_balancer.ingress.count`
+- `k8s.statefulset.pod.current`
+- `k8s.statefulset.pod.desired`
+- `k8s.statefulset.pod.ready`
+- `k8s.statefulset.pod.updated`
+
+## `openshift` (OpenShift)
+
+### Community and shared signatures
+
+- `openshift.clusterquota.cpu.limit.hard`
+- `openshift.clusterquota.cpu.limit.used`
+- `openshift.clusterquota.cpu.request.hard`
+- `openshift.clusterquota.cpu.request.used`
+- `openshift.clusterquota.ephemeral_storage.limit.hard`
+- `openshift.clusterquota.ephemeral_storage.limit.used`
+- `openshift.clusterquota.ephemeral_storage.request.hard`
+- `openshift.clusterquota.ephemeral_storage.request.used`
+- `openshift.clusterquota.memory.limit.hard`
+- `openshift.clusterquota.memory.limit.used`
+- `openshift.clusterquota.memory.request.hard`
+- `openshift.clusterquota.memory.request.used`
+- `openshift.clusterquota.object_count.hard`
+- `openshift.clusterquota.object_count.used`
+- `openshift.clusterquota.persistentvolumeclaim_count.hard`
+- `openshift.clusterquota.persistentvolumeclaim_count.used`
+- `openshift.clusterquota.storage.request.hard`
+- `openshift.clusterquota.storage.request.used`
+
+## `metricshub` (Internal)
+
+### Engine-computed or restricted signatures -- do not map directly
+
+- `metricshub.agent.info`
+- `metricshub.connector.status`
+- `metricshub.host.configured`
+- `metricshub.host.up`
+
+## Legacy signatures -- do not reuse
+
+These signatures are historical, misspelled, structurally misleading, or metadata-only names that no connector emits without additional attributes. They are retained for recognition and migration only. Never reuse them as patterns.
+
+- `db.server.cache.read_head.evicted` -- typo; planned (not yet emitted) target `db.server.cache.read_ahead.evicted`.
+- `db.server.cache.read_head.evicted{db.mariadb.engine="innodb"}` -- typo; planned (not yet emitted) target `db.server.cache.read_ahead.evicted{db.mariadb.engine="innodb"}`.
+- `db.server.cache.read_head.evicted{db.mysql.engine="innodb"}` -- typo; planned (not yet emitted) target `db.server.cache.read_ahead.evicted{db.mysql.engine="innodb"}`.
+- `db.server.mariadb.galera_replication.flow_control.utilisation` -- misspelling; use `utilization` when this connector is migrated.
+- `db.server.mariadb.doublewrite_buffer.operations` -- metadata base only; emitted mappings include `db.mariadb.engine="innodb"`.
+- `db.server.mariadb.doublewrite_buffer.usage` -- metadata base only; emitted mappings include `db.mariadb.engine="innodb"`.
+- `db.server.mysql.doublewrite_buffer.operations` -- metadata base only; emitted mappings include `db.mysql.engine="innodb"`.
+- `db.server.mysql.doublewrite_buffer.usage` -- metadata base only; emitted mappings include `db.mysql.engine="innodb"`.
+- `db.server.mariadb.galera_replication.queue_size{db.server.write-sets="receive"}` -- non-conforming hyphenated key currently emitted by MariaDB; planned (not yet emitted) target `db.server.mariadb.galera_replication.queue_size{db.server.write_sets="receive"}`.
+- `db.server.mariadb.galera_replication.queue_size{db.server.write-sets="send"}` -- non-conforming hyphenated key currently emitted by MariaDB; planned (not yet emitted) target `db.server.mariadb.galera_replication.queue_size{db.server.write_sets="send"}`.
+- `system.disk.io_average_queue` -- unused averaged legacy name; model the underlying current or cumulative measurement instead.
+- `system.disk.io_average_size` -- unused averaged legacy name; model the underlying current or cumulative measurement instead.
+- `system.disk.io_average_wait` -- unused averaged legacy name; model operation time with the established direction attribute instead.
+- `system.disk.io_transactions_per_seconds` -- unused rate-encoded name; use the cumulative `system.disk.operations` family.
+- `system.file.io{direction="read"}` -- declared but not emitted; do not use without model review.
+- `system.file.io{direction="write"}` -- declared but not emitted; do not use without model review.
+- `system.linux.memory.available` -- OS-specific unused name; use an established `system.memory.*` representation or request model review.
