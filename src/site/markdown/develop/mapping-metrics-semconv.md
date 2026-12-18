@@ -421,11 +421,11 @@ type:
   output: UpDownCounter                # optional, default: UpDownCounter
 ```
 
-Each state becomes a boolean time series (1 = active). Your `translate` computes must therefore produce exactly the state names declared in `stateSet` — see [Reuse and Configuration](reuse-and-configuration.html) for translation tables.
+Each state becomes a boolean time series (1 = active). Your `translate` computes must therefore produce exactly the state names declared in `stateSet`; a translation (typically `default: UNKNOWN`) may give `UNKNOWN` for a vendor value that reports no health, and then no state is reported, while `critical` or another undeclared value silently hides the failure (see [Rules for Metric and Attribute Naming](RULES_FOR_METRICS.html)). See [Reuse and Configuration](reuse-and-configuration.html) for translation tables.
 
 ## Semconv Reuse Strategy
 
-You rarely write `metrics:` definitions yourself. The connectors under `src/main/connector/semconv/` (`Hardware`, `System`, `Storage`, `Database`) are **metric metadata dictionaries** — pure `metrics:` maps aligned with OpenTelemetry semantic conventions. Inherit the relevant one:
+You rarely write `metrics:` definitions yourself. The connectors under `src/main/connector/semconv/` (`Hardware`, `System`, `Storage`, `Database`, `K8s`) are **metric metadata dictionaries** — pure `metrics:` maps aligned with OpenTelemetry semantic conventions. Inherit the relevant one:
 
 ```yaml
 extends:
