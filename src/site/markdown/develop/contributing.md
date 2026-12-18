@@ -98,7 +98,7 @@ Before requesting review, verify:
 - Detection is deterministic and cheap-first — see [Detection](detection/index.html).
 - Metric and attribute names follow the [naming rules](RULES_FOR_METRICS.html): reuse semconv, attributes over metric explosion, no vendor-prefixed root metrics.
 - Units are correct and consistent with existing connectors (declared in metric metadata, never encoded in names).
-- `hw.status` values map to the supported states (`ok`, `degraded`, `failed`) through `translations` that actually resolve.
+- `hw.status` values map to the supported states (`ok`, `degraded`, `failed`) through `translations` that actually resolve; a translation (typically its `default:`) may give `UNKNOWN`, never `critical`.
 - Topology is coherent: no self-referential `hw.parent.id`, no fabricated instance IDs, `serial_number` contains an actual serial number (not a WWN or unrelated ID).
 - Temperature monitors expose limits where applicable (`hw.temperature.limit` with `limit_type` such as `high.degraded` / `high.critical`).
 - Mapping expressions (`= ...`) and AWK scripts pass the [AWK Review Checklist](references-and-expressions.html#awk-review-checklist): MetricsHub does not check them when it loads the connector.

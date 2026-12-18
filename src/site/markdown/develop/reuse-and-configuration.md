@@ -48,7 +48,7 @@ One exception, in a `mapping`: `forEachRowOf` and the legacy `source` are two sp
 
 ### Semconv Connectors
 
-The files under `src/main/connector/semconv/` (`Hardware`, `System`, `Storage`, `Database`) contain **only a `metrics:` map** — no detection, no monitors. They are metric metadata dictionaries: unit, description, and instrument type for each standard metric name, aligned with OpenTelemetry semantic conventions.
+The files under `src/main/connector/semconv/` (`Hardware`, `System`, `Storage`, `Database`, `K8s`) contain **only a `metrics:` map** — no detection, no monitors. They are metric metadata dictionaries: unit, description, and instrument type for each standard metric name, aligned with OpenTelemetry semantic conventions.
 
 Extend the relevant one so your metrics automatically carry the official metadata; only declare a local `metrics:` entry when you introduce a metric the semconv file does not define. See [Mapping, Metrics, and Semconv](mapping-metrics-semconv.html).
 
@@ -156,7 +156,7 @@ Authoring rules:
 
 - Keys are matched **case-insensitively** against the cell value; quote numeric keys so YAML treats them as strings.
 - The `default` key is the fallback for unmatched values (`translate` and `arrayTranslate` honor it; `perBitTranslation` ignores it).
-- Translate into the exact state names your metric's `stateSet` declares (`ok`, `degraded`, `failed`), so mapping can use the column directly.
+- Translate into the exact state names your metric's `stateSet` declares (`ok`, `degraded`, `failed`), so mapping can use the column directly. A translation to `UNKNOWN`, typically its `default:` as above, reports no state for a vendor value that reports no health; never translate to `critical` or another undeclared state.
 - Declare each table once and reference it from every source that needs it; tables inherited via `extends` merge key by key.
 
 ## Elevated Commands

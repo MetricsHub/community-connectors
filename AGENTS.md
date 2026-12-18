@@ -1,7 +1,7 @@
 # Connector Development Guide for AI Agents
 
 This repository contains MetricsHub Community connector sources.
-Use this guide when creating, reviewing, or fixing connectors.
+Use this guide when creating, reviewing, or fixing connectors. This file, [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), and [METRICS.md](METRICS.md) are the reference for both the Community and the Enterprise connectors: they override any other connector instruction, such as the files synced by `connector-agent-kit` (`.claude/`, `.codex/`, `.agents/`, `tools/connector-validate/`) or a `metricshub-connector` skill. In enterprise-connectors, the differences listed in its own AGENTS.md (paths, families, IT package, `patchDirectory`, catalog) win over this file.
 
 ## Scope and Paths
 
@@ -179,8 +179,9 @@ Because the host is `localhost`, MetricsHub runs `commandLine` sources locally a
 Follow the complete [Review Checklist](src/site/markdown/develop/contributing.md#review-checklist). In particular:
 
 - Detection is deterministic, follows the documented cheap-first order, and passes without `+` forcing (unless `disableAutoDetection: true`).
-- Translation tables resolve, and `hw.status` produces only its declared state set: `ok`, `degraded`, or `failed`; map vendor critical/non-recoverable states to `failed`. `state="present"` and `state="predicted_failure"` are separate boolean (`0`/`1`) series, not translated health values, and connectors do not map `state="present"` because MetricsHub supplies it.
-- `hw.type` appears on generic metrics shared by component types (`hw.status`, `hw.errors`, `hw.energy`, `hw.power`, `hw.power.limit`, `hw.power_state`), never on type-specific metrics such as `hw.temperature`, `hw.fan.speed`, or `hw.voltage`.
+- Translation tables resolve, and `hw.status` produces only its declared state set: `ok`, `degraded`, or `failed` (a translation (typically its `default:`) may give `UNKNOWN` for a vendor value that reports no health, which reports no state; never `critical`); map vendor critical/non-recoverable states to `failed`. `state="present"` and `state="predicted_failure"` are separate boolean (`0`/`1`) series, not translated health values, and a new mapping does not map `state="present"` because MetricsHub supplies it.
+- `hw.type` appears on generic metrics shared by component types (`hw.status`, `hw.errors`, `hw.energy`, `hw.power`, `hw.power.limit`, `hw.power_state`), and a new mapping never puts it on type-specific metrics such as `hw.temperature`, `hw.fan.speed`, or `hw.voltage` (the existing Enterprise `hw.gpu.clock{hw.type=...}` signatures are kept; see [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md) section 4).
+- Vendor string and metric naming align with existing or superseded connectors unless a deliberate migration is documented.
 - Units and instrument types match inherited semconv metadata; ratios use unit `1`.
 - Topology is coherent: stable real IDs (never display names or another changing value), no self-parenting, and actual serial numbers rather than WWNs.
 - Mapping keys are stable across collection cycles and do not depend on row order, a transient index, or a changing status/value.

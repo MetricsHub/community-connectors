@@ -23,11 +23,11 @@ Use this order everywhere:
 1. Identify what is measured and which domain owns it.
 2. Search [METRICS.md](METRICS.md), the dictionaries in `src/main/connector/semconv/`, and comparable connectors for an established representation.
 3. Check OpenTelemetry for the concept, its semantic meaning, unit, and attributes.
-4. Reuse the established MetricsHub signature when one exists. Do not rename its attributes merely to make it look closer to a newer OpenTelemetry convention.
+4. Reuse the established MetricsHub signature when one exists. Do not rename its attributes merely to make it look closer to a newer OpenTelemetry convention. When Community and Enterprise connectors already encode the same dimension of a metric family with different attribute keys, use the Community key; the Enterprise catalog lists the other variant as Legacy. Once the keys differ, every value of the other key is Legacy, including values that only that edition uses. A value that only one edition uses under the same key (such as `hw.type="lb_server"`) is not a divergence; a different spelling of the same value (Enterprise `system.cpu.state="iowait"` versus Community `io_wait`) is, and the Enterprise spelling is Legacy.
 5. If MetricsHub has no established equivalent and OpenTelemetry defines the measurement, use the OpenTelemetry metric name, semantics, unit, and compatible attributes.
 6. Otherwise, reuse an established MetricsHub measurement pattern and model variants as attributes. Add local metric metadata only when no inherited semconv dictionary defines the name.
 
-Entries under **Legacy signatures -- do not reuse** in `METRICS.md` are migration references, not precedents. Never copy them into a new mapping.
+Entries under **Legacy signatures -- do not reuse** in `METRICS.md` are migration references, not precedents. Never copy them into a new mapping. Connectors that already emit a legacy signature remain valid until they are migrated.
 
 When MetricsHub and OpenTelemetry differ, document the divergence in the connector or semantic-convention change. An established MetricsHub representation required by the engine, dashboards, alert rules, or backward compatibility takes precedence over a newer OpenTelemetry spelling.
 
@@ -53,10 +53,11 @@ Examples include `hw.temperature`, `system.cpu.utilization`, `db.server.connecti
 | `gen_ai` | Generative-AI inference servers |
 | `service`, `lb_server` | Logical services and load-balancer backends |
 | `policy` | Load-balancer and ADC policy counters |
+| `ibmi`, `snmp_engine` | IBM i systems and the SNMP engine (Enterprise roots kept for compatibility) |
 
-`service`, `lb_server`, and `policy` are established specialized roots, used by Enterprise connectors. Reuse them only for a signature they already establish. Do not create a new root domain without model review.
+`service`, `lb_server`, and `policy` are established specialized roots used by Enterprise connectors for logical services, load-balancer backends, and ADC policies: reuse their established signatures first, and request model review for a new measurement. `ibmi` and `snmp_engine` are Enterprise roots kept for compatibility: do not extend them. Do not create a new root domain without model review.
 
-Reserved and never mapped directly by a connector: `metricshub.*` and `hw.host.*`, which MetricsHub computes. Map `hw.vm.power_ratio` or `hw.power{hw.type="vm"}` only when the platform reports the real value; see [Virtual Machine Power](https://metricshub.org/community-connectors/develop/mapping-metrics-semconv.html) in the Connector Developer Guide.
+Reserved and never mapped directly by a connector: `metricshub.*` and `hw.host.*`, which MetricsHub computes. The one exception is `metricshub.host.observed: 1`, which a connector maps on a monitor that stands for a separate host observed through a management API and carries its own `host.name` (the Enterprise HPESynergy and OpenShift connectors). Map `hw.vm.power_ratio` or `hw.power{hw.type="vm"}` only when the platform reports the real value; see [Virtual Machine Power](https://metricshub.org/community-connectors/develop/mapping-metrics-semconv.html) in the Connector Developer Guide.
 
 Never mix domains. In particular:
 
@@ -64,7 +65,7 @@ Never mix domains. In particular:
 - Physical-disk inventory and health use `hw.physical_disk.*`; operating-system block-device activity uses `system.disk.*`; array capacity and performance use `storage.*`.
 - A process is modeled with `process.*`, not `system.*`.
 
-The connector family decides which side of the hardware/system boundary applies. A hardware connector under `src/main/connector/hardware/`, inheriting `semconv/Hardware` and reporting `hw.status`, uses `hw.network.*`, `hw.physical_disk.*`, and `hw.errors`; the direction key still depends on the exact metric family. For example, `hw.network.io` and `hw.network.packets` use bare `direction`, `hw.network.dropped` uses `network.io.direction`, and SmartMonLinux physical-disk `hw.errors` uses `disk.io.direction`. An operating-system connector under `src/main/connector/system/`, inheriting `semconv/System`, uses `system.network.*` with `network.io.direction` and `system.disk.*` with `disk.io.direction`. Do not emit both domains for the same measurement from one connector. Host-wide process counts use `system.processes.*`; metrics for one process use `process.*`.
+The connector family decides which side of the hardware/system boundary applies. A hardware connector under `src/main/connector/hardware/`, inheriting `semconv/Hardware` and reporting `hw.status`, uses `hw.network.*`, `hw.physical_disk.*`, and `hw.errors`; the direction key still depends on the exact metric family. For example, `hw.network.io` and `hw.network.packets` use bare `direction`, `hw.network.dropped` uses `network.io.direction`, and SmartMonLinux physical-disk `hw.errors` uses `disk.io.direction`. An operating-system connector under `src/main/connector/system/`, inheriting `semconv/System`, uses `system.network.*` with `network.io.direction` and `system.disk.*` with `disk.io.direction`. Do not emit the same series in both domains from one connector (for example per-interface traffic as both `hw.network.io` and `system.network.io`); an appliance-wide total that has no hardware equivalent may stay in `system.network.*`. Host-wide process counts use `system.processes.*`; metrics for one process use `process.*`.
 
 ## 3. Attributes model dimensions
 
@@ -90,7 +91,7 @@ Common dimensions include:
 - state: `used`, `free`, `reserved`, `cached`, `idle`;
 - component type: `physical_disk`, `gpu`, `controller`;
 - protocol: `tcp`, `udp`, `nfs_v4`;
-- threshold type (`limit_type`): `high.degraded`, `high.critical`, `low.degraded`, and `low.critical` for directional thresholds such as temperature, voltage, fan speed, and power; `degraded` and `critical` for error-count or ratio thresholds; `max` for a design maximum such as `hw.cpu.speed.limit`; `hard` and `soft` for resource limits such as the Enterprise `db.server.oracle.resource.limit`; `quota_hard` and `quota_soft` for file-system quotas on `storage.limit` (never on `storage.usage`);
+- threshold type (`limit_type`): `high.degraded`, `high.critical`, `low.degraded`, and `low.critical` for directional thresholds such as temperature, voltage, fan speed, and power; `degraded` and `critical` for error-count or ratio thresholds; `max` for a design maximum such as `hw.cpu.speed.limit`; `hard` and `soft` for resource limits such as the Enterprise `db.server.oracle.resource.limit`; `quota_hard` and `quota_soft` for file-system quotas on `storage.limit` (never on `storage.usage` in a new mapping);
 - cache result: `hit`, `miss`.
 
 Use the attribute key already established for that metric family. MetricsHub has intentional historical divergences from OpenTelemetry:
@@ -98,7 +99,7 @@ Use the attribute key already established for that metric family. MetricsHub has
 - `limit_type` is a bare key used by the engine for thresholds.
 - Existing signatures may use bare compatibility keys such as `direction`, `state`, `limit_type`, `task`, and `protocol`, or family-specific keys such as `disk.io.direction` and `network.io.direction`.
 - Hardware status uses `hw.type` to identify the component family.
-- Error classification uses `error.type`, including on `hw.errors`; do not introduce `hw.error.type`.
+- Error classification uses `error.type`, including on `hw.errors`; do not introduce `hw.error.type`. Existing Enterprise hardware mappings that classify `hw.errors` or `hw.gpu.memory.row_remap.count` with `hw.error.type` keep it until a coordinated migration; the Enterprise catalog lists those signatures as Legacy.
 
 New attributes use dotted lowercase snake_case notation (`<domain>.<name>`). Preserve an established bare key where compatibility requires it, but do not introduce a new bare attribute when an appropriate existing or dotted attribute is available.
 
@@ -145,7 +146,7 @@ Hardware metrics cover physical components such as CPUs, GPUs, memory modules, d
 | `hw.errors` | Hardware error count, optionally classified by `error.type` |
 | `hw.network.io` | Physical-interface traffic |
 
-`hw.status` mappings must produce only `ok`, `degraded`, or `failed`. Translate vendor values through a declared table whose reference resolves:
+`hw.status` mappings must produce only `ok`, `degraded`, or `failed`. A translation (typically its `default:`) may produce `unknown`, in any letter case (as in `default: UNKNOWN`), for a vendor value that reports no health or means unknown: no state is then reported. Never produce `critical` or another undeclared value, which silently hides the failure. Existing tables that translate to `critical` (the Enterprise CitrixNetScalerREST and CiscoNexusSNMP connectors) lose the failure: translate those values to `failed` when the connector is next changed. Translate vendor values through a declared table whose reference resolves:
 
 ```yaml
 monitors:
@@ -171,9 +172,9 @@ translations:
     default: failed
 ```
 
-Map vendor critical or non-recoverable states to `failed`. Boolean conditions are separate series: `hw.status{hw.type="physical_disk",state="predicted_failure"}` carries `0` or `1`. Do not map `state="present"`; MetricsHub supplies it.
+Map vendor critical or non-recoverable states to `failed`. Boolean conditions are separate series carrying `0` or `1`, such as `state="predicted_failure"`, `state="spare"` (physical disks), `state="needs_cleaning"` (tape drives), and `state="open"` (enclosure intrusion), for example `hw.status{hw.type="physical_disk",state="predicted_failure"}`. Do not map `state="present"` in a new mapping; MetricsHub supplies it.
 
-Put `hw.type` on generic metrics shared by several component types (`hw.status`, `hw.errors`, `hw.energy`, `hw.power`, `hw.power.limit`, and `hw.power_state`). Do not put it on type-specific metrics such as `hw.temperature`, `hw.fan.speed`, or `hw.voltage`, whose names already identify the type.
+Put `hw.type` on generic metrics shared by several component types (`hw.status`, `hw.errors`, `hw.energy`, `hw.power`, `hw.power.limit`, and `hw.power_state`). Do not put it on type-specific metrics such as `hw.temperature`, `hw.fan.speed`, or `hw.voltage`, whose names already identify the type. Existing signatures are kept as they are: the Enterprise `hw.gpu.clock` and `hw.gpu.clock.limit` use `hw.type` for the clock domain (`sm`, `memory`, `video`); do not extend that use.
 
 Temperature is its own monitor type; do not label it as a fan:
 
@@ -183,7 +184,7 @@ metrics:
   hw.temperature.limit{limit_type="high.critical"}: = $3
 ```
 
-Put sensor location and parent information in resource attributes. Use vendor attributes only when they identify a real vendor-specific dimension; never put the vendor at the root of a generic hardware metric.
+Put sensor location and parent information in resource attributes; established signatures that carry `sensor_location` as a metric attribute, such as the Enterprise GPU temperatures, are kept unchanged. Use vendor attributes only when they identify a real vendor-specific dimension, and do not encode a vendor name in an `hw.*` metric name.
 
 ## 5. System and process
 
@@ -240,7 +241,7 @@ Use a vendor attribute, not a vendor-rooted metric, for a product-specific stora
 storage.io{netapp.storage.type="aggregate",storage.io.direction="read",storage.type="pool"}
 ```
 
-The NetApp example comes from the Enterprise connector library, but the pattern applies to both editions. A vendor attribute refines the generic type and never replaces it: always retain `storage.type` (or `hw.type` on a generic hardware metric). In database metrics, a vendor attribute uses `db.<vendor>.<name>`; storage and hardware vendor attributes use the established `<vendor>.storage.<name>` namespace.
+The NetApp example comes from the Enterprise connector library, but the pattern applies to both editions. A vendor attribute refines the generic type and never replaces it: always retain `storage.type` (or `hw.type` on a generic hardware metric). In database metrics, a vendor attribute uses `db.<vendor>.<name>`; storage and hardware vendor attributes use an established `<vendor>[.<product>].<name>` namespace, such as `netapp.storage.type` or `cisco.nexus.type`.
 
 MetricsHub network-service families are aligned with OpenTelemetry concepts but are not all OpenTelemetry metric names. These families are used by Enterprise connectors: reuse their established `http.*`, `tcp.*`, `udp.*`, `ssl.*`, and `firewall.*` signatures; do not infer a new name solely from an OpenTelemetry attribute example. Established keys include `http.method.type`, `protocol.version`, `network.io.direction`, and `tcp.method` on the corresponding families.
 
@@ -267,27 +268,27 @@ Metadata consists of `description`, `type`, and `unit`:
 - Use `Gauge` for a point-in-time value.
 - Use `Counter` for a monotonically increasing cumulative value.
 - Use `UpDownCounter` for an additive value that may increase or decrease.
-- Use a `stateSet` object for status metrics; the mapping and translations must emit only declared states.
+- Use a `stateSet` object for status metrics; the mapping and translations must emit only declared states, or `unknown` from a translation (see section 4).
 - Use OpenTelemetry/UCUM units such as `By`, `s`, `Cel`, `W`, `J`, `Hz`, `rpm`, and `1`.
 - Never encode the unit into the metric name.
 
 Inherit `Hardware`, `System`, `Storage`, `Database`, or `K8s` metadata before declaring a local entry. A local declaration is appropriate only for a name missing from the dictionaries or for a documented override.
 
-Convert vendor units in the mapping expression, for example with `= megaBit2Byte($n)`, `= mebiByte2Byte($n)`, `= megaHertz2Hertz($n)`, `= milliVolt2Volt($n)`, or `= percent2Ratio($n)`; see [Mapping Helper Functions](https://metricshub.org/community-connectors/develop/mapping-metrics-semconv.html) in the Connector Developer Guide. The `*.io`, `*.operations`, `*.operation_time`, `*.errors`, and `*.energy` families are cumulative counters: map a device's running total as-is. If the device reports only a per-second rate for a cumulative family, use `= fakeCounter($n)` instead of mapping the rate directly as a counter.
+Convert vendor units, preferably in the mapping expression, for example with `= megaBit2Byte($n)`, `= mebiByte2Byte($n)`, `= megaHertz2Hertz($n)`, `= milliVolt2Volt($n)`, or `= percent2Ratio($n)`, or else with a `multiply` or `divide` compute in the source; see [Mapping Helper Functions](https://metricshub.org/community-connectors/develop/mapping-metrics-semconv.html) in the Connector Developer Guide. The `*.io`, `*.operations`, `*.operation_time`, `*.errors`, and `*.energy` families are cumulative counters: map a device's running total as-is. If the device reports only a per-second rate for a cumulative family, use `= fakeCounter($n)` instead of mapping the rate directly as a counter.
 
 ## 10. Limits, usage, utilization, and size
 
 | Pattern | Meaning |
 | --- | --- |
 | `*.limit` | A capacity, design/link limit, or alert threshold. The kind of limit or threshold is given by `limit_type` (see section 3 for its values) |
-| `*.usage` | An absolute amount (`By`, `W`, and so on), commonly split by a state such as `used`, `free`, `reserved`, or `cached`; complementary states sum to the matching limit when they describe a full capacity |
+| `*.usage` | An absolute amount (`By`, `W`, and so on), commonly split by a state such as `used`, `free`, `reserved`, or `cached`; in a new mapping, complementary states sum to the matching limit when they describe a full capacity |
 | `*.utilization` | A ratio with unit `1`, normally between 0 and 1; it can exceed 1 when measured against a soft limit |
-| `*.size` | Fixed size of an item without a `*.usage` breakdown, such as `hw.physical_disk.size` or `system.file.size`; when usage exists, its capacity is `*.limit`. Memory modules retain the established `hw.memory.limit` name |
+| `*.size` | Total size of an item, such as `hw.physical_disk.size`, `system.file.size`, or `storage.size`. In a new mapping, the capacity that `*.usage` states sum to is `*.limit`; a `storage.*` monitor that reports both uses `storage.size` for the raw installed capacity and `storage.limit` for the usable capacity. Existing mappings that pair `storage.size` with `storage.usage` (the Enterprise EMCUnity, InfiniboxREST, and DellEMCPowerStoreREST file systems) are kept. Memory modules retain the established `hw.memory.limit` name |
 | `*.operations` | Count of operations |
 | `*.operation_time` | Time spent performing operations |
 | `*.io` | Amount of data transferred |
 
-Convert percentages in the mapping expression, including the required `=` syntax:
+Convert percentages to ratios, preferably in the mapping expression with the required `=` syntax (a `divide` compute by 100 in the source is also valid):
 
 ```yaml
 metrics:
@@ -316,8 +317,8 @@ Before adding or changing a mapping:
 4. Are variants attributes rather than separate metric names?
 5. Do attribute keys match the established metric family?
 6. Are unit and instrument type correct and inherited where possible?
-7. For status metrics, do translations emit only the declared state set?
-8. For ratios, does the mapping convert percentages with an `= percent2Ratio(...)` expression?
+7. For status metrics, do translations emit only the declared state set, or `unknown` from a translation?
+8. For ratios, are percentages converted, with `= percent2Ratio(...)` in the mapping or a `divide` compute?
 9. For cumulative families, is the source a running total, or converted from a rate with `= fakeCounter(...)`?
 
 When uncertain, prefer a generic established metric with precise attributes and request model review before creating a new namespace.

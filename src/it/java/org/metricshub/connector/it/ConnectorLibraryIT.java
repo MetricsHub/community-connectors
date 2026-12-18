@@ -11,7 +11,11 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -42,6 +46,13 @@ class ConnectorLibraryIT {
 
 	private static final Path CONNECTOR_DIRECTORY = Path.of("src", "main", "connector");
 
+	/** The catalog of the metric signatures, see RULES_FOR_METRICS.md */
+	private static final Path CATALOG = Path.of("METRICS.md");
+
+	private static final Pattern CATALOG_ENTRY = Pattern.compile("^- `([^`]+)`");
+
+	private static final Pattern ATTRIBUTE = Pattern.compile("([\\w.-]+)\\s*=\\s*\"([^\"]*)\"");
+
 	private static ConnectorStoreComposer composer;
 
 	private static ConnectorStore connectorStore;
@@ -56,6 +67,88 @@ class ConnectorLibraryIT {
 		connectorStore = composer.generateStaticConnectorStore();
 		// The connectors declaring variables, with their default values
 		connectorStore.addMany(composer.resolveConnectorStoreVariables(connectorStore).getCustomConnectorsMap());
+	}
+
+	@Test
+	void everySignatureIsCataloged() throws IOException {
+		// What the connectors map or collect conditionally, and what they and the semconv dictionaries declare
+		final Set<String> used = usedSignatures(CONNECTOR_DIRECTORY);
+		final Set<String> cataloged = new TreeSet<>();
+		// The legacy and the restricted entries may have no connector left that uses them
+		final Set<String> mayBeUnused = new TreeSet<>();
+		String section = "";
+		for (final String line : Files.readAllLines(CATALOG)) {
+			if (line.startsWith("## ") || line.startsWith("### ")) {
+				section = line;
+			}
+			final Matcher entry = CATALOG_ENTRY.matcher(line);
+			if (entry.find()) {
+				final String signature = signature(entry.group(1));
+				cataloged.add(signature);
+				if (section.contains("Legacy") || section.contains("restricted")) {
+					mayBeUnused.add(signature);
+				}
+			}
+		}
+		assertEquals(
+			List.of(),
+			used.stream().filter(signature -> !cataloged.contains(signature)).toList(),
+			"These signatures are missing from METRICS.md: add them in the same change"
+		);
+		assertEquals(
+			List.of(),
+			cataloged.stream().filter(signature -> !used.contains(signature) && !mayBeUnused.contains(signature)).toList(),
+			"No connector or semconv dictionary uses these METRICS.md entries: remove them, or move them to Legacy"
+		);
+	}
+
+	/**
+	 * The signatures of the YAML files under a directory: the keys of every mapping's metrics and
+	 * conditionalCollection, and of every metrics declaration, normalized. Engine-internal keys (__) are left out.
+	 */
+	static Set<String> usedSignatures(final Path directory) throws IOException {
+		final Set<String> used = new TreeSet<>();
+		try (Stream<Path> files = Files.walk(directory)) {
+			for (final Path file : files.filter(file -> file.toString().toLowerCase().endsWith(".yaml")).sorted().toList()) {
+				final JsonNode root = RawConnectorLibraryParser.OBJECT_MAPPER.readTree(file.toFile());
+				root.path("metrics").properties().forEach(metric -> used.add(signature(metric.getKey())));
+				root
+					.path("monitors")
+					.properties()
+					.forEach(monitor ->
+						monitor
+							.getValue()
+							.properties()
+							.forEach(job ->
+								Stream.of("metrics", "conditionalCollection")
+									.forEach(section ->
+										job
+											.getValue()
+											.path("mapping")
+											.path(section)
+											.properties()
+											.forEach(metric -> used.add(signature(metric.getKey())))
+									)
+							)
+					);
+			}
+		}
+		used.removeIf(signature -> signature.startsWith("__"));
+		return used;
+	}
+
+	/** A metric key as the catalog writes it: the name, then its attributes sorted by key, with no spaces. */
+	static String signature(final String key) {
+		final int brace = key.indexOf('{');
+		if (brace < 0) {
+			return key.strip();
+		}
+		final Set<String> attributes = new TreeSet<>();
+		final Matcher attribute = ATTRIBUTE.matcher(key.substring(brace));
+		while (attribute.find()) {
+			attributes.add(attribute.group(1) + "=\"" + attribute.group(2) + "\"");
+		}
+		return key.substring(0, brace).strip() + "{" + String.join(",", attributes) + "}";
 	}
 
 	@Test
