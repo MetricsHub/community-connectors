@@ -10,6 +10,9 @@ connector:
   detection:
     appliesTo:
     - NT
+    # Last resort: DISKPART.EXE opens a console window and is unstable. The connector is not even tested when another
+    # connector (WinStorageSpaces, a RAID controller) reports the logical disks
+    onLastResort: logical_disk
     criteria:
     # OS should be Windows
     - type: deviceType
