@@ -31,10 +31,6 @@ connector:
       expectedResult: "Device: .* is SMART capable"
       errorMessage: No S.M.A.R.T-capable disk found.
     tags: [ hardware, storage, linux ]
-sudoCommands:
-- /usr/sbin/smartctl
-- /usr/sbin/smartd
-- /bin/dd
 beforeAll:
   smartctlAll:
     # smartctl -a command output delimited with ###DEVICE and ###ENDDEVICE

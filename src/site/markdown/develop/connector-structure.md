@@ -14,7 +14,6 @@ extends: []
 constants: {}
 
 connector: {}
-sudoCommands: []
 
 metrics: {}
 beforeAll: {}
@@ -43,7 +42,6 @@ Discovery runs less often and is the right place for heavy inventory work. Colle
 | `extends` | No | Reuse shared semconv/header connectors. |
 | `constants` | No | Reusable literals and flags. |
 | `connector` | Yes | Identity, metadata, detection, variables. |
-| `sudoCommands` | No | Whitelisted elevated local commands. |
 | `metrics` | No | Metric metadata defaults used by mappings. |
 | `beforeAll` | No | Shared setup/login/prefetch sources executed before monitor jobs in discovery and collect phases. |
 | `monitors` | Yes | Discovery/collection logic and mappings executed after the connector has passed detection. |
@@ -51,7 +49,7 @@ Discovery runs less often and is the right place for heavy inventory work. Colle
 | `translations` | No | Central status/code translation tables. |
 | `afterAll` | No | Cleanup/logout sources executed after monitor jobs in discovery and collect phases. |
 
-`extends`, `constants`, `connector.variables`, `translations`, and `sudoCommands` are covered in depth in [Reuse and Configuration](reuse-and-configuration.html).
+`extends`, `constants`, `connector.variables` and `translations` are covered in depth in [Reuse and Configuration](reuse-and-configuration.html).
 
 ## `connector` Object (Core Metadata)
 
