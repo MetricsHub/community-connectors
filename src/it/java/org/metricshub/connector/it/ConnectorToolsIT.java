@@ -23,7 +23,7 @@ class ConnectorToolsIT {
 			.forEach((connectorId, connector) ->
 				connector
 					.getTools()
-					.forEach((name, tool) -> assertDoesNotThrow(() -> tool.toDefinition(name), connectorId + "_" + name))
+					.forEach((name, tool) -> assertDoesNotThrow(() -> tool.toDefinition(name, connector.getEmbeddedFiles()), connectorId + "_" + name))
 			);
 	}
 }
