@@ -2,6 +2,8 @@
 
 Connector development is documented under `src/site/markdown/develop/` (start with `index.md`). Integration tests: `src/site/markdown/develop/integration-testing.md`.
 
+Name every source after what it holds, never `source(n)`: see Source Names in `src/site/markdown/develop/design-principles.md`. The build rejects a `source(n)` key.
+
 ## Connector ITs Against a Working-Tree Engine
 
 The replay ITs (`src/it/java`, run by failsafe) load the engine bundled in the `metricshub-agent` fat jar of the local Maven repository. To check an engine change without installing it, replace the MetricsHub jars on the IT classpath with the `target/classes` folders of the metricshub-community working tree. The fat jar and the extension jars of that version stay last on the classpath, only for the third-party libraries (an extension jar holds the libraries it shades, such as snmp-java or H2): their own MetricsHub classes are hidden by the working tree's. The other third-party libraries (jflat, Jawk...) come from the engine snapshot of the local repository, not from the working tree. Nothing is installed, so other work that uses the local repository keeps its engine.

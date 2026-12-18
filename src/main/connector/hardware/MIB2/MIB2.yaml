@@ -20,7 +20,7 @@ monitors:
   network:
     discovery:
       sources:
-        source(3):
+        ports:
           computes:
             # When the port has no ifXTable Name (no ifXTable row, or a blank ifName in column 8), use the ifTable Description
             # PortID;Description;PortType;MacAddress;AdminStatus;bandwidth;ID;Name;Alias;
@@ -30,9 +30,8 @@ monitors:
               $8 == "" { $8 = $2 }
               { print }
       mapping:
-        # InstanceTable = Source(1)
         # PortID;Description;PortType;MacAddress;AdminStatus;bandwidth;ID;Name;Alias;
-        forEachRowOf: ${source::source(3)}
+        forEachRowOf: ${source::ports}
         attributes:
           id: = $1
           __display_id: = $8

@@ -13,9 +13,9 @@ monitors:
   network:
     discovery:
       sources:
-        source(1):
+        interfaceAddresses:
           # Discovery
-          # Source(1) = output of the command ipconfig or ip
+          # interfaceAddresses = output of the command ipconfig or ip
           type: commandLine
           commandLine: ${constant::GLOBAL_COMMAND_LINE}
           computes:
@@ -24,23 +24,22 @@ monitors:
           - type: awk
             script: ${file::networkDiscovery.awk}
             output: table
-        source(2):
+        physicalInterfaces:
           # Discovery
-          # Source(2) = output of the command ls -l /sys/class/net
+          # physicalInterfaces = output of the command ls -l /sys/class/net
           type: commandLine
           commandLine: for p in /sys/class/net/*; do [ -e "$p/device" ] && printf '%s\n' "${p##*/}"; done
           computes:
           - type: toTable
-        source(3):
+        physicalInterfaceAddresses:
           type: tableJoin
           joinType: inner
-          leftTable: ${source::source(2)}
-          rightTable: ${source::source(1)}
+          leftTable: ${source::physicalInterfaces}
+          rightTable: ${source::interfaceAddresses}
           leftKeyColumn: 1
           rightKeyColumn: 1
       mapping:
-        # InstanceTable = Source(1)
-        forEachRowOf: ${source::source(3)}
+        forEachRowOf: ${source::physicalInterfaceAddresses}
         attributes:
           id: = $1
           physical_address: = $3
@@ -54,8 +53,8 @@ monitors:
       # Collect type is: mono-collect
       type: monoInstance
       sources:
-        source(1):
-          # Source(1) = output of the ipconfig or ip command for this interface
+        interfaceStatistics:
+          # interfaceStatistics = output of the ipconfig or ip command for this interface
           type: commandLine
           commandLine: ${constant::COLLECT_COMMAND_LINE}
           computes:
@@ -64,8 +63,8 @@ monitors:
           - type: awk
             script: ${file::networkCollect.awk}
             output: table
-        source(2):
-          # Source(2) = output of ethtool
+        linkSettings:
+          # linkSettings = output of ethtool
           # Only on an interface backed by a device: ethtool has no data on a WireGuard or IPsec link, and the TUN driver
           # makes up the speed (10 Mb/s on old kernels, 10 Gb/s on new ones). The link status of a virtual interface then
           # comes from the ip command. VIRTUAL is written instead, which ethtool.awk ignores: an empty output after the
@@ -79,13 +78,12 @@ monitors:
           - type: awk
             script: ${file::ethtool.awk}
             output: table
-        source(3):
-          # Source(3) = table joint of Source(1) and Source(2)
+        statisticsWithLink:
           # DeviceID;ReceivedPackets;TransmittedPackets;Errors;ReceivedBytes;TransmittedBytes;IPState;DeviceID;LinkStatus;LinkSpeed;DuplexMode;
           type: tableJoin
           joinType: left
-          leftTable: ${source::source(1)}
-          rightTable: ${source::source(2)}
+          leftTable: ${source::interfaceStatistics}
+          rightTable: ${source::linkSettings}
           leftKeyColumn: 1
           rightKeyColumn: 1
           rightColumns: 4
@@ -108,7 +106,7 @@ monitors:
 
       mapping:
         # And here is the ValueTable
-        forEachRowOf: ${source::source(3)}
+        forEachRowOf: ${source::statisticsWithLink}
         metrics:
           hw.network.packets{direction="receive"}: = $2
           hw.network.packets{direction="transmit"}: = $3

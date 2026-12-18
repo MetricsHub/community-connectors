@@ -17,7 +17,7 @@ monitors:
   network:
     discovery:
       sources:
-        source(1):
+        ifTable:
           computes:
             # Small trick: make a bitwise _and_ on the portID to remove the
             # weird bits that the Windows SNMP agent puts in the network interface ID
@@ -37,9 +37,8 @@ monitors:
             column: 2
             regExp: .
       mapping:
-        # InstanceTable = Source(1)
         # PortID;Description;PortType;MacAddress;AdminStatus;bandwidth;ID;Name;Alias;
-        forEachRowOf: ${source::source(3)}
+        forEachRowOf: ${source::ports}
         attributes:
           id: = $1
           __display_id: = $8
@@ -53,7 +52,7 @@ monitors:
           hw.network.alias: = $9
     collect:
       sources:
-        source(1):
+        ifTable:
           computes:
             # Same as in the discovery, remove the weird high-level bits
             # that mean nothing

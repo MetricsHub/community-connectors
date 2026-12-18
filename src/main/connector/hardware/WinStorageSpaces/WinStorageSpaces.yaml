@@ -32,8 +32,8 @@ monitors:
   disk_controller:
     discovery:
       sources:
-        source(1):
-          # Source(1) = MSFT_PhysicalDisk
+        physicalDisks:
+          # physicalDisks = MSFT_PhysicalDisk
           # __PATH;BusType;DeviceId;FirmwareVersion;MediaType;Model;SerialNumber;Size;SpindleSpeed;
           type: wmi
           namespace: root\Microsoft\Windows\Storage
@@ -61,8 +61,8 @@ monitors:
           - type: awk
             script: ${file::diskController.awk}
             output: table
-        source(2):
-          # Source(2) = Win32_DiskDrive
+        diskDrives:
+          # diskDrives = Win32_DiskDrive
           # SerialNumber;PnPDeviceID;
           type: wmi
           query: SELECT __PATH,SerialNumber,PnPDeviceID FROM Win32_DiskDrive
@@ -76,45 +76,45 @@ monitors:
             existingValue: ' '
             newValue: ""
           # END SNIPPET: replaceSpacesCompute
-        source(3):
-          # Source(3) = jointure of source(1) and source(2) on SerialNumber in order to
+        disksWithDrives:
+          # disksWithDrives = jointure of physicalDisks and diskDrives on SerialNumber in order to
           # have the PnPDeviceID of the disk instances from MSFT_PhysicalDisk
           # __PATH_MSFT_DiskDrive;DeviceID;Model;FirmwareVersion;SerialNumber;Size;__PATH_Win32_DiskDrive;SerialNumber;PnPDeviceID;
           type: tableJoin
           joinType: inner
-          leftTable: ${source::source(1)}
-          rightTable: ${source::source(2)}
+          leftTable: ${source::physicalDisks}
+          rightTable: ${source::diskDrives}
           leftKeyColumn: 5
           rightKeyColumn: 2
-        source(4):
-          # Source(4) = Win32_PnpDevice
+        pnpDevices:
+          # pnpDevices = Win32_PnpDevice
           # __PATH_Device;__PATH_PnP;
           type: wmi
           query: SELECT SameElement,SystemElement FROM Win32_PnpDevice
           namespace: root\cimv2
-        source(5):
-          # Source(5) = Join Source(3) and Source(4)
+        disksWithPnp:
+          # disksWithPnp = Join disksWithDrives and pnpDevices
           # __PATH_MSFT_DiskDrive;DeviceID;Model;FirmwareVersion;SerialNumber;Size;__PATH_Win32_DiskDrive;SerialNumber;PnPDeviceID;__PATH_Win32_DiskDrive;__PATH_PnP;
           type: tableJoin
           joinType: inner
-          leftTable: ${source::source(3)}
-          rightTable: ${source::source(4)}
+          leftTable: ${source::disksWithDrives}
+          rightTable: ${source::pnpDevices}
           leftKeyColumn: 7
           rightKeyColumn: 1
           keyType: Wbem
-        source(6):
-          # Source(6) = Table that links the PnP Devices (who controls who)
+        controlledDevices:
+          # controlledDevices = Table that links the PnP Devices (who controls who)
           # __PATH_ControllerPnPDeviceID;__PATH_DiskPnPDeviceID;
           type: wmi
           query: SELECT Antecedent,Dependent FROM CIM_ControlledBy
           namespace: root\cimv2
-        source(7):
-          # Source(7) = jointure of PnPDeviceID  source(3) with Dependant source(4)
+        controlledDisks:
+          # controlledDisks = jointure of PnPDeviceID  disksWithDrives with Dependant pnpDevices
           # __PATH_MSFT_DiskDrive;DeviceID;Model;FirmwareVersion;SerialNumber;Size;__PATH_Win32_DiskDrive;SerialNumber;PnPDeviceID;__PATH_Win32_DiskDrive;__PATH_PnP;__PATH_Controller;__PATH_DiskPnPDeviceID;
           type: tableJoin
           joinType: inner
-          leftTable: ${source::source(5)}
-          rightTable: ${source::source(6)}
+          leftTable: ${source::disksWithPnp}
+          rightTable: ${source::controlledDevices}
           leftKeyColumn: 11
           rightKeyColumn: 2
           keyType: Wbem
@@ -125,43 +125,42 @@ monitors:
           - type: keepColumns
             columnNumbers: [ 1, 2, 3, 4, 5, 6, 9, 12 ]
           # END SNIPPET: keepColumnsCompute
-        source(8):
-          # Source(8) = CIM_Controller
+        controllers:
+          # controllers = CIM_Controller
           # __PATH;Name;
           type: wmi
           query: SELECT __PATH,Name FROM CIM_Controller
           namespace: root\cimv2
-        source(9):
-          # Source(9) = jointure of source(8) and source(7)
+        controllersWithDisks:
+          # controllersWithDisks = jointure of controllers and controlledDisks
           # This filters out controllers that don't have disks attached to them)
           # __PATH_Controller;ControllerName;__PATH_MSFT_DiskDrive;DeviceID;Model;FirmwareVersion;SerialNumber;Size;PnPDeviceID;__PATH_Controller;
           type: tableJoin
           joinType: inner
-          leftTable: ${source::source(8)}
-          rightTable: ${source::source(7)}
+          leftTable: ${source::controllers}
+          rightTable: ${source::controlledDisks}
           leftKeyColumn: 1
           rightKeyColumn: 8
           keyType: Wbem
-        source(10):
-          # Source(10) = ASSOCIATORS of each MSFT_PhysicalDisk, from the MSFT_StorageReliabilityCounter table
+        reliabilityCounters:
+          # reliabilityCounters = ASSOCIATORS of each MSFT_PhysicalDisk, from the MSFT_StorageReliabilityCounter table
           # DeviceId;ReadErrors;Wear;WriteErrors;Temperature;TemperatureMax;
           type: wmi
           continueOnFailure: true
           executeForEachEntryOf:
-            source: ${source::source(7)}
+            source: ${source::controlledDisks}
             concatMethod: list
             # Each query takes seconds in the Storage provider, which answers concurrent queries in parallel
             maxParallel: 8
           namespace: root\Microsoft\Windows\Storage
           query: SELECT DeviceId,ReadErrorsTotal,Wear,WriteErrorsTotal,Temperature,TemperatureMax FROM ASSOCIATORS OF {$1} WHERE ResultClass = MSFT_StorageReliabilityCounter
-        source(11):
-          # Source(11) = Table join of DiskController.Discovery.Source(7) and DiskController.Discovery.Source(8)
+        disksWithController:
           # __PATH_MSFT_DiskDrive;DeviceID;Model;FirmwareVersion;SerialNumber;Size;PnPDeviceID;__PATH_Controller;__PATH_Controller;ControllerName;
           type: tableJoin
           joinType: inner
           continueOnFailure: true
-          leftTable: ${source::source(7)}
-          rightTable: ${source::source(8)}
+          leftTable: ${source::controlledDisks}
+          rightTable: ${source::controllers}
           leftKeyColumn: 8
           rightKeyColumn: 1
           keyType: Wbem
@@ -171,9 +170,9 @@ monitors:
           - type: keepColumns
             columnNumbers: [ 1, 2, 3, 4, 5, 6, 8 ]
       mapping:
-        # InstanceTable: Source(9) (not Source(10)!)
+        # InstanceTable: controllersWithDisks (not reliabilityCounters!)
         # __PATH_Controller;ControllerName;__PATH_MSFT_DiskDrive;DeviceID;Model;FirmwareVersion;SerialNumber;Size;PnPDeviceID;__PATH_Controller;
-        forEachRowOf: ${source::source(9)}
+        forEachRowOf: ${source::controllersWithDisks}
         attributes:
           id: = $1
           model: = $2
@@ -184,20 +183,18 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
-          # Source(1) = Table join of DiskController.Discovery.Source(11) with DiskController.Discovery.Source(10)
+        disksWithCounters:
           # __PATH_MSFT_DiskDrive;DeviceID;Model;FirmwareVersion;SerialNumber;Size;__PATH_Controller;DeviceId;ReadErrors;Wear;WriteErrors;Temperature;TemperatureMax;
           type: tableJoin
           joinType: left
-          leftTable: ${source::monitors.disk_controller.discovery.sources.source(11)}
-          rightTable: ${source::monitors.disk_controller.discovery.sources.source(10)}
+          leftTable: ${source::monitors.disk_controller.discovery.sources.disksWithController}
+          rightTable: ${source::monitors.disk_controller.discovery.sources.reliabilityCounters}
           leftKeyColumn: 2
           rightKeyColumn: 1
           rightColumns: 6
       mapping:
-        # The instance table = Source(1)
         # __PATH_MSFT_DiskDrive;DeviceID;Model;FirmwareVersion;SerialNumber;Size;__PATH_Controller;DeviceId;ReadErrors;Wear;WriteErrors;Temperature;TemperatureMax;
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::disksWithCounters}
         attributes:
           id: = $2
           vendor: = $3
@@ -215,8 +212,8 @@ monitors:
       # Collect
       type: multiInstance
       sources:
-        source(1):
-          # Source(1) = the MSFT_PhysicalDisk table
+        physicalDisks:
+          # physicalDisks = the MSFT_PhysicalDisk table
           # __PATH;DeviceId;OperationalStatus
           type: wmi
           namespace: root\Microsoft\Windows\Storage
@@ -261,13 +258,13 @@ monitors:
             subSeparators: '|'
         reliabilityCounters:
           # ASSOCIATORS of each MSFT_PhysicalDisk, from the MSFT_StorageReliabilityCounter table, by DeviceId
-          # Use DiskController.Discovery.Source(7) for the list of instances instead of PhysicalDisk.Collect.Source(1)
+          # Use DiskController.Discovery.controlledDisks for the list of instances instead of PhysicalDisk.Collect.physicalDisks
           # because non real physical disks have been filtered out from it, thus preventing unnecessary WMI queries
           # DeviceId;ReadErrors;Wear;WriteErrors;
           type: wmi
           continueOnFailure: true
           executeForEachEntryOf:
-            source: ${source::monitors.disk_controller.discovery.sources.source(7)}
+            source: ${source::monitors.disk_controller.discovery.sources.controlledDisks}
             concatMethod: list
             # Each query takes seconds in the Storage provider, which answers concurrent queries in parallel
             maxParallel: 8
@@ -284,9 +281,8 @@ monitors:
               { print $1, $2 + $4, $3, $4 }
           keyColumns: [ 1 ]
       mapping:
-        # ValueTable = Source(1)
         # __PATH;DeviceId;Status;StatusInformation;PredictedFailure
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::physicalDisks}
         attributes:
           id: = $2
         metrics:
@@ -301,8 +297,8 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
-          # Source(1) = MSFT_Volume
+        volumes:
+          # volumes = MSFT_Volume
           # ObjectId;DriveLetterNumber;DriveType;FileSystem;Name;Size;
           type: wmi
           query: SELECT ObjectId,DriveLetter,DriveType,FileSystem,FileSystemLabel,Size FROM MSFT_Volume
@@ -319,8 +315,7 @@ monitors:
             script: ${file::logicalDiskDiscovery.awk}
             output: table
       mapping:
-        # InstanceTable = Source(1)
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::volumes}
         attributes:
           id: = $1
           __display_id: = $2
@@ -334,8 +329,8 @@ monitors:
       # Collect
       type: multiInstance
       sources:
-        source(1):
-          # Source(1) = MSFT_Volume
+        volumes:
+          # volumes = MSFT_Volume
           # ObjectId;DriveLetter;HealthStatus;OperationalStatus;SizeRemaning;
           type: wmi
           query: SELECT ObjectId,DriveLetter,HealthStatus,SizeRemaining FROM MSFT_Volume
@@ -361,8 +356,7 @@ monitors:
             script: ${file::logicalDiskCollect.awk}
             output: table
       mapping:
-        # ValueTable = Source(1)
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::volumes}
         attributes:
           id: = $1
         metrics:
@@ -375,24 +369,23 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
-          # Source(1) = ASSOCIATORS of each MSFT_PhysicalDisk, from the MSFT_StorageReliabilityCounter table
+        temperatureCounters:
+          # temperatureCounters = ASSOCIATORS of each MSFT_PhysicalDisk, from the MSFT_StorageReliabilityCounter table
           # DeviceId;ReadErrors;Wear;WriteErrors;Temperature;TemperatureMax;
           type: copy
-          from: ${source::monitors.disk_controller.discovery.sources.source(10)}
+          from: ${source::monitors.disk_controller.discovery.sources.reliabilityCounters}
           computes:
             # Remove lines where temperature = 0
             # DeviceId;ReadErrors;Wear;WriteErrors;Temperature;TemperatureMax;
           - type: excludeMatchingLines
             column: 5
             valueList: [ 0 ]
-        source(2):
-          # Source(2) = Table join of Source(1) with PhysicalDisk.Discovery.Source(1)
+        sensorsWithThresholds:
           # DeviceId;ReadErrors;Wear;WriteErrors;Temperature;TemperatureMax;__PATH_MSFT_DiskDrive;DeviceID;Model;FirmwareVersion;SerialNumber;Size;PnPDeviceID;__PATH_Controller;__PATH_Controller;ControllerName;
           type: tableJoin
           joinType: inner
-          leftTable: ${source::source(1)}
-          rightTable: ${source::monitors.disk_controller.discovery.sources.source(11)}
+          leftTable: ${source::temperatureCounters}
+          rightTable: ${source::monitors.disk_controller.discovery.sources.disksWithController}
           leftKeyColumn: 1
           rightKeyColumn: 2
           computes:
@@ -404,8 +397,7 @@ monitors:
             script: ${file::temperature.awk}
             output: table
       mapping:
-        # InstanceTable = Source(2)
-        forEachRowOf: ${source::source(2)}
+        forEachRowOf: ${source::sensorsWithThresholds}
         attributes:
           id: = $1
           sensor_location: = $2
@@ -418,21 +410,20 @@ monitors:
       # Collect
       type: multiInstance
       sources:
-        source(1):
-          # Source(1) = ASSOCIATORS of each MSFT_PhysicalDisk, from the MSFT_StorageReliabilityCounter table
+        reliabilityCounters:
+          # reliabilityCounters = ASSOCIATORS of each MSFT_PhysicalDisk, from the MSFT_StorageReliabilityCounter table
           # DeviceId;ReadErrors;Wear;WriteErrors;Temperature;TemperatureMax;
           type: wmi
           continueOnFailure: true
           executeForEachEntryOf:
-            source: ${source::monitors.disk_controller.discovery.sources.source(11)}
+            source: ${source::monitors.disk_controller.discovery.sources.disksWithController}
             concatMethod: list
             # Each query takes seconds in the Storage provider, which answers concurrent queries in parallel
             maxParallel: 8
           namespace: root\Microsoft\Windows\Storage
           query: SELECT DeviceId,Temperature FROM ASSOCIATORS OF {$1} WHERE ResultClass = MSFT_StorageReliabilityCounter
       mapping:
-        # ValueTable = Source(1)
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::reliabilityCounters}
         attributes:
           id: = $1
         metrics:

@@ -28,7 +28,7 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
+        batteries:
           # Discovery
           type: wmi
           namespace: root\cimv2
@@ -40,7 +40,7 @@ monitors:
             translationTable: ${translation::ChemistryTranslationTable}
       mapping:
         # 
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::batteries}
         attributes:
           id: = $2
           chemistry: = $1
@@ -52,7 +52,7 @@ monitors:
       # COLLECT
       type: multiInstance
       sources:
-        source(1):
+        batteries:
           # BatteryStatus, DeviceID, Charge remaining, time left and status
           type: wmi
           namespace: root\cimv2
@@ -83,7 +83,7 @@ monitors:
               { gsub(/71582788/, "", $4); print $1, $2, $3, $4, $5, $6 $1 }
       mapping:
         # Battery StatusInformation (not used anymore at this point), DeviceID, Charge, Time Left (mins), Status, StatusInformation
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::batteries}
         attributes:
           id: = $2
         metrics:

@@ -48,7 +48,7 @@ monitors:
       keys:
       - id
       sources:
-        source(1):
+        fanSensors:
           # Copy of Enclosure.Simple.interpretedSensors
           # SensorType;SensorID;SensorName;Location;FanSpeed;WarningThreshold;AlarmThreshold
           type: copy
@@ -65,7 +65,7 @@ monitors:
             script: |
               { print $1, $2, $3, "", "", $4, $5, $6, $7, "" }
 
-        source(2):
+        fanDevices:
           # Handle the "Fan Device" and "Fan/cooling device" (HP through WMI) formats: status only
           type: copy
           continueOnFailure: true
@@ -90,15 +90,15 @@ monitors:
             script: |
               { print $1, $2, $3, $4, $5, "", "", "", "", $6 }
 
-        source(3):
+        fans:
           # Union of both fan formats
           type: tableUnion
           tables:
-          - ${source::source(1)}
-          - ${source::source(2)}
+          - ${source::fanSensors}
+          - ${source::fanDevices}
 
       mapping:
-        forEachRowOf: ${source::source(3)}
+        forEachRowOf: ${source::fans}
         attributes:
           id: = $2
           __display_id: = $3

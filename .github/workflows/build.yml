@@ -17,6 +17,17 @@ on:
         default: false
 
 jobs:
+  source-names:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: No source(n) key
+        run: |
+          if grep -rnE '^\s*source\([0-9]+\):' src/main/connector; then
+            echo "::error::Name the sources (Source Names in src/site/markdown/develop/design-principles.md)"
+            exit 1
+          fi
+
   build:
     uses: metricshub/workflows/.github/workflows/maven-metricshub-build.yml@v10
     with:

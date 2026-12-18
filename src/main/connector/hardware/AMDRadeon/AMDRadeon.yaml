@@ -20,7 +20,7 @@ monitors:
   enclosure:
     simple:
       sources:
-        source(1):
+        gpus:
         #id;cardModel;cardVendor;serialNumber;edgeTemp;junctionTemp;memTemp;gpuUse;gpuMemUse;avgPower;maxPower;voltage_mV;energyCnt;memBw;performanceLevelsc;lkClockSpeed
           type: commandLine
           commandLine: rocm-smi -a --csv
@@ -31,11 +31,11 @@ monitors:
             script: ${file::rocmSmi.awk}
             output: table
       mapping:
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::gpus}
   gpu:
     simple:
       mapping:
-        forEachRowOf: ${source::monitors.enclosure.simple.sources.source(1)}
+        forEachRowOf: ${source::monitors.enclosure.simple.sources.gpus}
         attributes:
           vendor: AMD
           id: = $1
@@ -62,7 +62,7 @@ monitors:
       sources:
         sensors:
           type: copy
-          from: ${source::monitors.enclosure.simple.sources.source(1)}
+          from: ${source::monitors.enclosure.simple.sources.gpus}
           computes:
           - type: awk
             script: ${file::rocmSmiTemperature.awk}
@@ -79,7 +79,7 @@ monitors:
   voltage:
     simple:
       mapping:
-        forEachRowOf: ${source::monitors.enclosure.simple.sources.source(1)}
+        forEachRowOf: ${source::monitors.enclosure.simple.sources.gpus}
         attributes:
           id: = $1
           hw.parent.type: enclosure
@@ -90,7 +90,7 @@ monitors:
   fan:
     simple:
       sources:
-        source(1):
+        fans:
           type: commandLine
           commandLine: rocm-smi
           timeout: 90
@@ -99,7 +99,7 @@ monitors:
             script: ${file::rocmSmiFan.awk}
             output: table
       mapping:
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::fans}
         attributes:
           id: = $1
           sensor_location: gpu
