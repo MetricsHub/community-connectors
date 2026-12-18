@@ -20,7 +20,7 @@ jobs:
   source-names:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: No source(n) key
         run: |
           if grep -rnE '^\s*source\([0-9]+\):' src/main/connector; then
