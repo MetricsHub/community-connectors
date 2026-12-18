@@ -28,20 +28,6 @@ connector:
     # END SNIPPET: commandLineCriterion
     tags: [ system, linux ]
 
-# The commands of the tools that ${sudo::...} elevates, when the configuration enables sudo for them
-sudoCommands:
-- dmesg
-- du
-- find
-- journalctl
-- kill
-- ls
-- lsof
-- shutdown
-- ss
-- systemctl
-- tail
-
 # Run the collection commands once per cycle. Commands that are common to
 # modern and legacy Linux are executed once. Where the legacy command differs,
 # the modern command is tried first and the legacy command is executed only if
