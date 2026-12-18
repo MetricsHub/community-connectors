@@ -39,7 +39,7 @@ Metric names use a structured namespace:
 <domain>[.<component>].<measurement>
 ```
 
-Examples include `hw.temperature`, `system.cpu.utilization`, `db.server.connections`, and `storage.io`.
+Examples include `hw.temperature`, `system.cpu.utilization`, `db.server.connections`, and `storage.io`. Avoid nesting deeper than domain, component, and measurement unless a vendor or subsystem segment is structurally required. When a vendor or product segment is required, place it after the domain (and component), never at the root: for example `db.server.mariadb.galera_replication.*`, `db.server.oracle.tablespace.usage`, or the Enterprise `firewall.palo_alto.vsys.sessions`.
 
 | Domain | Scope |
 | --- | --- |
