@@ -24,7 +24,7 @@ monitors:
   enclosure:
     discovery:
       sources:
-        source(1):
+        gpuRecords:
           type: commandLine
           commandLine: nvidia-smi -q
           timeout: 90
@@ -33,21 +33,21 @@ monitors:
             script: ${file::nvidiaSmi.awk}
             output: table
       mapping:
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::gpuRecords}
   gpu:
     keys:
     - id
     discovery:
       sources:
-        source(1):
+        gpus:
           type: copy
-          from: ${source::monitors.enclosure.discovery.sources.source(1)}
+          from: ${source::monitors.enclosure.discovery.sources.gpuRecords}
           computes:
           - type: keepOnlyMatchingLines
             column: 1
             regExp: ^GPU$
       mapping:
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::gpus}
         attributes:
           vendor: NVIDIA
           id: = $2
@@ -67,7 +67,7 @@ monitors:
     collect:
       type: multiInstance
       sources:
-        source(1):
+        gpus:
           type: commandLine
           commandLine: nvidia-smi -q
           timeout: 90
@@ -79,7 +79,7 @@ monitors:
             column: 1
             regExp: ^GPU$
       mapping:
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::gpus}
         attributes:
           id: = $2
         metrics:
@@ -99,15 +99,15 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
+        temperatures:
           type: copy
-          from: ${source::monitors.enclosure.discovery.sources.source(1)}
+          from: ${source::monitors.enclosure.discovery.sources.gpuRecords}
           computes:
           - type: keepOnlyMatchingLines
             column: 1
             regExp: ^TEMPERATURE$
       mapping:
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::temperatures}
         attributes:
           id: = $2
           __display_id: = $2
@@ -120,7 +120,7 @@ monitors:
     collect:
       type: multiInstance
       sources:
-        source(1):
+        temperatures:
           type: commandLine
           commandLine: nvidia-smi -q
           timeout: 90
@@ -132,7 +132,7 @@ monitors:
             column: 1
             regExp: ^TEMPERATURE$
       mapping:
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::temperatures}
         attributes:
           id: = $2
         metrics:
@@ -142,9 +142,9 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
+        voltages:
           type: copy
-          from: ${source::monitors.enclosure.discovery.sources.source(1)}
+          from: ${source::monitors.enclosure.discovery.sources.gpuRecords}
           computes:
           - type: keepOnlyMatchingLines
             column: 1
@@ -153,7 +153,7 @@ monitors:
             column: 3
             regExp: .
       mapping:
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::voltages}
         attributes:
           id: = $2
           __display_id: = $2
@@ -163,7 +163,7 @@ monitors:
     collect:
       type: multiInstance
       sources:
-        source(1):
+        voltages:
           type: commandLine
           commandLine: nvidia-smi -q
           timeout: 90
@@ -175,7 +175,7 @@ monitors:
             column: 1
             regExp: ^VOLTAGE$
       mapping:
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::voltages}
         attributes:
           id: = $2
         metrics:

@@ -66,10 +66,21 @@ If mapping is doing heavy parsing, push that logic back into computes.
 
 For new or heavily revised connectors:
 
-- prefer explicit source names (`ports`, `inventory`, `clusterInfo`)
+- name every source after what it holds, never `source(1)` (see [Source Names](#source-names))
 - prefer `simple` jobs when two-phase behavior is not required
 - prefer canonical type names (`commandLine`, `json2Table`, `xml2Csv`)
 - write every conversion between text and table (see [Strict Content Types](#strict-content-types))
+
+### Source Names
+
+- lowerCamelCase, one to three words, no number suffix: `ports`, `portCounters`, `chassis`; unique in its job.
+- A noun for what the rows are, in the plural (singular for a single value), not for how they are obtained.
+- A source that fetches is named after what it fetches: the SNMP table (`ifTable`), the WMI class without its prefix, in the plural (`Win32_DiskDrive`: `diskDrives`), the REST resource (`systemCollection`, `processors`), what the command lists (`volumes`).
+- A source derived from others is named after its result: `xWithY` for a join that adds columns (`portsWithSpeeds`), a plain noun for the table the mapping reads (`ports`, `fans`).
+- The same request has the same name in discovery and in collect; a connector that overrides a source of its header uses the header's name.
+- A source name is also an AWK variable of its job (see [Connector Values in AWK](references-and-expressions.html#connector-values-in-awk)): it must not be a name that an AWK script of the job already uses.
+
+The build rejects a source key written `source(n)`.
 
 ## 7. Design for Reviewability
 

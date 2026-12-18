@@ -36,7 +36,7 @@ connector:
     tags: [ hardware, network, storage, raid ]
 
 beforeAll:
-  source(1):
+  session:
     type: http
     method: POST
     path: /redfish/v1/SessionService/Sessions
@@ -45,21 +45,21 @@ beforeAll:
     resultContent: all
   login:
     type: copy
-    from: ${source::beforeAll.source(1)}
+    from: ${source::beforeAll.session}
     computes:
       # X-Auth-Token
       - type: awk
         script: "${file::extractAuthToken.awk}"
   location:
     type: copy
-    from: ${source::beforeAll.source(1)}
+    from: ${source::beforeAll.session}
     computes:
       - type: awk
         script: "${file::extractSessionLocation.awk}"
       - type: toTable
         separator: ";"
 afterAll:
-  source(1):
+  logout:
     type: http
     method: DELETE
     executeForEachEntryOf:
@@ -76,7 +76,7 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
+        systemCollection:
           # Discovery
           type: http
           method: GET
@@ -90,18 +90,18 @@ monitors:
             entryKey: /Members
             properties: [ /@odata.id ]
           # END SNIPPET: json2CsvCompute
-        source(2):
+        systemLinks:
           type: copy
-          from: "${source::source(1)}"
-        source(3):
-          # Enclosure.Discovery.Source(2).Column(2) = Systems
+          from: "${source::systemCollection}"
+        systems:
+          # Enclosure.Discovery.systemLinks.Column(2) = Systems
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::source(2)}"
+            source: "${source::systemLinks}"
             concatMethod: json_array
           path: $2
           resultContent: body
@@ -109,7 +109,7 @@ monitors:
           - type: json2Table
             entryKey: /
             properties: [ /@odata.id, /Name, /SerialNumber, /PartNumber, /Manufacturer, /Model ]
-        source(4):
+        chassisCollection:
           # For use in other Discoveries
           type: http
           continueOnFailure: true
@@ -122,7 +122,7 @@ monitors:
           - type: json2Table
             entryKey: /Members
             properties: [ /@odata.id ]
-        source(5):
+        chassisSystemLinks:
           type: http
           continueOnFailure: true
           method: GET
@@ -130,7 +130,7 @@ monitors:
           authenticationToken: ${source::beforeAll.login}
           path: $2
           executeForEachEntryOf:
-            source: "${source::source(4)}"
+            source: "${source::chassisCollection}"
             concatMethod: json_array_extended
           resultContent: body
           computes:
@@ -138,7 +138,7 @@ monitors:
             entryKey: /Entry/Value
             properties: [ /@odata.id, "/Links/ComputerSystems[0]/@odata.id" ]
         #now get the storage groups
-        source(6):
+        chassisStorageLinks:
           type: http
           continueOnFailure: true
           method: GET
@@ -146,7 +146,7 @@ monitors:
           authenticationToken: ${source::beforeAll.login}
           path: $2
           executeForEachEntryOf:
-            source: "${source::source(4)}"
+            source: "${source::chassisCollection}"
             concatMethod: json_array_extended
           resultContent: body
           computes:
@@ -156,7 +156,7 @@ monitors:
       mapping:
         # Enclosure Instance Table
         # Json;odata.id;Name;SerialNumber;PartNumber;Manufacturer;Model
-        forEachRowOf: "${source::source(3)}"
+        forEachRowOf: "${source::systems}"
         attributes:
           id: = $2
           __display_id: = $3
@@ -169,7 +169,7 @@ monitors:
       # Collection Type
       type: multiInstance
       sources:
-        source(1):
+        systemCollection:
           type: http
           method: GET
           header: "${file::httpHeader.txt}"
@@ -180,17 +180,17 @@ monitors:
           - type: json2Table
             entryKey: /Members
             properties: [ /@odata.id ]
-        source(2):
+        systemLinks:
           type: copy
-          from: "${source::source(1)}"
-        source(3):
+          from: "${source::systemCollection}"
+        systems:
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::source(2)}"
+            source: "${source::systemLinks}"
             concatMethod: json_array
           path: $2
           resultContent: body
@@ -204,7 +204,7 @@ monitors:
           - type: translate
             column: 4
             translationTable: "${translation::StatusInformationTranslationTable}"
-        source(4):
+        chassisCollection:
           # For use in other Collects
           type: http
           continueOnFailure: true
@@ -217,7 +217,7 @@ monitors:
           - type: json2Table
             entryKey: /Members
             properties: [ /@odata.id ]
-        source(5):
+        chassisSystemLinks:
           type: http
           continueOnFailure: true
           method: GET
@@ -225,7 +225,7 @@ monitors:
           authenticationToken: ${source::beforeAll.login}
           path: $2
           executeForEachEntryOf:
-            source: "${source::source(4)}"
+            source: "${source::chassisCollection}"
             concatMethod: json_array_extended
           resultContent: body
           computes:
@@ -235,7 +235,7 @@ monitors:
       mapping:
         # Enclosure Value Table
         # JsonID;odata.id;PatrolStatus;StatusInformation
-        forEachRowOf: "${source::source(3)}"
+        forEachRowOf: "${source::systems}"
         attributes:
           id: = $2
         metrics:
@@ -247,7 +247,7 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
+        processorCollection:
           # Discovery
           type: http
           continueOnFailure: true
@@ -255,7 +255,7 @@ monitors:
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::monitors.enclosure.discovery.sources.source(2)}"
+            source: "${source::monitors.enclosure.discovery.sources.systemLinks}"
             concatMethod: json_array_extended
           path: $2/Processors
           resultContent: body
@@ -263,7 +263,7 @@ monitors:
           - type: json2Table
             entryKey: /Entry/Value/Members
             properties: [ ../../Column(2), /@odata.id ]
-        source(2):
+        processors:
           # JsonID;<System>;@odata.id
           type: http
           continueOnFailure: true
@@ -271,7 +271,7 @@ monitors:
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::source(1)}"
+            source: "${source::processorCollection}"
             concatMethod: json_array_extended
           path: $3
           resultContent: body
@@ -281,7 +281,7 @@ monitors:
             properties: [ ../Column(2), /Id, /Socket, /Manufacturer, /Model, /MaxSpeedMHz ]
       mapping:
         # JSONID;<system>;Id;Socket;Manufacturer;Model;MaxSpeedMHz
-        forEachRowOf: "${source::source(2)}"
+        forEachRowOf: "${source::processors}"
         attributes:
           id: = $3
           vendor: = $5
@@ -296,14 +296,14 @@ monitors:
       # COLLECTION
       type: multiInstance
       sources:
-        source(1):
+        processorCollection:
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::monitors.enclosure.collect.sources.source(2)}"
+            source: "${source::monitors.enclosure.collect.sources.systemLinks}"
             concatMethod: json_array
           path: $2/Processors
           resultContent: body
@@ -311,14 +311,14 @@ monitors:
           - type: json2Table
             entryKey: /Members
             properties: [ /@odata.Id ]
-        source(2):
+        processors:
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::source(1)}"
+            source: "${source::processorCollection}"
             concatMethod: json_array
           path: $2
           resultContent: body
@@ -335,7 +335,7 @@ monitors:
       mapping:
         # CPU value table
         # JSONID;ID;PatrolStatus;StatusInformation;
-        forEachRowOf: "${source::source(2)}"
+        forEachRowOf: "${source::processors}"
         attributes:
           id: = $2
         metrics:
@@ -347,14 +347,14 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
+        memoryCollection:
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::monitors.enclosure.discovery.sources.source(2)}"
+            source: "${source::monitors.enclosure.discovery.sources.systemLinks}"
             concatMethod: json_array_extended
           path: $2/Memory
           resultContent: body
@@ -362,14 +362,14 @@ monitors:
           - type: json2Table
             entryKey: /Entry/Value/Members
             properties: [ ../../Column(2), /@odata.id ]
-        source(2):
+        memoryModules:
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::source(1)}"
+            source: "${source::memoryCollection}"
             concatMethod: json_array_extended
           path: $3
           resultContent: body
@@ -379,7 +379,7 @@ monitors:
             properties: [ ../Column(2), /Id, /DeviceLocator, /CapacityMiB, /Manufacturer, /PartNumber, /SerialNumber, /MemoryDeviceType ]
       mapping:
         # JSON;<System>;Id;DeviceLocator;CapacityMiB;Manufacturer;PartNumber;SerialNumber;MemoryDeviceType;
-        forEachRowOf: "${source::source(2)}"
+        forEachRowOf: "${source::memoryModules}"
         attributes:
           id: = $3
           __display_id: = $4
@@ -396,14 +396,14 @@ monitors:
       # COLLECTION
       type: multiInstance
       sources:
-        source(1):
+        memoryCollection:
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::monitors.enclosure.collect.sources.source(2)}"
+            source: "${source::monitors.enclosure.collect.sources.systemLinks}"
             concatMethod: json_array
           path: $2/Memory
           resultContent: body
@@ -411,14 +411,14 @@ monitors:
           - type: json2Table
             entryKey: /Members
             properties: [ /@odata.Id ]
-        source(2):
+        memoryModules:
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::source(1)}"
+            source: "${source::memoryCollection}"
             concatMethod: json_array
           path: $2
           resultContent: body
@@ -435,7 +435,7 @@ monitors:
       mapping:
         # Memory Value Table
         # JSONID;ID;PatrolStatus;StatusInformation;
-        forEachRowOf: "${source::source(2)}"
+        forEachRowOf: "${source::memoryModules}"
         attributes:
           id: = $2
         metrics:
@@ -447,14 +447,14 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
+        fans:
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::monitors.enclosure.discovery.sources.source(5)}"
+            source: "${source::monitors.enclosure.discovery.sources.chassisSystemLinks}"
             concatMethod: json_array_extended
           path: $2/Thermal
           resultContent: body
@@ -469,7 +469,7 @@ monitors:
       mapping:
         # Fan Instance Table
         # JsonID;<System>;MemberId;FanName;Status/State;LowerThresholdNonCritical;LowerThresholdCritical;Reading
-        forEachRowOf: "${source::source(1)}"
+        forEachRowOf: "${source::fans}"
         attributes:
           id: = $3
           __display_id: = $4
@@ -485,14 +485,14 @@ monitors:
       # Collection
       type: multiInstance
       sources:
-        source(1):
+        fans:
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::monitors.enclosure.collect.sources.source(5)}"
+            source: "${source::monitors.enclosure.collect.sources.chassisSystemLinks}"
             concatMethod: json_array
           path: $2/Thermal
           resultContent: body
@@ -516,7 +516,7 @@ monitors:
       mapping:
         # Fan Value Table
         # JSONID;MemberId;PatrolStatus;StatusInformation;Reading;MinReadingRange;MaxReadingRange;
-        forEachRowOf: "${source::source(1)}"
+        forEachRowOf: "${source::fans}"
         attributes:
           id: = $2
         metrics:
@@ -530,14 +530,14 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
+        simpleStorageCollection:
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::monitors.enclosure.discovery.sources.source(1)}"
+            source: "${source::monitors.enclosure.discovery.sources.systemCollection}"
             concatMethod: json_array_extended
           path: $2/SimpleStorage
           resultContent: body
@@ -545,14 +545,14 @@ monitors:
           - type: json2Table
             entryKey: /Entry/Value/Members
             properties: [ ../../Column(2), /@odata.id ]
-        source(2):
+        simpleStorageDevices:
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::source(1)}"
+            source: "${source::simpleStorageCollection}"
             concatMethod: json_array_extended
           path: $3
           resultContent: body
@@ -560,14 +560,14 @@ monitors:
           - type: json2Table
             entryKey: /Entry/Value/Devices
             properties: [ ../../Column(2), /Name, /Manufacturer, /Model ]
-        source(3):
+        driveLinks:
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::monitors.enclosure.discovery.sources.source(5)}"
+            source: "${source::monitors.enclosure.discovery.sources.chassisSystemLinks}"
             concatMethod: json_array_extended
           path: $2
           resultContent: body
@@ -575,14 +575,14 @@ monitors:
           - type: json2Table
             entryKey: /Entry/Value/Links/Drives
             properties: [ ../../../Column(2), /@odata.id ]
-        source(4):
+        drives:
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::source(3)}"
+            source: "${source::driveLinks}"
             concatMethod: json_array_extended
           path: $3
           resultContent: body
@@ -590,15 +590,15 @@ monitors:
           - type: json2Table
             entryKey: /Entry/Value
             properties: [ ../../Column(2), /Id, /Manufacturer, /Model ]
-        source(5):
+        disks:
           type: tableUnion
           tables:
-          - "${source::source(2)}"
-          - "${source::source(4)}"
+          - "${source::simpleStorageDevices}"
+          - "${source::drives}"
       mapping:
         # PhysicalDisk Instance Table
         # JSONID;<System>;Name;Manufacturer;Model;
-        forEachRowOf: "${source::source(5)}"
+        forEachRowOf: "${source::disks}"
         attributes:
           id: = $3
           __display_id: = $3
@@ -611,14 +611,14 @@ monitors:
       # Collection
       type: multiInstance
       sources:
-        source(1):
+        simpleStorageCollection:
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::monitors.enclosure.collect.sources.source(1)}"
+            source: "${source::monitors.enclosure.collect.sources.systemCollection}"
             concatMethod: json_array
           path: $2/SimpleStorage
           resultContent: body
@@ -626,14 +626,14 @@ monitors:
           - type: json2Table
             entryKey: /Members
             properties: [ /@odata.id ]
-        source(2):
+        simpleStorageDevices:
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::source(1)}"
+            source: "${source::simpleStorageCollection}"
             concatMethod: json_array
           path: $2
           resultContent: body
@@ -647,14 +647,14 @@ monitors:
           - type: translate
             column: 4
             translationTable: "${translation::StatusInformationTranslationTable}"
-        source(3):
+        drives:
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::monitors.physical_disk.discovery.sources.source(3)}"
+            source: "${source::monitors.physical_disk.discovery.sources.driveLinks}"
             concatMethod: json_array_extended
           path: $3
           resultContent: body
@@ -668,15 +668,15 @@ monitors:
           - type: translate
             column: 4
             translationTable: "${translation::StatusInformationTranslationTable}"
-        source(4):
+        disks:
           type: tableUnion
           tables:
-          - "${source::source(2)}"
-          - "${source::source(3)}"
+          - "${source::simpleStorageDevices}"
+          - "${source::drives}"
       mapping:
         # PhysicalDisk Value Table
         # JSONID;Name;PatrolStatus;StatusInformation;
-        forEachRowOf: "${source::source(4)}"
+        forEachRowOf: "${source::disks}"
         attributes:
           id: = $2
         metrics:
@@ -688,14 +688,14 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
+        powerSupplies:
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::monitors.enclosure.discovery.sources.source(5)}"
+            source: "${source::monitors.enclosure.discovery.sources.chassisSystemLinks}"
             concatMethod: json_array_extended
           path: $2/Power
           resultContent: body
@@ -714,7 +714,7 @@ monitors:
               { $8 = "Model: " $8; $9 = "Firmware Version: " $9; $10 = "Serial Number: " $10; print }
       mapping:
         # PowerSupply Instance Table
-        forEachRowOf: "${source::source(1)}"
+        forEachRowOf: "${source::powerSupplies}"
         attributes:
           id: = $3
           __display_id: = $4
@@ -729,14 +729,14 @@ monitors:
       # Collection
       type: multiInstance
       sources:
-        source(1):
+        powerSupplies:
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::monitors.enclosure.collect.sources.source(5)}"
+            source: "${source::monitors.enclosure.collect.sources.chassisSystemLinks}"
             concatMethod: json_array
           path: $2/Power
           resultContent: body
@@ -753,7 +753,7 @@ monitors:
       mapping:
         # PowerSupply Value Table
         # JSONID;MemberId;PatrolStatus;StatusInformation;
-        forEachRowOf: "${source::source(1)}"
+        forEachRowOf: "${source::powerSupplies}"
         attributes:
           id: = $2
         metrics:
@@ -765,14 +765,14 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
+        temperatures:
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::monitors.enclosure.discovery.sources.source(5)}"
+            source: "${source::monitors.enclosure.discovery.sources.chassisSystemLinks}"
             concatMethod: json_array_extended
           path: $2/Thermal
           resultContent: body
@@ -788,7 +788,7 @@ monitors:
       mapping:
         # Temperature Instance Table
         # JSONID;<System>;MemberId;Name;State;UpperThresholdNoncritical;UpperThresholdCritical;
-        forEachRowOf: "${source::source(1)}"
+        forEachRowOf: "${source::temperatures}"
         attributes:
           id: = $3
           __display_id: = $4
@@ -802,14 +802,14 @@ monitors:
       # Collection Type
       type: multiInstance
       sources:
-        source(1):
+        temperatures:
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::monitors.enclosure.collect.sources.source(5)}"
+            source: "${source::monitors.enclosure.collect.sources.chassisSystemLinks}"
             concatMethod: json_array
           path: $2/Thermal
           resultContent: body
@@ -832,7 +832,7 @@ monitors:
       mapping:
         # Temperature Value Table
         # JSONID;MemberID;PatrolStatus;StatusInformation;ReadingCelsius;State;
-        forEachRowOf: "${source::source(1)}"
+        forEachRowOf: "${source::temperatures}"
         attributes:
           id: = $2
         metrics:
@@ -845,14 +845,14 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
+        voltages:
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::monitors.enclosure.discovery.sources.source(5)}"
+            source: "${source::monitors.enclosure.discovery.sources.chassisSystemLinks}"
             concatMethod: json_array_extended
           path: $2/Power
           resultContent: body
@@ -867,7 +867,7 @@ monitors:
       mapping:
         # Voltage Instance Table
         # JSONID;<System>;MemberId;Name;State;UpperThresholdNoncritical;UpperThresholdCritical;
-        forEachRowOf: "${source::source(1)}"
+        forEachRowOf: "${source::voltages}"
         attributes:
           id: = $3
           __display_id: = $4
@@ -878,14 +878,14 @@ monitors:
       # Collection Type
       type: multiInstance
       sources:
-        source(1):
+        voltages:
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::monitors.enclosure.collect.sources.source(5)}"
+            source: "${source::monitors.enclosure.collect.sources.chassisSystemLinks}"
             concatMethod: json_array
           path: $2/Power
           resultContent: body
@@ -910,7 +910,7 @@ monitors:
       mapping:
         # Voltage Value Table
         # JSONID;MemberID;PatrolStatus;StatusInformation;ReadingVolts;State;
-        forEachRowOf: "${source::source(1)}"
+        forEachRowOf: "${source::voltages}"
         attributes:
           id: = $2
         metrics:
@@ -923,14 +923,14 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
+        ethernetInterfaceCollection:
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::monitors.enclosure.discovery.sources.source(2)}"
+            source: "${source::monitors.enclosure.discovery.sources.systemLinks}"
             concatMethod: json_array_extended
           path: $2/EthernetInterfaces
           resultContent: body
@@ -938,14 +938,14 @@ monitors:
           - type: json2Table
             entryKey: Entry/Value/Members
             properties: [ ../../Column(2), /@odata.id ]
-        source(2):
+        ethernetInterfaces:
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::source(1)}"
+            source: "${source::ethernetInterfaceCollection}"
             concatMethod: json_array_extended
           path: $3
           resultContent: body
@@ -959,7 +959,7 @@ monitors:
       mapping:
         # NetworkCard Instance Table
         # JsonID;System;Id;Name;MACAddress;State;
-        forEachRowOf: "${source::source(2)}"
+        forEachRowOf: "${source::ethernetInterfaces}"
         attributes:
           id: = $3
           __display_id: = $4
@@ -974,14 +974,14 @@ monitors:
       # Collection Type
       type: multiInstance
       sources:
-        source(1):
+        ethernetInterfaceCollection:
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::monitors.enclosure.collect.sources.source(1)}"
+            source: "${source::monitors.enclosure.collect.sources.systemCollection}"
             concatMethod: json_array
           path: $2/EthernetInterfaces
           resultContent: body
@@ -989,14 +989,14 @@ monitors:
           - type: json2Table
             entryKey: /Members
             properties: [ /@odata.id ]
-        source(2):
+        ethernetInterfaces:
           type: http
           continueOnFailure: true
           method: GET
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::source(1)}"
+            source: "${source::ethernetInterfaceCollection}"
             concatMethod: json_array
           path: $2
           resultContent: body
@@ -1016,7 +1016,7 @@ monitors:
       mapping:
         # NetworkCard Value Table
         # JSONID;Id;NetworkCardStatus;LinkStatus;StatusInformation;SpeedMbps;
-        forEachRowOf: "${source::source(2)}"
+        forEachRowOf: "${source::ethernetInterfaces}"
         attributes:
           id: = $2
         metrics:

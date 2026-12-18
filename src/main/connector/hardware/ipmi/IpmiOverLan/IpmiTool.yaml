@@ -28,8 +28,8 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
-          # Source(1) = IPMI source
+        interpretedSensors:
+          # interpretedSensors = IPMI source
           type: ipmi
           forceSerialization: true
           computes:
@@ -37,10 +37,9 @@ monitors:
           - type: awk
             script: ${file::../interpret_sensors.awk}
             output: table
-        source(2):
-          # Source(2) = copy of Source(1)
+        enclosures:
           type: copy
-          from: ${source::source(1)}
+          from: ${source::interpretedSensors}
           computes:
             # Keep only the enclosure line
             # Enclosure;Vendor;Model;SerialNumber;Status;StatusInformation;PowerConsumption;AdditionalInformation
@@ -48,8 +47,7 @@ monitors:
             column: 1
             valueList: [ enclosure ]
       mapping:
-        # InstanceTable = Source(2)
-        forEachRowOf: ${source::source(2)}
+        forEachRowOf: ${source::enclosures}
         attributes:
           id: IPMI
           vendor: = $2
@@ -63,8 +61,8 @@ monitors:
       # Collect type is "all instances in one shot
       type: multiInstance
       sources:
-        source(1):
-          # Source(1) = Get IPMI, will be re-used by all other collects
+        interpretedSensors:
+          # interpretedSensors = Get IPMI, will be re-used by all other collects
           type: ipmi
           forceSerialization: true
           computes:
@@ -72,10 +70,9 @@ monitors:
           - type: awk
             script: ${file::../interpret_sensors.awk}
             output: table
-        source(2):
-          # Source(2) = copy of Source(1)
+        enclosures:
           type: copy
-          from: ${source::source(1)}
+          from: ${source::interpretedSensors}
           computes:
             # Keep only the enclosure line
             # Enclosure;Vendor;Model;SerialNumber;StatusArray;StatusInformation;PowerConsumption
@@ -88,8 +85,7 @@ monitors:
             column: 5
             conversion: array2SimpleStatus
       mapping:
-        # ValueTable = Source(2)
-        forEachRowOf: ${source::source(2)}
+        forEachRowOf: ${source::enclosures}
         attributes:
           id: IPMI
         metrics:
@@ -103,12 +99,11 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
-          # Source(1) = copy of Enclosure.Discovery.Source(1)
+        fanSensors:
           # SensorType;SensorID;SensorName;Location;FanSpeed;WarningThreshold;AlarmThreshold
           type: copy
           continueOnFailure: true
-          from: ${source::monitors.enclosure.discovery.sources.source(1)}
+          from: ${source::monitors.enclosure.discovery.sources.interpretedSensors}
           computes:
             # Keep only fans
             # Fan;SensorID;SensorName;Location;FanSpeed;WarningThreshold;AlarmThreshold
@@ -121,11 +116,10 @@ monitors:
             output: table
             script: |
               { print $1, $2, $3, "", "", $4, $5, $6, $7, "" }
-        source(2):
-          # Source(2) = copy of Enclosure.Discovery.Source(1)
+        fanDevices:
           type: copy
           continueOnFailure: true
-          from: ${source::monitors.enclosure.discovery.sources.source(1)}
+          from: ${source::monitors.enclosure.discovery.sources.interpretedSensors}
           computes:
             # Keep only "Fan Device" lines
             # Fan Device;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;
@@ -138,16 +132,15 @@ monitors:
             output: table
             script: |
               { print $1, $2, $3, $7, $8, "", "", "", "", $9 }
-        source(3):
-          # Source(3) = Table Union of Source(1) and Source(2)
+        fans:
           # Fan;DeviceID;SensorName;StatusArray;StatusInformation;Location;FanSpeed;WarningThreshold;AlarmThreshold;AdditionalInformation1;
           type: tableUnion
           tables:
-          - ${source::source(1)}
-          - ${source::source(2)}
+          - ${source::fanSensors}
+          - ${source::fanDevices}
       mapping:
         # The instance table
-        forEachRowOf: ${source::source(3)}
+        forEachRowOf: ${source::fans}
         attributes:
           id: = $2
           __display_id: = $3
@@ -165,12 +158,11 @@ monitors:
       # Collect type is "all instances in one shot
       type: multiInstance
       sources:
-        source(1):
-          # Source(1) = copy of Enclosure.Collect.Source(1)
+        fanSensors:
           # SensorType;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold
           type: copy
           continueOnFailure: true
-          from: ${source::monitors.enclosure.collect.sources.source(1)}
+          from: ${source::monitors.enclosure.collect.sources.interpretedSensors}
           computes:
             # Keep only fans
             # Fan;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold
@@ -183,11 +175,10 @@ monitors:
             output: table
             script: |
               { print $1, $2, $3, "", "", $4, $5, $6, $7 }
-        source(2):
-          # Source(2) = copy of Enclosure.Discovery.Source(1)
+        fanDevices:
           type: copy
           continueOnFailure: true
-          from: ${source::monitors.enclosure.collect.sources.source(1)}
+          from: ${source::monitors.enclosure.collect.sources.interpretedSensors}
           computes:
             # Keep only "Fan Device" lines
             # Fan Device;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;
@@ -205,17 +196,15 @@ monitors:
           - type: convert
             column: 4
             conversion: array2SimpleStatus
-        source(3):
-          # Source(3) = Table Union of Source(1) and Source(2)
+        fans:
           # Fan;DeviceID;SensorName;Status;StatusInformation;AdditionalInformation1;FanSpeed;WarningThreshold;AlarmThreshold
           type: tableUnion
           tables:
-          - ${source::source(1)}
-          - ${source::source(2)}
+          - ${source::fanSensors}
+          - ${source::fanDevices}
       mapping:
-        # CollectTable = Source(3)
         # Fan;DeviceID;SensorName;Status;StatusInformation;AdditionalInformation1;FanSpeed;WarningThreshold;AlarmThreshold
-        forEachRowOf: ${source::source(3)}
+        forEachRowOf: ${source::fans}
         attributes:
           id: = $2
         metrics:
@@ -228,11 +217,10 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
-          # Source(1) = copy of Enclosure.Discovery.Source(1)
+        temperatures:
           # SensorType;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold
           type: copy
-          from: ${source::monitors.enclosure.discovery.sources.source(1)}
+          from: ${source::monitors.enclosure.discovery.sources.interpretedSensors}
           computes:
             # Keep only fans
           # START SNIPPET: keepOnlyMatchingLinesCompute
@@ -243,7 +231,7 @@ monitors:
           # END SNIPPET: keepOnlyMatchingLinesCompute
       mapping:
         # The instance table
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::temperatures}
         attributes:
           id: = $2
           __display_id: = $3
@@ -258,11 +246,10 @@ monitors:
       # Collect type is "all instances in one shot
       type: multiInstance
       sources:
-        source(1):
-          # Source(1) = copy of Enclosure.Collect.Source(1)
+        temperatures:
           # SensorType;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold
           type: copy
-          from: ${source::monitors.enclosure.collect.sources.source(1)}
+          from: ${source::monitors.enclosure.collect.sources.interpretedSensors}
           computes:
             # Keep only fans
             # Temperature;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold
@@ -270,8 +257,7 @@ monitors:
             column: 1
             valueList: [ temperature ]
       mapping:
-        # CollectTable = Source(1)
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::temperatures}
         attributes:
           id: = $2
         metrics:
@@ -281,11 +267,10 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
-          # Source(1) = copy of Enclosure.Discovery.Source(1)
+        voltages:
           # SensorType;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold
           type: copy
-          from: ${source::monitors.enclosure.discovery.sources.source(1)}
+          from: ${source::monitors.enclosure.discovery.sources.interpretedSensors}
           computes:
             # Keep only fans
             # Voltage;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold
@@ -294,7 +279,7 @@ monitors:
             valueList: [ voltage ]
       mapping:
         # The instance table
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::voltages}
         attributes:
           id: = $2
           __display_id: = $3
@@ -309,11 +294,10 @@ monitors:
       # Collect type is all instances in one shot
       type: multiInstance
       sources:
-        source(1):
-          # Source(1) = copy of Enclosure.Collect.Source(1)
+        voltages:
           # SensorType;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold
           type: copy
-          from: ${source::monitors.enclosure.collect.sources.source(1)}
+          from: ${source::monitors.enclosure.collect.sources.interpretedSensors}
           computes:
             # Keep only fans
             # Voltage;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold
@@ -321,8 +305,7 @@ monitors:
             column: 1
             valueList: [ voltage ]
       mapping:
-        # CollectTable = Source(1)
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::voltages}
         attributes:
           id: = $2
         metrics:
@@ -332,10 +315,9 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
-          # Source(1) = copy of Enclosure.Discovery.Source(1)
+        powerSupplySensors:
           type: copy
-          from: ${source::monitors.enclosure.discovery.sources.source(1)}
+          from: ${source::monitors.enclosure.discovery.sources.interpretedSensors}
           computes:
             # Keep only power supply lines
             # Power supply;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;
@@ -348,8 +330,7 @@ monitors:
             script: |
               { $5 = "Model: " $5; $6 = "SerialNumber: " $6; print }
       mapping:
-        # InstanceTable = Source(1)
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::powerSupplySensors}
         attributes:
           id: = $2
           info: = join(" ", $9, $6, $5)
@@ -360,10 +341,9 @@ monitors:
       # Collect type is: multi-instance
       type: multiInstance
       sources:
-        source(1):
-          # Source(1) = copy of Enclosure.Collect.Source(1)
+        powerSupplySensors:
           type: copy
-          from: ${source::monitors.enclosure.collect.sources.source(1)}
+          from: ${source::monitors.enclosure.collect.sources.interpretedSensors}
           computes:
             # Keep only power supply lines
             # Power supply;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation
@@ -376,8 +356,7 @@ monitors:
             column: 7
             conversion: array2SimpleStatus
       mapping:
-        # ValueTable = Source(1)
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::powerSupplySensors}
         attributes:
           id: = $2
         metrics:
@@ -389,10 +368,9 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
-          # Source(1) = copy of Enclosure.Discovery.Source(1)
+        processors:
           type: copy
-          from: ${source::monitors.enclosure.discovery.sources.source(1)}
+          from: ${source::monitors.enclosure.discovery.sources.interpretedSensors}
           computes:
             # Keep only processor lines
             # Processor;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;MemorySize;MemoryType;CpuSpeed;CpuInfo
@@ -403,8 +381,7 @@ monitors:
             column: 6
             value: "SerialNumber: "
       mapping:
-        # InstanceTable = Source(1)
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::processors}
         attributes:
           id: = $2
           __display_id: = $3
@@ -419,10 +396,9 @@ monitors:
       # Collect type is: multi-instance
       type: multiInstance
       sources:
-        source(1):
-          # Source(1) = copy of Enclosure.Collect.Source(1)
+        processors:
           type: copy
-          from: ${source::monitors.enclosure.collect.sources.source(1)}
+          from: ${source::monitors.enclosure.collect.sources.interpretedSensors}
           computes:
             # Keep only processor lines
             # Processor;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation
@@ -435,8 +411,7 @@ monitors:
             column: 7
             conversion: array2SimpleStatus
       mapping:
-        # ValueTable = Source(1)
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::processors}
         attributes:
           id: = $2
         metrics:
@@ -448,10 +423,9 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
-          # Source(1) = copy of Enclosure.Discovery.Source(1)
+        memories:
           type: copy
-          from: ${source::monitors.enclosure.discovery.sources.source(1)}
+          from: ${source::monitors.enclosure.discovery.sources.interpretedSensors}
           computes:
             # Keep only memory lines
             # Memory module;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;MemorySize;MemoryType;CpuSpeed;CpuInfo
@@ -485,9 +459,8 @@ monitors:
               $11 == "" { $11 = $6 }
               { $15 = $4; if ($12 != "") $15 = $15 " - " $12; if ($11 != "") $15 = $15 " - " $11 " MB"; print $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15 }
       mapping:
-        # InstanceTable = Source(1)
         # The size and the type come from the SPD data of the memory module FRU, when the BMC provides it
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::memories}
         attributes:
           id: = $2
           __display_id: = $3
@@ -505,10 +478,9 @@ monitors:
       # Collect type is: multi-instance
       type: multiInstance
       sources:
-        source(1):
-          # Source(1) = copy of Enclosure.Collect.Source(1)
+        memories:
           type: copy
-          from: ${source::monitors.enclosure.collect.sources.source(1)}
+          from: ${source::monitors.enclosure.collect.sources.interpretedSensors}
           computes:
             # Keep only memory lines
             # Memory module;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation
@@ -521,8 +493,7 @@ monitors:
             column: 7
             conversion: array2SimpleStatus
       mapping:
-        # ValueTable = Source(1)
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::memories}
         attributes:
           id: = $2
         metrics:
@@ -534,10 +505,9 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
-          # Source(1) = copy of Enclosure.Discovery.Source(1)
+        physicalDisks:
           type: copy
-          from: ${source::monitors.enclosure.discovery.sources.source(1)}
+          from: ${source::monitors.enclosure.discovery.sources.interpretedSensors}
           computes:
             # Keep only disk lines
             # Disk or disk bay;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;
@@ -545,8 +515,7 @@ monitors:
             column: 1
             valueList: [ Disk or disk bay, Disk or Disk Bay, Disk Drive Bay ]
       mapping:
-        # InstanceTable = Source(1)
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::physicalDisks}
         attributes:
           id: = $2
           vendor: = $4
@@ -559,10 +528,9 @@ monitors:
       # Collect type is: multi-instance
       type: multiInstance
       sources:
-        source(1):
-          # Source(1) = copy of Enclosure.Collect.Source(1)
+        physicalDisks:
           type: copy
-          from: ${source::monitors.enclosure.collect.sources.source(1)}
+          from: ${source::monitors.enclosure.collect.sources.interpretedSensors}
           computes:
             # Keep only disk lines
             # Disk or disk bay;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation
@@ -575,8 +543,7 @@ monitors:
             column: 7
             conversion: array2SimpleStatus
       mapping:
-        # ValueTable = Source(1)
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::physicalDisks}
         attributes:
           id: = $2
         metrics:
@@ -591,10 +558,9 @@ monitors:
       keys:
       - id
       sources:
-        source(1):
-          # Source(1) = copy of Enclosure.Collect.Source(1)
+        leds:
           type: copy
-          from: ${source::monitors.enclosure.collect.sources.source(1)}
+          from: ${source::monitors.enclosure.collect.sources.interpretedSensors}
           computes:
             # Keep only LED lines
             # LED;DeviceID;Name;EntityID;Color;OnStatus;OffStatus;BlinkingStatus;State;
@@ -602,8 +568,7 @@ monitors:
             column: 1
             valueList: [ led ]
       mapping:
-        # InstanceTable = Source(1)
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::leds}
         attributes:
           id: = $2
           __display_id: = $3
@@ -624,10 +589,9 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
-          # Source(1) = copy of Enclosure.Discovery.Source(1)
+        otherDevices:
           type: copy
-          from: ${source::monitors.enclosure.discovery.sources.source(1)}
+          from: ${source::monitors.enclosure.discovery.sources.interpretedSensors}
           computes:
             # Exclude what we know already
             # DeviceType;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;
@@ -638,8 +602,7 @@ monitors:
             column: 6
             value: "Serial Number: "
       mapping:
-        # InstanceTable = Source(1)
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::otherDevices}
         attributes:
           device_type: = $1
           id: = $2
@@ -652,10 +615,9 @@ monitors:
       # Collect type is: multi-instance
       type: multiInstance
       sources:
-        source(1):
-          # Source(1) = copy of Enclosure.Collect.Source(1)
+        otherDevices:
           type: copy
-          from: ${source::monitors.enclosure.collect.sources.source(1)}
+          from: ${source::monitors.enclosure.collect.sources.interpretedSensors}
           computes:
             # Exclude what we know already
             # DeviceType;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation
@@ -668,8 +630,7 @@ monitors:
             column: 7
             conversion: array2SimpleStatus
       mapping:
-        # ValueTable = Source(1)
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::otherDevices}
         attributes:
           id: = $2
         metrics:
@@ -681,10 +642,9 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
-          # Source(1) = copy of Enclosure.Discovery.Source(1)
+        blades:
           type: copy
-          from: ${source::monitors.enclosure.discovery.sources.source(1)}
+          from: ${source::monitors.enclosure.discovery.sources.interpretedSensors}
           computes:
             # Keep only blade lines
             # Blade;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;
@@ -692,8 +652,7 @@ monitors:
             column: 1
             valueList: [ Blade, Processing Blade ]
       mapping:
-        # InstanceTable = Source(1)
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::blades}
         attributes:
           id: = $2
           model: = $5
@@ -706,10 +665,9 @@ monitors:
       # Collect type is: multi-instance
       type: multiInstance
       sources:
-        source(1):
-          # Source(1) = copy of Enclosure.Collect.Source(1)
+        blades:
           type: copy
-          from: ${source::monitors.enclosure.collect.sources.source(1)}
+          from: ${source::monitors.enclosure.collect.sources.interpretedSensors}
           computes:
             # Keep only blade lines
             # Blade;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation
@@ -722,8 +680,7 @@ monitors:
             column: 7
             conversion: array2SimpleStatus
       mapping:
-        # ValueTable = Source(1)
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::blades}
         attributes:
           id: = $2
         metrics:
@@ -735,10 +692,9 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
-          # Source(1) = copy of Enclosure.Discovery.Source(1)
+        batteries:
           type: copy
-          from: ${source::monitors.enclosure.discovery.sources.source(1)}
+          from: ${source::monitors.enclosure.discovery.sources.interpretedSensors}
           computes:
             # Keep only battery lines
             # Battery;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;
@@ -749,8 +705,7 @@ monitors:
             column: 6
             value: "serialNumber: "
       mapping:
-        # InstanceTable = Source(1)
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::batteries}
         attributes:
           id: = $2
           __display_id: = $3
@@ -762,10 +717,9 @@ monitors:
       # Collect type is: multi-instance
       type: multiInstance
       sources:
-        source(1):
-          # Source(1) = copy of Enclosure.Collect.Source(1)
+        batteries:
           type: copy
-          from: ${source::monitors.enclosure.collect.sources.source(1)}
+          from: ${source::monitors.enclosure.collect.sources.interpretedSensors}
           computes:
             # Keep only Battery lines
             # Battery;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation
@@ -778,8 +732,7 @@ monitors:
             column: 7
             conversion: array2SimpleStatus
       mapping:
-        # ValueTable = Source(1)
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::batteries}
         attributes:
           id: = $2
         metrics:

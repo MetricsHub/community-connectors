@@ -23,7 +23,7 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
+        vms:
           type: commandLine
           commandLine: PowerShell.exe "Get-VM | Select-Object VMName, Id | ConvertTo-CSV -Delimiter ';'"
           beginAtLineNumber: 3
@@ -34,7 +34,7 @@ monitors:
             script: |
               { gsub(/"/, "", $1); gsub(/"/, "", $2); print $1, "GUID: " $2 }
       mapping:
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::vms}
         attributes:
           id: = $1
           __display_id: = $1
@@ -47,7 +47,7 @@ monitors:
     collect:
       type: multiInstance
       sources:
-        source(1):
+        vms:
           type: commandLine
           commandLine: PowerShell.exe "Get-VM | Select-Object VMName, ProcessorCount, State | ConvertTo-CSV -Delimiter ';'"
           beginAtLineNumber: 3
@@ -61,7 +61,7 @@ monitors:
             column: 3
             translationTable: ${translation::stateTranslationTable}
       mapping:
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::vms}
         attributes:
           id: = $1
         metrics:

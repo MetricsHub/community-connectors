@@ -40,7 +40,7 @@ monitors:
   physical_disk:
     discovery:
       sources:
-        source(1):
+        disks:
           type: copy
           from: "${source::beforeAll.smartctlAll}"
           computes:
@@ -52,8 +52,7 @@ monitors:
             column: 2
             regExp: "Virtual"
       mapping:
-        # InstanceTable = Source(1)
-        forEachRowOf: "${source::source(1)}"
+        forEachRowOf: "${source::disks}"
         attributes:
           id: = $1
           serial_number: = $3
@@ -124,7 +123,7 @@ monitors:
   temperature:
     discovery:
       sources:
-        source(1):
+        disksWithTemperature:
           type: copy
           from: "${source::beforeAll.smartctlAll}"
           computes:
@@ -133,8 +132,7 @@ monitors:
             script: "${file::smartctl_temperature_discovery.awk}"
             output: table
       mapping:
-        # InstanceTable = Source(1)
-        forEachRowOf: "${source::source(1)}"
+        forEachRowOf: "${source::disksWithTemperature}"
         attributes:
           id: = $1
           sensor_location: Harddisk
@@ -147,8 +145,8 @@ monitors:
       # Collect type is mono-instance (one instance per collect)
       type: monoInstance
       sources:
-        source(1):
-          # Source(1) = output of smartctl
+        diskTemperature:
+          # diskTemperature = output of smartctl
           type: commandLine
           commandLine: "${sudo::/usr/sbin/smartctl} -a ${attribute::id} ${attribute::__device_type_option}"
           computes:
@@ -158,25 +156,24 @@ monitors:
             script: "${file::smartctl_temperature_collect.awk}"
             output: table
       mapping:
-        # ValueTable = Source(1)
-        forEachRowOf: "${source::source(1)}"
+        forEachRowOf: "${source::diskTemperature}"
         metrics:
           hw.temperature: = $1
   smart:
     keys: [ hw.id, hw.physical_disk.smart_attribute ]
     simple:
       sources:
-        source(1):
+        smartAttributes:
           type: copy
           from: "${source::beforeAll.smartctlAll}"
           computes:
           - type: awk
-            # Source(1) = output of smart_attributes.awk
+            # smartAttributes = output of smart_attributes.awk
             # Output: DiskId;SmartAttributeName;RawValue
             script: "${file::smart_attributes.awk}"
             output: table
       mapping:
-        forEachRowOf: "${source::source(1)}"
+        forEachRowOf: "${source::smartAttributes}"
         attributes:
           hw.id: = $1
           hw.physical_disk.smart_attribute: = $2

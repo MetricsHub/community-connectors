@@ -30,8 +30,8 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
-          # Source (1) = MPIO_DISK_INFO
+        mpioDisks:
+          # mpioDisks = MPIO_DISK_INFO
           # LunIdArray;LunPathCount;LunNaaID;
           type: wmi
           namespace: root\wmi
@@ -42,25 +42,25 @@ monitors:
           - type: awk
             script: "${file::lunAssociation1.awk}"
             output: table
-        source(2):
-          # Source (2) = Win32_LogicalDisk
+        logicalDisks:
+          # logicalDisks = Win32_LogicalDisk
           # Win32_LogicalDisk;PartitionLetter;PartitionName;
           type: wmi
           namespace: root\cimv2
           query: SELECT __PATH,Name,VolumeName FROM Win32_LogicalDisk
-        source(3):
-          # Source (3) = Win32_LogicalDiskToPartition
+        logicalDiskPartitions:
+          # logicalDiskPartitions = Win32_LogicalDiskToPartition
           # Win32_DiskPartition;Win32_LogicalDisk;
           type: wmi
           namespace: root\cimv2
           query: SELECT Antecedent,Dependent FROM Win32_LogicalDiskToPartition
-        source(4):
-          # Source (4) = Win32_LogicalDiskToPartition
+        diskDrivePartitions:
+          # diskDrivePartitions = Win32_LogicalDiskToPartition
           # Win32_DiskDrive;Win32_DiskPartition;
           type: wmi
           namespace: root\cimv2
           query: SELECT Antecedent,Dependent FROM Win32_DiskDriveToDiskPartition
-        source(5):
+        diskDrives:
           # Source 5 = Win32_DiskDrive
           # Win32_DiskDrive;PhysicalDiskName;PnPAddress;
           type: wmi
@@ -72,7 +72,7 @@ monitors:
           - type: append
             column: 3
             value: _0
-        source(6):
+        mpioDescriptors:
           # Source 6 = MPIO_GET_DESCRIPTOR
           # LunId(WithDevice);PnPAddress;
           type: wmi
@@ -84,46 +84,46 @@ monitors:
           - type: awk
             script: ${file::lunToUpper.awk}
             output: table
-        source(7):
+        volumesWithPartitions:
           # Source 7 = 2 Joined to 3 with Win32_LogicalDisk
           # Win32_LogicalDisk;PartitionLetter;PartitionName;Win32_DiskPartition;Win32_LogicalDisk;
           type: tableJoin
           joinType: inner
-          leftTable: ${source::source(2)}
-          rightTable: ${source::source(3)}
+          leftTable: ${source::logicalDisks}
+          rightTable: ${source::logicalDiskPartitions}
           leftKeyColumn: 1
           rightKeyColumn: 2
           keyType: Wbem
-        source(8):
+        volumeDrivePaths:
           # Source 8 = 7 Joined to 4 with Win32_DiskPartition
           #          1          #     2          # 3          #           4          #   5          #     6          #   7
           # Win32_LogicalDisk;PartitionLetter;PartitionName;Win32_DiskPartition;Win32_LogicalDisk;Win32_DiskDrive;Win32_DiskPartition;
           type: tableJoin
           joinType: inner
-          leftTable: ${source::source(7)}
-          rightTable: ${source::source(4)}
+          leftTable: ${source::volumesWithPartitions}
+          rightTable: ${source::diskDrivePartitions}
           leftKeyColumn: 4
           rightKeyColumn: 2
           keyType: Wbem
-        source(9):
+        volumesWithDrives:
           # Source 9 = 8 Joined to 5 with Win32_DiskDrive
           #          1          #     2          # 3          #           4          #   5          #     6          #   7          #         8          #      9          10
           # Win32_LogicalDisk;PartitionLetter;PartitionName;Win32_DiskPartition;Win32_LogicalDisk;Win32_DiskDrive;Win32_DiskPartition;Win32_DiskDrive;PhysicalDiskName;PnPAddress;
           type: tableJoin
           joinType: inner
-          leftTable: ${source::source(8)}
-          rightTable: ${source::source(5)}
+          leftTable: ${source::volumeDrivePaths}
+          rightTable: ${source::diskDrives}
           leftKeyColumn: 6
           rightKeyColumn: 1
           keyType: Wbem
-        source(10):
+        mpioDiskVolumes:
           # Source 10 = 9 Joined to 5 with PnPAddress
           #          1          #     2          # 3          #           4          #   5          #     6          #   7          #         8          #      9          10           11          #  12
           # Win32_LogicalDisk;PartitionLetter;PartitionName;Win32_DiskPartition;Win32_LogicalDisk;Win32_DiskDrive;Win32_DiskPartition;Win32_DiskDrive;PhysicalDiskName;PnPAddress;LunId(WithDevice);PnPAddress;
           type: tableJoin
           joinType: inner
-          leftTable: ${source::source(9)}
-          rightTable: ${source::source(6)}
+          leftTable: ${source::volumesWithDrives}
+          rightTable: ${source::mpioDescriptors}
           leftKeyColumn: 10
           rightKeyColumn: 2
           computes:
@@ -132,13 +132,13 @@ monitors:
           - type: awk
             script: ${file::lunAssociation2.awk}
             output: table
-        source(11):
+        lunsWithVolumes:
           # Join the MPIO Discovered list with the Volume List
           # MPIOID;LunPathCount;NAAID;MPIOID;VolumeList;
           type: tableJoin
           joinType: left
-          leftTable: ${source::source(1)}
-          rightTable: ${source::source(10)}
+          leftTable: ${source::mpioDisks}
+          rightTable: ${source::mpioDiskVolumes}
           leftKeyColumn: 1
           rightKeyColumn: 1
           defaultRightLine: [ "", No Volumes ]
@@ -150,9 +150,8 @@ monitors:
             script: |
               { print $1 " - " $5, $2, $3, $4, $5 }
       mapping:
-        # InstanceTable = Source(1)
         # MPIOID-VolumeList;LunPathCount;NAAID;MPIOID;VolumeList;
-        forEachRowOf: ${source::source(11)}
+        forEachRowOf: ${source::lunsWithVolumes}
         attributes:
           id: = $3
           __display_id: = $3
@@ -163,8 +162,8 @@ monitors:
       # Collect type is multi-instance
       type: multiInstance
       sources:
-        source(1):
-          # Source (1) = MPIO_DISK_INFO
+        mpioDisks:
+          # mpioDisks = MPIO_DISK_INFO
           # LunIdArray;LunPathCount;LunNaaID;
           type: wmi
           namespace: root\wmi
@@ -176,9 +175,8 @@ monitors:
             script: ${file::lunAssociation1.awk}
             output: table
       mapping:
-        # ValueTable = Source(1)
         # LUNID;NumberPaths
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::mpioDisks}
         attributes:
           id: = $3
         metrics:

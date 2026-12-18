@@ -21,7 +21,7 @@ monitors:
   network:
     discovery:
       sources:
-        source(1):
+        ifTable:
           computes:
             # Keep only eth[0-9] and vmnic[0-9] cards
             # PortID;Description;PortType;MacAddress;AdminStatus;
@@ -29,9 +29,8 @@ monitors:
             column: 2
             regExp: "^eth[0-9]+$|^vmnic[0-9]+$|^em[0-9]+$|^p[0-9]+p[0-9]+$|^en[ospx]"
       mapping:
-        # InstanceTable = Source(1)
         # PortID;Description;PortType;MacAddress;AdminStatus;
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::ifTable}
         attributes:
           id: = $1
           __display_id: = $2

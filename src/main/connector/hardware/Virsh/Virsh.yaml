@@ -29,7 +29,7 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
+        domains:
           type: commandLine
           commandLine: virsh list --all --name | while read -r name; do [ -z "$name" ] || { echo "Domain $name"; virsh dominfo "$name"; }; done
           computes:
@@ -37,7 +37,7 @@ monitors:
             script: ${file::vm.awk}
             output: table
       mapping:
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::domains}
         attributes:
           id: = $1
           __display_id: = $1
@@ -50,7 +50,7 @@ monitors:
     collect:
       type: multiInstance
       sources:
-        source(1):
+        domains:
           type: commandLine
           commandLine: virsh list --all --name | while read -r name; do [ -z "$name" ] || { echo "Domain $name"; virsh dominfo "$name"; }; done
           computes:
@@ -65,7 +65,7 @@ monitors:
             column: 2
             translationTable: ${translation::stateTranslationTable}
       mapping:
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::domains}
         attributes:
           id: = $1
         metrics:

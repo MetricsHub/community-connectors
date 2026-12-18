@@ -29,14 +29,14 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
-          # Source(1) = DISKPART.EXE running "list volume" and "exit
+        volumes:
+          # volumes = DISKPART.EXE running "list volume" and "exit
           type: commandLine
           commandLine: CHCP 437&&DISKPART.EXE /S ${file::listVolume.txt}
           timeout: 120
           computes:
           # START SNIPPET: awkCompute
-            # Run Source(1) through an AWK script
+            # Run volumes through an AWK script
             # ID;Label;Letter;VolumeType;FileSystem;Size;Status;MoreInformation
           - type: awk
             script: ${file::diskPart.awk}
@@ -49,7 +49,7 @@ monitors:
             valueList: [ CD-ROM, DVD-ROM, Removable ]
       mapping:
         # The InstanceTable
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::volumes}
         attributes:
           id: = $1
           __display_id: = $2
@@ -63,13 +63,13 @@ monitors:
       # Collection is multi-instance
       type: multiInstance
       sources:
-        source(1):
-          # Source(1) = DISKPART.EXE running "list volume" and "exit
+        volumes:
+          # volumes = DISKPART.EXE running "list volume" and "exit
           type: commandLine
           commandLine: CHCP 437&&DISKPART.EXE /S ${file::listVolume.txt}
           timeout: 120
           computes:
-            # Run Source(1) through an AWK script, which prints the status twice
+            # Run volumes through an AWK script, which prints the status twice
             # ID;Status;Status
           - type: awk
             script: ${file::diskPart.awk}
@@ -82,8 +82,7 @@ monitors:
             column: 2
             translationTable: ${translation::LogicalDiskTranslationTable}
       mapping:
-        # ValueTable = Source(1)
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::volumes}
         attributes:
           id: = $1
         metrics:

@@ -24,14 +24,14 @@ monitors:
   enclosure:
     discovery:
       sources:
-        source(1):
+        hardware:
           # Hardware Discovery (no information about Enclosure)
           # Identifier, Name, HardwareType
           type: wmi
           continueOnFailure: true
           query: SELECT Identifier, Name, HardwareType FROM Hardware
           namespace: root\LibreHardwareMonitor
-        source(2):
+        computerSystems:
           # Hardware Discovery (no information about Enclosure)
           # Manufacturer, Model
           type: wmi
@@ -40,7 +40,7 @@ monitors:
       mapping:
         # InstanceTable
         # Manufacturer, Model
-        forEachRowOf: ${source::source(2)}
+        forEachRowOf: ${source::computerSystems}
         attributes:
           id: PC
           type: Computer
@@ -56,9 +56,9 @@ monitors:
           # The Hardware of the enclosure, by Identifier
           # Identifier, Name, HardwareType
           type: copy
-          from: ${source::monitors.enclosure.discovery.sources.source(1)}
+          from: ${source::monitors.enclosure.discovery.sources.hardware}
           keyColumns: [ 1 ]
-        source(1):
+        sensors:
           # Source 1 = Voltage Sensor
           # Identifier, Name, SensorType, Parent, SensorValue
           type: wmi
@@ -72,7 +72,7 @@ monitors:
       mapping:
         # Instance table
         # SensorIdentifier, SensorName, SensorParent, SensorValue
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::sensors}
         attributes:
           id: = $1
           __display_id: = hardware[$3][1]
@@ -83,8 +83,8 @@ monitors:
     collect:
       type: multiInstance
       sources:
-        source(1):
-          # Source(1) = The Processor WMI class
+        sensors:
+          # sensors = The Processor WMI class
           # Identifier, Value, SensorType
           type: wmi
           query: SELECT Identifier, Value FROM Sensor WHERE SensorType = 'Voltage'
@@ -100,7 +100,7 @@ monitors:
       mapping:
         # Value Table
         # Identifier, Value
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::sensors}
         attributes:
           id: = $1
         metrics:
@@ -110,19 +110,19 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
+        sensors:
           # Source 1 = Temperature Sensor
           # Identifier, Name, Parent, Value
           type: wmi
           query: SELECT Identifier, Name, Parent, Value FROM Sensor WHERE SensorType ='Temperature'
           namespace: root\LibreHardwareMonitor
-        source(2):
+        sensorsWithThresholds:
           # Source 3 = Merge Source 1 and 2 Together
           # SensorIdentifier, SensorName, SensorParent, SensorValue, HardwareIdentifier, HardwareName, HardwareType
           type: tableJoin
           joinType: inner
-          leftTable: ${source::source(1)}
-          rightTable: ${source::monitors.enclosure.discovery.sources.source(1)}
+          leftTable: ${source::sensors}
+          rightTable: ${source::monitors.enclosure.discovery.sources.hardware}
           leftKeyColumn: 3
           rightKeyColumn: 1
           computes:
@@ -134,7 +134,7 @@ monitors:
       mapping:
         # Instance table
         # SensorId;Name;WarningThreshold;AlarmThreshold;
-        forEachRowOf: ${source::source(2)}
+        forEachRowOf: ${source::sensorsWithThresholds}
         attributes:
           id: = $1
           __display_id: = $1
@@ -148,8 +148,8 @@ monitors:
     collect:
       type: multiInstance
       sources:
-        source(1):
-          # Source(1) = The Processor WMI class
+        sensors:
+          # sensors = The Processor WMI class
           # Identifier, Value
           type: wmi
           query: SELECT Identifier, Value FROM Sensor where SensorType = 'Temperature'
@@ -157,7 +157,7 @@ monitors:
       mapping:
         # Value Table
         # Identifier, Value
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::sensors}
         attributes:
           id: = $1
         metrics:
@@ -167,36 +167,36 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
+        storageHardware:
           # Source 1 = Hardware Storage
           # Identifier, Name, HardwareType
           type: copy
-          from: ${source::monitors.enclosure.discovery.sources.source(1)}
+          from: ${source::monitors.enclosure.discovery.sources.hardware}
           computes:
             # Keep only Storage Type
             # Identifier, Name, HardwareType
           - type: keepOnlyMatchingLines
             column: 3
             regExp: Storage
-        source(2):
+        enduranceSensors:
           # Source 2 = Storage Sensor
           # Parent
           type: wmi
           query: SELECT Parent FROM Sensor where Name = 'Available Spare' OR Name = 'Remaining Life'
           namespace: root\LibreHardwareMonitor
-        source(3):
+        disksWithEndurance:
           # Source 3 = Table join to keep only disks that do have an Endurance Remaining sensor
           # Identifier, Name, HardwareType, Identifier
           type: tableJoin
           joinType: inner
-          leftTable: ${source::source(1)}
-          rightTable: ${source::source(2)}
+          leftTable: ${source::storageHardware}
+          rightTable: ${source::enduranceSensors}
           leftKeyColumn: 1
           rightKeyColumn: 1
       mapping:
         # Instance table
         # Identifier, Name, HardwareType
-        forEachRowOf: ${source::source(3)}
+        forEachRowOf: ${source::disksWithEndurance}
         attributes:
           id: = $1
           __display_id: = $1
@@ -208,7 +208,7 @@ monitors:
       # Collect
       type: multiInstance
       sources:
-        source(1):
+        enduranceSensors:
           # Source 1 = Storage Sensor
           # Identifier, Parent, Value, Name
           type: wmi
@@ -217,7 +217,7 @@ monitors:
       mapping:
         # Instance table
         # SensorIdentifier, SensorParent, SensorValue, SensorName
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::enduranceSensors}
         attributes:
           id: = $2
         metrics:
@@ -231,9 +231,9 @@ monitors:
           # The Hardware of the enclosure, by Identifier
           # Identifier, Name, HardwareType
           type: copy
-          from: ${source::monitors.enclosure.discovery.sources.source(1)}
+          from: ${source::monitors.enclosure.discovery.sources.hardware}
           keyColumns: [ 1 ]
-        source(1):
+        sensors:
           # Source 1 = Fan Sensor
           # Identifier, Name, Parent
           # SensorIdentifier, SensorName, SensorParent, SensorValue
@@ -249,7 +249,7 @@ monitors:
       mapping:
         # Instance table
         # SensorIdentifier, SensorName, SensorParent, SensorValue
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::sensors}
         attributes:
           id: = $1
           __display_id: = $2 " - " hardware[$3][1]
@@ -259,8 +259,8 @@ monitors:
     collect:
       type: multiInstance
       sources:
-        source(1):
-          # Source(1) = The Processor WMI class
+        sensors:
+          # sensors = The Processor WMI class
           # Identifier, Value
           type: wmi
           query: SELECT Identifier, Value FROM Sensor where SensorType ='Fan'
@@ -268,7 +268,7 @@ monitors:
       mapping:
         # Value Table
         # Identifier, Value
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::sensors}
         attributes:
           id: = $1
         metrics:
@@ -278,32 +278,32 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
+        cpuHardware:
           # Source 1 = Hardware CPU
           # Identifier, Name, HardwareType
           type: copy
-          from: ${source::monitors.enclosure.discovery.sources.source(1)}
+          from: ${source::monitors.enclosure.discovery.sources.hardware}
           computes:
             # Keep only Storage Type
             # HardwareIdentifier, HardwareName, HardwareType
           - type: keepOnlyMatchingLines
             column: 3
             regExp: cpu
-        source(2):
+        packagePowerSensors:
           # Source 2 = CPU Power Consumption
           # Name, Parent, CPUPowerConsumption
           type: wmi
           continueOnFailure: true
           query: SELECT Name, Parent, Value FROM Sensor where SensorType='Power' and Name = 'CPU Package' or Name ='Package'
           namespace: root\LibreHardwareMonitor
-        source(3):
+        cpusWithPower:
           # Source 1 : Hardware ID and Name
           # Source 2 : CPUPowerConsumption
           # HardwareIdentifier, HardwareName, HardwareType, Name, Parent, CPUPowerConsumption
           type: tableJoin
           joinType: left
-          leftTable: ${source::source(1)}
-          rightTable: ${source::source(2)}
+          leftTable: ${source::cpuHardware}
+          rightTable: ${source::packagePowerSensors}
           leftKeyColumn: 1
           rightKeyColumn: 2
           rightColumns: 4
@@ -321,7 +321,7 @@ monitors:
       mapping:
         # Instance table
         # HardwareIdentifier, HardwareName, HardwareType, Name, Parent, CPUPowerConsumption
-        forEachRowOf: ${source::source(3)}
+        forEachRowOf: ${source::cpusWithPower}
         attributes:
           id: = $1
           __display_id: = $1
@@ -334,8 +334,8 @@ monitors:
     collect:
       type: multiInstance
       sources:
-        source(1):
-          # Source(1) = Sensor type 'Clock'
+        averageClocks:
+          # averageClocks = Sensor type 'Clock'
           # SensorName;CpuDeviceID;Clock
           type: wmi
           query: SELECT Name, Parent, Value FROM Sensor where SensorType ='Clock'
@@ -347,27 +347,27 @@ monitors:
           - type: awk
             script: ${file::cpu.awk}
             output: table
-        source(2):
+        packagePowerSensors:
           # SensorName;CpuDeviceID;CPUPowerConsumption
           type: wmi
           continueOnFailure: true
           query: SELECT Name, Parent, Value FROM Sensor where SensorType='Power' and Name = 'CPU Package' or Name ='Package'
           namespace: root\LibreHardwareMonitor
-        source(3):
+        clocksWithPower:
           # Source 1 : Hardware ID and Name
           # Source 2 : CPUPowerConsumption
           # CpuDeviceID;AverageClock;SensorName;CpuDeviceID;CPUPowerConsumption
           type: tableJoin
           joinType: left
-          leftTable: ${source::source(1)}
-          rightTable: ${source::source(2)}
+          leftTable: ${source::averageClocks}
+          rightTable: ${source::packagePowerSensors}
           leftKeyColumn: 1
           rightKeyColumn: 2
           rightColumns: 4
       mapping:
         # The Collect Table
         # CpuDeviceID;AverageClock;SensorName;CpuDeviceID;CPUPowerConsumption
-        forEachRowOf: ${source::source(3)}
+        forEachRowOf: ${source::clocksWithPower}
         attributes:
           id: = $1
         metrics:
@@ -377,49 +377,49 @@ monitors:
   memory:
     discovery:
       sources:
-        source(1):
+        memoryHardware:
           # Source 1 = Hardware Memory
           # Identifier, Name, HardwareType
           type: copy
-          from: ${source::monitors.enclosure.discovery.sources.source(1)}
+          from: ${source::monitors.enclosure.discovery.sources.hardware}
           computes:
             # Keep only Storage Type
             # Identifier, Name, HardwareType
           - type: keepOnlyMatchingLines
             column: 3
             regExp: memory
-        source(2):
+        usageSensors:
           # Source 2 = Memory Sensor
           # Name, Parent, MemoryAvailable
           type: wmi
           query: SELECT Name, Parent, Value FROM Sensor where Name = 'Memory Available' OR Name ='Memory Used'
           namespace: root\LibreHardwareMonitor
-        source(3):
+        availableMemory:
           # Keep only Memory Available
           # Name, Parent, MemoryAvailable
           type: copy
-          from: ${source::source(2)}
+          from: ${source::usageSensors}
           computes:
           - type: keepOnlyMatchingLines
             column: 1
             regExp: Memory Available
-        source(4):
+        usedMemory:
           # Keep only ram
           # Name, Parent, MemoryUsed
           type: copy
-          from: ${source::source(2)}
+          from: ${source::usageSensors}
           computes:
           - type: keepOnlyMatchingLines
             column: 1
             regExp: Memory Used
-        source(5):
+        memorySizes:
           # Source 2 : MemoryAvailable
           # Source 3 : MemoryUsed
           # Name, Parent, MemoryAvailable, Name, Parent, MemoryUsed
           type: tableJoin
           joinType: inner
-          leftTable: ${source::source(3)}
-          rightTable: ${source::source(4)}
+          leftTable: ${source::availableMemory}
+          rightTable: ${source::usedMemory}
           leftKeyColumn: 2
           rightKeyColumn: 2
           computes:
@@ -429,20 +429,20 @@ monitors:
             output: table
             script: |
               { print $2, ($3 + $6) * 1024, $6 }
-        source(6):
+        memoryWithSizes:
           # Source 1 : MemoryName
           # Source 6 : MemorySize
           # Identifier, Name, HardwareType, Parent, MemorySize; MemoryUsed
           type: tableJoin
           joinType: inner
-          leftTable: ${source::source(1)}
-          rightTable: ${source::source(5)}
+          leftTable: ${source::memoryHardware}
+          rightTable: ${source::memorySizes}
           leftKeyColumn: 1
           rightKeyColumn: 1
       mapping:
         # Instance table
         # Identifier, Name, HardwareType, Parent, MemorySize; MemoryUsed
-        forEachRowOf: ${source::source(6)}
+        forEachRowOf: ${source::memoryWithSizes}
         attributes:
           id: = $1
           __display_id: = $2
@@ -456,12 +456,12 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
+        gpuHardware:
           # Discovery
           # Source 1 = Hardware GPU
           # Identifier, Name, HardwareType
           type: copy
-          from: ${source::monitors.enclosure.discovery.sources.source(1)}
+          from: ${source::monitors.enclosure.discovery.sources.hardware}
           computes:
             # Keep only GPU
             # Identifier, Name, HardwareType
@@ -485,7 +485,7 @@ monitors:
       mapping:
         # Instance table
         # Identifier, Name, HardwareType
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::gpuHardware}
         attributes:
           id: = $1
           __display_id: = $2
@@ -498,8 +498,8 @@ monitors:
     collect:
       type: multiInstance
       sources:
-        source(1):
-          # Source(1) = The Processor WMI class
+        sensorsByGpu:
+          # sensorsByGpu = The Processor WMI class
           # Name, Parent, Value, SensorType
           type: wmi
           query: SELECT Name, Parent, Value, SensorType FROM Sensor
@@ -512,7 +512,7 @@ monitors:
       mapping:
         # Value Table
         # gpuID, VideoDecode, VideoEncode, Memory, PowerConsumption, ReveivedBytes, TransmittedBytes, UsedTimePercent
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::sensorsByGpu}
         attributes:
           id: = $1
         metrics:

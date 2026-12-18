@@ -17,12 +17,12 @@ monitors:
   enclosure:
     discovery:
       sources:
-        source(1):
+        identity:
           type: snmpTable
           oid: 1.3.6.1.2.1.33.1.1
           selectColumns: [ 1, 2, 3, 5 ]
       mapping:
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::identity}
         attributes:
           id: = $4
           vendor: = $1
@@ -32,7 +32,7 @@ monitors:
           name: '= "Enclosure: (" $1 " " $2 ")"'
     collect:
       sources:
-        source(1):
+        alarmsPresent:
           type: snmpGet
           oid: 1.3.6.1.2.1.33.1.6.1.0
           output: table
@@ -41,7 +41,7 @@ monitors:
             column: 1
             value: MSHW
             # MSHW;AlarmsPresent;
-        source(2):
+        powerConsumption:
           type: snmpTable
           oid: 1.3.6.1.2.1.33.1.4.4.1
           selectColumns: [ 4 ]
@@ -50,11 +50,11 @@ monitors:
             script: ${file::enclosure.awk}
             output: table
             # MSHW;PowerConsumption;
-        source(3):
+        statusWithPower:
           type: tableJoin
           joinType: left
-          leftTable: ${source::source(1)}
-          rightTable: ${source::source(2)}
+          leftTable: ${source::alarmsPresent}
+          rightTable: ${source::powerConsumption}
           leftKeyColumn: 1
           rightKeyColumn: 1
           rightColumns: 2
@@ -62,7 +62,7 @@ monitors:
           - type: translate
             column: 2
             translationTable: ${translation::enclosureStatusTranslationTable}
-        source(4):
+        alarmDescriptions:
           type: snmpTable
           continueOnFailure: true
           oid: 1.3.6.1.2.1.33.1.6.2.1
@@ -72,16 +72,16 @@ monitors:
             column: 1
             value: MSHW
             # MSHW;AlarmDescription;
-        source(5):
+        statusWithAlarms:
           type: tableJoin
           joinType: left
-          leftTable: ${source::source(3)}
-          rightTable: ${source::source(4)}
+          leftTable: ${source::statusWithPower}
+          rightTable: ${source::alarmDescriptions}
           leftKeyColumn: 1
           rightKeyColumn: 1
           rightColumns: 2
       mapping:
-        forEachRowOf: ${source::source(5)}
+        forEachRowOf: ${source::statusWithAlarms}
         metrics:
           hw.status{hw.type="enclosure"}: = $2
           hw.enclosure.power: = $4
@@ -91,12 +91,12 @@ monitors:
   battery:
     discovery:
       sources:
-        source(1):
+        batteryStatus:
           type: snmpGet
           oid: 1.3.6.1.2.1.33.1.2.1.0
           output: table
       mapping:
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::batteryStatus}
         attributes:
           id: UPS Battery
           __display_id: UPS Battery
@@ -105,7 +105,7 @@ monitors:
           name: UPS Battery (UPS)
     collect:
       sources:
-        source(1):
+        batteryStatus:
           type: snmpGet
           oid: 1.3.6.1.2.1.33.1.2.1.0
           output: table
@@ -114,7 +114,7 @@ monitors:
             column: 1
             value: MSHW
             # MSHW;BatteryStatus;
-        source(2):
+        estimatedChargeRemaining:
           type: snmpGet
           continueOnFailure: true
           oid: 1.3.6.1.2.1.33.1.2.4.0
@@ -124,11 +124,11 @@ monitors:
             column: 1
             value: MSHW
             # MSHW;EstimatedChargeRemaining;
-        source(3):
+        statusWithCharge:
           type: tableJoin
           joinType: left
-          leftTable: ${source::source(1)}
-          rightTable: ${source::source(2)}
+          leftTable: ${source::batteryStatus}
+          rightTable: ${source::estimatedChargeRemaining}
           leftKeyColumn: 1
           rightKeyColumn: 1
           rightColumns: 2
@@ -141,7 +141,7 @@ monitors:
           - type: translate
             column: 3
             translationTable: ${translation::BatteryStatusInformationTranslationTable}
-        source(4):
+        estimatedMinutesRemaining:
           type: snmpGet
           continueOnFailure: true
           oid: 1.3.6.1.2.1.33.1.2.3.0
@@ -151,16 +151,16 @@ monitors:
             column: 1
             value: MSHW
             # MSHW;EstimatedMinutesRemaining;
-        source(5):
+        statusWithRuntime:
           type: tableJoin
           joinType: left
-          leftTable: ${source::source(3)}
-          rightTable: ${source::source(4)}
+          leftTable: ${source::statusWithCharge}
+          rightTable: ${source::estimatedMinutesRemaining}
           leftKeyColumn: 1
           rightKeyColumn: 1
           rightColumns: 2
       mapping:
-        forEachRowOf: ${source::source(5)}
+        forEachRowOf: ${source::statusWithRuntime}
         attributes:
           id: UPS Battery
         metrics:
@@ -174,14 +174,14 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
+        configInputVoltage:
           type: snmpGet
           continueOnFailure: true
           oid: 1.3.6.1.2.1.33.1.9.1.0
           computes:
           - type: awk
             script: "{ print $1 * 1000 }"
-        source(2):
+        inputLines:
           type: snmpTable
           continueOnFailure: true
           oid: 1.3.6.1.2.1.33.1.3.3.1
@@ -193,21 +193,21 @@ monitors:
             # ID;
           - type: append
             column: 2
-            value: ${source::source(1)}
+            value: ${source::configInputVoltage}
             # ID;UPSConfigInputVoltage;
           - type: awk
             script: ${file::voltage.awk}
             output: table
             # Create Thresholds
             # ID;UPSConfigInputVoltage;UpperThreshold;LowerThreshold;
-        source(3):
+        configOutputVoltage:
           type: snmpGet
           continueOnFailure: true
           oid: 1.3.6.1.2.1.33.1.9.3.0
           computes:
           - type: awk
             script: "{ print $1 * 1000 }"
-        source(4):
+        outputLines:
           type: snmpTable
           continueOnFailure: true
           oid: 1.3.6.1.2.1.33.1.4.4.1
@@ -219,14 +219,14 @@ monitors:
             # ID;
           - type: append
             column: 2
-            value: ${source::source(3)}
+            value: ${source::configOutputVoltage}
             # ID;UPSConfigOutputVoltage;
           - type: awk
             script: ${file::voltage.awk}
             output: table
             # Create Thresholds
             # ID;UPSConfigOutputVoltage;UpperThreshold;LowerThreshold;
-        source(5):
+        batteryVoltage:
           type: snmpGet
           continueOnFailure: true
           oid: 1.3.6.1.2.1.33.1.2.5.0
@@ -238,7 +238,7 @@ monitors:
             value: Battery Voltage
             # ID;UPSBatteryVoltage;
           # END SNIPPET: insertIdColumnCompute
-        source(6):
+        bypassLines:
           type: snmpTable
           continueOnFailure: true
           oid: 1.3.6.1.2.1.33.1.5.3.1
@@ -248,17 +248,16 @@ monitors:
             column: 1
             value: 'Bypass '
             # ID;
-        source(7):
+        sensors:
           type: tableUnion
           tables:
-          - ${source::source(2)}
-          - ${source::source(4)}
-          - ${source::source(5)}
-          - ${source::source(6)}
+          - ${source::inputLines}
+          - ${source::outputLines}
+          - ${source::batteryVoltage}
+          - ${source::bypassLines}
       mapping:
-        # InstanceTable = Source(7)
         # ID;Voltage;UpperThreshold;LowerThreshold;
-        forEachRowOf: ${source::source(7)}
+        forEachRowOf: ${source::sensors}
         attributes:
           id: = $1
           __display_id: = $1
@@ -272,7 +271,7 @@ monitors:
       # Voltage Collect
       type: multiInstance
       sources:
-        source(1):
+        batteryVoltage:
           type: snmpGet
           continueOnFailure: true
           oid: 1.3.6.1.2.1.33.1.2.5.0
@@ -284,7 +283,7 @@ monitors:
             output: table
             script: |
               { print "Battery Voltage", $1 * 100 }
-        source(2):
+        inputLines:
           type: snmpTable
           continueOnFailure: true
           oid: 1.3.6.1.2.1.33.1.3.3.1
@@ -297,7 +296,7 @@ monitors:
             script: |
               $2 != "" { $2 = $2 * 1000 }
               { print "Input " $1, $2 }
-        source(3):
+        outputLines:
           type: snmpTable
           continueOnFailure: true
           oid: 1.3.6.1.2.1.33.1.4.4.1
@@ -310,7 +309,7 @@ monitors:
             script: |
               $2 != "" { $2 = $2 * 1000 }
               { print "Output " $1, $2 }
-        source(4):
+        bypassLines:
           type: snmpTable
           continueOnFailure: true
           oid: 1.3.6.1.2.1.33.1.5.3.1
@@ -322,17 +321,16 @@ monitors:
             output: table
             script: |
               { print "Bypass " $1, $2 * 1000 }
-        source(5):
+        readings:
           type: tableUnion
           tables:
-          - ${source::source(1)}
-          - ${source::source(2)}
-          - ${source::source(3)}
-          - ${source::source(4)}
+          - ${source::batteryVoltage}
+          - ${source::inputLines}
+          - ${source::outputLines}
+          - ${source::bypassLines}
       mapping:
-        # ValueTable = Source(5)
         # ID;Voltage;
-        forEachRowOf: ${source::source(5)}
+        forEachRowOf: ${source::readings}
         attributes:
           id: = $1
         metrics:
@@ -342,12 +340,12 @@ monitors:
     - id
     discovery:
       sources:
-        source(1):
+        batteryTemperature:
           type: snmpGet
           oid: 1.3.6.1.2.1.33.1.2.7.0
           output: table
       mapping:
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::batteryTemperature}
         attributes:
           id: UPS Battery Temperature
           __display_id: UPS Battery Temperature
@@ -361,12 +359,12 @@ monitors:
       # Temperature Collect
       type: multiInstance
       sources:
-        source(1):
+        batteryTemperature:
           type: snmpGet
           oid: 1.3.6.1.2.1.33.1.2.7.0
           output: table
       mapping:
-        forEachRowOf: ${source::source(1)}
+        forEachRowOf: ${source::batteryTemperature}
         attributes:
           id: UPS Battery Temperature
         metrics:
