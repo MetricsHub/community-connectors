@@ -4,7 +4,7 @@
 
 ## Purpose and source of truth
 
-This document defines the metric naming and modeling rules for MetricsHub connectors. This file is maintained in `MetricsHub/community-connectors` and applies to Community and Enterprise connectors. Other repositories link to this file rather than keep their own copy: enterprise-connectors links to it, and its own catalog lists only the Enterprise signatures.
+This document defines the metric naming and modeling rules for MetricsHub connectors. This file is maintained in `MetricsHub/community-connectors` and applies to Community and Enterprise connectors. enterprise-connectors keeps an identical copy, which a check of its pull requests compares with this file: change the rules here, then copy the file there.
 
 All connectors:
 
@@ -14,7 +14,7 @@ All connectors:
 - MUST extend conventions consistently, using attributes for dimensions rather than multiplying metric names.
 - MUST NOT copy raw names from a MIB, REST payload, SQL column, or vendor document into the metric namespace.
 
-The catalog lists the metric names and literal attribute sets of the Community connectors and of the shared semconv dictionaries; Enterprise connectors also check the catalog of their own repository. A catalog entry proves that a signature exists; it does not override the rules on semantics, metadata, or legacy names.
+In community-connectors, the catalog lists the metric names and literal attribute sets of the Community connectors and of the shared semconv dictionaries. In enterprise-connectors, it lists only the Enterprise signatures and links to the Community catalog: search both. A catalog entry proves that a signature exists; it does not override the rules on semantics, metadata, or legacy names.
 
 ## 1. One lookup workflow
 
