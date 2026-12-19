@@ -139,6 +139,7 @@ Before reusing a signature, apply [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), 
 - `hw.voltage`
 - `hw.voltage.limit`
 - `hw.voltage.limit{limit_type="high.critical"}`
+- `hw.voltage.limit{limit_type="high.degraded"}`
 - `hw.voltage.limit{limit_type="low.critical"}`
 
 ### Engine-computed or restricted signatures -- do not map directly
