@@ -134,6 +134,8 @@ resources:
           matchName: systemd
 ```
 
+An instance is forced by default, like `+systemdProcess`. With `force: false`, it goes through automatic detection instead: from MetricsHub 3.9.09, it runs where its detection passes, even when the connector declares `disableAutoDetection: true` (in MetricsHub 3.9.08 and earlier, such an instance never runs).
+
 > [!IMPORTANT]
 > Always provide a `defaultValue`. A variable with no default and no user-configured value is **not** substituted — the literal `${var::name}` string survives into the connector and typically breaks at runtime.
 
