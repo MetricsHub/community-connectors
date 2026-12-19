@@ -20,12 +20,15 @@ BEGIN {
 		}
 		Lower = $6
 		gsub(/\+/, "", Lower)
-		if (Lower == 0) {
+		# gsub() makes a text: + 0 compares as a number ("0.00", or "" when there is no min)
+		if (Lower + 0 == 0) {
 			Lower = ""
+		} else {
+			Lower = Lower * 1000
 		}
 		Upper = $10
 		gsub(/\+/, "", Upper)
-		if (Upper == 0) {
+		if (Upper + 0 == 0) {
 			Upper = ""
 		} else {
 			Upper = Upper * 1000
