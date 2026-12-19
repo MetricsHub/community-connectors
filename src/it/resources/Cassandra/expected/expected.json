@@ -819,12 +819,12 @@
       }
     },
     "attributes" : {
-      "db.cassandra.thread.role" : "MutationStage",
+      "db.cassandra.thread.role" : "request",
       "db.version" : "5.0.4",
       "connector_id" : "Cassandra",
       "db.cluster.name" : "Test Cluster",
       "db.system.name" : "cassandra",
-      "db.thread.pool" : "request",
+      "db.thread.pool" : "MutationStage",
       "db.server.name" : "110bae754392"
     },
     "conditionalCollection" : { },
@@ -833,7 +833,7 @@
     "discoveryTime" : 1796917260669,
     "type" : "thread",
     "id" : "Cassandra_thread_MutationStage",
-    "identifyingAttributeKeys" : [ "db.cassandra.thread.role" ],
+    "identifyingAttributeKeys" : [ "db.thread.pool" ],
     "connector" : false,
     "endpointHost" : false,
     "endpoint" : false,
@@ -887,12 +887,12 @@
       }
     },
     "attributes" : {
-      "db.cassandra.thread.role" : "ReadStage",
+      "db.cassandra.thread.role" : "request",
       "db.version" : "5.0.4",
       "connector_id" : "Cassandra",
       "db.cluster.name" : "Test Cluster",
       "db.system.name" : "cassandra",
-      "db.thread.pool" : "request",
+      "db.thread.pool" : "ReadStage",
       "db.server.name" : "110bae754392"
     },
     "conditionalCollection" : { },
@@ -901,7 +901,7 @@
     "discoveryTime" : 1796917260669,
     "type" : "thread",
     "id" : "Cassandra_thread_ReadStage",
-    "identifyingAttributeKeys" : [ "db.cassandra.thread.role" ],
+    "identifyingAttributeKeys" : [ "db.thread.pool" ],
     "connector" : false,
     "endpointHost" : false,
     "endpoint" : false,

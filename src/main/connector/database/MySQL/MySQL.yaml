@@ -73,7 +73,7 @@ monitors:
           db.server.pending_operations{db.io.direction="write", db.mysql.engine="innodb"}: = status["Innodb_data_pending_writes"]
           db.server.mysql.doublewrite_buffer.usage{db.mysql.engine="innodb"}: = status["Innodb_dblwr_pages_written"] * status["Innodb_page_size"]
           db.server.mysql.doublewrite_buffer.operations{db.mysql.engine="innodb"}: = status["Innodb_dblwr_writes"]
-          db.server.files{db.file.state="open", db.mysql.engine="innodb"}: = status["Innodb_num_open_files"]
+          db.server.storage.files{db.file.state="open", db.mysql.engine="innodb"}: = status["Innodb_num_open_files"]
           db.server.errors{error.type="lost_account_insert", db.mysql.engine="performance_schema"}: = status["Performance_schema_accounts_lost"]
           db.server.errors{error.type="lost_condition_instrument", db.mysql.engine="performance_schema"}: = status["Performance_schema_cond_classes_lost"]
           db.server.errors{error.type="lost_digest_instance", db.mysql.engine="performance_schema"}: = status["Performance_schema_digest_lost"]

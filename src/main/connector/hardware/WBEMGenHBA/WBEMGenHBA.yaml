@@ -49,8 +49,12 @@ monitors:
           - type: translate
             column: 7
             translationTable: ${translation::PortTypeTranslationTable}
-            # Convert Speed from Gbps to Mbps (multiply by 1000), remove the array pipes from the port WWN
-            # and convert PortWWN to Hex
+            # Translate the PortSpeed bit flag into Mbps
+            # Active;AdapterID;UniquePortId;PortSpeed;PortWWN-Decimal;PortWWN-Decimal;PortType;
+          - type: translate
+            column: 4
+            translationTable: ${translation::PortSpeedTranslationTable}
+            # Remove the array pipes from the port WWN and convert PortWWN to Hex
             #    NOTE - This script is column specific (See Column Variable), so watchout if you change the queries or duplicate columns.
             # Active;AdapterID;UniquePortId;PortSpeed;PortWWN-Decimal;PortWWN-Hex;PortType;
           - type: awk
@@ -148,14 +152,16 @@ monitors:
           - type: translate
             column: 4
             translationTable: ${translation::PortStateToLinkStatusTranslationTable}
-            # Convert Speed from Gbps to Mbps (multiply by 1000). A speed the port does not report stays empty: a bandwidth
-            # limit of 0 would estimate the power of the port at 2 W instead of 10 W
+            # Translate the PortSpeed bit flag into Mbps
+            # AdapterID;Status;StatusInformation;LinkStatus;PortSpeed;PortWWN-Decimal;
+          - type: translate
+            column: 5
+            translationTable: ${translation::PortSpeedTranslationTable}
             # Remove the array pipes from the port WWN
             # AdapterID;Status;StatusInformation;LinkStatus;PortSpeed;PortWWN-Decimal;
           - type: awk
             output: table
             script: |
-              $5 != "" { $5 = $5 * 1000 }
               { gsub(/[|]/, ".", $6); print $1, $2, $3, $4, $5, $6 }
         portStatistics:
           # portStatistics = MSFC_FibrePortHBAStatistics
@@ -187,6 +193,18 @@ monitors:
         legacyTextParameters:
           StatusInformation: = $3
 translations:
+  # PortSpeed is an HBA_PORTSPEED bit flag (SNIA HBA API), translated into Mbps. A speed the port does not report
+  # (0 unknown, 0x8000 not negotiated) stays empty: a bandwidth limit of 0 would estimate the power of the port
+  # at 2 W instead of 10 W
+  PortSpeedTranslationTable:
+    "1": "1000"
+    "2": "2000"
+    "4": "10000"
+    "8": "4000"
+    "16": "8000"
+    "32": "16000"
+    "64": "32000"
+    Default: ""
   PortStateToLinkStatusTranslationTable:
     "2": ok
     "6": degraded

@@ -57,6 +57,8 @@ function hex_to_decimal(hex_text,    clean_hex,position,char,digit,decimal_value
 }
 
 # --- filtering (discrete devices) ---
+# The entity types that Ipmi-header monitors, plus System Board and BIOS, whose states
+# interpret_sensors.awk adds to the enclosure status
 function is_kept_discrete_type(entity_type){
   return (entity_type=="External Environment" || \
           entity_type=="Processor" || \
@@ -64,7 +66,15 @@ function is_kept_discrete_type(entity_type){
           entity_type=="System Management Software" || \
           entity_type=="Power Supply" || \
           entity_type=="Disk Drive Bay" || \
-          entity_type=="Add-in Card")
+          entity_type=="Disk or Disk Bay" || \
+          entity_type=="Add-in Card" || \
+          entity_type=="Memory Module" || \
+          entity_type=="Memory Device" || \
+          entity_type=="Battery" || \
+          entity_type=="Processing Blade" || \
+          entity_type=="Fan Device" || \
+          entity_type=="System Board" || \
+          entity_type=="BIOS")
 }
 
 # Extract value after "Label : " until the end of its line (the next SUBSEP), no split/capture groups

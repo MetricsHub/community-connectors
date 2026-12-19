@@ -21,7 +21,7 @@ image:
     namespace: root\LibreHardwareMonitor
   response: 5461e2d0-a3d3-4ca8-8f12-76deb13debcb.csv
 - request:
-    wql: SELECT Parent FROM Sensor where Name = 'Available Spare' OR Name = 'Remaining Life'
+    wql: SELECT Parent FROM Sensor where Name = 'Percentage Used' OR Name = 'Remaining Life'
     namespace: root\LibreHardwareMonitor
   response: 77905ff5-b3b6-4eec-81ea-acbda66a14d6.csv
 - request:
@@ -45,7 +45,7 @@ image:
     namespace: root\LibreHardwareMonitor
   response: 57c7d23e-c83c-4a7d-bb0b-a2509bc9730f.csv
 - request:
-    wql: "SELECT Identifier, Parent, Value, Name FROM Sensor where Name = 'Available Spare' OR Name = 'Remaining Life'"
+    wql: "SELECT Parent, Value, Name FROM Sensor where Name = 'Percentage Used' OR Name = 'Remaining Life'"
     namespace: root\LibreHardwareMonitor
   response: a361cf93-a74a-4586-890b-354311437ff7.csv
 - request:

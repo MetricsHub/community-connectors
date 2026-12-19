@@ -36,7 +36,7 @@ metrics:
       - ok
       - failed
   db.server.mariadb.galera_replication.up:
-    description: Status of the Galera cluster component the node belongs to
+    description: Indicates whether the wsrep (Galera) provider is ready, so that the node accepts queries
     type:
       stateSet:
       - "on"
@@ -114,7 +114,7 @@ monitors:
           db.server.pending_operations{db.io.direction="write", db.mariadb.engine="innodb"}: = status["Innodb_data_pending_writes"]
           db.server.mariadb.doublewrite_buffer.usage{db.mariadb.engine="innodb"}: = status["Innodb_dblwr_pages_written"] * status["Innodb_page_size"]
           db.server.mariadb.doublewrite_buffer.operations{db.mariadb.engine="innodb"}: = status["Innodb_dblwr_writes"]
-          db.server.files{db.file.state="open", db.mariadb.engine="innodb"}: = status["Innodb_num_open_files"]
+          db.server.storage.files{db.file.state="open", db.mariadb.engine="innodb"}: = status["Innodb_num_open_files"]
           db.server.errors{error.type="lost_account_insert", db.mariadb.engine="performance_schema"}: = status["Performance_schema_accounts_lost"]
           db.server.errors{error.type="lost_condition_instrument", db.mariadb.engine="performance_schema"}: = status["Performance_schema_cond_classes_lost"]
           db.server.errors{error.type="lost_digest_instance", db.mariadb.engine="performance_schema"}: = status["Performance_schema_digest_lost"]
@@ -244,9 +244,11 @@ tools:
             AND (${param::includeIdle} OR COMMAND <> 'Sleep')
             AND TIME >= ${param::minimumSeconds}
           ORDER BY TIME_MS DESC
-      # The INNODB_TRX view needs the PROCESS privilege, as the sessions of the other users do
+      # The INNODB_TRX view needs the PROCESS privilege, as the sessions of the other users do: without it, the query
+      # fails (error 1227), and its empty result makes denied print its row
       processCheck:
         type: sql
+        continueOnFailure: true
         query: SELECT COUNT(*) FROM information_schema.INNODB_TRX
       denied:
         type: awk
@@ -265,7 +267,7 @@ tools:
       columns: [ id, user, host, database, command, seconds, state, memoryBytes, query ]
 
   transactions:
-    description: Lists the open InnoDB transactions, the oldest first, with the thread ID of their session, transaction ID, state (RUNNING, LOCK WAIT...), start time, age in seconds, for a transaction waiting for a lock the seconds it has waited, the thread IDs of the sessions that block it, the table, index and mode of the lock it waits for, then the rows it locked and modified, the user, client host, database and command of its session, and its current query (empty for a session idle in its transaction, which still holds its locks). Use it on lock wait timeouts, deadlocks, a growing history list length or a DDL that waits for a metadata lock. The blocking session is usually the oldest transaction; MariaDB_killConnection on its thread ID rolls it back. Without the PROCESS privilege, a row says so.
+    description: Lists the open InnoDB transactions, the oldest first, with the thread ID of their session, transaction ID, state (RUNNING, LOCK WAIT...), start time, age in seconds, for a transaction waiting for a lock the seconds it has waited, the thread IDs of the sessions that block it, the table, index and mode of the lock it waits for, then the rows it locked and modified, the user, client host, database and command of its session, and its current query (empty for a session idle in its transaction, which still holds its locks). Use it on lock wait timeouts, deadlocks, a growing history list length or a DDL that waits for a metadata lock. The blocking session is usually the oldest transaction; MariaDB_killConnection on its thread ID rolls it back. Without the PROCESS privilege, the tool returns the access denied error.
     sources:
       transactions:
         type: sql
@@ -288,49 +290,22 @@ tools:
             GROUP BY lw.requesting_trx_id
           ) w ON w.requesting_trx_id = t.trx_id
           ORDER BY t.trx_started, t.trx_id
-      processCheck:
-        type: sql
-        query: SELECT COUNT(*) FROM information_schema.INNODB_TRX
-      denied:
-        type: awk
-        output: table
-        variables:
-          check: ${source::processCheck}
-        script: |
-          BEGIN { if (length(check) == 0) print "The connection user lacks the PROCESS privilege needed to read the InnoDB transactions" }
-      all:
-        type: tableUnion
-        tables:
-        - ${source::transactions}
-        - ${source::denied}
     result:
-      source: ${source::all}
+      source: ${source::transactions}
       columns: [ threadId, transactionId, state, started, seconds, waitSeconds, blockedBy, lockTable, lockIndex, lockMode, rowsLocked, rowsModified, user, host, database, command, query ]
 
   innodbStatus:
-    description: Returns the InnoDB monitor report (SHOW ENGINE INNODB STATUS) as one text, with the latest detected deadlock (both transactions and their queries), the semaphore waits, the transactions, the I/O, the log (checkpoint age) and the buffer pool. Use it after a deadlock, on stalls or on InnoDB errors. Needs the PROCESS privilege, and a row says so when it is missing.
+    description: Returns the InnoDB monitor report (SHOW ENGINE INNODB STATUS) as one text, with the latest detected deadlock (both transactions and their queries), the semaphore waits, the transactions, the I/O, the log (checkpoint age) and the buffer pool. Use it after a deadlock, on stalls or on InnoDB errors. Without the PROCESS privilege, the tool returns the access denied error.
     sources:
       status:
         type: sql
         query: SHOW ENGINE INNODB STATUS
-      denied:
-        type: awk
-        output: table
-        variables:
-          check: ${source::status}
-        script: |
-          BEGIN { if (length(check) == 0) print "SHOW ENGINE INNODB STATUS returned nothing: the connection user lacks the PROCESS privilege" }
-      all:
-        type: tableUnion
-        tables:
-        - ${source::status}
-        - ${source::denied}
     result:
-      source: ${source::all}
+      source: ${source::status}
       columns: [ type, name, status ]
 
   topStatements:
-    description: Lists the statements that cost the most since the statistics were reset, from the statement digests of performance_schema, with the schema, normalized statement (first 2048 characters), executions, total seconds, average and maximum milliseconds, rows examined, sent and affected, executions without an index, temporary tables created on disk, and first and last seen. Use it when the server is busy or slow to find the queries to optimize. performance_schema is OFF by default in MariaDB (performance_schema=ON in the server configuration, then a restart); a row says so when it is off, when the statements_digest consumer is disabled, or when the connection user cannot read performance_schema.
+    description: Lists the statements that cost the most since the statistics were reset, from the statement digests of performance_schema, with the schema, normalized statement (first 2048 characters), executions, total seconds, average and maximum milliseconds, rows examined, sent and affected, executions without an index, temporary tables created on disk, and first and last seen. Use it when the server is busy or slow to find the queries to optimize. performance_schema is OFF by default in MariaDB (performance_schema=ON in the server configuration, then a restart); a row says so when it is off or when the statements_digest consumer is disabled. When the connection user cannot read performance_schema (GRANT SELECT ON performance_schema.* to it), the tool returns the access denied error.
     parameters:
       sortBy:
         description: What the statements are sorted on, the largest first
@@ -364,23 +339,8 @@ tools:
           SELECT NULL, 'The statements_digest consumer of performance_schema is disabled: UPDATE performance_schema.setup_consumers SET ENABLED = ''YES'' WHERE NAME = ''statements_digest''',
             NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
           FROM performance_schema.setup_consumers WHERE NAME = 'statements_digest' AND ENABLED = 'NO'
-      readCheck:
-        type: sql
-        query: SELECT COUNT(*) FROM performance_schema.setup_consumers
-      denied:
-        type: awk
-        output: table
-        variables:
-          check: ${source::readCheck}
-        script: |
-          BEGIN { if (length(check) == 0) print "", "The connection user cannot read performance_schema (GRANT SELECT ON performance_schema.* to it)" }
-      all:
-        type: tableUnion
-        tables:
-        - ${source::digests}
-        - ${source::denied}
     result:
-      source: ${source::all}
+      source: ${source::digests}
       columns: [ schema, statement, executions, totalSeconds, averageMilliseconds, maxMilliseconds, rowsExamined, rowsSent, rowsAffected, noIndexUsed, tmpDiskTables, firstSeen, lastSeen ]
 
   replicationStatus:

@@ -266,7 +266,7 @@
         "attributes" : { },
         "resetMetricTime" : false,
         "metricType" : "Gauge",
-        "value" : 0.220472440944882,
+        "value" : 0.21875,
         "previousValue" : null,
         "rate" : null,
         "type" : "NumberMetric",
@@ -328,7 +328,7 @@
       "__id_count" : "3"
     },
     "conditionalCollection" : {
-      "hw.fan.speed_ratio" : "200"
+      "hw.fan.speed_ratio" : "25600"
     },
     "legacyTextParameters" : {
       "StatusInformation" : "The device is running normal."
@@ -425,7 +425,7 @@
         "attributes" : { },
         "resetMetricTime" : false,
         "metricType" : "Gauge",
-        "value" : 0.208661417322835,
+        "value" : 0.20703125,
         "previousValue" : null,
         "rate" : null,
         "type" : "NumberMetric",
@@ -487,7 +487,7 @@
       "__id_count" : "2"
     },
     "conditionalCollection" : {
-      "hw.fan.speed_ratio" : "200"
+      "hw.fan.speed_ratio" : "25600"
     },
     "legacyTextParameters" : {
       "StatusInformation" : "The device is running normal."
@@ -584,7 +584,7 @@
         "attributes" : { },
         "resetMetricTime" : false,
         "metricType" : "Gauge",
-        "value" : 0.220472440944882,
+        "value" : 0.21875,
         "previousValue" : null,
         "rate" : null,
         "type" : "NumberMetric",
@@ -646,7 +646,7 @@
       "__id_count" : "4"
     },
     "conditionalCollection" : {
-      "hw.fan.speed_ratio" : "200"
+      "hw.fan.speed_ratio" : "25600"
     },
     "legacyTextParameters" : {
       "StatusInformation" : "The device is running normal."
@@ -743,7 +743,7 @@
         "attributes" : { },
         "resetMetricTime" : false,
         "metricType" : "Gauge",
-        "value" : 0.216535433070866,
+        "value" : 0.21484375,
         "previousValue" : null,
         "rate" : null,
         "type" : "NumberMetric",
@@ -805,7 +805,7 @@
       "__id_count" : "1"
     },
     "conditionalCollection" : {
-      "hw.fan.speed_ratio" : "200"
+      "hw.fan.speed_ratio" : "25600"
     },
     "legacyTextParameters" : {
       "StatusInformation" : "The device is running normal."
@@ -1786,19 +1786,6 @@
     "is_endpoint" : false
   }, {
     "metrics" : {
-      "hw.power_supply.limit" : {
-        "name" : "hw.power_supply.limit",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : { },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 228.0,
-        "previousValue" : 228.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
       "hw.status{hw.type=\"power_supply\"}" : {
         "name" : "hw.status{hw.type=\"power_supply\"}",
         "collectTime" : 1775757867404,
@@ -1836,7 +1823,7 @@
       "hw.parent.type" : "enclosure",
       "hw.parent.id" : "/redfish/v1/Systems/1",
       "power_supply_type" : "AC",
-      "name" : "Power Supply Bay 1 (AC - 228 W)",
+      "name" : "Power Supply Bay 1 (AC)",
       "connector_id" : "Redfish",
       "id" : "0",
       "info" : "Model: PWS-406P-1R Firmware Version: 1.3 Serial Number: P406PCG25LT1342",
@@ -1857,19 +1844,6 @@
     "is_endpoint" : false
   }, {
     "metrics" : {
-      "hw.power_supply.limit" : {
-        "name" : "hw.power_supply.limit",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : { },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 230.0,
-        "previousValue" : 230.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
       "hw.status{hw.type=\"power_supply\"}" : {
         "name" : "hw.status{hw.type=\"power_supply\"}",
         "collectTime" : 1775757867404,
@@ -1907,7 +1881,7 @@
       "hw.parent.type" : "enclosure",
       "hw.parent.id" : "/redfish/v1/Systems/1",
       "power_supply_type" : "AC",
-      "name" : "Power Supply Bay 2 (AC - 230 W)",
+      "name" : "Power Supply Bay 2 (AC)",
       "connector_id" : "Redfish",
       "id" : "1",
       "info" : "Model: PWS-406P-1R Firmware Version: 1.3 Serial Number: P406PCG25LT1346",
@@ -2852,6 +2826,36 @@
     "is_endpoint" : false
   }, {
     "metrics" : {
+      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : 1775757864259,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 12.945,
+        "previousValue" : 12.945,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : 1775757864259,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 13.26,
+        "previousValue" : 13.26,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
       "hw.voltage" : {
         "name" : "hw.voltage",
         "collectTime" : 1775757867404,
@@ -2859,7 +2863,7 @@
         "attributes" : { },
         "resetMetricTime" : false,
         "metricType" : "Gauge",
-        "value" : 12126.0,
+        "value" : 12.126,
         "previousValue" : null,
         "rate" : null,
         "type" : "NumberMetric",
@@ -2905,6 +2909,36 @@
     "is_endpoint" : false
   }, {
     "metrics" : {
+      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : 1775757864259,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 5.39,
+        "previousValue" : 5.39,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : 1775757864259,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 5.546,
+        "previousValue" : 5.546,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
       "hw.voltage" : {
         "name" : "hw.voltage",
         "collectTime" : 1775757867404,
@@ -2912,7 +2946,7 @@
         "attributes" : { },
         "resetMetricTime" : false,
         "metricType" : "Gauge",
-        "value" : 4974.0,
+        "value" : 4.974,
         "previousValue" : null,
         "rate" : null,
         "type" : "NumberMetric",
@@ -2958,6 +2992,36 @@
     "is_endpoint" : false
   }, {
     "metrics" : {
+      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : 1775757864259,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 1.344,
+        "previousValue" : 1.344,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : 1775757864259,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 1.371,
+        "previousValue" : 1.371,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
       "hw.voltage" : {
         "name" : "hw.voltage",
         "collectTime" : 1775757867404,
@@ -2965,7 +3029,7 @@
         "attributes" : { },
         "resetMetricTime" : false,
         "metricType" : "Gauge",
-        "value" : 1209.0,
+        "value" : 1.209,
         "previousValue" : null,
         "rate" : null,
         "type" : "NumberMetric",
@@ -3011,6 +3075,36 @@
     "is_endpoint" : false
   }, {
     "metrics" : {
+      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : 1775757864259,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 1.194,
+        "previousValue" : 1.194,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : 1775757864259,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 1.221,
+        "previousValue" : 1.221,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
       "hw.voltage" : {
         "name" : "hw.voltage",
         "collectTime" : 1775757867404,
@@ -3018,7 +3112,7 @@
         "attributes" : { },
         "resetMetricTime" : false,
         "metricType" : "Gauge",
-        "value" : 1050.0,
+        "value" : 1.05,
         "previousValue" : null,
         "rate" : null,
         "type" : "NumberMetric",
@@ -3064,6 +3158,36 @@
     "is_endpoint" : false
   }, {
     "metrics" : {
+      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : 1775757864259,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 3.554,
+        "previousValue" : 3.554,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : 1775757864259,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 3.656,
+        "previousValue" : 3.656,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
       "hw.voltage" : {
         "name" : "hw.voltage",
         "collectTime" : 1775757867404,
@@ -3071,7 +3195,7 @@
         "attributes" : { },
         "resetMetricTime" : false,
         "metricType" : "Gauge",
-        "value" : 3367.0,
+        "value" : 3.367,
         "previousValue" : null,
         "rate" : null,
         "type" : "NumberMetric",
@@ -3117,6 +3241,36 @@
     "is_endpoint" : false
   }, {
     "metrics" : {
+      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : 1775757864259,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 3.775,
+        "previousValue" : 3.775,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : 1775757864259,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 3.887,
+        "previousValue" : 3.887,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
       "hw.voltage" : {
         "name" : "hw.voltage",
         "collectTime" : 1775757867404,
@@ -3124,7 +3278,7 @@
         "attributes" : { },
         "resetMetricTime" : false,
         "metricType" : "Gauge",
-        "value" : 3159.0,
+        "value" : 3.159,
         "previousValue" : null,
         "rate" : null,
         "type" : "NumberMetric",
@@ -3170,6 +3324,36 @@
     "is_endpoint" : false
   }, {
     "metrics" : {
+      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : 1775757864259,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 1.899,
+        "previousValue" : 1.899,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : 1775757864259,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 2.088,
+        "previousValue" : 2.088,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
       "hw.voltage" : {
         "name" : "hw.voltage",
         "collectTime" : 1775757867404,
@@ -3177,7 +3361,7 @@
         "attributes" : { },
         "resetMetricTime" : false,
         "metricType" : "Gauge",
-        "value" : 1809.0,
+        "value" : 1.809,
         "previousValue" : null,
         "rate" : null,
         "type" : "NumberMetric",
@@ -3223,6 +3407,36 @@
     "is_endpoint" : false
   }, {
     "metrics" : {
+      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : 1775757864259,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 1.344,
+        "previousValue" : 1.344,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : 1775757864259,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 1.425,
+        "previousValue" : 1.425,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
       "hw.voltage" : {
         "name" : "hw.voltage",
         "collectTime" : 1775757867404,
@@ -3230,7 +3444,7 @@
         "attributes" : { },
         "resetMetricTime" : false,
         "metricType" : "Gauge",
-        "value" : 1200.0,
+        "value" : 1.2,
         "previousValue" : null,
         "rate" : null,
         "type" : "NumberMetric",
@@ -3276,6 +3490,36 @@
     "is_endpoint" : false
   }, {
     "metrics" : {
+      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : 1775757864259,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 1.344,
+        "previousValue" : 1.344,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : 1775757864259,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 1.425,
+        "previousValue" : 1.425,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
       "hw.voltage" : {
         "name" : "hw.voltage",
         "collectTime" : 1775757867404,
@@ -3283,7 +3527,7 @@
         "attributes" : { },
         "resetMetricTime" : false,
         "metricType" : "Gauge",
-        "value" : 1200.0,
+        "value" : 1.2,
         "previousValue" : null,
         "rate" : null,
         "type" : "NumberMetric",
@@ -3329,6 +3573,36 @@
     "is_endpoint" : false
   }, {
     "metrics" : {
+      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : 1775757864259,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 5.39,
+        "previousValue" : 5.39,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : 1775757864259,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 5.546,
+        "previousValue" : 5.546,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
       "hw.voltage" : {
         "name" : "hw.voltage",
         "collectTime" : 1775757867404,
@@ -3336,7 +3610,7 @@
         "attributes" : { },
         "resetMetricTime" : false,
         "metricType" : "Gauge",
-        "value" : 4974.0,
+        "value" : 4.974,
         "previousValue" : null,
         "rate" : null,
         "type" : "NumberMetric",
@@ -3382,6 +3656,36 @@
     "is_endpoint" : false
   }, {
     "metrics" : {
+      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : 1775757864259,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 3.554,
+        "previousValue" : 3.554,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : 1775757864259,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 3.656,
+        "previousValue" : 3.656,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
       "hw.voltage" : {
         "name" : "hw.voltage",
         "collectTime" : 1775757867404,
@@ -3389,7 +3693,7 @@
         "attributes" : { },
         "resetMetricTime" : false,
         "metricType" : "Gauge",
-        "value" : 3282.0,
+        "value" : 3.282,
         "previousValue" : null,
         "rate" : null,
         "type" : "NumberMetric",
@@ -3435,6 +3739,36 @@
     "is_endpoint" : false
   }, {
     "metrics" : {
+      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : 1775757864259,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 1.644,
+        "previousValue" : 1.644,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : 1775757864259,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 1.671,
+        "previousValue" : 1.671,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
       "hw.voltage" : {
         "name" : "hw.voltage",
         "collectTime" : 1775757867404,
@@ -3442,7 +3776,7 @@
         "attributes" : { },
         "resetMetricTime" : false,
         "metricType" : "Gauge",
-        "value" : 1509.0,
+        "value" : 1.509,
         "previousValue" : null,
         "rate" : null,
         "type" : "NumberMetric",
@@ -3558,6 +3892,36 @@
     "is_endpoint" : false
   }, {
     "metrics" : {
+      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : 1775757864259,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 12.948,
+        "previousValue" : 12.948,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : 1775757864259,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 13.26,
+        "previousValue" : 13.26,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
       "hw.status{hw.type=\"voltage\"}" : {
         "name" : "hw.status{hw.type=\"voltage\"}",
         "collectTime" : 1775757867404,

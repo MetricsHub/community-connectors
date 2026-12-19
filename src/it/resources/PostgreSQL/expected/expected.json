@@ -241,14 +241,16 @@
         "type" : "NumberMetric",
         "updated" : true
       },
-      "db.server.connections" : {
-        "name" : "db.server.connections",
+      "db.server.connections{db.connection.state=\"success\"}" : {
+        "name" : "db.server.connections{db.connection.state=\"success\"}",
         "collectTime" : 1771499555365,
         "previousCollectTime" : 1771499550510,
-        "attributes" : { },
+        "attributes" : {
+          "db.connection.state" : "success"
+        },
         "resetMetricTime" : false,
-        "value" : 10.0,
-        "previousValue" : 10.0,
+        "value" : 9459.0,
+        "previousValue" : 9459.0,
         "type" : "NumberMetric",
         "updated" : true
       }

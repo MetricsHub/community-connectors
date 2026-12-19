@@ -21,7 +21,7 @@ monitors:
     simple:
       sources:
         gpus:
-        #id;cardModel;cardVendor;serialNumber;edgeTemp;junctionTemp;memTemp;gpuUse;gpuMemUse;avgPower;maxPower;voltage_mV;energyCnt;memBw;performanceLevelsc;lkClockSpeed
+        #id;cardModel;cardVendor;serialNumber;edgeTemp;junctionTemp;memTemp;gpuUse;gpuMemUse;avgPower;maxPower;voltage_mV;energy_uJ;memBw;performanceLevel;sclkClockSpeed
           type: commandLine
           commandLine: rocm-smi -a --csv
           timeout: 90
@@ -50,7 +50,7 @@ monitors:
             hw.gpu.utilization: = percent2Ratio($8)
             hw.power{hw.type="gpu"}: = $10
             hw.power.limit{hw.type="gpu"}: = $11
-            hw.energy{hw.type="gpu"}: = $13 #energyCnt
+            hw.energy{hw.type="gpu"}: = $13 / 1000000 # energy_uJ, in J
             hw.gpu.speed: = megaHertz2Hertz($16) #sclk speed
             hw.gpu.memory.utilization: = percent2Ratio($9)
             hw.gpu.memory.bandwidth: = $14 # memBw 
