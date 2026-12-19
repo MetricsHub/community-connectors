@@ -21,10 +21,10 @@ $1 ~ /^card[0-9]+$/ {
   voltage_mV   = $28 # Voltage (mV)
   cardModel    = $42 # Card model
   cardVendor   = $43 # Card vendor
-  energyCnt    = $45 # Energy counter
+  energy_uJ    = $46 # Accumulated Energy (uJ) ($45, the Energy counter, is in ticks)
   performanceLevel = $18 #performanceLevel
-  sclkClockSpeed = $9
+  sclkClockSpeed = $13 # sclk clock speed (GPU core clock; $9 is the fclk, the data fabric clock)
   gsub(/[() ]|M[hH][zZ]/, "", sclkClockSpeed)
   # Output:
-  print id, cardModel, cardVendor, serialNumber, edgeTemp, junctionTemp, memTemp, gpuUse, gpuMemUse, avgPower, maxPower, voltage_mV, energyCnt, memBw, performanceLevel, sclkClockSpeed
+  print id, cardModel, cardVendor, serialNumber, edgeTemp, junctionTemp, memTemp, gpuUse, gpuMemUse, avgPower, maxPower, voltage_mV, energy_uJ, memBw, performanceLevel, sclkClockSpeed
 }

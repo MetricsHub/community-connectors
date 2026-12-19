@@ -12,7 +12,7 @@
 ($2 ~ / Distance to TjMax$/) {
 	name = $2
 	gsub(/ Distance to TjMax$/, "", name)
-	distanceToThreshold[name] = $4
+	distanceToThreshold[$3, name] = $4
 	next
 }
 
@@ -43,7 +43,7 @@ END {
 			deviceType = "Power Supply"
 		}
 		# Do we have a distance to TjMax?
-		distanceToTjMax = distanceToThreshold[name]	# not sensorId!
+		distanceToTjMax = distanceToThreshold[parent, name]	# by parent and name, not sensorId!
 		if (distanceToTjMax != "") {
 			wThres = ""
 			aThres = value + distanceToTjMax

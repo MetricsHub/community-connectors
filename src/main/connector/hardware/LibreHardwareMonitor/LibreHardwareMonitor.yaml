@@ -179,10 +179,10 @@ monitors:
             column: 3
             regExp: Storage
         enduranceSensors:
-          # Source 2 = Storage Sensor
+          # Source 2 = Storage Sensor: Percentage Used (NVMe wear) or Remaining Life
           # Parent
           type: wmi
-          query: SELECT Parent FROM Sensor where Name = 'Available Spare' OR Name = 'Remaining Life'
+          query: SELECT Parent FROM Sensor where Name = 'Percentage Used' OR Name = 'Remaining Life'
           namespace: root\LibreHardwareMonitor
         disksWithEndurance:
           # Source 3 = Table join to keep only disks that do have an Endurance Remaining sensor
@@ -200,7 +200,7 @@ monitors:
         attributes:
           id: = $1
           __display_id: = $1
-          vendor: = $2
+          model: = $2
           hw.parent.type: enclosure
           hw.parent.id: PC
           name: = $1 " (" $2 ")"
@@ -209,19 +209,20 @@ monitors:
       type: multiInstance
       sources:
         enduranceSensors:
-          # Source 1 = Storage Sensor
-          # Identifier, Parent, Value, Name
+          # Source 1 = Storage Sensor: Percentage Used (NVMe wear) or Remaining Life
+          # Parent, Value, Name
           type: wmi
-          query: SELECT Identifier, Parent, Value, Name FROM Sensor where Name = 'Available Spare' OR Name = 'Remaining Life'
+          query: SELECT Parent, Value, Name FROM Sensor where Name = 'Percentage Used' OR Name = 'Remaining Life'
           namespace: root\LibreHardwareMonitor
       mapping:
         # Instance table
-        # SensorIdentifier, SensorParent, SensorValue, SensorName
+        # SensorParent, SensorValue, SensorName
         forEachRowOf: ${source::enduranceSensors}
         attributes:
-          id: = $2
+          id: = $1
         metrics:
-          hw.physical_disk.endurance_utilization{state="remaining"}: = percent2Ratio($3)
+          # Percentage Used can exceed 100 on a worn NVMe drive: no endurance remains
+          hw.physical_disk.endurance_utilization{state="remaining"}: '= ($3 == "Percentage Used") ? percent2Ratio(($2 < 100) ? 100 - $2 : 0) : percent2Ratio($2)'
   fan:
     keys:
     - id
@@ -306,7 +307,7 @@ monitors:
           rightTable: ${source::packagePowerSensors}
           leftKeyColumn: 1
           rightKeyColumn: 2
-          rightColumns: 4
+          rightColumns: 3
           computes:
           # If CPUPowerConsumption < 1 then disable PowerConsumption parameter
           - type: extract
@@ -363,7 +364,7 @@ monitors:
           rightTable: ${source::packagePowerSensors}
           leftKeyColumn: 1
           rightKeyColumn: 2
-          rightColumns: 4
+          rightColumns: 3
       mapping:
         # The Collect Table
         # CpuDeviceID;AverageClock;SensorName;CpuDeviceID;CPUPowerConsumption
@@ -388,6 +389,10 @@ monitors:
           - type: keepOnlyMatchingLines
             column: 3
             regExp: memory
+            # Remove /vram, the Virtual Memory (RAM plus page file)
+          - type: excludeMatchingLines
+            column: 1
+            regExp: ^/vram$
         usageSensors:
           # Source 2 = Memory Sensor
           # Name, Parent, MemoryAvailable
@@ -468,12 +473,11 @@ monitors:
           - type: keepOnlyMatchingLines
             column: 3
             regExp: gpu
-            # Remove the Gpu word in HardwareVendor
-            # Identifier, Name, HardwareType
-          - type: replace
+            # HardwareType (GpuNvidia, GpuAmd, GpuIntel) to vendor
+            # Identifier, Name, Vendor
+          - type: translate
             column: 3
-            existingValue: gpu
-            newValue: ""
+            translationTable: ${translation::gpuVendors}
         gpuMemory:
           # GPU Memory Size from Sensor, by Parent
           # Parent, Name, Value
@@ -484,12 +488,13 @@ monitors:
           keyColumns: [ 1 ]
       mapping:
         # Instance table
-        # Identifier, Name, HardwareType
+        # Identifier, Name, Vendor
         forEachRowOf: ${source::gpuHardware}
         attributes:
           id: = $1
           __display_id: = $2
           vendor: = $3
+          model: = $2
           hw.parent.type: enclosure
           hw.parent.id: PC
           name: = $2 " (" $3 " - " mebiBytes2HumanFormat(gpuMemory[$1][2]) ")"
@@ -524,3 +529,9 @@ monitors:
           hw.gpu.io{direction="receive"}: = fakeCounter($6)
           hw.gpu.io{direction="transmit"}: = fakeCounter($7)
           hw.gpu.utilization{task="general"}: = percent2Ratio($8)
+translations:
+  # LHM HardwareType of a GPU (matched case-insensitively) to vendor
+  gpuVendors:
+    GpuNvidia: NVIDIA
+    GpuAmd: AMD
+    GpuIntel: Intel
