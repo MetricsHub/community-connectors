@@ -29,8 +29,8 @@ monitors:
             column: 2
             regExp: "^eth[0-9]+$|^vmnic[0-9]+$|^em[0-9]+$|^p[0-9]+p[0-9]+$|^en[ospx]"
       mapping:
-        # PortID;Description;PortType;MacAddress;AdminStatus;
-        forEachRowOf: ${source::ifTable}
+        # PortID;Description;PortType;MacAddress;AdminStatus;bandwidth;ID;Name;Alias;
+        forEachRowOf: ${source::ports}
         attributes:
           id: = $1
           __display_id: = $2
