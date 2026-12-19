@@ -466,8 +466,6 @@ Before reusing a signature, apply [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), 
 - `db.server.errors{error.type="session_killed"}`
 - `db.server.errors{error.type="write_timeout"}`
 - `db.server.errors{error.type="write_unavailable"}`
-- `db.server.files{db.file.state="open",db.mariadb.engine="innodb"}`
-- `db.server.files{db.file.state="open",db.mysql.engine="innodb"}`
 - `db.server.io`
 - `db.server.io{db.io.direction="receive"}`
 - `db.server.io{db.io.direction="transmit"}`
@@ -606,6 +604,8 @@ Before reusing a signature, apply [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), 
 - `db.server.storage.encrypted`
 - `db.server.storage.files`
 - `db.server.storage.files{db.file.state="open"}`
+- `db.server.storage.files{db.file.state="open",db.mariadb.engine="innodb"}`
+- `db.server.storage.files{db.file.state="open",db.mysql.engine="innodb"}`
 - `db.server.storage.io`
 - `db.server.storage.io_time`
 - `db.server.storage.io{db.io.direction="read",db.mariadb.engine="innodb"}`
