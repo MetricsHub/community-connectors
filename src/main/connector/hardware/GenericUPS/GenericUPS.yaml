@@ -166,7 +166,7 @@ monitors:
         metrics:
           hw.status{hw.type="battery"}: = $2
           hw.battery.charge: = percent2Ratio($5)
-          hw.battery.time_left: = $7
+          hw.battery.time_left: = $7 * 60
         legacyTextParameters:
           StatusInformation: = $3
   voltage:
@@ -376,9 +376,9 @@ translations:
     "3": Battery Low
     "4": Battery Depleted
   BatteryStatusTranslationTable:
-    "1": WARNING
+    "1": UNKNOWN
     "2": ok
-    "3": WARNING
+    "3": degraded
     "4": failed
   enclosureStatusTranslationTable:
     "0": ok

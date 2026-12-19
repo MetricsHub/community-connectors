@@ -89,7 +89,7 @@ monitors:
         metrics:
           hw.status{hw.type="battery"}: = $5
           hw.battery.charge: = percent2Ratio($3)
-          hw.battery.time_left: = $4
+          hw.battery.time_left: = $4 * 60
         legacyTextParameters:
           StatusInformation: = $6
 translations:
