@@ -46,7 +46,7 @@ monitors:
               !unitFiles {
                 if ($0 ~ /\.service/) {
                   sub(/^[^a-zA-Z0-9]+/, "");
-                  sub("\.service", "");
+                  sub(/\.service$/, "", $1);
                   row[$1] = $2; act[$1] = $3; st[$1] = $4
                 }
                 next
@@ -85,3 +85,12 @@ monitors:
           system.service.status{state="loaded"}: = $2
           system.service.status{state="active"}: = $3
           system.service.status: = $4
+translations:
+  # 1 when systemd loaded the unit file, 0 otherwise (not-found, masked, error...)
+  serviceLoadedTranslationTable:
+    loaded: "1"
+    default: "0"
+  # 1 when the unit is active, 0 otherwise (inactive, failed, activating...)
+  serviceActiveTranslationTable:
+    active: "1"
+    default: "0"

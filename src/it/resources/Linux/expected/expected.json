@@ -1,5 +1,5 @@
 {
-  "total" : 43,
+  "total" : 41,
   "monitors" : [ {
     "metrics" : {
       "metricshub.connector.status" : {
@@ -6324,7 +6324,7 @@
     },
     "attributes" : {
       "system.filesystem.type" : "xfs",
-      "system.device" : "/dev/mapper/rootvg-lv_root(/)",
+      "system.device" : "/dev/mapper/rootvg-lv_root",
       "connector_id" : "Linux",
       "id" : "/dev/mapper/rootvg-lv_root(/)",
       "system.filesystem.mountpoint" : "/"
@@ -6435,7 +6435,7 @@
     },
     "attributes" : {
       "system.filesystem.type" : "xfs",
-      "system.device" : "/dev/mapper/rootvg-lv_tmp(/tmp)",
+      "system.device" : "/dev/mapper/rootvg-lv_tmp",
       "connector_id" : "Linux",
       "id" : "/dev/mapper/rootvg-lv_tmp(/tmp)",
       "system.filesystem.mountpoint" : "/tmp"
@@ -6546,7 +6546,7 @@
     },
     "attributes" : {
       "system.filesystem.type" : "xfs",
-      "system.device" : "/dev/sda1(/boot)",
+      "system.device" : "/dev/sda1",
       "connector_id" : "Linux",
       "id" : "/dev/sda1(/boot)",
       "system.filesystem.mountpoint" : "/boot"
@@ -7324,8 +7324,8 @@
         },
         "resetMetricTime" : false,
         "metricType" : "Counter",
-        "value" : 2.32443686029E11,
-        "previousValue" : 2.32443686029E11,
+        "value" : 2.32443628787E11,
+        "previousValue" : 2.32443628787E11,
         "rate" : 0.0,
         "type" : "NumberMetric",
         "updated" : true
@@ -7538,310 +7538,6 @@
     "discoveryTime" : 1776263311687,
     "type" : "physical_disk",
     "id" : "Linux_physical_disk_mmcblk0",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "system.disk.operation_time{disk.io.direction=\"write\"}" : {
-        "name" : "system.disk.operation_time{disk.io.direction=\"write\"}",
-        "collectTime" : 1776263311687,
-        "previousCollectTime" : 1776263311436,
-        "attributes" : {
-          "disk.io.direction" : "write"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 0.012,
-        "previousValue" : 0.012,
-        "rate" : 0.0,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "system.disk.io{disk.io.direction=\"write\"}" : {
-        "name" : "system.disk.io{disk.io.direction=\"write\"}",
-        "collectTime" : 1776263311687,
-        "previousCollectTime" : 1776263311436,
-        "attributes" : {
-          "disk.io.direction" : "write"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 8192.0,
-        "previousValue" : 8192.0,
-        "rate" : 0.0,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "system.disk.operation_time{disk.io.direction=\"read\"}" : {
-        "name" : "system.disk.operation_time{disk.io.direction=\"read\"}",
-        "collectTime" : 1776263311687,
-        "previousCollectTime" : 1776263311436,
-        "attributes" : {
-          "disk.io.direction" : "read"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 0.62,
-        "previousValue" : 0.62,
-        "rate" : 0.0,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "system.disk.merged{disk.io.direction=\"write\"}" : {
-        "name" : "system.disk.merged{disk.io.direction=\"write\"}",
-        "collectTime" : 1776263311687,
-        "previousCollectTime" : 1776263311436,
-        "attributes" : {
-          "disk.io.direction" : "write"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 0.0,
-        "previousValue" : 0.0,
-        "rate" : 0.0,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "system.disk.merged{disk.io.direction=\"read\"}" : {
-        "name" : "system.disk.merged{disk.io.direction=\"read\"}",
-        "collectTime" : 1776263311687,
-        "previousCollectTime" : 1776263311436,
-        "attributes" : {
-          "disk.io.direction" : "read"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 0.0,
-        "previousValue" : 0.0,
-        "rate" : 0.0,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "system.disk.io_time" : {
-        "name" : "system.disk.io_time",
-        "collectTime" : 1776263311687,
-        "previousCollectTime" : 1776263311436,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 0.08,
-        "previousValue" : 0.08,
-        "rate" : 0.0,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "system.disk.operations{disk.io.direction=\"write\"}" : {
-        "name" : "system.disk.operations{disk.io.direction=\"write\"}",
-        "collectTime" : 1776263311687,
-        "previousCollectTime" : 1776263311436,
-        "attributes" : {
-          "disk.io.direction" : "write"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 8.0,
-        "previousValue" : 8.0,
-        "rate" : 0.0,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "system.disk.io{disk.io.direction=\"read\"}" : {
-        "name" : "system.disk.io{disk.io.direction=\"read\"}",
-        "collectTime" : 1776263311687,
-        "previousCollectTime" : 1776263311436,
-        "attributes" : {
-          "disk.io.direction" : "read"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 4194304.0,
-        "previousValue" : 4194304.0,
-        "rate" : 0.0,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "system.disk.operations{disk.io.direction=\"read\"}" : {
-        "name" : "system.disk.operations{disk.io.direction=\"read\"}",
-        "collectTime" : 1776263311687,
-        "previousCollectTime" : 1776263311436,
-        "attributes" : {
-          "disk.io.direction" : "read"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 1024.0,
-        "previousValue" : 1024.0,
-        "rate" : 0.0,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "system.device" : "mmcblk0p1",
-      "connector_id" : "Linux",
-      "id" : "mmcblk0p1"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : { },
-    "alertRules" : { },
-    "discoveryTime" : 1776263311687,
-    "type" : "physical_disk",
-    "id" : "Linux_physical_disk_mmcblk0p1",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "system.disk.operation_time{disk.io.direction=\"write\"}" : {
-        "name" : "system.disk.operation_time{disk.io.direction=\"write\"}",
-        "collectTime" : 1776263311687,
-        "previousCollectTime" : 1776263311436,
-        "attributes" : {
-          "disk.io.direction" : "write"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 220.318,
-        "previousValue" : 220.318,
-        "rate" : 0.0,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "system.disk.io{disk.io.direction=\"write\"}" : {
-        "name" : "system.disk.io{disk.io.direction=\"write\"}",
-        "collectTime" : 1776263311687,
-        "previousCollectTime" : 1776263311436,
-        "attributes" : {
-          "disk.io.direction" : "write"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 6.0923904E8,
-        "previousValue" : 6.0923904E8,
-        "rate" : 0.0,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "system.disk.operation_time{disk.io.direction=\"read\"}" : {
-        "name" : "system.disk.operation_time{disk.io.direction=\"read\"}",
-        "collectTime" : 1776263311687,
-        "previousCollectTime" : 1776263311436,
-        "attributes" : {
-          "disk.io.direction" : "read"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 280.83,
-        "previousValue" : 280.83,
-        "rate" : 0.0,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "system.disk.merged{disk.io.direction=\"write\"}" : {
-        "name" : "system.disk.merged{disk.io.direction=\"write\"}",
-        "collectTime" : 1776263311687,
-        "previousCollectTime" : 1776263311436,
-        "attributes" : {
-          "disk.io.direction" : "write"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 8421.0,
-        "previousValue" : 8421.0,
-        "rate" : 0.0,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "system.disk.merged{disk.io.direction=\"read\"}" : {
-        "name" : "system.disk.merged{disk.io.direction=\"read\"}",
-        "collectTime" : 1776263311687,
-        "previousCollectTime" : 1776263311436,
-        "attributes" : {
-          "disk.io.direction" : "read"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 1200.0,
-        "previousValue" : 1200.0,
-        "rate" : 0.0,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "system.disk.io_time" : {
-        "name" : "system.disk.io_time",
-        "collectTime" : 1776263311687,
-        "previousCollectTime" : 1776263311436,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 84.13,
-        "previousValue" : 84.13,
-        "rate" : 0.0,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "system.disk.operations{disk.io.direction=\"write\"}" : {
-        "name" : "system.disk.operations{disk.io.direction=\"write\"}",
-        "collectTime" : 1776263311687,
-        "previousCollectTime" : 1776263311436,
-        "attributes" : {
-          "disk.io.direction" : "write"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 61282.0,
-        "previousValue" : 61282.0,
-        "rate" : 0.0,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "system.disk.io{disk.io.direction=\"read\"}" : {
-        "name" : "system.disk.io{disk.io.direction=\"read\"}",
-        "collectTime" : 1776263311687,
-        "previousCollectTime" : 1776263311436,
-        "attributes" : {
-          "disk.io.direction" : "read"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 2.00192E9,
-        "previousValue" : 2.00192E9,
-        "rate" : 0.0,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "system.disk.operations{disk.io.direction=\"read\"}" : {
-        "name" : "system.disk.operations{disk.io.direction=\"read\"}",
-        "collectTime" : 1776263311687,
-        "previousCollectTime" : 1776263311436,
-        "attributes" : {
-          "disk.io.direction" : "read"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 83120.0,
-        "previousValue" : 83120.0,
-        "rate" : 0.0,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "system.device" : "mmcblk0p2",
-      "connector_id" : "Linux",
-      "id" : "mmcblk0p2"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : { },
-    "alertRules" : { },
-    "discoveryTime" : 1776263311687,
-    "type" : "physical_disk",
-    "id" : "Linux_physical_disk_mmcblk0p2",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
