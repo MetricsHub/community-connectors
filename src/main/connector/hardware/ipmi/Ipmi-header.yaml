@@ -236,9 +236,6 @@ monitors:
           - type: keepOnlyMatchingLines
             column: 1
             valueList: [ Processor ]
-          - type: prepend
-            column: 6
-            value: "SerialNumber: "
             # Convert StatusArray to a simple (unique) PATROLStatus
             # Processor;DeviceID;Entity ID;Vendor;Model;SerialNumber;Status;StatusInformation
           - type: convert
@@ -251,7 +248,7 @@ monitors:
           id: = $2
           vendor: = $4
           model: = $5
-          info: = $9
+          info: '= $6 == "" ? $9 : $9 " SerialNumber: " $6'
           hw.parent.type: enclosure
           hw.parent.id: IPMI
         metrics:
@@ -405,9 +402,6 @@ monitors:
           - type: excludeMatchingLines
             column: 1
             valueList: [ Battery, Disk or Disk Bay, Disk or disk bay, Disk Drive Bay, Memory module, Memory Device, LED, Temperature, Voltage, Power supply, Fan, Fan Device, Fan/cooling device, Enclosure, FRU, Processor, Current, PowerConsumption, EnergyUsage, Blade, Processing Blade ]
-          - type: prepend
-            column: 6
-            value: "Serial Number: "
             # Convert StatusArray to a simple (unique) PATROLStatus
             # Disk or disk bay;DeviceID;Entity ID;Vendor;Model;SerialNumber;Status;StatusInformation
           - type: convert
@@ -420,7 +414,7 @@ monitors:
           device_type: = $1
           id: = $1 " " $2
           additional_label: = $4
-          info: = $9
+          info: '= $6 == "" ? $9 : $9 " Serial Number: " $6'
           hw.parent.type: enclosure
           hw.parent.id: IPMI
         metrics:
@@ -483,9 +477,6 @@ monitors:
           - type: keepOnlyMatchingLines
             column: 1
             valueList: [ battery ]
-          - type: prepend
-            column: 6
-            value: "serialNumber: "
             # Convert StatusArray to a simple (unique) PATROLStatus
             # Battery;DeviceID;Entity ID;Vendor;Model;SerialNumber;Status;StatusInformation
           - type: convert
@@ -497,7 +488,7 @@ monitors:
         attributes:
           id: = $2
           model: = $5
-          info: = $9
+          info: '= $6 == "" ? $9 : $9 " SerialNumber: " $6'
           hw.parent.type: enclosure
           hw.parent.id: IPMI
         metrics:
