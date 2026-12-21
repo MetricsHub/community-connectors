@@ -1,4 +1,4 @@
-keywords: detection, http, rest, resultContent
+keywords: detection, http, rest, resultContent, authenticationCheck
 description: Reference for the HTTP detection criterion, including status/body matching patterns.
 
 # Detection by HTTP
@@ -37,6 +37,7 @@ connector:
 | `body` | No | none | Request body string or embedded-file reference. |
 | `resultContent` | No | `body` | Which response part to match: `body`, `header`, `all`, `http_status`. |
 | `authenticationToken` | No | none | Optional token injected in request content. |
+| `authenticationCheck` | No | `false` | Marks the criterion whose success proves the configured credentials: its outcome is the connector's `metricshub.host.up{protocol="http", check="authentication"}` series. See [Authentication Check](#authentication-check). |
 | `expectedResult` | No | none | [Regular expression](../references-and-expressions.html#regular-expressions) matched against selected `resultContent`. |
 | `errorMessage` | No | none | Connector-authored failure context (for logs/reporting). |
 | `forceSerialization` | No | `false` | Guarantees operations are performed sequentially against one host. |
@@ -80,11 +81,32 @@ See below example on how the selected HTTP response content is matched with `exp
 > [!WARNING]
 > `expectedResult` only needs to match one line of the selected result content. In HTTP responses, line breaks in JSON, HTML, or similar text are often incidental and may change over time. Avoid regular expressions that rely on exact line boundaries or formatting unless that structure is known to be stable.
 
+## Authentication Check
+
+MetricsHub reports whether the host accepts the configured credentials in `metricshub.host.up{protocol="http", check="authentication", connector_id="<connector>"}`. Only the connector knows which request proves the credentials, so it flags that criterion with `authenticationCheck: true`, after an anonymous identity criterion, as [Redfish](#examples) does.
+
+The flag does not change whether the criterion passes. Each time the flagged criterion runs, it gives the value of the series:
+
+| Outcome of the flagged criterion | `check="authentication"` |
+| --- | --- |
+| It passes, and the answer is neither `401` nor `403` | `1` |
+| `401` or `403`, even when the result matches `expectedResult` | `0` |
+| Any other answer that fails the criterion: `404`, `500`, a body that does not match `expectedResult` | `0` |
+| No answer: timeout, refused connection | no value |
+
+- **Choose the request.** Flag the request that sends the credentials and that a valid account can always read, whatever its role: a collection or a version endpoint, not a resource that only an administrator can see. The request must leave nothing on the device: a criterion cannot close a session, so a login that opens one (a session token, a key to delete afterwards) is not flagged, and a connector whose only credential check is such a login has no authentication series. A connector that sends no credentials has nothing to flag.
+- **One flag.** Flag at most one criterion in `detection.criteria`, and at most one in `healthChecks`, counting the criteria inherited through `extends`. The engine reads the flag only on an `http` criterion and silently ignores it on any other type. `ConnectorLibraryIT` checks both rules.
+- **Identity first.** In automatic detection, the criteria after the first failed criterion of a connector are not sent, whatever their protocol, and the engine never reorders the criteria. Put an anonymous identity criterion before the flagged one, as Redfish does: the credentials then reach only the devices that the connector matches. Forced connectors (`+<ConnectorId>`) and re-validation still run every criterion.
+- **Health checks.** At each collect, the re-validation of a connector runs its `healthChecks` instead of its detection criteria (see [Connector Structure](../connector-structure.html#healthchecks-object)). The series is refreshed at each detection, and at each collect only when a health check is flagged. With the flag on a detection criterion only, the series keeps the value of the last detection.
+- **Lifetime.** A connector that automatic detection detected keeps its series, a `0` included, when a later detection drops it, for example after a password change. A candidate that no detection ever detected has no series. When a flagged criterion of such a candidate gets a `401` or a `403` and no connector of the host uses HTTP, MetricsHub reports `metricshub.host.up{protocol="http", check="authentication"}` = `0`, without `connector_id`. An interrupted run (job timeout, reload) keeps the previous value.
+- **Emulation.** A replay gives `1` for a passing criterion, `0` for a failing one or a recording of a `401` or `403`, and no value when no recording matches the request.
+- **Compatibility.** MetricsHub versions without this feature ignore the field.
+
 ## Recommended Pattern
 
 - Prefer two-stage detection for authenticated APIs:
     1. endpoint availability check (`http_status` = `200` or expected redirect/auth code)
-    2. authenticated functional check
+    2. authenticated functional check, flagged `authenticationCheck: true`
 - For robust product checks, validate status and body separately.
 - Keep detection payloads minimal.
 
@@ -96,6 +118,6 @@ See below example on how the selected HTTP response content is matched with `exp
 
 ## Examples
 
-Community example — the two `http` criteria of [Redfish](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/Redfish/Redfish.yaml), included directly from the connector source: the service root first, without credentials, then the authenticated request (`resultContent` is not set, so it defaults to `body`):
+Community example — the two `http` criteria of [Redfish](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/Redfish/Redfish.yaml), included directly from the connector source: the service root first, without credentials, then the authenticated request, flagged `authenticationCheck: true` (`resultContent` is not set, so it defaults to `body`):
 
 <!-- MACRO{snippet|id=httpCriterion|file=src/main/connector/hardware/Redfish/Redfish.yaml} -->

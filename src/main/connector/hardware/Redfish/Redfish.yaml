@@ -32,6 +32,8 @@ connector:
       path: /redfish/v1/Systems
       expectedResult: redfish
       errorMessage: Invalid credentials / not a redfish system
+      # A valid account can always read the Systems collection: its outcome is the connector's authentication verdict
+      authenticationCheck: true
     # END SNIPPET: httpCriterion
     tags: [ hardware, network, storage, raid ]
 
