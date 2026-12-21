@@ -1,4 +1,4 @@
-keywords: detection, commandLine, os command
+keywords: detection, commandLine, os command, authenticationCheck
 description: Reference for the commandLine detection criterion in MetricsHub connectors.
 
 # Detection by Command Line
@@ -30,6 +30,7 @@ connector:
 | `commandLine` | Yes | - | Command string to execute. Must be non-blank. |
 | `expectedResult` | No | none | [Regular expression](../references-and-expressions.html#regular-expressions) used to validate command output. |
 | `executeLocally` | No | `false` | Run on the agent host instead of remote target. |
+| `authenticationCheck` | No | `false` | With `executeLocally: true`, marks the command whose success proves the configured credentials. See [Verifying the Credentials of a Local Command](#verifying-the-credentials-of-a-local-command). |
 | `timeout` | No | protocol default | Timeout in seconds. Must be `> 0` when provided. |
 | `errorMessage` | No | none | Connector-authored failure context (for logs/reporting). |
 | `forceSerialization` | No | `false` | Guarantees operations are performed sequentially against one host. |
@@ -75,6 +76,32 @@ With `executeLocally: true`, you can use the following macros in the command lin
 | `${HOSTNAME}` or `%{HOSTNAME}` | Will be replaced by the actual hostname configured by the user. |
 | `${USERNAME}` or `%{USERNAME}`| Will be replaced by the username configured with the `osCommand` protocol in the MetricsHub configuration. |
 | `${PASSWORD}` or `%{PASSWORD}`| Will be replaced by the password configured with the `osCommand` protocol in the MetricsHub configuration. |
+
+### Verifying the Credentials of a Local Command
+
+A command run on the agent that sends the configured credentials to the device can prove them, as an [HTTP criterion](http.html#authentication-check) does: flag it with `authenticationCheck: true`. Its outcome becomes `metricshub.host.up{protocol="oscommand", check="authentication", connector_id="<connector>"}`, without `server.port`, as the command runs on the agent.
+
+```yaml
+- type: commandLine
+  commandLine: uemcli -d ${HOSTNAME} -u ${USERNAME} -p ${PASSWORD} -sslPolicy accept /sys/general show | more
+  executeLocally: true
+  expectedResult: Model
+  authenticationCheck: true
+```
+
+The flag does not change whether the criterion passes. Each time the flagged criterion runs, it gives the value of the series:
+
+| Outcome of the flagged command | `check="authentication"` |
+| --- | --- |
+| The criterion passes | `1` |
+| The command answers and the criterion fails, for example an error message instead of the expected output | `0` |
+| No answer: timeout, interrupted command, empty output | no value |
+
+- A vendor CLI often prints its connection errors as it prints a refused password: an unreachable device then gives `0` too. Put a criterion that checks the CLI itself (for example `uemcli -version`) before the flagged one, so that a missing CLI fails the detection before the credentials are sent.
+- A command run on the target (without `executeLocally: true`) gives no verdict, even when flagged: the SSH, WMI or WinRM protocol check already reports whether the target accepts the credentials.
+- Automatic detection reports no host-level `oscommand` 0 without `connector_id`.
+- The other rules of the [HTTP authentication check](http.html#authentication-check) apply: choose a command that a valid account can always run and that leaves nothing on the device, flag one criterion, identity first, and flag a health check when the connector has `healthChecks`.
+- The flag on a `commandLine` criterion needs a MetricsHub release that includes [metricshub-community#1944](https://github.com/MetricsHub/metricshub-community/issues/1944). Earlier versions ignore it.
 
 ## Recommended Pattern
 

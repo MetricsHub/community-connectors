@@ -207,9 +207,9 @@ class ConnectorLibraryIT {
 	}
 
 	@Test
-	void authenticationCheckIsOnOneHttpCriterion() throws IOException {
+	void authenticationCheckIsOnOneCriterion() throws IOException {
 		// The connectors as the engine merges them: a criterion inherited through extends counts. The deserialized
-		// connector cannot tell, as the engine ignores the flag on a criterion of another type.
+		// connector cannot tell, as the engine ignores the flag where it gives no verdict.
 		final List<String> misplaced = new ArrayList<>();
 		for (final Map.Entry<String, RawConnector> raw : rawConnectorStore.getStore().entrySet()) {
 			final JsonNode connector = RawConnectorLibraryParser.OBJECT_MAPPER.readTree(raw.getValue().getByteConnector())
@@ -226,8 +226,18 @@ class ConnectorLibraryIT {
 					if (criterion.path("authenticationCheck").asBoolean()) {
 						flagged++;
 						final String type = criterion.path("type").asText();
-						if (!"http".equalsIgnoreCase(type)) {
-							misplaced.add("%s %s: authenticationCheck on a %s criterion".formatted(raw.getKey(), list.getKey(), type));
+						// A remote command gives no verdict: the protocol check of SSH, WMI or WinRM gives it
+						final boolean localCommand =
+							"commandLine".equalsIgnoreCase(type) && criterion.path("executeLocally").asBoolean();
+						if (!"http".equalsIgnoreCase(type) && !localCommand) {
+							misplaced.add(
+								"%s %s: authenticationCheck on a %s criterion%s".formatted(
+									raw.getKey(),
+									list.getKey(),
+									type,
+									"commandLine".equalsIgnoreCase(type) ? " without executeLocally" : ""
+								)
+							);
 						}
 					}
 				}
@@ -239,7 +249,7 @@ class ConnectorLibraryIT {
 		assertEquals(
 			List.of(),
 			misplaced,
-			"authenticationCheck goes on one http criterion at most, in detection.criteria and in healthChecks"
+			"authenticationCheck goes on one criterion at most, http or commandLine with executeLocally, in detection.criteria and in healthChecks"
 		);
 	}
 
