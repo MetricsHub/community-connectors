@@ -28,6 +28,7 @@ import org.metricshub.engine.connector.deserializer.ConnectorDeserializer;
 import org.metricshub.engine.connector.model.Connector;
 import org.metricshub.engine.connector.model.ConnectorStore;
 import org.metricshub.engine.connector.model.IntermediateConnector;
+import org.metricshub.engine.connector.model.RawConnector;
 import org.metricshub.engine.connector.model.RawConnectorStore;
 import org.metricshub.engine.connector.model.monitor.task.source.JawkSource;
 import org.metricshub.engine.connector.model.monitor.task.source.compute.Compute;
@@ -53,14 +54,17 @@ class ConnectorLibraryIT {
 
 	private static final Pattern ATTRIBUTE = Pattern.compile("([\\w.-]+)\\s*=\\s*\"([^\"]*)\"");
 
+	private static RawConnectorStore rawConnectorStore;
+
 	private static ConnectorStoreComposer composer;
 
 	private static ConnectorStore connectorStore;
 
 	@BeforeAll
 	static void loadConnectors() {
+		rawConnectorStore = new RawConnectorStore(CONNECTOR_DIRECTORY);
 		composer = ConnectorStoreComposer.builder()
-			.withRawConnectorStore(new RawConnectorStore(CONNECTOR_DIRECTORY))
+			.withRawConnectorStore(rawConnectorStore)
 			.withUpdateChain(ConnectorParser.createUpdateChain())
 			.withDeserializer(new ConnectorDeserializer(JsonHelper.buildYamlMapper()))
 			.build();
@@ -200,6 +204,53 @@ class ConnectorLibraryIT {
 		} catch (IOException e) {
 			return true;
 		}
+	}
+
+	@Test
+	void authenticationCheckIsOnOneCriterion() throws IOException {
+		// The connectors as the engine merges them: a criterion inherited through extends counts. The deserialized
+		// connector cannot tell, as the engine ignores the flag where it gives no verdict.
+		final List<String> misplaced = new ArrayList<>();
+		for (final Map.Entry<String, RawConnector> raw : rawConnectorStore.getStore().entrySet()) {
+			final JsonNode connector = RawConnectorLibraryParser.OBJECT_MAPPER.readTree(raw.getValue().getByteConnector())
+				.path("connector");
+			final Map<String, JsonNode> lists = Map.of(
+				"detection.criteria",
+				connector.path("detection").path("criteria"),
+				"healthChecks",
+				connector.path("healthChecks")
+			);
+			for (final Map.Entry<String, JsonNode> list : new TreeMap<>(lists).entrySet()) {
+				int flagged = 0;
+				for (final JsonNode criterion : list.getValue()) {
+					if (criterion.path("authenticationCheck").asBoolean()) {
+						flagged++;
+						final String type = criterion.path("type").asText();
+						// A remote command gives no verdict: the protocol check of SSH, WMI or WinRM gives it
+						final boolean localCommand =
+							"commandLine".equalsIgnoreCase(type) && criterion.path("executeLocally").asBoolean();
+						if (!"http".equalsIgnoreCase(type) && !localCommand) {
+							misplaced.add(
+								"%s %s: authenticationCheck on a %s criterion%s".formatted(
+									raw.getKey(),
+									list.getKey(),
+									type,
+									"commandLine".equalsIgnoreCase(type) ? " without executeLocally" : ""
+								)
+							);
+						}
+					}
+				}
+				if (flagged > 1) {
+					misplaced.add("%s %s: %d criteria flagged authenticationCheck".formatted(raw.getKey(), list.getKey(), flagged));
+				}
+			}
+		}
+		assertEquals(
+			List.of(),
+			misplaced,
+			"authenticationCheck goes on one criterion at most, http or commandLine with executeLocally, in detection.criteria and in healthChecks"
+		);
 	}
 
 	@Test

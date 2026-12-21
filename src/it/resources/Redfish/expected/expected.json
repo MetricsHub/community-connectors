@@ -26,7 +26,7 @@
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
-      "StatusInformation" : "Executed HttpCriterion Criterion:\n- Method: GET\n- Path: /redfish/v1/\n- ExpectedResult: \"RedfishVersion\"\n- ErrorMessage: Not a Redfish service\n- ResultContent: BODY\n\nResult:\n{\"@odata.context\":\"/redfish/v1/$metadata#ServiceRoot.ServiceRoot\",\"@odata.type\":\"#ServiceRoot.v1_1_0.ServiceRoot\",\"@odata.id\":\"/redfish/v1\",\"Id\":\"ServiceRoot\",\"Name\":\"Root Service\",\"RedfishVersion\":\"1.0.1\",\"UUID\":\"00000000-0000-0000-0000-0CC47ADBBDAC\",\"Systems\":{\"@odata.id\":\"/redfish/v1/Systems\"},\"Chassis\":{\"@odata.id\":\"/redfish/v1/Chassis\"},\"Managers\":{\"@odata.id\":\"/redfish/v1/Managers\"},\"SessionService\":{\"@odata.id\":\"/redfish/v1/SessionService\"},\"Links\":{\"Sessions\":{\"@odata.id\":\"/redfish/v1/SessionService/Sessions\"}}}\n\nMessage:\n====================================\nHostname anyhost - HTTP test succeeded. Returned result: {\"@odata.context\":\"/redfish/v1/$metadata#ServiceRoot.ServiceRoot\",\"@odata.type\":\"#ServiceRoot.v1_1_0.ServiceRoot\",\"@odata.id\":\"/redfish/v1\",\"Id\":\"ServiceRoot\",\"Name\":\"Root Service\",\"RedfishVersion\":\"1.0.1\",\"UUID\":\"00000000-0000-0000-0000-0CC47ADBBDAC\",\"Systems\":{\"@odata.id\":\"/redfish/v1/Systems\"},\"Chassis\":{\"@odata.id\":\"/redfish/v1/Chassis\"},\"Managers\":{\"@odata.id\":\"/redfish/v1/Managers\"},\"SessionService\":{\"@odata.id\":\"/redfish/v1/SessionService\"},\"Links\":{\"Sessions\":{\"@odata.id\":\"/redfish/v1/SessionService/Sessions\"}}}.\n====================================\n\n\nExecuted HttpCriterion Criterion:\n- Method: GET\n- Path: /redfish/v1/Systems\n- Header: Authorization: Basic %{BASIC_AUTH_BASE64}\n- ExpectedResult: redfish\n- ErrorMessage: Invalid credentials / not a redfish system\n- ResultContent: BODY\n\nResult:\n{\"@odata.context\":\"/redfish/v1/$metadata#ComputerSystemCollection.ComputerSystemCollection\",\"@odata.type\":\"#ComputerSystemCollection.ComputerSystemCollection\",\"@odata.id\":\"/redfish/v1/Systems\",\"Name\":\"Computer System Collection\",\"Description\":\"Computer System Collection\",\"Members@odata.count\":1,\"Members\":[{\"@odata.id\":\"/redfish/v1/Systems/1\"}]}\n\nMessage:\n====================================\nHostname anyhost - HTTP test succeeded. Returned result: {\"@odata.context\":\"/redfish/v1/$metadata#ComputerSystemCollection.ComputerSystemCollection\",\"@odata.type\":\"#ComputerSystemCollection.ComputerSystemCollection\",\"@odata.id\":\"/redfish/v1/Systems\",\"Name\":\"Computer System Collection\",\"Description\":\"Computer System Collection\",\"Members@odata.count\":1,\"Members\":[{\"@odata.id\":\"/redfish/v1/Systems/1\"}]}.\n====================================\n\nConclusion:\nTest on anyhost SUCCEEDED"
+      "StatusInformation" : "Executed HttpCriterion Criterion:\n- Method: GET\n- Path: /redfish/v1/\n- ExpectedResult: \"RedfishVersion\"\n- ErrorMessage: Not a Redfish service\n- ResultContent: BODY\n\nResult:\n{\"@odata.context\":\"/redfish/v1/$metadata#ServiceRoot.ServiceRoot\",\"@odata.type\":\"#ServiceRoot.v1_1_0.ServiceRoot\",\"@odata.id\":\"/redfish/v1\",\"Id\":\"ServiceRoot\",\"Name\":\"Root Service\",\"RedfishVersion\":\"1.0.1\",\"UUID\":\"00000000-0000-0000-0000-0CC47ADBBDAC\",\"Systems\":{\"@odata.id\":\"/redfish/v1/Systems\"},\"Chassis\":{\"@odata.id\":\"/redfish/v1/Chassis\"},\"Managers\":{\"@odata.id\":\"/redfish/v1/Managers\"},\"SessionService\":{\"@odata.id\":\"/redfish/v1/SessionService\"},\"Links\":{\"Sessions\":{\"@odata.id\":\"/redfish/v1/SessionService/Sessions\"}}}\n\nMessage:\n====================================\nHostname anyhost - HTTP test succeeded. Returned result: {\"@odata.context\":\"/redfish/v1/$metadata#ServiceRoot.ServiceRoot\",\"@odata.type\":\"#ServiceRoot.v1_1_0.ServiceRoot\",\"@odata.id\":\"/redfish/v1\",\"Id\":\"ServiceRoot\",\"Name\":\"Root Service\",\"RedfishVersion\":\"1.0.1\",\"UUID\":\"00000000-0000-0000-0000-0CC47ADBBDAC\",\"Systems\":{\"@odata.id\":\"/redfish/v1/Systems\"},\"Chassis\":{\"@odata.id\":\"/redfish/v1/Chassis\"},\"Managers\":{\"@odata.id\":\"/redfish/v1/Managers\"},\"SessionService\":{\"@odata.id\":\"/redfish/v1/SessionService\"},\"Links\":{\"Sessions\":{\"@odata.id\":\"/redfish/v1/SessionService/Sessions\"}}}.\n====================================\n\n\nExecuted HttpCriterion Criterion:\n- Method: GET\n- Path: /redfish/v1/Systems\n- Header: Authorization: Basic %{BASIC_AUTH_BASE64}\n- ExpectedResult: redfish\n- ErrorMessage: Invalid credentials / not a redfish system\n- ResultContent: BODY\n- AuthenticationCheck: true\n\nResult:\n{\"@odata.context\":\"/redfish/v1/$metadata#ComputerSystemCollection.ComputerSystemCollection\",\"@odata.type\":\"#ComputerSystemCollection.ComputerSystemCollection\",\"@odata.id\":\"/redfish/v1/Systems\",\"Name\":\"Computer System Collection\",\"Description\":\"Computer System Collection\",\"Members@odata.count\":1,\"Members\":[{\"@odata.id\":\"/redfish/v1/Systems/1\"}]}\n\nMessage:\n====================================\nHostname anyhost - HTTP test succeeded. Returned result: {\"@odata.context\":\"/redfish/v1/$metadata#ComputerSystemCollection.ComputerSystemCollection\",\"@odata.type\":\"#ComputerSystemCollection.ComputerSystemCollection\",\"@odata.id\":\"/redfish/v1/Systems\",\"Name\":\"Computer System Collection\",\"Description\":\"Computer System Collection\",\"Members@odata.count\":1,\"Members\":[{\"@odata.id\":\"/redfish/v1/Systems/1\"}]}.\n====================================\n\nConclusion:\nTest on anyhost SUCCEEDED"
     },
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
@@ -1249,6 +1249,23 @@
         "metricType" : "UpDownCounter",
         "value" : 1.0,
         "previousValue" : 1.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "metricshub.host.up{protocol=\"http\", check=\"authentication\", connector_id=\"Redfish\"}" : {
+        "name" : "metricshub.host.up{protocol=\"http\", check=\"authentication\", connector_id=\"Redfish\"}",
+        "collectTime" : 1775757867404,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "protocol" : "http",
+          "connector_id" : "Redfish",
+          "check" : "authentication"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : null,
         "rate" : null,
         "type" : "NumberMetric",
         "updated" : true

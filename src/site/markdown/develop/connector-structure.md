@@ -100,6 +100,8 @@ healthChecks:
   errorMessage: Not an HP iLO 5
 ```
 
+At each collect, the re-validation of the connector runs its `healthChecks` instead of its detection criteria. A connector with health checks that verifies the credentials therefore flags a health check with `authenticationCheck: true`, or its authentication series is refreshed only at detection; see [Authentication Check](detection/http.html#authentication-check).
+
 ## `monitors` Object
 
 Each monitor can define either:
