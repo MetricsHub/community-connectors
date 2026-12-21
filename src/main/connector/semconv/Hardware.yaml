@@ -343,5 +343,5 @@ metrics:
     type: UpDownCounter
 
   metricshub.host.up:
-    description: 'Whether the configured protocol (http, ipmi, jdbc, jmx, oscommand, ping, snmp, snmpv3, ssh, wbem, winrm or wmi) passes the check (1) or not (0): check="connectivity" when the service answers, check="authentication" when it accepts the configured credentials. For http, and for oscommand with a command run on the collector, the authentication series of a connector carries connector_id and comes from its detection criterion or health check flagged authenticationCheck. The http series without connector_id is 0 when automatic detection had the credentials refused and no connector of the host uses HTTP.'
+    description: 'Whether the protocol answers (check="connectivity") or accepts the configured credentials (check="authentication"): 1 (yes) or 0 (no).'
     type: UpDownCounter
