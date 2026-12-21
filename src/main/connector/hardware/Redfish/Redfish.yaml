@@ -491,11 +491,11 @@ monitors:
             column: 4
             translationTable: "${translation::StatusInformationTranslationTable}"
           # Convert the Reading into a Speed Percentage of the maximum speed. A Reading the fan does not report (empty, or NULL
-          # for a JSON null) stays as it is: a speed ratio of 0 would be a failed fan
+          # for a JSON null) stays as it is: a speed ratio of 0 would be a failed fan. Without a maximum, there is no ratio
           - type: awk
             output: table
             script: |
-              $6 != "" && $6 != "NULL" { $6 = $6 / $8 * 100 }
+              $6 != "" && $6 != "NULL" { $6 = ($8 + 0 > 0) ? $6 / $8 * 100 : "" }
               { print }
       mapping:
         # Fan Value Table
