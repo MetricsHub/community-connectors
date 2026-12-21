@@ -470,16 +470,18 @@ translations:
     "53256": Unrecognized Metadata
     "8": Starting
     "9": Stopping
+  # MSFT_Volume.HealthStatus: 0 Healthy, 1 Warning, 2 Unhealthy, 5 Unknown. Windows Server 2012 (out of support), which this
+  # connector cannot tell apart, used 1 Scan Needed, 2 Spot Fix Needed, 3 Full Repair Needed: the text gives both meanings
   LogicalDiskHealthStatusInformationTranslationTable:
     "0": ""
-    "1": Scan Needed
-    "2": Spot Fix Needed
+    "1": Warning (Scan Needed on Windows Server 2012)
+    "2": Unhealthy (Spot Fix Needed on Windows Server 2012)
     "3": Full Repair Needed
     Default: Unknown
   LogicalDiskHealthStatusTranslationTable:
     "0": ok
     "1": degraded
-    "2": degraded
+    "2": failed
     "3": failed
     Default: UNKNOWN
   BustypeTranslationTable:

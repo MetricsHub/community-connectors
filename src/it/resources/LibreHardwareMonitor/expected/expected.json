@@ -1,5 +1,5 @@
 {
-  "total" : 44,
+  "total" : 43,
   "monitors" : [ {
     "metrics" : {
       "metricshub.connector.status" : {
@@ -423,11 +423,12 @@
       "__display_id" : "Intel(R) UHD Graphics",
       "hw.parent.type" : "enclosure",
       "hw.parent.id" : "PC",
-      "vendor" : "GpuIntel",
-      "name" : "Intel(R) UHD Graphics (GpuIntel - )",
+      "vendor" : "Intel",
+      "name" : "Intel(R) UHD Graphics (Intel - )",
       "connector_id" : "LibreHardwareMonitor",
+      "model" : "Intel(R) UHD Graphics",
       "id" : "/gpu-intel-integrated/%5C%5C%3F%5CPCI%23VEN_8086%26DEV_4626%26SUBSYS_0002F111%26REV_0C%233%2611583659%260%2610%23%7B1ca05180-a699-450a-9a0c-de4fbe3ddd89%7D",
-      "__id_count" : "1"
+      "__id_count" : "3"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : { },
@@ -538,11 +539,12 @@
       "__display_id" : "Intel(R) UHD Graphics",
       "hw.parent.type" : "enclosure",
       "hw.parent.id" : "PC",
-      "vendor" : "GpuIntel",
-      "name" : "Intel(R) UHD Graphics (GpuIntel - )",
+      "vendor" : "Intel",
+      "name" : "Intel(R) UHD Graphics (Intel - )",
       "connector_id" : "LibreHardwareMonitor",
+      "model" : "Intel(R) UHD Graphics",
       "id" : "/gpu-intel/0x4626",
-      "__id_count" : "3"
+      "__id_count" : "1"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : { },
@@ -621,9 +623,10 @@
       "__display_id" : "NVIDIA GeForce RTX 3060",
       "hw.parent.type" : "enclosure",
       "hw.parent.id" : "PC",
-      "vendor" : "GpuNvidia",
-      "name" : "NVIDIA GeForce RTX 3060 (GpuNvidia - 12.00 GiB)",
+      "vendor" : "NVIDIA",
+      "name" : "NVIDIA GeForce RTX 3060 (NVIDIA - 12.00 GiB)",
       "connector_id" : "LibreHardwareMonitor",
+      "model" : "NVIDIA GeForce RTX 3060",
       "id" : "/gpu-nvidia/0",
       "__id_count" : "2"
     },
@@ -951,7 +954,7 @@
         },
         "resetMetricTime" : false,
         "metricType" : "Gauge",
-        "value" : 55.93,
+        "value" : 51.49,
         "previousValue" : null,
         "rate" : null,
         "type" : "NumberMetric",
@@ -1108,73 +1111,6 @@
       "name" : "Total Memory (32476.491776 MB)",
       "connector_id" : "LibreHardwareMonitor",
       "id" : "/ram",
-      "__id_count" : "2"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : { },
-    "alertRules" : { },
-    "discoveryTime" : 1796995802534,
-    "type" : "memory",
-    "id" : "LibreHardwareMonitor_memory_/ram",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpoint" : false,
-    "connector" : false,
-    "endpointHost" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.status{hw.type=\"memory\", state=\"present\"}" : {
-        "name" : "hw.status{hw.type=\"memory\", state=\"present\"}",
-        "collectTime" : 1796995807587,
-        "previousCollectTime" : 1796995802534,
-        "attributes" : {
-          "state" : "present",
-          "hw.type" : "memory"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.memory.limit" : {
-        "name" : "hw.memory.limit",
-        "collectTime" : 1796995807587,
-        "previousCollectTime" : 1796995802534,
-        "attributes" : { },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 6.08976143667691E10,
-        "previousValue" : 6.08976143667691E10,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.power{hw.type=\"memory\"}" : {
-        "name" : "hw.power{hw.type=\"memory\"}",
-        "collectTime" : 1796995807587,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "memory"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 4.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "Virtual Memory",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "PC",
-      "name" : "Virtual Memory (58076.490752 MB)",
-      "connector_id" : "LibreHardwareMonitor",
-      "id" : "/vram",
       "__id_count" : "1"
     },
     "conditionalCollection" : { },
@@ -1182,7 +1118,7 @@
     "alertRules" : { },
     "discoveryTime" : 1796995802534,
     "type" : "memory",
-    "id" : "LibreHardwareMonitor_memory_/vram",
+    "id" : "LibreHardwareMonitor_memory_/ram",
     "identifyingAttributeKeys" : [ "id" ],
     "endpoint" : false,
     "connector" : false,
@@ -1230,7 +1166,7 @@
         },
         "resetMetricTime" : false,
         "metricType" : "Gauge",
-        "value" : 1.0,
+        "value" : 0.97,
         "previousValue" : null,
         "rate" : null,
         "type" : "NumberMetric",
@@ -1241,9 +1177,9 @@
       "__display_id" : "/nvme/0",
       "hw.parent.type" : "enclosure",
       "hw.parent.id" : "PC",
-      "vendor" : "WDS200T1X0E-00AFY0",
       "name" : "/nvme/0 (WDS200T1X0E-00AFY0)",
       "connector_id" : "LibreHardwareMonitor",
+      "model" : "WDS200T1X0E-00AFY0",
       "id" : "/nvme/0",
       "__id_count" : "1"
     },

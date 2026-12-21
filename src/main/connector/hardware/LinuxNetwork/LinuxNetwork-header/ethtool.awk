@@ -18,8 +18,11 @@ BEGIN {
 /^[ \t]+Duplex: / {
 	if ($2 == "Full") {
 		duplexMode = "Full"
-	} else {
+	} else if ($2 == "Half") {
 		duplexMode = "Half"
+	} else {
+		# "Unknown! (255)" when there is no link: no duplex value
+		duplexMode = ""
 	}
 }
 

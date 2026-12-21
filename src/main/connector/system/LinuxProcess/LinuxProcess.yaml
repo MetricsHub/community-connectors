@@ -31,21 +31,34 @@ monitors:
       sources:
         process:
           type: commandLine
-          commandLine: /bin/ps --no-headers -e -w -o pid,ppid,comm,user,time,pmem,rss,vsz,thcount,etime,command
+          # A task name (comm) can contain spaces ("tmux: server"), and so can the command line: each is listed
+          # last in its own ps call, the task names first, then the processes
+          commandLine: /bin/ps --no-headers -e -o pid,comm && echo PROCESSES && /bin/ps --no-headers -e -w -o pid,ppid,user,time,pmem,rss,vsz,thcount,etime,command
           computes:
           - type: awk
             script: |
+              /^PROCESSES$/ { processes = 1; next }
+              # pid comm: the task name is the rest of the line
+              !processes {
+                name = $0
+                sub(/^ *[0-9]+ /, "", name)
+                taskName[$1] = name
+                next
+              }
+              # A process started between the two ps calls has no task name yet: the next collect gets it
+              !($1 in taskName) { next }
               {
                 pid = $1
                 ppid = $2
-                comm = $3
-                user = $4
-                cpuTime = $5
-                mem = $6
-                rss = $7 * 1024
-                vsz = $8 * 1024
-                thcount= $9
-                elapsedTime = $10
+                comm = taskName[pid]
+                user = $3
+                cpuTime = $4
+                # pmem is a percentage, process.memory.utilization a ratio
+                mem = $5 / 100
+                rss = $6 * 1024
+                vsz = $7 * 1024
+                thcount= $8
+                elapsedTime = $9
 
                 # Converting cpuTime to seconds
                 cpuElementCount = split(cpuTime, cpuTimeElements, "[-:]");
@@ -65,9 +78,9 @@ monitors:
                   elapsedSeconds = elapsedTimeElements[1] * 3600 * 24 + elapsedTimeElements[2] * 3600 + elapsedTimeElements[3] * 60 + elapsedTimeElements[4];
                 }
 
-                # Concatenate the full command from $11 to $NF
+                # Concatenate the full command from $10 to $NF
                 command = ""
-                for (i = 11; i <= NF; i++) {
+                for (i = 10; i <= NF; i++) {
                   command = command $i " "
                 }
                 # Remove the trailing space

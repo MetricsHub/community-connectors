@@ -48,7 +48,7 @@ BEGIN {
 				Max = ""
 			}
 		}
-		if ($1 ~ /temp[0-9]_crit:/ || $1 ~ /temp[0-9][0-9]_crit:/ && length($1) == 11) {
+		if ($1 ~ /temp[0-9]_crit:/ || $1 ~ /temp[0-9][0-9]_crit:/) {
 			Critical = $2
 			if (Critical <= 0) {
 				Critical = ""

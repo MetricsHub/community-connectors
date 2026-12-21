@@ -42,15 +42,25 @@ monitors:
             column: 1
             regExp: _Total
           # END SNIPPET: excludeTotalLineCompute
-          - type: extract
-            column: 1
-            subSeparators: ","
-            subColumn: 2
-          # Convert 100ns to s
+          # The Name is <node>,<cpu>: number the CPUs across the nodes, in the order of the nodes, so that a host with
+          # a single node keeps its CPU numbers. Convert 100ns to s
           - type: awk
             output: table
             script: |
-              { print $1, $2 / 10000000, $3 / 10000000, $4 / 10000000 }
+              {
+                split($1, name, ",")
+                node[NR] = name[1]
+                cpu[NR] = name[2]
+                if (name[2] + 1 > size[name[1]]) size[name[1]] = name[2] + 1
+                user[NR] = $2; kernel[NR] = $3; idle[NR] = $4
+              }
+              END {
+                for (r = 1; r <= NR; r++) {
+                  first = 0
+                  for (n in size) if (n + 0 < node[r] + 0) first += size[n]
+                  print first + cpu[r], user[r] / 10000000, kernel[r] / 10000000, idle[r] / 10000000
+                }
+              }
       mapping:
         forEachRowOf: ${source::processorInformation}
         attributes:
@@ -246,7 +256,12 @@ monitors:
   physical_disk:
     simple:
       sources:
-        # Name;DiskReadBytesPersec;DiskWriteBytesPersec;DiskReadsPersec;DiskWritesPersec;PercentDiskTime;PercentDiskReadTime;PercentDiskWriteTime
+        # The boot time in 100 ns since 1601, a single cell: bootTime[0][0] in the awk of physicalDiskInformation
+        bootTime:
+          type: wmi
+          namespace: root\CIMv2
+          query: SELECT SystemUpTime FROM Win32_PerfRawData_PerfOS_System
+        # Name;DiskReadBytesPersec;DiskWriteBytesPersec;DiskReadsPersec;DiskWritesPersec;PercentIdleTime;PercentIdleTime_Base;PercentDiskReadTime;PercentDiskWriteTime
         physicalDiskInformation:
           type: wmi
           namespace: root\CIMv2
@@ -256,20 +271,21 @@ monitors:
               DiskWriteBytesPersec,
               DiskReadsPersec,
               DiskWritesPersec,
-              PercentDiskTime,
+              PercentIdleTime,
+              PercentIdleTime_Base,
               PercentDiskReadTime,
-              PercentDiskWriteTime,
-              Frequency_PerfTime
+              PercentDiskWriteTime
             FROM Win32_PerfRawData_PerfDisk_PhysicalDisk WHERE NAME != '_Total'
           computes:
-          # *DiskTime values in Win32_PerfRawData_PerfDisk_PhysicalDisk are expressed in fraction of seconds
-          # Fraction is defined in Frequency_PerfTime
-          # We need to divide the values (PercentDiskTime, PercentDiskReadTime, PercentDiskWriteTime) by Frequency_PerfTime
-          # to convert to seconds
+          # The *Time values in Win32_PerfRawData_PerfDisk_PhysicalDisk are 100 ns timers: divide them by 10^7 to convert
+          # them to seconds. The busy time since boot is the elapsed time (PercentIdleTime_Base, the 100 ns clock since
+          # 1601, less the boot time) minus the idle time: PercentDiskTime sums the durations of the I/Os, which overlap
+          # when several are queued
+          # Name;DiskReadBytesPersec;DiskWriteBytesPersec;DiskReadsPersec;DiskWritesPersec;BusyTime;ReadTime;WriteTime
           - type: awk
             output: table
             script: |
-              { print $1, $2, $3, $4, $5, $6 / $9, $7 / $9, $8 / $9, $9 }
+              { print $1, $2, $3, $4, $5, ($7 - bootTime[0][0] - $6) / 10000000, $8 / 10000000, $9 / 10000000 }
       mapping:
         forEachRowOf: ${source::physicalDiskInformation}
         attributes:

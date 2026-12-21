@@ -29,5 +29,6 @@ $1 ~ /\/dev/ {
 	reserved = size - (used + free)
 	if (reserved < 0) reserved = 0
 
-	print $1 "(" mountpoint ")", mountpoint, fstype, used, free, used / size, free / size, reserved, reserved / size
+	# A device can be mounted at several mountpoints: the id is the pair, system.device the device alone
+	print $1 "(" mountpoint ")", mountpoint, fstype, used, free, used / size, free / size, reserved, reserved / size, $1
 }

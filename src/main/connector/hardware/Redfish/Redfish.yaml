@@ -139,22 +139,6 @@ monitors:
           - type: json2Table
             entryKey: /Entry/Value
             properties: [ /@odata.id, "/Links/ComputerSystems[0]/@odata.id" ]
-        #now get the storage groups
-        chassisStorageLinks:
-          type: http
-          continueOnFailure: true
-          method: GET
-          header: "${file::httpHeader.txt}"
-          authenticationToken: ${source::beforeAll.login}
-          path: $2
-          executeForEachEntryOf:
-            source: "${source::chassisCollection}"
-            concatMethod: json_array_extended
-          resultContent: body
-          computes:
-          - type: json2Table
-            entryKey: /Entry/Value
-            properties: [ /@odata.id, "/Links/Storage[0]/@odata.id" ]
       mapping:
         # Enclosure Instance Table
         # Json;odata.id;Name;SerialNumber;PartNumber;Manufacturer;Model
@@ -463,14 +447,14 @@ monitors:
           computes:
           - type: json2Table
             entryKey: /Entry/Value/Fans
-            properties: [ ../../Column(3), /MemberId, /Name, /Status/State, LowerThresholdNonCritical, LowerThresholdCritical, /MinReadingRange ]
+            properties: [ ../../Column(3), /MemberId, /Name, /Status/State, LowerThresholdNonCritical, LowerThresholdCritical, /MaxReadingRange ]
           # Remove Fans that are not populated
           - type: keepOnlyMatchingLines
             column: 5
             regExp: Enabled
       mapping:
         # Fan Instance Table
-        # JsonID;<System>;MemberId;FanName;Status/State;LowerThresholdNonCritical;LowerThresholdCritical;Reading
+        # JsonID;<System>;MemberId;FanName;Status/State;LowerThresholdNonCritical;LowerThresholdCritical;MaxReadingRange
         forEachRowOf: "${source::fans}"
         attributes:
           id: = $3
@@ -508,12 +492,12 @@ monitors:
           - type: translate
             column: 4
             translationTable: "${translation::StatusInformationTranslationTable}"
-          # Convert the Reading into a Speed Percentage of the RPM range. A Reading the fan does not report (empty, or NULL
-          # for a JSON null) stays as it is: a speed ratio of 0 would be a failed fan
+          # Convert the Reading into a Speed Percentage of the maximum speed. A Reading the fan does not report (empty, or NULL
+          # for a JSON null) stays as it is: a speed ratio of 0 would be a failed fan. Without a maximum, there is no ratio
           - type: awk
             output: table
             script: |
-              $6 != "" && $6 != "NULL" { $6 = $6 / ($8 - $7) * 100 }
+              $6 != "" && $6 != "NULL" { $6 = ($8 + 0 > 0) ? $6 / $8 * 100 : "" }
               { print }
       mapping:
         # Fan Value Table
@@ -576,7 +560,7 @@ monitors:
           computes:
           - type: json2Table
             entryKey: /Entry/Value/Links/Drives
-            properties: [ ../../../Column(2), /@odata.id ]
+            properties: [ ../../../Column(3), /@odata.id ]
         drives:
           type: http
           continueOnFailure: true
@@ -591,7 +575,7 @@ monitors:
           computes:
           - type: json2Table
             entryKey: /Entry/Value
-            properties: [ ../../Column(2), /Id, /Manufacturer, /Model ]
+            properties: [ ../Column(2), /Id, /Manufacturer, /Model ]
         disks:
           type: tableUnion
           tables:
@@ -704,7 +688,7 @@ monitors:
           computes:
           - type: json2Table
             entryKey: Entry/Value/PowerSupplies
-            properties: [ ../../Column(3), /MemberId, /Name, /Status/State, /PowerSupplyType, /LineInputVoltage, /Model, /firmwareVersion, /SerialNumber ]
+            properties: [ ../../Column(3), /MemberId, /Name, /Status/State, /PowerSupplyType, /PowerCapacityWatts, /Model, /firmwareVersion, /SerialNumber ]
           # Exclude PowerSupplies that are marked as "Absent" at discovery
           - type: excludeMatchingLines
             column: 5
@@ -724,7 +708,8 @@ monitors:
           info: = join(" ", $8, $9, $10)
           hw.parent.type: enclosure
           hw.parent.id: = $2
-          name: = $4 " (" $6 " - " $7 " W)"
+          # The rated output (PowerCapacityWatts) is optional in Redfish
+          name: '= $4 " (" $6 ($7 != "" && $7 != "NULL" ? " - " $7 " W" : "") ")"'
         metrics:
           hw.power_supply.limit: = $7
     collect:
@@ -876,6 +861,9 @@ monitors:
           hw.parent.type: enclosure
           hw.parent.id: = $2
           name: = $4
+        metrics:
+          hw.voltage.limit{limit_type="high.degraded"}: = $6
+          hw.voltage.limit{limit_type="high.critical"}: = $7
     collect:
       # Collection Type
       type: multiInstance
@@ -901,12 +889,10 @@ monitors:
           - type: translate
             column: 4
             translationTable: "${translation::StatusInformationTranslationTable}"
-          # Volts into mV
           # A sensor that is not Enabled (StandbyOffline while the host is off, ...) has no valid reading: report its state instead
           - type: awk
             output: table
             script: |
-              { $5 = $5 * 1000 }
               $6 != "" && $6 != "Enabled" { $5 = ""; if ($3 == "unknown") $4 = "State: " $6 }
               { print $1, $2, $3, $4, $5, $6 }
       mapping:
@@ -1005,10 +991,10 @@ monitors:
           computes:
           - type: json2Table
             entryKey: /
-            properties: [ /Id, /Status/State, /Status/State, /Status/Health, /SpeedMbps ]
+            properties: [ /Id, /Status/Health, /Status/State, /Status/Health, /SpeedMbps ]
           - type: translate
             column: 3
-            translationTable: "${translation::NetworkCardStatusTranslationTable}"
+            translationTable: "${translation::StatusTranslationTable}"
           - type: translate
             column: 4
             translationTable: "${translation::LinkStatusTranslationTable}"
@@ -1045,7 +1031,3 @@ translations:
   LinkSpeedDeactivationTranslationTable:
     Enabled: "True"
     Default: ""
-  NetworkCardStatusTranslationTable:
-    Enabled: ok
-    Disabled: ok
-    Default: failed

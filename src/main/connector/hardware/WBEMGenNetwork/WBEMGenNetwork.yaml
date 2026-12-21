@@ -244,13 +244,13 @@ monitors:
           rightKeyColumn: 1
           rightColumns: 8
           computes:
-            # Now replace some "special" chars in one of the DeviceID columns with underscores
-            # as it looks like the perfmon instances can't have '#' or '/'
+            # Now copy the DeviceID into column 8 (empty when the adapter has no packet counters) and replace some
+            # "special" chars there with underscores, as it looks like the perfmon instances can't have '#' or '/'
             # This allow us to make proper table join with Win32_PerfRawData_Tcpip_NetworkInterface
           - type: awk
             output: table
             script: |
-              { gsub(/[#\/]/, "_", $8); print }
+              { $8 = $1; gsub(/[#\/]/, "_", $8); print }
         byteCounters:
           # Traffic in bytes (through performance counters)
           # Name;BytesReceived;BytesTransmitted

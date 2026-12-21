@@ -1,5 +1,6 @@
 BEGIN {
-	FS = ":"
+	# The separator includes the spaces before the value
+	FS = ": *"
 	Manufacturer = ""
 	Type = ""
 }

@@ -314,7 +314,7 @@ monitors:
           db.server.cache.requests: = cacheRequests[$1]
 
   thread:
-    keys: [ db.cassandra.thread.role ]
+    keys: [ db.thread.pool ]
     # Thread pool metrics
     simple:
       sources:
@@ -356,8 +356,9 @@ monitors:
         forEachRowOf: ${source::pendingTasks}
         attributes:
           db.system.name: cassandra
-          db.cassandra.thread.role: = $1
-          db.thread.pool: = $2
+          # scope is the pool (ReadStage), path its category (request)
+          db.thread.pool: = $1
+          db.cassandra.thread.role: = $2
           db.server.name: ${source::beforeAll.dbServerName}
           db.version: ${source::beforeAll.dbReleaseVersion}
           db.cluster.name: ${source::beforeAll.dbClusterName}
