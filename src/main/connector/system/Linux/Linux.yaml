@@ -341,17 +341,14 @@ monitors:
         fileSystemInfo:
           # filesystem(mountpoint);mountpoint;type;used;free;usedUtilization;freeUtilization;reserved;reservedUtilization;filesystem
           type: commandLine
+          # df fails as soon as one mount cannot be read (stale NFS, FUSE portal...), but still lists the others: test its output
           commandLine: |
             export LC_ALL=C
-            if dfOutput=$(/usr/bin/df -B1 --output=source,target,fstype,used,avail,size 2>/dev/null); then
-              printf '%s\n' "$dfOutput"
-            elif dfOutput=$(/usr/bin/df -k -P -T 2>/dev/null); then
-              printf '%s\n' "$dfOutput"
-            elif dfOutput=$(/bin/df -k -P -T 2>/dev/null); then
-              printf '%s\n' "$dfOutput"
-            elif dfOutput=$(df -k -P -T 2>/dev/null); then
-              printf '%s\n' "$dfOutput"
-            fi
+            dfOutput=$(/usr/bin/df -B1 --output=source,target,fstype,used,avail,size 2>/dev/null)
+            [ -n "$dfOutput" ] || dfOutput=$(/usr/bin/df -k -P -T 2>/dev/null)
+            [ -n "$dfOutput" ] || dfOutput=$(/bin/df -k -P -T 2>/dev/null)
+            [ -n "$dfOutput" ] || dfOutput=$(df -k -P -T 2>/dev/null)
+            printf '%s\n' "$dfOutput"
           computes:
           - type: awk
             script: ${file::filesystem.awk}

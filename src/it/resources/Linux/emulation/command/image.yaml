@@ -146,13 +146,9 @@ image:
   result: system-snapshot-2.txt
 - command: |
     export LC_ALL=C
-    if dfOutput=$(/usr/bin/df -B1 --output=source,target,fstype,used,avail,size 2>/dev/null); then
-      printf '%s\n' "$dfOutput"
-    elif dfOutput=$(/usr/bin/df -k -P -T 2>/dev/null); then
-      printf '%s\n' "$dfOutput"
-    elif dfOutput=$(/bin/df -k -P -T 2>/dev/null); then
-      printf '%s\n' "$dfOutput"
-    elif dfOutput=$(df -k -P -T 2>/dev/null); then
-      printf '%s\n' "$dfOutput"
-    fi
+    dfOutput=$(/usr/bin/df -B1 --output=source,target,fstype,used,avail,size 2>/dev/null)
+    [ -n "$dfOutput" ] || dfOutput=$(/usr/bin/df -k -P -T 2>/dev/null)
+    [ -n "$dfOutput" ] || dfOutput=$(/bin/df -k -P -T 2>/dev/null)
+    [ -n "$dfOutput" ] || dfOutput=$(df -k -P -T 2>/dev/null)
+    printf '%s\n' "$dfOutput"
   result: filesystem.txt
