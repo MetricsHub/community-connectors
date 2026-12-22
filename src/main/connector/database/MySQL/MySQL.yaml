@@ -11,7 +11,8 @@ connector:
     - linux
     criteria:
     - type: sql
-      query: SELECT @@version_comment REGEXP 'mysql' AS is_mysql;
+      # The comment depends on the packaging ("MySQL Community Server - GPL", "(Ubuntu)"), and is empty in ClickHouse
+      query: SELECT @@version_comment <> '' AND @@version NOT LIKE '%MariaDB%' AS is_mysql;
       expectedResult: 1
       errorMessage: Not a MySQL Server
     tags: [ linux, windows, database ]

@@ -19,7 +19,7 @@ connector:
   detection:
     criteria:
     - type: sql
-      query: SELECT @@version_comment REGEXP 'mysql' AS is_mysql;
+      query: SELECT @@version_comment <> '' AND @@version NOT LIKE '%MariaDB%' AS is_mysql;
       expectedResult: 1
       errorMessage: Not a MySQL Server
 ```

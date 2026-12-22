@@ -1,5 +1,5 @@
 image:
-- query: SELECT @@version_comment REGEXP 'mysql' AS is_mysql;
+- query: SELECT @@version_comment <> '' AND @@version NOT LIKE '%MariaDB%' AS is_mysql;
   response: 284a6a72-8fda-4095-bd0c-2a77045f0af2.csv
 - query: "SELECT DATABASE(), VERSION(), (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE()), (SELECT COUNT(*) FROM information_schema.processlist WHERE command <> 'Sleep'), @@hostname, @@max_connections"
   response: mysql-info.csv
