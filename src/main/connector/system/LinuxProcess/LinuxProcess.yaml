@@ -32,8 +32,8 @@ monitors:
         process:
           type: commandLine
           # A task name (comm) can contain spaces ("tmux: server"), and so can the command line: each is listed
-          # last in its own ps call, the task names first, then the processes
-          commandLine: /bin/ps --no-headers -e -o pid,comm && echo PROCESSES && /bin/ps --no-headers -e -w -o pid,ppid,user,time,pmem,rss,vsz,thcount,etime,command
+          # last in its own ps call, the task names first, then the processes. ps truncates a user name longer than its column
+          commandLine: /bin/ps --no-headers -e -o pid,comm && echo PROCESSES && /bin/ps --no-headers -e -w -o pid,ppid,user:32,time,pmem,rss,vsz,thcount,etime,command
           computes:
           - type: awk
             script: |
@@ -42,6 +42,8 @@ monitors:
               !processes {
                 name = $0
                 sub(/^ *[0-9]+ /, "", name)
+                # ps marks a zombie: "name <defunct>"
+                sub(/ <defunct>$/, "", name)
                 taskName[$1] = name
                 next
               }
