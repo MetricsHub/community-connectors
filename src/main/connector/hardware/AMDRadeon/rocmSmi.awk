@@ -1,30 +1,25 @@
 BEGIN {
     FS = ",";
 }
-# Skip headers and global system line
-$1 == "device" { next }
-$1 == "system" { next }
-$1 ~ /^$/ { next }
+# The columns depend on the card and on the ROCm version: remember the position of each one from the header
+$1 == "device" {
+  delete column
+  for (i = 1; i <= NF; i++) column[$i] = i
+  next
+}
+function cell(name) {
+  return ((name in column) && $column[name] !~ /^N\/A/) ? $column[name] : ""
+}
+# ROCm 6.2 renamed a few columns
+function either(name, newName) {
+  return cell(name) != "" ? cell(name) : cell(newName)
+}
 # Per-card lines: card0, card1,
 $1 ~ /^card[0-9]+$/ {
-  id           = $1  # Device card0, card1,
-  edgeTemp     = $6  # Temperature (Sensor edge) (C)
-  junctionTemp = $7  # Temperature (Sensor junction) (C)
-  memTemp      = $8  # Temperature (Sensor memory) (C)
-  maxPower     = $19 # Max Graphics Package Power (W)
-  avgPower     = $20 # Average Graphics Package Power (W)
-  gpuUse       = $21 # GPU use (%)
-  gpuMemUse    = $22 # GPU memory use (%)
-  memBw        = $24 / 1000000000 # Avg. Memory Bandwidth
-  memVendor    = $25 # GPU memory vendor
-  serialNumber = $27 # Serial Number
-  voltage_mV   = $28 # Voltage (mV)
-  cardModel    = $42 # Card model
-  cardVendor   = $43 # Card vendor
-  energy_uJ    = $46 # Accumulated Energy (uJ) ($45, the Energy counter, is in ticks)
-  performanceLevel = $18 #performanceLevel
-  sclkClockSpeed = $13 # sclk clock speed (GPU core clock; $9 is the fclk, the data fabric clock)
+  # GPU core clock ("fclk clock speed:" is the data fabric clock)
+  sclkClockSpeed = cell("sclk clock speed:")
   gsub(/[() ]|M[hH][zZ]/, "", sclkClockSpeed)
-  # Output:
-  print id, cardModel, cardVendor, serialNumber, edgeTemp, junctionTemp, memTemp, gpuUse, gpuMemUse, avgPower, maxPower, voltage_mV, energy_uJ, memBw, performanceLevel, sclkClockSpeed
+  memBw = cell("Avg. Memory Bandwidth")
+  # Output: the same columns as in AMDRadeon.yaml
+  print $1, either("Card model", "Card Model"), either("Card vendor", "Card Vendor"), cell("Serial Number"), cell("Temperature (Sensor edge) (C)"), cell("Temperature (Sensor junction) (C)"), cell("Temperature (Sensor memory) (C)"), cell("GPU use (%)"), either("Average Graphics Package Power (W)", "Current Socket Graphics Package Power (W)"), cell("Max Graphics Package Power (W)"), cell("Voltage (mV)"), cell("Accumulated Energy (uJ)"), (memBw == "" ? "" : memBw / 1000000000), cell("Performance Level"), sclkClockSpeed
 }

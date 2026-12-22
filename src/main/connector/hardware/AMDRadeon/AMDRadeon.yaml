@@ -21,7 +21,7 @@ monitors:
     simple:
       sources:
         gpus:
-        #id;cardModel;cardVendor;serialNumber;edgeTemp;junctionTemp;memTemp;gpuUse;gpuMemUse;avgPower;maxPower;voltage_mV;energy_uJ;memBw;performanceLevel;sclkClockSpeed
+        #id;cardModel;cardVendor;serialNumber;edgeTemp;junctionTemp;memTemp;gpuUse;avgPower;maxPower;voltage_mV;energy_uJ;memBw;performanceLevel;sclkClockSpeed
           type: commandLine
           commandLine: rocm-smi -a --csv
           timeout: 90
@@ -30,10 +30,25 @@ monitors:
           - type: awk
             script: ${file::rocmSmi.awk}
             output: table
+        conciseInfo:
+          # id;fanId;fanPercent;vramPercent
+          type: commandLine
+          continueOnFailure: true
+          commandLine: rocm-smi
+          timeout: 90
+          computes:
+          - type: awk
+            script: ${file::rocmSmiFan.awk}
+            output: table
       mapping:
         forEachRowOf: ${source::gpus}
   gpu:
     simple:
+      sources:
+        conciseInfo:
+          type: copy
+          from: ${source::monitors.enclosure.simple.sources.conciseInfo}
+          keyColumns: [ 1 ]
       mapping:
         forEachRowOf: ${source::monitors.enclosure.simple.sources.gpus}
         attributes:
@@ -44,16 +59,16 @@ monitors:
           name: = $1
           info: = join(" ", $2, $3)
           # Performance policy of the GPU (auto, manual, low, high). Usually static and defined by administrator.
-          performance_level: = $15
+          performance_level: = $14
           hw.parent.type: enclosure
         metrics:
             hw.gpu.utilization: = percent2Ratio($8)
-            hw.power{hw.type="gpu"}: = $10
-            hw.power.limit{hw.type="gpu"}: = $11
-            hw.energy{hw.type="gpu"}: = $13 / 1000000 # energy_uJ, in J
-            hw.gpu.speed: = megaHertz2Hertz($16) #sclk speed
-            hw.gpu.memory.utilization: = percent2Ratio($9)
-            hw.gpu.memory.bandwidth: = $14 # memBw 
+            hw.power{hw.type="gpu"}: = $9
+            hw.power.limit{hw.type="gpu"}: = $10
+            hw.energy{hw.type="gpu"}: = $12 / 1000000 # energy_uJ, in J
+            hw.gpu.speed: = megaHertz2Hertz($15) #sclk speed
+            hw.gpu.memory.utilization: = percent2Ratio(conciseInfo[$1][3]) # VRAM%, not the activity of the memory
+            hw.gpu.memory.bandwidth: = $13 # memBw 
   temperature:
     keys:
     - id
@@ -86,24 +101,19 @@ monitors:
           sensor_location: gpu
           name: = $1 " (gpu)"
         metrics:
-          hw.voltage: = milliVolt2Volt($12)
+          hw.voltage: = milliVolt2Volt($11)
   fan:
     simple:
       sources:
         fans:
-          type: commandLine
-          commandLine: rocm-smi
-          timeout: 90
-          computes:
-          - type: awk
-            script: ${file::rocmSmiFan.awk}
-            output: table
+          type: copy
+          from: ${source::monitors.enclosure.simple.sources.conciseInfo}
       mapping:
         forEachRowOf: ${source::fans}
         attributes:
-          id: = $1
+          id: = $2
           sensor_location: gpu
           hw.parent.type: enclosure
-          name: = $1 " (gpu)"
+          name: = $2 " (gpu)"
         metrics:
-          hw.fan.speed_ratio: = percent2Ratio($2)
+          hw.fan.speed_ratio: = percent2Ratio($3)
