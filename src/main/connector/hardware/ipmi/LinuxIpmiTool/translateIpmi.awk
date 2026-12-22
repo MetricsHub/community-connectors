@@ -152,9 +152,10 @@ function parse_entity_info(record_text,    entity_text,address_only,open_paren,c
   if(entity_instance==entity_address) entity_instance="0"
 }
 
-# Extract [STATE] blocks before "Assertions Enabled", dedupe per call using stamp
+# Extract the [STATE] blocks of the present states, before the event history ("Assertion Events", "Deassertion Events")
+# and "Assertions Enabled", dedupe per call using stamp
 function collect_states_before_assertions(record_text,    cutoff_pos,left_text,open_pos,close_pos,state_text,states_out){
-  cutoff_pos=index(record_text,"Assertions Enabled")
+  cutoff_pos=match(record_text,/(Assertion|Deassertion) Events|Assertions Enabled/)
   left_text = (cutoff_pos ? substr(record_text,1,cutoff_pos-1) : record_text)
 
   states_out=""

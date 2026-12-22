@@ -126,14 +126,14 @@ monitors:
           - type: keepOnlyMatchingLines
             column: 1
             valueList: [ Fan Device ]
-            # The interesting columns and empty Location, FanSpeed, WarningThreshold and AlarmThreshold columns
-            # Fan Device;DeviceID;DisplayID;StatusArray;StatusInformation;Location;FanSpeed;WarningThreshold;AlarmThreshold;AdditionalInformation1
+            # The interesting columns and empty Location, FanSpeed, LowerCritical and LowerNonCritical columns
+            # Fan Device;DeviceID;DisplayID;StatusArray;StatusInformation;Location;FanSpeed;LowerCritical;LowerNonCritical;AdditionalInformation1
           - type: awk
             output: table
             script: |
               { print $1, $2, $3, $7, $8, "", "", "", "", $9 }
         fans:
-          # Fan;DeviceID;SensorName;StatusArray;StatusInformation;Location;FanSpeed;WarningThreshold;AlarmThreshold;AdditionalInformation1;
+          # Fan;DeviceID;SensorName;StatusArray;StatusInformation;Location;FanSpeed;LowerCritical;LowerNonCritical;AdditionalInformation1;
           type: tableUnion
           tables:
           - ${source::fanSensors}
@@ -160,18 +160,18 @@ monitors:
       type: multiInstance
       sources:
         fanSensors:
-          # SensorType;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold
+          # SensorType;SensorID;SensorName;Location;Value;LowerCritical;LowerNonCritical
           type: copy
           continueOnFailure: true
           from: ${source::monitors.enclosure.collect.sources.interpretedSensors}
           computes:
             # Keep only fans
-            # Fan;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold
+            # Fan;SensorID;SensorName;Location;Value;LowerCritical;LowerNonCritical
           - type: keepOnlyMatchingLines
             column: 1
             valueList: [ fan ]
             # Add empty Status and StatusInformation columns
-            # Fan;SensorID;SensorName;StatusArray;StatusInformation;Location;FanSpeed;WarningThreshold;AlarmThreshold
+            # Fan;SensorID;SensorName;StatusArray;StatusInformation;Location;FanSpeed;LowerCritical;LowerNonCritical
           - type: awk
             output: table
             script: |
@@ -186,25 +186,25 @@ monitors:
           - type: keepOnlyMatchingLines
             column: 1
             valueList: [ Fan Device ]
-            # The interesting columns, an empty SensorName and empty FanSpeed, WarningThreshold and AlarmThreshold columns
-            # Fan Device;DeviceID;SensorName;StatusArray;StatusInformation;AdditionalInformation1;FanSpeed;WarningThreshold;AlarmThreshold
+            # The interesting columns, an empty SensorName and empty FanSpeed, LowerCritical and LowerNonCritical columns
+            # Fan Device;DeviceID;SensorName;StatusArray;StatusInformation;AdditionalInformation1;FanSpeed;LowerCritical;LowerNonCritical
           - type: awk
             output: table
             script: |
               { print $1, $2, "", $7, $8, $9, "", "", "" }
             # Convert StatusArray to a simple (unique) PATROLStatus
-            # Fan Device;DeviceID;SensorName;Status;StatusInformation;AdditionalInformation1;FanSpeed;WarningThreshold;AlarmThreshold
+            # Fan Device;DeviceID;SensorName;Status;StatusInformation;AdditionalInformation1;FanSpeed;LowerCritical;LowerNonCritical
           - type: convert
             column: 4
             conversion: array2SimpleStatus
         fans:
-          # Fan;DeviceID;SensorName;Status;StatusInformation;AdditionalInformation1;FanSpeed;WarningThreshold;AlarmThreshold
+          # Fan;DeviceID;SensorName;Status;StatusInformation;AdditionalInformation1;FanSpeed;LowerCritical;LowerNonCritical
           type: tableUnion
           tables:
           - ${source::fanSensors}
           - ${source::fanDevices}
       mapping:
-        # Fan;DeviceID;SensorName;Status;StatusInformation;AdditionalInformation1;FanSpeed;WarningThreshold;AlarmThreshold
+        # Fan;DeviceID;SensorName;Status;StatusInformation;AdditionalInformation1;FanSpeed;LowerCritical;LowerNonCritical
         forEachRowOf: ${source::fans}
         attributes:
           id: = $2
