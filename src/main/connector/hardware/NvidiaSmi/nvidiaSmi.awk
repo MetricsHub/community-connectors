@@ -36,16 +36,19 @@ BEGIN {
 }
 
 #Discovery related values and informative fields.
-/GPU 0/ {
-	split($0, outputarray, ":")
-	gpuID = outputarray[2]
+#"GPU 00000000:83:00.0" (PCI domain, bus, device): the ID is the bus, with the domain and the device when they are not 0,
+#as on virtual machines, where they tell GPUs with the same bus apart
+/^GPU [0-9A-Fa-f]+:/ {
+	split($0, outputarray, /[ :]/)
+	gpuID = (outputarray[2] ~ /^0+$/ ? "" : outputarray[2] ":") outputarray[3] (outputarray[4] ~ /^00\.0/ ? "" : ":" outputarray[4])
 }
 
 /Product Name/ {
 	model = $2
 }
 
-/Serial Number/ && /[0-9]/ {
+#Not the "Chassis Serial Number" of the Platform Info section, indented further
+/^    Serial Number/ && /[0-9]/ {
 	serialNumber = $2
 }
 
