@@ -1,5 +1,5 @@
-# Skip bus clock speed
-($1 ~ /[Bb]us/) {
+# Keep the clock of each core only: not the bus, fabric or memory clocks, nor "Core #1 (Effective)" or "Cores (Average)"
+($1 !~ /Core/ || $1 ~ /\(/) {
 	next
 }
 

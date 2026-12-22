@@ -11,7 +11,8 @@
 		gpuId = $2
 		VideoEncode[gpuId] = $3
 	}
-	if ($1 ~ /GPU Package/) {
+	# "GPU Power" on an integrated Intel GPU. NVIDIA GPUs also have a Load sensor of that name
+	if ($1 ~ /^GPU (Package|Power)$/ && $4 == "Power") {
 		gpuId = $2
 		PowerConsumption[gpuId] = $3
 	}
@@ -27,15 +28,21 @@
 		gpuId = $2
 		UsedTimePercent[gpuId] = $3
 	}
-	if ($1 ~ /GPU Memory$/ && $4 ~ /Load/) {
+	# Not the Load sensor "GPU Memory": it is the activity of the memory controller on AMD GPUs
+	if ($1 == "GPU Memory Used") {
 		gpuId = $2
-		Memory[gpuId] = $3
+		MemoryUsed[gpuId] = $3
+	}
+	if ($1 == "GPU Memory Total") {
+		gpuId = $2
+		MemoryTotal[gpuId] = $3
 	}
 }
 
 END {
 	for (gpuId in gpuIds) {
-		print gpuId, VideoDecode[gpuId], VideoEncode[gpuId], Memory[gpuId], PowerConsumption[gpuId], int(ReceivedBytes[gpuId]), int(TransmittedBytes[gpuId]), UsedTimePercent[gpuId]
+		memory = (MemoryUsed[gpuId] != "" && MemoryTotal[gpuId] > 0) ? MemoryUsed[gpuId] * 100 / MemoryTotal[gpuId] : ""
+		print gpuId, VideoDecode[gpuId], VideoEncode[gpuId], memory, PowerConsumption[gpuId], ReceivedBytes[gpuId], TransmittedBytes[gpuId], UsedTimePercent[gpuId]
 	}
 }
 

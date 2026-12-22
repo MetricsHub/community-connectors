@@ -13,7 +13,7 @@ image:
     namespace: root\cimv2
   response: 26dadddb-b594-46dd-8aea-2f4886408f1a.csv
 - request:
-    wql: "SELECT Name, Parent, Value FROM Sensor where SensorType='Power' and Name = 'CPU Package' or Name ='Package'"
+    wql: "SELECT Name, Parent, Value FROM Sensor where SensorType='Power' and (Name = 'CPU Package' or Name ='Package')"
     namespace: root\LibreHardwareMonitor
   response: 017aca06-e757-41c3-912c-cb19b5c2ad5a.csv
 - request:
