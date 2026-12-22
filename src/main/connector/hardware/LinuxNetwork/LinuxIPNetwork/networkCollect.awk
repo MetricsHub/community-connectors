@@ -26,14 +26,15 @@ $1 ~/^[0-9]+:/ && $2 ~ /^.*:/ {
 	}
 }
 
-$1 ~ /RX:/ && $2 ~ /bytes/ && $3 ~ /packets/ {
+# The VF blocks of an SR-IOV port also have RX: and TX: lines, without errors
+$1 ~ /RX:/ && $2 ~ /bytes/ && $3 ~ /packets/ && $4 ~ /errors/ {
 	getline
 	receiveBytes = $1
 	receivePackets = $2
 	receiveErrors = $3
 }
 
-$1 ~ /TX:/ && $2 ~ /bytes/ && $3 ~ /packets/ {
+$1 ~ /TX:/ && $2 ~ /bytes/ && $3 ~ /packets/ && $4 ~ /errors/ {
 	getline
 	transmitBytes = $1
 	transmitPackets = $2
