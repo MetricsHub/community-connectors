@@ -53,6 +53,14 @@ monitors:
           leftKeyColumn: 1
           rightKeyColumn: 1
           rightColumns: 3
+          computes:
+            # When the port has no ifXTable Name (no ifXTable row, or a blank ifName in column 8), use the ifTable Description
+            # PortID;Description;PortType;MacAddress;AdminStatus;bandwidth;ID;Name;Alias;
+          - type: awk
+            output: table
+            script: |
+              $8 == "" { $8 = $2 }
+              { print }
       mapping:
         # PortID;Description;TypeCode;MacAddress;AdminStatus;bandwidth;ID;Name;Alias;
         forEachRowOf: ${source::ports}
@@ -108,7 +116,7 @@ monitors:
           selectColumns: [ ID, 15, 6, 7, 8, 9, 10, 11, 12, 13 ]
           computes:
             # Add MulticastPkts and BroadcastPkts to the received and transmitted packets, and keep only the useful columns.
-            # A port without 64 bit counters keeps empty packet counters: ports64Bit and ports32Bit tell the ports apart on them
+            # A port without 64 bit counters keeps empty packet counters: it reports its 32 bit ones
             # PortID;SpeedMBs;ReceivedBytes64;ReceivedPackets64;TransmittedBytes64;TransmittedPackets64;
           - type: awk
             output: table
@@ -126,42 +134,22 @@ monitors:
           leftKeyColumn: 1
           rightKeyColumn: 1
           rightColumns: 6
-        ports64Bit:
-          # Make a copy of portsWithSpeeds
+        ports:
+          # Replace the 32 bit counters (ReceivedBytes, ReceivedPackets, TransmittedBytes, TransmittedPackets) with the 64 bit ones, each when it is there
+          # PortID;Description;Speed;PATROLStatus;StatusInformation;LinkStatus;ReceivedBytes;ReceivedPackets;ReceivedNonUnicastPackets;TotalErrors;TransmittedBytes;TransmittedPackets;TransmittedNonUnicastPackets;TransmittedErrors;IfInDiscards;IfOutDiscards;PortID;SpeedMBs;ReceivedBytes64;ReceivedPackets64;TransmittedBytes64;TransmittedPackets64;
           type: copy
           continueOnFailure: true
           from: ${source::portsWithSpeeds}
           computes:
-            # Keep only interfaces with 64bit counters
-            #   1        2           3           4            # 5            # 6          7            # 8            # 9            #              10        11             12            #    13            #             # 14            #  15   16         17            #  18            #     19            #    20   #21               #22
-            # PortID;Description;Speed;PATROLStatus;StatusInformation;LinkStatus;ReceivedBytes;ReceivedPackets;ReceivedNonUnicastPackets;TotalErrors;TransmittedBytes;TransmittedPackets;TransmittedNonUnicastPackets;TransmittedErrors;IfInDiscards;IfOutDiscards;PortID;SpeedMBs;ReceivedBytes64;ReceivedPackets64;TransmittedBytes64;TransmittedPackets64;
-          - type: keepOnlyMatchingLines
-            column: 20
-            regExp: .
-            # Replace the 32 bit counters (ReceivedBytes, ReceivedPackets, TransmittedBytes, TransmittedPackets) with the 64 bit ones
           - type: awk
             output: table
             script: |
-              { $7 = $19; $8 = $20; $11 = $21; $12 = $22; print }
-        ports32Bit:
-          # Make a copy of portsWithSpeeds
-          type: copy
-          continueOnFailure: true
-          from: ${source::portsWithSpeeds}
-          computes:
-            # Exclude interfaces with 64bit counters
-            #   1        2           3           4            # 5            # 6          7            # 8            # 9            #              10        11             12            #    13            #             # 14            #  15   16         17            #  18            #     19            #    20   #21               #22
-            # PortID;Description;Speed;PATROLStatus;StatusInformation;LinkStatus;ReceivedBytes;ReceivedPackets;ReceivedNonUnicastPackets;TotalErrors;TransmittedBytes;TransmittedPackets;TransmittedNonUnicastPackets;TransmittedErrors;IfInDiscards;IfOutDiscards;PortID;SpeedMBs;ReceivedBytes64;ReceivedPackets64;TransmittedBytes64;TransmittedPackets64;
-          - type: excludeMatchingLines
-            column: 22
-            regExp: .
-        ports:
-          # Union 32 and 64 bit tables
-          # PortID;Description;Speed;PATROLStatus;StatusInformation;LinkStatus;ReceivedBytes;ReceivedPackets;ReceivedNonUnicastPackets;TotalErrors;TransmittedBytes;TransmittedPackets;TransmittedNonUnicastPackets;TransmittedErrors;IfInDiscards;IfOutDiscards;PortID;SpeedMBs;ReceivedBytes64;ReceivedPackets64;TransmittedBytes64;TransmittedPackets64;
-          type: tableUnion
-          tables:
-          - ${source::ports64Bit}
-          - ${source::ports32Bit}
+              # A 64 bit byte counter below its 32 bit counterpart is not maintained by the agent
+              $19 != "" && $19 + 0 >= $7 + 0 { $7 = $19 }
+              $20 != "" { $8 = $20 }
+              $21 != "" && $21 + 0 >= $11 + 0 { $11 = $21 }
+              $22 != "" { $12 = $22 }
+              { print }
       mapping:
         forEachRowOf: ${source::ports}
         attributes:
@@ -215,5 +203,5 @@ translations:
     "3": degraded
     "5": ok
     "6": failed
-    "7": failed
+    "7": ok
     Default: UNKNOWN
