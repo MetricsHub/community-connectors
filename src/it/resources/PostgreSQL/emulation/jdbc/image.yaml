@@ -14,7 +14,7 @@ image:
           psd.tup_deleted, -- $10
           coalesce(psd.blks_hit, 0) * current_setting('block_size')::int AS blks_hit_bytes, -- $11
           coalesce(psd.blks_read, 0) * current_setting('block_size')::int AS blks_read_bytes, -- $12
-          pg_database_size(db.datname) AS db_size, -- $13
+          CASE WHEN has_database_privilege(db.oid, 'CONNECT') OR pg_has_role('pg_read_all_stats', 'USAGE') THEN pg_database_size(db.oid) END AS db_size, -- $13
           psd.active_time / 1000.0 AS active_time_seconds, -- $14
           psd.session_time / 1000.0 AS session_time_seconds, -- $15
           psd.idle_in_transaction_time / 1000.0 AS idle_in_tx_time_seconds, --$16
@@ -22,8 +22,8 @@ image:
           psd.sessions_abandoned, -- $18
           psd.sessions_fatal, -- $19
           psd.sessions_killed, -- $20
-          a.active_connections AS active_connections, -- $21
-          a.idle_connections AS idle_connections -- $22
+          COALESCE(a.active_connections, 0) AS active_connections, -- $21
+          COALESCE(a.idle_connections, 0) AS idle_connections -- $22
       FROM pg_stat_database psd
       JOIN pg_database db ON db.oid = psd.datid
       LEFT JOIN (
@@ -81,7 +81,7 @@ image:
     SELECT current_database() AS db_name,
           relname AS relation, 
           mode AS lock_type, 
-          COUNT(pid) AS locks
+          COUNT(*) AS locks
     FROM pg_locks 
     JOIN pg_class ON pg_locks.relation = pg_class.oid
     -- pg_locks covers every database: a relation OID only means this table in the current one (or a shared catalog, database 0)
