@@ -1,9 +1,17 @@
 #!/bin/sh
 
+# smartd names an NVMe disk after its controller (/dev/nvme0), which cannot be read: read its first namespace.
+DISK=$1
+case "$DISK" in
+    /dev/nvme*n[0-9]*) ;;
+    /dev/nvme*) DISK=${DISK}n1 ;;
+esac
+
 # Read a few blocks from the target device/file to validate accessibility.
 # ${sudo::/bin/dd} becomes "sudo /bin/dd" when sudo is enabled for dd, "/bin/dd" otherwise.
+# LC_ALL=C: the messages below are in English.
 # We discard the data itself and keep only stderr/stdout for status analysis.
-ERRORMESSAGE=`${sudo::/bin/dd} if=$1 of=/dev/null count=20 2>&1`
+ERRORMESSAGE=`LC_ALL=C ${sudo::/bin/dd} if=$DISK of=/dev/null count=20 2>&1`
 
 # dd exited successfully: report a healthy status.
 if [ "$?" = "0" ]; then
