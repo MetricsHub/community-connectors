@@ -39,7 +39,6 @@ connector:
       oid: 1.3.6.1.2.1.17.1
     # Criteria(3): the ENTITY-MIB entPhysicalTable is there: the enclosure, which the ports have as parent, is its chassis entity.
     # A switch without it gets GenericSwitchEnclosure, which builds the enclosure from sysDescr.
-    # Limit: a switch whose entPhysicalTable has no chassis(3) entity still gets this connector, with no enclosure
     - type: snmpGetNext
       oid: 1.3.6.1.2.1.47.1.1.1
 monitors:
