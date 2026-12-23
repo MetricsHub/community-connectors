@@ -124,7 +124,7 @@ monitors:
           - type: json2Table
             entryKey: /Members
             properties: [ /@odata.id ]
-        chassisSystemLinks:
+        chassisLinks:
           type: http
           continueOnFailure: true
           method: GET
@@ -139,13 +139,19 @@ monitors:
           - type: json2Table
             entryKey: /Entry/Value
             properties: [ /@odata.id, "/Links/ComputerSystems[0]/@odata.id" ]
-          # A chassis that names no system (a drive backplane) belongs to the only system, if there is only one
+        chassisSystemLinks:
+          # A chassis that names no system (a drive backplane) belongs to the only system of the service, if there is only one
+          type: tableUnion
+          tables:
+          - "${source::systemCollection}"
+          - "${source::chassisLinks}"
+          computes:
           - type: awk
             output: table
             script: |
-              { id[NR] = $1; chassis[NR] = $2; sys[NR] = $3 }
-              $3 != "" && $3 != only { only = $3; count++ }
-              END { for (i = 1; i <= NR; i++) print id[i], chassis[i], (sys[i] == "" && count == 1 ? only : sys[i]) }
+              # The systems come first: /Members[0];<System>
+              $1 ~ /^\/Members/ { only = $2; count++; next }
+              { print $1, $2, ($3 == "" && count == 1 ? only : $3) }
       mapping:
         # Enclosure Instance Table
         # Json;odata.id;Name;SerialNumber;PartNumber;Manufacturer;Model
