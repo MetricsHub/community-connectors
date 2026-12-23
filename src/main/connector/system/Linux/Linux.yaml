@@ -69,7 +69,8 @@ connector:
     # START SNIPPET: commandLineCriterion
     - type: commandLine
       commandLine: /usr/bin/uname -o 2>/dev/null || /bin/uname -o 2>/dev/null || { s=`/usr/bin/uname -s 2>/dev/null || /bin/uname -s 2>/dev/null || uname -s`; [ "$s" = "Linux" ] && echo GNU/Linux; }
-      expectedResult: GNU/Linux
+      # GNU/Linux with the GNU uname, Linux with the one of BusyBox (Alpine Linux)
+      expectedResult: Linux
       errorMessage: Not a Linux host.
     # END SNIPPET: commandLineCriterion
     tags: [ system, linux ]
