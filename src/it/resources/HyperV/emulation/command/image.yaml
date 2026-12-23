@@ -1,0 +1,8 @@
+---
+image:
+- command: Powershell.exe Get-VM
+  result: detection.txt
+- command: PowerShell.exe "Get-VM | Select-Object Id, VMName | ConvertTo-CSV -Delimiter ';'"
+  result: vm-discovery.txt
+- command: PowerShell.exe "Get-VM | Select-Object Id, ProcessorCount, State | ConvertTo-CSV -Delimiter ';'"
+  result: vm-collect.txt
