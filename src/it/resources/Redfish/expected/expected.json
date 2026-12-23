@@ -109,7 +109,7 @@
       "name" : "CPU1 (Intel - Intel(R) Xeon(R) CPU E5-2603 v4 @ 1.70GHz - 4.00 GHz)",
       "connector_id" : "Redfish",
       "model" : "Intel(R) Xeon(R) CPU E5-2603 v4 @ 1.70GHz",
-      "id" : "1",
+      "id" : "/redfish/v1/Systems/1/Processors/1",
       "__id_count" : "1"
     },
     "conditionalCollection" : { },
@@ -119,7 +119,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "cpu",
-    "id" : "Redfish_cpu_1",
+    "id" : "Redfish_cpu_/redfish/v1/Systems/1/Processors/1",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -324,8 +324,8 @@
       "hw.parent.id" : "/redfish/v1/Systems/1",
       "name" : "FAN1",
       "connector_id" : "Redfish",
-      "id" : "0",
-      "__id_count" : "3"
+      "id" : "/redfish/v1/Chassis/1/Thermal#/Fans/0",
+      "__id_count" : "1"
     },
     "conditionalCollection" : {
       "hw.fan.speed_ratio" : "25600"
@@ -336,7 +336,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "fan",
-    "id" : "Redfish_fan_0",
+    "id" : "Redfish_fan_/redfish/v1/Chassis/1/Thermal#/Fans/0",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -483,7 +483,7 @@
       "hw.parent.id" : "/redfish/v1/Systems/1",
       "name" : "FAN2",
       "connector_id" : "Redfish",
-      "id" : "1",
+      "id" : "/redfish/v1/Chassis/1/Thermal#/Fans/1",
       "__id_count" : "2"
     },
     "conditionalCollection" : {
@@ -495,7 +495,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "fan",
-    "id" : "Redfish_fan_1",
+    "id" : "Redfish_fan_/redfish/v1/Chassis/1/Thermal#/Fans/1",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -642,7 +642,7 @@
       "hw.parent.id" : "/redfish/v1/Systems/1",
       "name" : "FAN3",
       "connector_id" : "Redfish",
-      "id" : "2",
+      "id" : "/redfish/v1/Chassis/1/Thermal#/Fans/2",
       "__id_count" : "4"
     },
     "conditionalCollection" : {
@@ -654,7 +654,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "fan",
-    "id" : "Redfish_fan_2",
+    "id" : "Redfish_fan_/redfish/v1/Chassis/1/Thermal#/Fans/2",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -801,8 +801,8 @@
       "hw.parent.id" : "/redfish/v1/Systems/1",
       "name" : "FAN4",
       "connector_id" : "Redfish",
-      "id" : "3",
-      "__id_count" : "1"
+      "id" : "/redfish/v1/Chassis/1/Thermal#/Fans/3",
+      "__id_count" : "3"
     },
     "conditionalCollection" : {
       "hw.fan.speed_ratio" : "25600"
@@ -813,7 +813,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "fan",
-    "id" : "Redfish_fan_3",
+    "id" : "Redfish_fan_/redfish/v1/Chassis/1/Thermal#/Fans/3",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -1374,7 +1374,7 @@
       "connector_id" : "Redfish",
       "model" : "M393A2G40DB0-CPB",
       "serial_number" : "39EBBAA9",
-      "id" : "1",
+      "id" : "/redfish/v1/Systems/1/Memory/1",
       "type" : "DDR4",
       "__id_count" : "1"
     },
@@ -1385,7 +1385,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "memory",
-    "id" : "Redfish_memory_1",
+    "id" : "Redfish_memory_/redfish/v1/Systems/1/Memory/1",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -1462,9 +1462,9 @@
       "connector_id" : "Redfish",
       "model" : "M393A2G40DB0-CPB",
       "serial_number" : "39EBBCF8",
-      "id" : "2",
+      "id" : "/redfish/v1/Systems/1/Memory/2",
       "type" : "DDR4",
-      "__id_count" : "4"
+      "__id_count" : "3"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -1473,7 +1473,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "memory",
-    "id" : "Redfish_memory_2",
+    "id" : "Redfish_memory_/redfish/v1/Systems/1/Memory/2",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -1550,9 +1550,9 @@
       "connector_id" : "Redfish",
       "model" : "9965604-052.D00G",
       "serial_number" : "73785A05",
-      "id" : "3",
+      "id" : "/redfish/v1/Systems/1/Memory/3",
       "type" : "DDR4",
-      "__id_count" : "3"
+      "__id_count" : "2"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -1561,7 +1561,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "memory",
-    "id" : "Redfish_memory_3",
+    "id" : "Redfish_memory_/redfish/v1/Systems/1/Memory/3",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -1638,9 +1638,9 @@
       "connector_id" : "Redfish",
       "model" : "9965604-052.D00G",
       "serial_number" : "73785A26",
-      "id" : "4",
+      "id" : "/redfish/v1/Systems/1/Memory/4",
       "type" : "DDR4",
-      "__id_count" : "2"
+      "__id_count" : "4"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -1649,7 +1649,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "memory",
-    "id" : "Redfish_memory_4",
+    "id" : "Redfish_memory_/redfish/v1/Systems/1/Memory/4",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -1709,8 +1709,8 @@
       "hw.parent.id" : "/redfish/v1/Systems/1",
       "name" : "OnBoard LAN 1",
       "connector_id" : "Redfish",
-      "id" : "1",
-      "__id_count" : "2"
+      "id" : "/redfish/v1/Systems/1/EthernetInterfaces/1",
+      "__id_count" : "1"
     },
     "conditionalCollection" : {
       "hw.status{hw.type=\"network\"}" : "",
@@ -1722,7 +1722,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "network",
-    "id" : "Redfish_network_1",
+    "id" : "Redfish_network_/redfish/v1/Systems/1/EthernetInterfaces/1",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -1782,8 +1782,8 @@
       "hw.parent.id" : "/redfish/v1/Systems/1",
       "name" : "OnBoard LAN 2",
       "connector_id" : "Redfish",
-      "id" : "2",
-      "__id_count" : "1"
+      "id" : "/redfish/v1/Systems/1/EthernetInterfaces/2",
+      "__id_count" : "2"
     },
     "conditionalCollection" : {
       "hw.status{hw.type=\"network\"}" : "",
@@ -1795,7 +1795,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "network",
-    "id" : "Redfish_network_2",
+    "id" : "Redfish_network_/redfish/v1/Systems/1/EthernetInterfaces/2",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -1842,9 +1842,9 @@
       "power_supply_type" : "AC",
       "name" : "Power Supply Bay 1 (AC)",
       "connector_id" : "Redfish",
-      "id" : "0",
+      "id" : "/redfish/v1/Chassis/1/Power#/PowerSupplies/0",
       "info" : "Model: PWS-406P-1R Firmware Version: 1.3 Serial Number: P406PCG25LT1342",
-      "__id_count" : "1"
+      "__id_count" : "2"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -1853,7 +1853,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "power_supply",
-    "id" : "Redfish_power_supply_0",
+    "id" : "Redfish_power_supply_/redfish/v1/Chassis/1/Power#/PowerSupplies/0",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -1900,9 +1900,9 @@
       "power_supply_type" : "AC",
       "name" : "Power Supply Bay 2 (AC)",
       "connector_id" : "Redfish",
-      "id" : "1",
+      "id" : "/redfish/v1/Chassis/1/Power#/PowerSupplies/1",
       "info" : "Model: PWS-406P-1R Firmware Version: 1.3 Serial Number: P406PCG25LT1346",
-      "__id_count" : "2"
+      "__id_count" : "1"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -1911,7 +1911,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "power_supply",
-    "id" : "Redfish_power_supply_1",
+    "id" : "Redfish_power_supply_/redfish/v1/Chassis/1/Power#/PowerSupplies/1",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -1985,8 +1985,8 @@
       "__is_cpu_sensor" : "true",
       "name" : "CPU Temp",
       "connector_id" : "Redfish",
-      "id" : "0",
-      "__id_count" : "12"
+      "id" : "/redfish/v1/Chassis/1/Thermal#/Temperatures/0",
+      "__id_count" : "5"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -1995,7 +1995,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "temperature",
-    "id" : "Redfish_temperature_0",
+    "id" : "Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/0",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -2069,8 +2069,8 @@
       "__is_cpu_sensor" : "false",
       "name" : "PCH Temp",
       "connector_id" : "Redfish",
-      "id" : "1",
-      "__id_count" : "11"
+      "id" : "/redfish/v1/Chassis/1/Thermal#/Temperatures/1",
+      "__id_count" : "9"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -2079,7 +2079,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "temperature",
-    "id" : "Redfish_temperature_1",
+    "id" : "Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/1",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -2153,8 +2153,8 @@
       "__is_cpu_sensor" : "false",
       "name" : "DIMMC1 Temp",
       "connector_id" : "Redfish",
-      "id" : "11",
-      "__id_count" : "6"
+      "id" : "/redfish/v1/Chassis/1/Thermal#/Temperatures/11",
+      "__id_count" : "7"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -2163,7 +2163,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "temperature",
-    "id" : "Redfish_temperature_11",
+    "id" : "Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/11",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -2237,8 +2237,8 @@
       "__is_cpu_sensor" : "false",
       "name" : "DIMMD1 Temp",
       "connector_id" : "Redfish",
-      "id" : "13",
-      "__id_count" : "9"
+      "id" : "/redfish/v1/Chassis/1/Thermal#/Temperatures/13",
+      "__id_count" : "6"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -2247,7 +2247,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "temperature",
-    "id" : "Redfish_temperature_13",
+    "id" : "Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/13",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -2321,8 +2321,8 @@
       "__is_cpu_sensor" : "false",
       "name" : "System Temp",
       "connector_id" : "Redfish",
-      "id" : "2",
-      "__id_count" : "1"
+      "id" : "/redfish/v1/Chassis/1/Thermal#/Temperatures/2",
+      "__id_count" : "11"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -2331,7 +2331,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "temperature",
-    "id" : "Redfish_temperature_2",
+    "id" : "Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/2",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -2405,8 +2405,8 @@
       "__is_cpu_sensor" : "false",
       "name" : "Peripheral Temp",
       "connector_id" : "Redfish",
-      "id" : "3",
-      "__id_count" : "7"
+      "id" : "/redfish/v1/Chassis/1/Thermal#/Temperatures/3",
+      "__id_count" : "3"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -2415,7 +2415,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "temperature",
-    "id" : "Redfish_temperature_3",
+    "id" : "Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/3",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -2489,8 +2489,8 @@
       "__is_cpu_sensor" : "true",
       "name" : "VcpuVRM Temp",
       "connector_id" : "Redfish",
-      "id" : "4",
-      "__id_count" : "4"
+      "id" : "/redfish/v1/Chassis/1/Thermal#/Temperatures/4",
+      "__id_count" : "8"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -2499,7 +2499,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "temperature",
-    "id" : "Redfish_temperature_4",
+    "id" : "Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/4",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -2573,8 +2573,8 @@
       "__is_cpu_sensor" : "false",
       "name" : "VmemABVRM Temp",
       "connector_id" : "Redfish",
-      "id" : "5",
-      "__id_count" : "2"
+      "id" : "/redfish/v1/Chassis/1/Thermal#/Temperatures/5",
+      "__id_count" : "10"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -2583,7 +2583,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "temperature",
-    "id" : "Redfish_temperature_5",
+    "id" : "Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/5",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -2657,8 +2657,8 @@
       "__is_cpu_sensor" : "false",
       "name" : "VmemCDVRM Temp",
       "connector_id" : "Redfish",
-      "id" : "6",
-      "__id_count" : "10"
+      "id" : "/redfish/v1/Chassis/1/Thermal#/Temperatures/6",
+      "__id_count" : "12"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -2667,7 +2667,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "temperature",
-    "id" : "Redfish_temperature_6",
+    "id" : "Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/6",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -2741,8 +2741,8 @@
       "__is_cpu_sensor" : "false",
       "name" : "DIMMA1 Temp",
       "connector_id" : "Redfish",
-      "id" : "7",
-      "__id_count" : "3"
+      "id" : "/redfish/v1/Chassis/1/Thermal#/Temperatures/7",
+      "__id_count" : "2"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -2751,7 +2751,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "temperature",
-    "id" : "Redfish_temperature_7",
+    "id" : "Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/7",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -2825,8 +2825,8 @@
       "__is_cpu_sensor" : "false",
       "name" : "DIMMB1 Temp",
       "connector_id" : "Redfish",
-      "id" : "9",
-      "__id_count" : "5"
+      "id" : "/redfish/v1/Chassis/1/Thermal#/Temperatures/9",
+      "__id_count" : "4"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -2835,7 +2835,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "temperature",
-    "id" : "Redfish_temperature_9",
+    "id" : "Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/9",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -2938,8 +2938,8 @@
       "hw.parent.id" : "/redfish/v1/Systems/1",
       "name" : "12V",
       "connector_id" : "Redfish",
-      "id" : "0",
-      "__id_count" : "7"
+      "id" : "/redfish/v1/Chassis/1/Power#/Voltages/0",
+      "__id_count" : "8"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -2948,7 +2948,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "voltage",
-    "id" : "Redfish_voltage_0",
+    "id" : "Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/0",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -3051,7 +3051,7 @@
       "hw.parent.id" : "/redfish/v1/Systems/1",
       "name" : "5VCC",
       "connector_id" : "Redfish",
-      "id" : "1",
+      "id" : "/redfish/v1/Chassis/1/Power#/Voltages/1",
       "__id_count" : "10"
     },
     "conditionalCollection" : { },
@@ -3061,7 +3061,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "voltage",
-    "id" : "Redfish_voltage_1",
+    "id" : "Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/1",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -3164,8 +3164,8 @@
       "hw.parent.id" : "/redfish/v1/Systems/1",
       "name" : "1.2V BMC",
       "connector_id" : "Redfish",
-      "id" : "10",
-      "__id_count" : "8"
+      "id" : "/redfish/v1/Chassis/1/Power#/Voltages/10",
+      "__id_count" : "2"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -3174,7 +3174,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "voltage",
-    "id" : "Redfish_voltage_10",
+    "id" : "Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/10",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -3277,8 +3277,8 @@
       "hw.parent.id" : "/redfish/v1/Systems/1",
       "name" : "1.05V PCH",
       "connector_id" : "Redfish",
-      "id" : "11",
-      "__id_count" : "11"
+      "id" : "/redfish/v1/Chassis/1/Power#/Voltages/11",
+      "__id_count" : "12"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -3287,7 +3287,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "voltage",
-    "id" : "Redfish_voltage_11",
+    "id" : "Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/11",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -3390,8 +3390,8 @@
       "hw.parent.id" : "/redfish/v1/Systems/1",
       "name" : "3.3VCC",
       "connector_id" : "Redfish",
-      "id" : "2",
-      "__id_count" : "5"
+      "id" : "/redfish/v1/Chassis/1/Power#/Voltages/2",
+      "__id_count" : "6"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -3400,7 +3400,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "voltage",
-    "id" : "Redfish_voltage_2",
+    "id" : "Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/2",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -3503,8 +3503,8 @@
       "hw.parent.id" : "/redfish/v1/Systems/1",
       "name" : "VBAT",
       "connector_id" : "Redfish",
-      "id" : "3",
-      "__id_count" : "13"
+      "id" : "/redfish/v1/Chassis/1/Power#/Voltages/3",
+      "__id_count" : "11"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -3513,7 +3513,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "voltage",
-    "id" : "Redfish_voltage_3",
+    "id" : "Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/3",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -3616,8 +3616,8 @@
       "hw.parent.id" : "/redfish/v1/Systems/1",
       "name" : "Vcpu",
       "connector_id" : "Redfish",
-      "id" : "4",
-      "__id_count" : "12"
+      "id" : "/redfish/v1/Chassis/1/Power#/Voltages/4",
+      "__id_count" : "9"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -3626,7 +3626,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "voltage",
-    "id" : "Redfish_voltage_4",
+    "id" : "Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/4",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -3729,8 +3729,8 @@
       "hw.parent.id" : "/redfish/v1/Systems/1",
       "name" : "VDIMMAB",
       "connector_id" : "Redfish",
-      "id" : "5",
-      "__id_count" : "9"
+      "id" : "/redfish/v1/Chassis/1/Power#/Voltages/5",
+      "__id_count" : "1"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -3739,7 +3739,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "voltage",
-    "id" : "Redfish_voltage_5",
+    "id" : "Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/5",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -3842,8 +3842,8 @@
       "hw.parent.id" : "/redfish/v1/Systems/1",
       "name" : "VDIMMCD",
       "connector_id" : "Redfish",
-      "id" : "6",
-      "__id_count" : "6"
+      "id" : "/redfish/v1/Chassis/1/Power#/Voltages/6",
+      "__id_count" : "5"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -3852,7 +3852,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "voltage",
-    "id" : "Redfish_voltage_6",
+    "id" : "Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/6",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -3955,8 +3955,8 @@
       "hw.parent.id" : "/redfish/v1/Systems/1",
       "name" : "5VSB",
       "connector_id" : "Redfish",
-      "id" : "7",
-      "__id_count" : "4"
+      "id" : "/redfish/v1/Chassis/1/Power#/Voltages/7",
+      "__id_count" : "3"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -3965,7 +3965,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "voltage",
-    "id" : "Redfish_voltage_7",
+    "id" : "Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/7",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -4068,8 +4068,8 @@
       "hw.parent.id" : "/redfish/v1/Systems/1",
       "name" : "3.3VSB",
       "connector_id" : "Redfish",
-      "id" : "8",
-      "__id_count" : "2"
+      "id" : "/redfish/v1/Chassis/1/Power#/Voltages/8",
+      "__id_count" : "7"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -4078,7 +4078,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "voltage",
-    "id" : "Redfish_voltage_8",
+    "id" : "Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/8",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -4181,8 +4181,8 @@
       "hw.parent.id" : "/redfish/v1/Systems/1",
       "name" : "1.5V PCH",
       "connector_id" : "Redfish",
-      "id" : "9",
-      "__id_count" : "1"
+      "id" : "/redfish/v1/Chassis/1/Power#/Voltages/9",
+      "__id_count" : "4"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -4191,7 +4191,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "voltage",
-    "id" : "Redfish_voltage_9",
+    "id" : "Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/9",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -4251,8 +4251,8 @@
       "hw.parent.id" : "/redfish/v1/Systems/1",
       "name" : "GPU1 Temp",
       "connector_id" : "Redfish",
-      "id" : "15",
-      "__id_count" : "8"
+      "id" : "/redfish/v1/Chassis/1/Thermal#/Temperatures/15",
+      "__id_count" : "1"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -4261,7 +4261,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "temperature",
-    "id" : "Redfish_temperature_15",
+    "id" : "Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/15",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
@@ -4351,8 +4351,8 @@
       "hw.parent.id" : "/redfish/v1/Systems/1",
       "name" : "12V GPU1",
       "connector_id" : "Redfish",
-      "id" : "12",
-      "__id_count" : "3"
+      "id" : "/redfish/v1/Chassis/1/Power#/Voltages/12",
+      "__id_count" : "13"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -4361,7 +4361,7 @@
     "alertRules" : { },
     "discoveryTime" : 1775757864259,
     "type" : "voltage",
-    "id" : "Redfish_voltage_12",
+    "id" : "Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/12",
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,

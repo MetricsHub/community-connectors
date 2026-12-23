@@ -4,12 +4,14 @@ The **Redfish (REST)** connector monitors the hardware of servers through [Redfi
 
 - **Server**: overall health, vendor, model and serial number
 - **Processors and memory modules**: health of each CPU and each populated DIMM slot
-- **Physical disks**: health of the disks, if the BMC exposes them in one of the two places that the connector reads (see the limits below)
-- **Fans, temperatures and voltages**: value and health, with the thresholds of the vendor
+- **Physical disks**: health of the drives of the `Storage` resource of each system, of the drives that the chassis links to, and of the `SimpleStorage` devices that are not described there
+- **Fans, temperatures and voltages**: value and health, with the thresholds of the vendor. The connector reads the `ThermalSubsystem`, `PowerSubsystem` and `Sensors` resources, or the `Thermal` and `Power` resources that they replace when the chassis still links to them
 - **Power supplies**: health and rated power
 - **Ethernet interfaces**: health, link up or down, and speed
 
 RAID controllers, RAID volumes and the power consumption of the server are not collected.
+
+One Redfish service may describe several servers, or several chassis: each component is identified by its Redfish path, and attached to its own server.
 
 ## Generic Redfish or a vendor connector?
 
@@ -34,6 +36,7 @@ Declare the BMC as a separate resource of type `oob`. The connector is not selec
 
 ## Limits of the Redfish connector
 
-- **No fan, temperature or power supply**: the connector reads them in the `Thermal` and `Power` resources of each chassis. The DMTF deprecated both in 2020 in favor of `ThermalSubsystem` and `PowerSubsystem`. A firmware that only serves the new resources leaves these components out, voltages included. This is now the default of OpenBMC. Check that `/redfish/v1/Chassis/<id>/Thermal` exists on your BMC.
-- **No disks**: the connector finds the disks in the `SimpleStorage` resource of the system, and in the `Drives` links of the chassis. The disks that a BMC lists only under the `Storage` resource are not discovered.
-- **Several servers behind one service**: components are identified by their Redfish ID only, and two nodes that use the same IDs are confused. Monitor each node through its own BMC.
+- **A fan listed twice**: some OpenBMC firmwares describe a fan, with its health, and its tachometer, with its speed, without any link between the two. The connector then reports two fans.
+- **A disk listed twice**: a `SimpleStorage` device has no serial number. When its resource does not link to a `Storage` resource, it is recognized as one of the other drives of the server by its name and its model only.
+- **Slow with many sensors**: Redfish serves the members of `Sensors` one by one. The discovery of a BMC with hundreds of sensors sends hundreds of requests. The collection only reads the temperatures, the voltages and the tachometers.
+- **Missing components**: the connector follows the links of `/redfish/v1/Systems/<id>` and `/redfish/v1/Chassis/<id>`. Check there that the BMC declares the `Storage`, `ThermalSubsystem` or `Sensors` resource that you expect.
