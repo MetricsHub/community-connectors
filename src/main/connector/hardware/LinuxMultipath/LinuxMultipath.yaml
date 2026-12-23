@@ -73,12 +73,12 @@ monitors:
           commandLine: "${sudo::multipath} -l"
           computes:
             # AWK it
-            # LunName;LunInfo;NumberPaths;LunStatus;LunStatusInfo;AvailablePaths
+            # LunName;LunInfo;NumberPaths;AvailablePaths
           - type: awk
             script: ${file::lun.awk}
             output: table
       mapping:
-        # LunName;LunInfo;NumberPaths;LunStatus;LunStatusInfo;AvailablePaths
+        # LunName;LunInfo;NumberPaths;AvailablePaths
         forEachRowOf: ${source::multipathDevices}
         attributes:
           id: = $1
@@ -95,19 +95,19 @@ monitors:
           commandLine: "${sudo::multipath} -l"
           computes:
             # AWK it
-            # LunName;LunInfo;NumberPaths;LunStatus;LunStatusInfo;AvailablePaths
+            # LunName;LunInfo;NumberPaths;AvailablePaths
           - type: awk
             script: ${file::lun.awk}
             output: table
       mapping:
-        # LunName;LunInfo;NumberPaths;LunStatus;LunStatusInfo;AvailablePaths
+        # LunName;LunInfo;NumberPaths;AvailablePaths
         forEachRowOf: ${source::multipathDevices}
         attributes:
           id: = $1
         metrics:
           hw.lun.paths: = $3
         legacyTextParameters:
-          AvailablePathInformation: = $6
+          AvailablePathInformation: = $4
 
 # Tools an AI assistant runs through the MetricsHub MCP server
 tools:

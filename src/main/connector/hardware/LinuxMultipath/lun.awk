@@ -1,10 +1,8 @@
-# One row per LUN: LunName;LunInfo;NumberPaths;LunStatus;LunStatusInfo;AvailablePaths
+# One row per LUN: LunName;LunInfo;NumberPaths;AvailablePaths
 BEGIN {
 	NumberPaths = 0
 	LunName = ""
 	LunInfo = ""
-	LunStatus = ""
-	LunStatusInfo = ""
 	AvailablePaths = ""
 }
 
@@ -33,25 +31,14 @@ BEGIN {
 #   `- 1:0:3:3  sdag 66:0   active undef running
 $1 ~ /^[0-9A-Za-z][0-9A-Za-z]/ && $1 !~ /[=\[]/ {
 	if (LunName != "") {
-		print LunName, LunInfo, NumberPaths, LunStatus, LunStatusInfo, AvailablePaths
+		print LunName, LunInfo, NumberPaths, AvailablePaths
 	}
 	NumberPaths = 0
 	LunName = ""
 	LunInfo = ""
-	LunStatus = ""
-	LunStatusInfo = ""
 	AvailablePaths = ""
 	LunName = $1
 	LunInfo = $0
-}
-
-($1 ~ /\\_/ || $1 ~ /[\|\`]\-/) && $2 !~ /[0-9]+:[0-9]+:[0-9]+:[0-9]+/ {
-	if ($0 ~ /(active)|(ready)|(enabled)/) {
-		LunStatus = "OK"
-	} else if ($NF ~ /(faulty)|(failed)/) {
-		LunStatus = "ALARM"
-		LunStatusInfo = $NF
-	}
 }
 
 (($1 ~ /\\_/ || $1 ~ /[\|\`]\-/) && $2 ~ /[0-9]+:[0-9]+:[0-9]+:[0-9]+/) {
@@ -78,7 +65,7 @@ $1 ~ /^[0-9A-Za-z][0-9A-Za-z]/ && $1 !~ /[=\[]/ {
 
 END {
 	if (LunName != "") {
-		print LunName, LunInfo, NumberPaths, LunStatus, LunStatusInfo, AvailablePaths
+		print LunName, LunInfo, NumberPaths, AvailablePaths
 	}
 }
 
