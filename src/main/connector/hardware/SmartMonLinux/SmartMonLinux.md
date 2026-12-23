@@ -6,13 +6,16 @@ The **SmartMon Tools** connector monitors the health of the hard disks and SSDs 
 - **Failed disk**: a short read of the device with `dd` returns an I/O error
 - **Warning signs** on ATA and SATA disks: reallocated and pending sectors, and the attributes about errors, failures, bad blocks and timeouts. A value that keeps growing is a reason to replace the disk, even if its health is still *PASSED*
 - **Error counters** on SAS and SCSI disks: corrected and uncorrected errors, for reads and writes
-- **Temperature**, with a warning at the trip temperature declared by the disk (SAS and SCSI), or at 53 °C when it declares none
+- **NVMe health** on NVMe drives: remaining life (from *Percentage Used*), available spare blocks, and media and data integrity errors
+- **Temperature**, with a warning at the trip temperature declared by the disk (SAS and SCSI), or at 53 °C when it declares none. For NVMe drives, the warning and critical temperatures declared by the drive, if any
 
-NVMe drives are covered for the predicted failure and the read test only, not for the temperature or the media errors. The wear (remaining life) of the SSDs is not reported, whatever their interface.
+The wear (remaining life) of the SATA and SAS SSDs is not reported.
 
 ## Disks behind a RAID controller and virtual disks
 
 The disks that `smartd` finds behind a hardware RAID controller, listed as `/dev/bus/0`, are ignored. Monitor them through the management card of the server, or with the connector for the RAID controller, such as *LsiLogic MegaRAID SAS* in the Enterprise edition. Some of these connectors, like *LSI sas2ircu Managed Raid Controllers*, replace this one on the host when they are activated. The disks of virtual machines have no useful S.M.A.R.T. data.
+
+The disks behind a controller that `smartd` finds under another device, because a line of `smartd.conf` names it with a `-d` option (`/dev/sda -d megaraid,0`, `/dev/twa0 -d 3ware,1`), are monitored one by one. Each is identified by the device and the option, such as `/dev/sda megaraid,00`. They have no read test: the device is then the RAID volume or the controller, not the disk.
 
 For the space and the activity of the disks, use [Linux System](../../system/Linux/Linux.md).
 
@@ -31,4 +34,4 @@ For the space and the activity of the disks, use [Linux System](../../system/Lin
 
 - **Repeated test emails**: remove `-M test` from `smartd.conf`. It sends an email each time `smartd` starts, and the connector starts it at each collection.
 - **Disks that never spin down**: the connector reads the disks at each collection, even when they are in standby.
-- **Disk status unknown**: the account is not allowed to run `dd` as root.
+- **Disk status unknown**: the account is not allowed to run `dd` as root, or the disk is behind a RAID controller.

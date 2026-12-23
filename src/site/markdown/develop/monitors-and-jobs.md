@@ -162,13 +162,13 @@ The job executes **once for each discovered instance**. Sources can inject that 
 monitors:
   physical_disk:
     discovery:
-      # ... maps attributes including id (e.g. /dev/sda) and __device_type_option
+      # ... maps attributes including id (e.g. /dev/sda megaraid,00), __device (e.g. /dev/sda) and __device_type_option
     collect:
       type: monoInstance
       sources:
         smartHealth:
           type: commandLine
-          commandLine: "/usr/sbin/smartctl -H ${attribute::id} ${attribute::__device_type_option}"
+          commandLine: "/usr/sbin/smartctl -H ${attribute::__device} ${attribute::__device_type_option}"
           computes:
           # SMARTstatus;SMARTstatus
           - type: awk
@@ -193,7 +193,7 @@ When the sources of the instance end in a text, write the mapping without `forEa
       sources:
         smart:
           type: commandLine
-          commandLine: "/usr/sbin/smartctl -H -A ${attribute::id}"
+          commandLine: "/usr/sbin/smartctl -H -A ${attribute::__device} ${attribute::__device_type_option}"
       mapping:
         prepare:
           input: ${source::smart}
