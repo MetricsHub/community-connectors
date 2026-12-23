@@ -13,7 +13,7 @@ This connector remains useful when SNMP is the only protocol allowed to the serv
 - **Traffic**: bytes and packets, received and transmitted
 - **Errors and discarded packets**
 
-Windows lists many entries that are not network cards as Ethernet interfaces. The connector removes the WAN miniports, the QoS and filter drivers, and the virtual switches, as well as the disabled adapters. Other virtual adapters may remain, such as the *Hyper-V Virtual Ethernet Adapter* of a Hyper-V host, which the WMI connector leaves out. The duplex mode is not reported.
+Windows lists many entries that are not network cards as Ethernet interfaces. The connector removes the WAN miniports, the QoS and filter drivers, the virtual switches and the virtual adapters of Microsoft, such as the *Hyper-V Virtual Ethernet Adapter* of a Hyper-V host or the adapter of a NIC team, as well as the disabled adapters. The virtual adapters of other vendors, such as VPN clients, may remain, and so may those of Microsoft when Windows translates their names. The duplex mode is not reported.
 
 ## Prepare the Windows SNMP service
 

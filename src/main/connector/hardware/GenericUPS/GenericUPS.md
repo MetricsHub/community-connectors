@@ -2,11 +2,17 @@ The **Generic UPS** connector monitors uninterruptible power supplies of any ven
 
 ## What is monitored on the UPS
 
-- **Alarms**: the UPS is reported as failed as soon as at least one alarm is active, whatever the alarm. The standard includes a battery to replace, an overload, a failed fan or charger, a failed test, and also the operation on battery or on bypass, and a test in progress
+- **Alarms**: the UPS takes the status of its most serious active alarm, as the table below shows
 - **Battery**: normal, low or depleted, with the charge and the estimated runtime
 - **Battery temperature**: warning above 35 °C, critical above 45 °C. These limits are set by the connector, not by the UPS
 - **Voltages**: each input, output and bypass line, and the battery. A mains failure shows as an input voltage below its limit. The limits, 10% below and above the nominal voltage, only exist for the input and output lines, when the UPS publishes its nominal voltages
 - **Power used by the UPS itself**: an estimate, based on the output power and an efficiency of 90%
+
+| Status of the UPS | Active alarms |
+| --- | --- |
+| Failed | Battery to replace or depleted, output out of tolerance or overloaded, failed charger, fan, fuse or diagnostic test, general fault, lost communication, UPS waiting for the power to return, and any alarm that is not in the standard |
+| Degraded | Operation on battery or on bypass, low battery, temperature, input or bypass out of tolerance, output or UPS switched off, shutdown pending or imminent |
+| Good | Battery test in progress, output or UPS switched off as requested, or no alarm |
 
 The load in percent, the frequencies and the currents are not reported. Outlets, environment probes and the individual batteries are not in the standard MIB.
 
@@ -26,10 +32,10 @@ A UPS that is only connected to a server through USB or a serial cable has no SN
 ## Prepare the network card of the UPS
 
 1. In the web interface of the card, enable SNMP and create a **read-only** community or an SNMP v3 user. Several cards support v1 and v3 but not v2c, such as those of Eaton and CyberPower: configure the same version in MetricsHub. Some cards only accept the addresses that you list: add the one of MetricsHub.
-2. Give a name to the UPS in the settings of the card. The connector identifies the UPS with the name found in the standard MIB (`upsIdentName`), so avoid changing it later.
+2. Give a name to the UPS in the settings of the card, if you want MetricsHub to display it. It is the name found in the standard MIB (`upsIdentName`).
 3. Allow UDP port 161 from MetricsHub to the card.
 
-To check that the card implements the standard MIB (here with SNMP v1), and that it has a name (`1.3.6.1.2.1.33.1.1.5.0`):
+To check that the card implements the standard MIB (here with SNMP v1):
 
 ```bash
 snmpwalk -v1 -c <community> <ups> 1.3.6.1.2.1.33

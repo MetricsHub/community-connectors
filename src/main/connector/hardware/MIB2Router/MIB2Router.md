@@ -20,8 +20,8 @@ snmpwalk -v2c -c <community> <router> 1.3.6.1.2.1.99.1.1
 snmpwalk -v2c -c <community> <router> 1.3.6.1.2.1.47.1.1.1
 ```
 
-- The first two answer: this connector is selected. Without the third one (ENTITY-MIB), it cannot report the chassis and the sensors, only the ports.
-- Only the first one answers: [MIB-2 Network Interfaces](../MIB2/MIB2.md) monitors the ports, without the chassis and the sensors.
+- All three answer: this connector is selected.
+- The sensors (second command) or the physical entities (third one) are missing: [MIB-2 Network Interfaces](../MIB2/MIB2.md) monitors the ports, without the chassis and the sensors.
 
 ## Prepare SNMP on the router
 

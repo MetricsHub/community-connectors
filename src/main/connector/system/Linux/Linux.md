@@ -16,9 +16,11 @@ To follow an application, use [Linux - Processes (ps)](../LinuxProcess/LinuxProc
 
 ## Which Linux distributions are supported?
 
-The connector needs the GNU tools of the common distributions, such as Red Hat Enterprise Linux, SUSE, Debian and Ubuntu: `uname -o` must answer `GNU/Linux`. It is not activated on Alpine Linux, where the `uname` command of BusyBox answers `Linux`.
+The common distributions, such as Red Hat Enterprise Linux, SUSE, Debian and Ubuntu, and Alpine Linux, whose commands come from BusyBox: `uname -o` must answer `GNU/Linux` or `Linux`.
 
-On older systems, where `ip` or the recent options of `df` are missing, it falls back to `/proc/net/dev` and to the POSIX output of `df`.
+On older systems and on Alpine Linux, where `ip` or the recent options of `df` are missing, it falls back to `/proc/net/dev` and to the POSIX output of `df`.
+
+On Alpine Linux, the tools for an AI assistant that rely on `ps`, `df` or `free` may need the *procps* and *coreutils* packages, and those that rely on systemd do not work.
 
 ## Prepare the Linux host
 
@@ -36,7 +38,6 @@ ssh metricshub@server01 'uname -o; df -PT; cat /proc/diskstats'
 
 - **NFS and SMB shares**, `tmpfs` and other file systems that are not on a device in `/dev`.
 - **ZFS datasets**
+- **Snap packages** and other `squashfs` images, which are read-only and always 100% full.
 - **Disk activity of partitions, LVM volumes and software RAID** (`dm-*`, `md*`). Their file systems are reported.
 - **Virtual interfaces**: bonds, bridges, VLANs, container interfaces and the loopback. The members of a bond are measured one by one.
-
-Snap packages, on the other hand, are included. They are mounted from read-only images that are always 100% full: exclude the mount points under `/snap` from your alerts on disk space.
