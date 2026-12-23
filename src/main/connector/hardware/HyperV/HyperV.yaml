@@ -26,7 +26,8 @@ monitors:
         vms:
           type: commandLine
           commandLine: PowerShell.exe "Get-VM | Select-Object VMName, Id | ConvertTo-CSV -Delimiter ';'"
-          beginAtLineNumber: 3
+          # Skip the #TYPE line and the header
+          beginAtLineNumber: 2
           computes:
           - type: toTable
           - type: awk
@@ -50,7 +51,8 @@ monitors:
         vms:
           type: commandLine
           commandLine: PowerShell.exe "Get-VM | Select-Object VMName, ProcessorCount, State | ConvertTo-CSV -Delimiter ';'"
-          beginAtLineNumber: 3
+          # Skip the #TYPE line and the header
+          beginAtLineNumber: 2
           computes:
           - type: toTable
           - type: awk

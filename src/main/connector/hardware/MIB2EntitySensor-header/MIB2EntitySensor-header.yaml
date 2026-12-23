@@ -29,11 +29,18 @@ monitors:
           type: copy
           from: ${source::physicalEntities}
           computes:
-            # Keep only units of type 3 (chassis)
-            # ID;PhysicalDescription;Parent;Class;HardwareRev;FirmwareRev;SerialNumber;Manufacturer;Model;FRU;SensorID;type;
-          - type: keepOnlyMatchingLines
-            column: 4
-            valueList: [ 3 ]
+            # Keep one row, as all the monitors have this enclosure as parent: the first described chassis(3) (a stack has several, some of them empty),
+            # or else the first other(1), container(5), module(9) or stack(11) with a serial number, or else an undescribed chassis, or else a row without description
+            # ID;PhysicalDescription;Parent;Class;HardwareRev;FirmwareRev;SerialNumber;Manufacturer;Model;
+          - type: awk
+            output: table
+            script: |
+              { rank = 1 }
+              $4 == 3 { rank = 2 }
+              $7 != "" && ($4 == 1 || $4 == 5 || $4 == 9 || $4 == 11) { rank = 3 }
+              $4 == 3 && ($2 $7 $9) != "" { rank = 4 }
+              rank > best { best = rank; for (i = 1; i <= (rank > 1 ? 9 : 1); i++) cell[i] = $i }
+              END { if (best) print cell[1], cell[2], cell[3], cell[4], cell[5], cell[6], cell[7], cell[8], cell[9] }
       mapping:
         # Instance Table
         forEachRowOf: ${source::chassis}
@@ -67,6 +74,8 @@ monitors:
                 # EntitySensorPrecision: 1 to 9 decimal places; -8 to -1 count the accurate digits, which scale nothing
                 if ($4 > 0) exponent -= $4
               }
+              # An unavailable(2) or nonoperational(3) sensor often answers 0, which is not a reading
+              ($6 == 2 || $6 == 3) && $5 == 0 { $5 = "" }
               $5 != "" { $5 = exponent < 0 ? $5 / 10 ^ (-exponent) : $5 * 10 ^ exponent }
               { print $1, $2, $4, $5, $6, $6 }
         sensorReadings:
@@ -185,11 +194,13 @@ monitors:
           - type: keepOnlyMatchingLines
             column: 12
             valueList: [ 10 ]
-            # Substract 11 from ID to get FRU Parent
-            # ID;PhysicalDescription;Parent;Class;HardwareRev;FirmwareRev;SerialNumber;Manufacturer;Model;FRU;SensorID;type;value;ORIGINAL_ID;
+            # Replace the ID with the one of the replaceable part (FRU) that contains the fan, and keep the ID of the sensor in the last column
+            # FRU_ID;PhysicalDescription;Parent;Class;HardwareRev;FirmwareRev;SerialNumber;Manufacturer;Model;FRU;SensorID;type;value;ORIGINAL_ID;
           - type: awk
             script: ${file::fan.awk}
             output: table
+            variables:
+              entities: ${source::monitors.enclosure.discovery.sources.physicalEntities}
         fans:
           # ID;PhysicalDescription;Parent;Class;HardwareRev;FirmwareRev;SerialNumber;Manufacturer;Model;FRU;SensorID;type;value;
           type: tableJoin
@@ -221,15 +232,10 @@ monitors:
         readings:
           type: copy
           from: ${source::monitors.enclosure.collect.sources.sensorReadings}
-          computes:
-          # Substract 11 from ID to get FRU Parent
-          - type: awk
-            script: ${file::fan.awk}
-            output: table
       mapping:
         forEachRowOf: ${source::readings}
         attributes:
-          id: = $14
+          id: = $1
         metrics:
           hw.fan.speed: = $4
           hw.status{hw.type="fan"}: = $5

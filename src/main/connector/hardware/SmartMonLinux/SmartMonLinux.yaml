@@ -101,7 +101,7 @@ monitors:
         # ValueTable = health, with the single rows of status and errors
         forEachRowOf: "${source::health}"
         metrics:
-          hw.status{hw.type="physical_disk", state="predicted_failure"}: = boolean($1)
+          hw.status{hw.type="physical_disk", state="predicted_failure"}: '= $1 == "" ? "" : boolean($1)'
           hw.status{hw.type="physical_disk"}: = status[0][0]
           hw.errors{hw.type="physical_disk", error.type="ecc_fast", disk.io.direction="read"}: = errors[0][0]
           hw.errors{hw.type="physical_disk", error.type="ecc_delayed", disk.io.direction="read"}: = errors[0][1]
@@ -185,6 +185,8 @@ translations:
     OK: false
     Default: true
     PASSED: false
+    # smartctl could not read the health of the disk
+    UNKNOWN!: ''
 
 # Tools an AI assistant runs through the MetricsHub MCP server
 tools:

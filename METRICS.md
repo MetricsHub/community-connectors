@@ -51,6 +51,8 @@ Before reusing a signature, apply [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), 
 - `hw.fan.speed.limit{limit_type="low.degraded"}`
 - `hw.fan.speed_ratio`
 - `hw.fan.speed_ratio.limit`
+- `hw.fan.speed_ratio.limit{limit_type="low.critical"}`
+- `hw.fan.speed_ratio.limit{limit_type="low.degraded"}`
 - `hw.gpu.clock`
 - `hw.gpu.clock.limit`
 - `hw.gpu.io`
@@ -141,6 +143,7 @@ Before reusing a signature, apply [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), 
 - `hw.voltage.limit{limit_type="high.critical"}`
 - `hw.voltage.limit{limit_type="high.degraded"}`
 - `hw.voltage.limit{limit_type="low.critical"}`
+- `hw.voltage.limit{limit_type="low.degraded"}`
 
 ### Engine-computed or restricted signatures -- do not map directly
 

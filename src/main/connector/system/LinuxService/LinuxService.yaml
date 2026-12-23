@@ -60,8 +60,9 @@ monitors:
                 addUnitFile()
                 # No unit file shown: list-unit-files or show failed, report nothing rather than a partial inventory
                 if (shown) {
+                  # The status comes from the ActiveState, which groups the many SubStates (they change with the systemd version)
                   for (name in row) {
-                    print name, row[name], act[name], st[name]
+                    print name, row[name], act[name], (st[name] == "exited" ? "exited" : act[name])
                   }
                 }
               }
@@ -77,6 +78,9 @@ monitors:
           - type: translate
             column: 3
             translationTable: ${translation::serviceActiveTranslationTable}
+          - type: translate
+            column: 4
+            translationTable: ${translation::serviceStateTranslationTable}
       mapping:
         forEachRowOf: ${source::serviceInfo}
         attributes:
@@ -90,7 +94,20 @@ translations:
   serviceLoadedTranslationTable:
     loaded: "1"
     default: "0"
-  # 1 when the unit is active, 0 otherwise (inactive, failed, activating...)
+  # The ActiveState, in the states of system.service.status
+  serviceStateTranslationTable:
+    active: running
+    exited: exited
+    reloading: running
+    refreshing: running
+    activating: start_pending
+    deactivating: stop_pending
+    inactive: dead
+    failed: failed
+    default: unknown
+  # 1 when the unit is active, also while it reloads or refreshes, 0 otherwise (inactive, failed, activating...)
   serviceActiveTranslationTable:
     active: "1"
+    reloading: "1"
+    refreshing: "1"
     default: "0"

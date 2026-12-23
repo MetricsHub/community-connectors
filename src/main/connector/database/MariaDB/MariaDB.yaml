@@ -210,12 +210,12 @@ monitors:
           db.server.cache.usage{db.cache.state="data_dirty", db.mariadb.engine="aria"}: = status["Aria_pagecache_blocks_not_flushed"] * info[0][6]
           db.server.cache.usage{db.cache.state="data_clean", db.mariadb.engine="aria"}: = (status["Aria_pagecache_blocks_used"] - status["Aria_pagecache_blocks_not_flushed"]) * info[0][6]
           db.server.cache.usage{db.cache.state="free", db.mariadb.engine="aria"}: = status["Aria_pagecache_blocks_unused"] * info[0][6]
-          # Galera / wsrep: without Galera, these variables are not listed: + 0 leaves a metric out with no WARN,
-          # and a state is "unknown"
+          # Galera / wsrep: without Galera, a Linux build lists these variables, with an empty provider name, and Windows
+          # does not list them: + 0 leaves a missing metric out with no WARN, and a state is "unknown"
           db.server.mariadb.galera_cluster.nodes: = status["wsrep_cluster_size"] + 0
-          db.server.mariadb.replication.galera_cluster.status: '= !("wsrep_cluster_status" in status) ? "unknown" : status["wsrep_cluster_status"] == "Primary" ? "ok" : "failed"'
-          db.server.mariadb.galera_replication.up: '= !("wsrep_ready" in status) ? "unknown" : status["wsrep_ready"] == "ON" ? "on" : "off"'
-          db.server.mariadb.galera_replication.status: '= !("wsrep_connected" in status) ? "unknown" : status["wsrep_connected"] == "ON" ? "on" : "off"'
+          db.server.mariadb.replication.galera_cluster.status: '= status["wsrep_provider_name"] == "" ? "unknown" : status["wsrep_cluster_status"] == "Primary" ? "ok" : "failed"'
+          db.server.mariadb.galera_replication.up: '= status["wsrep_provider_name"] == "" ? "unknown" : status["wsrep_ready"] == "ON" ? "on" : "off"'
+          db.server.mariadb.galera_replication.status: '= status["wsrep_provider_name"] == "" ? "unknown" : status["wsrep_connected"] == "ON" ? "on" : "off"'
           db.server.mariadb.galera_replication.flow_control.utilisation: = status["wsrep_flow_control_paused"] + 0
           db.server.mariadb.galera_replication.queue_size{db.server.write-sets="receive"}: = status["wsrep_local_recv_queue_avg"] + 0
           db.server.mariadb.galera_replication.queue_size{db.server.write-sets="send"}: = status["wsrep_local_send_queue_avg"] + 0

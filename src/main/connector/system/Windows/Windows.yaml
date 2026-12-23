@@ -198,6 +198,11 @@ monitors:
             column: 3
             value: $4
           # END SNIPPET: subtractMinorPageFaultsCompute
+          # Both are 32-bit counters, and the page faults wrap first
+          - type: awk
+            output: table
+            script: |
+              { print $1, $2, ($3 < 0 ? $3 + 4294967296 : $3), $4 }
 
       mapping:
         forEachRowOf: ${source::pagingActivity}
@@ -261,6 +266,7 @@ monitors:
           type: wmi
           namespace: root\CIMv2
           query: SELECT SystemUpTime FROM Win32_PerfRawData_PerfOS_System
+          continueOnFailure: true
         # Name;DiskReadBytesPersec;DiskWriteBytesPersec;DiskReadsPersec;DiskWritesPersec;PercentIdleTime;PercentIdleTime_Base;PercentDiskReadTime;PercentDiskWriteTime
         physicalDiskInformation:
           type: wmi
@@ -285,7 +291,15 @@ monitors:
           - type: awk
             output: table
             script: |
-              { print $1, $2, $3, $4, $5, ($7 - bootTime[0][0] - $6) / 10000000, $8 / 10000000, $9 / 10000000 }
+              {
+                busy = ""
+                if (bootTime[0][0] != "" && $6 != "" && $7 != "") {
+                  busy = $7 - bootTime[0][0] - $6
+                  # The clock runs while the host sleeps, the idle time does not: each sleep adds one step to the busy time
+                  busy = busy < 0 ? 0 : busy / 10000000
+                }
+                print $1, $2, $3, $4, $5, busy, $8 / 10000000, $9 / 10000000
+              }
       mapping:
         forEachRowOf: ${source::physicalDiskInformation}
         attributes:

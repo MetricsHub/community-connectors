@@ -152,9 +152,10 @@ function parse_entity_info(record_text,    entity_text,address_only,open_paren,c
   if(entity_instance==entity_address) entity_instance="0"
 }
 
-# Extract [STATE] blocks before "Assertions Enabled", dedupe per call using stamp
+# Extract the [STATE] blocks of the present states, before the event history ("Assertion Events", "Deassertion Events")
+# and "Assertions Enabled", dedupe per call using stamp
 function collect_states_before_assertions(record_text,    cutoff_pos,left_text,open_pos,close_pos,state_text,states_out){
-  cutoff_pos=index(record_text,"Assertions Enabled")
+  cutoff_pos=match(record_text,/(Assertion|Deassertion) Events|Assertions Enabled/)
   left_text = (cutoff_pos ? substr(record_text,1,cutoff_pos-1) : record_text)
 
   states_out=""
@@ -187,7 +188,7 @@ function build_oem_specific_status(record_text, sensor_name,    asserted_text,he
 }
 
 # Print and cleanup a discrete device once FRU mapping is known
-function emit_device_for_entity(entity_key,    device_key,fru_id,vendor,model,serial,device_status){
+function emit_device_for_entity(entity_key,    device_key,fru_id,vendor,model,serial,device_status,device_name,device_id){
   device_key = device_type_by_entity[entity_key] SUBSEP device_instance_by_entity[entity_key]
   if(!(device_key in device_status_by_key)) return
 
@@ -213,8 +214,16 @@ function emit_device_for_entity(entity_key,    device_key,fru_id,vendor,model,se
   gsub(/=Asserted/,"=1",device_status)
   gsub(/=Deasserted/,"=0",device_status)
 
-  print device_type_by_entity[entity_key], device_instance_by_entity[entity_key], \
-        device_type_by_entity[entity_key] " " device_instance_by_entity[entity_key], \
+  device_name = device_type_by_entity[entity_key] " " device_instance_by_entity[entity_key]
+  device_id = device_instance_by_entity[entity_key]
+  # The instance alone is not unique: a disk bay and a drive bay, a memory module and a memory device, or a fan device
+  # and a fan sensor can have the same number
+  if(device_name ~ /^(Disk or Disk Bay|Memory Module|Memory Device|Fan Device) /){
+    device_id = device_name
+    sub(/^Disk or Disk /,"",device_id)
+  }
+
+  print device_type_by_entity[entity_key], device_id, device_name, \
         vendor, model, serial, device_status
 
   delete device_status_by_key[device_key]

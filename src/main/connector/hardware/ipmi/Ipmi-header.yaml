@@ -305,7 +305,7 @@ monitors:
           info: = $10
           hw.parent.type: enclosure
           hw.parent.id: IPMI
-          name: = $3 " (" $4 " - " $6 " MB)"
+          name: '= $3 ($4 $6 == "" ? "" : " (" $4 ($4 == "" || $6 == "" ? "" : " - ") ($6 == "" ? "" : $6 " MB") ")")'
         metrics:
           hw.memory.limit: = mebiByte2Byte($6)
           hw.status{hw.type="memory"}: = $8

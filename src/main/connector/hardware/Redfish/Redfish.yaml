@@ -124,7 +124,7 @@ monitors:
           - type: json2Table
             entryKey: /Members
             properties: [ /@odata.id ]
-        chassisSystemLinks:
+        chassisLinks:
           type: http
           continueOnFailure: true
           method: GET
@@ -139,6 +139,19 @@ monitors:
           - type: json2Table
             entryKey: /Entry/Value
             properties: [ /@odata.id, "/Links/ComputerSystems[0]/@odata.id" ]
+        chassisSystemLinks:
+          # A chassis that names no system (a drive backplane) belongs to the only system of the service, if there is only one
+          type: tableUnion
+          tables:
+          - "${source::systemCollection}"
+          - "${source::chassisLinks}"
+          computes:
+          - type: awk
+            output: table
+            script: |
+              # The systems come first: /Members[0];<System>
+              $1 ~ /^\/Members/ { only = $2; count++; next }
+              { print $1, $2, ($3 == "" && count == 1 ? only : $3) }
       mapping:
         # Enclosure Instance Table
         # Json;odata.id;Name;SerialNumber;PartNumber;Manufacturer;Model
@@ -362,9 +375,13 @@ monitors:
           computes:
           - type: json2Table
             entryKey: /Entry/Value
-            properties: [ ../Column(2), /Id, /DeviceLocator, /CapacityMiB, /Manufacturer, /PartNumber, /SerialNumber, /MemoryDeviceType ]
+            properties: [ ../Column(2), /Id, /DeviceLocator, /CapacityMiB, /Manufacturer, /PartNumber, /SerialNumber, /MemoryDeviceType, /Status/State ]
+          # Exclude only the unpopulated slots
+          - type: excludeMatchingLines
+            column: 10
+            regExp: Absent
       mapping:
-        # JSON;<System>;Id;DeviceLocator;CapacityMiB;Manufacturer;PartNumber;SerialNumber;MemoryDeviceType;
+        # JSON;<System>;Id;DeviceLocator;CapacityMiB;Manufacturer;PartNumber;SerialNumber;MemoryDeviceType;State;
         forEachRowOf: "${source::memoryModules}"
         attributes:
           id: = $3
@@ -447,14 +464,20 @@ monitors:
           computes:
           - type: json2Table
             entryKey: /Entry/Value/Fans
-            properties: [ ../../Column(3), /MemberId, /Name, /Status/State, LowerThresholdNonCritical, LowerThresholdCritical, /MaxReadingRange ]
+            properties: [ ../../Column(3), /MemberId, /Name, /Status/State, LowerThresholdNonCritical, LowerThresholdCritical, /MaxReadingRange, /ReadingUnits ]
           # Remove Fans that are not populated
           - type: keepOnlyMatchingLines
             column: 5
             regExp: Enabled
+          # ReadingUnits is RPM or Percent: the thresholds are then percentages of the maximum speed
+          - type: awk
+            output: table
+            script: |
+              tolower($9) == "percent" { $10 = $6; $11 = $7; $6 = ""; $7 = ""; $8 = 100 }
+              { print }
       mapping:
         # Fan Instance Table
-        # JsonID;<System>;MemberId;FanName;Status/State;LowerThresholdNonCritical;LowerThresholdCritical;MaxReadingRange
+        # JsonID;<System>;MemberId;FanName;Status/State;LowerThresholdNonCritical;LowerThresholdCritical;MaxReadingRange;ReadingUnits;LowDegradedPercent;LowCriticalPercent
         forEachRowOf: "${source::fans}"
         attributes:
           id: = $3
@@ -465,6 +488,8 @@ monitors:
         metrics:
           hw.fan.speed.limit{limit_type="low.degraded"}: = $6
           hw.fan.speed.limit{limit_type="low.critical"}: = $7
+          hw.fan.speed_ratio.limit{limit_type="low.degraded"}: = percent2Ratio($10)
+          hw.fan.speed_ratio.limit{limit_type="low.critical"}: = percent2Ratio($11)
         conditionalCollection:
           hw.fan.speed_ratio: = $8
     collect:
@@ -485,7 +510,7 @@ monitors:
           computes:
           - type: json2Table
             entryKey: /Fans
-            properties: [ /MemberId, /Status/Health, /Status/Health, /Reading, /Reading, /MinReadingRange, /MaxReadingRange ]
+            properties: [ /MemberId, /Status/Health, /Status/Health, /Reading, /Reading, /MinReadingRange, /MaxReadingRange, /ReadingUnits ]
           - type: translate
             column: 3
             translationTable: "${translation::StatusTranslationTable}"
@@ -497,11 +522,12 @@ monitors:
           - type: awk
             output: table
             script: |
+              tolower($9) == "percent" { $5 = ""; $8 = 100 }
               $6 != "" && $6 != "NULL" { $6 = ($8 + 0 > 0) ? $6 / $8 * 100 : "" }
               { print }
       mapping:
         # Fan Value Table
-        # JSONID;MemberId;PatrolStatus;StatusInformation;Reading;MinReadingRange;MaxReadingRange;
+        # JSONID;MemberId;PatrolStatus;StatusInformation;Reading;SpeedPercent;MinReadingRange;MaxReadingRange;ReadingUnits;
         forEachRowOf: "${source::fans}"
         attributes:
           id: = $2
@@ -581,6 +607,11 @@ monitors:
           tables:
           - "${source::simpleStorageDevices}"
           - "${source::drives}"
+          computes:
+          # An empty array gives one row without Name
+          - type: excludeMatchingLines
+            column: 3
+            regExp: ^$
       mapping:
         # PhysicalDisk Instance Table
         # JSONID;<System>;Name;Manufacturer;Model;
@@ -693,6 +724,10 @@ monitors:
           - type: excludeMatchingLines
             column: 5
             regExp: Absent
+          # An empty array gives one row without MemberId
+          - type: excludeMatchingLines
+            column: 3
+            regExp: ^$
           # Label Model, Firmware Version and Serial Number
           - type: awk
             output: table
@@ -772,6 +807,10 @@ monitors:
           - type: excludeMatchingLines
             column: 5
             regExp: Absent
+          # An empty array gives one row without MemberId
+          - type: excludeMatchingLines
+            column: 3
+            regExp: ^$
       mapping:
         # Temperature Instance Table
         # JSONID;<System>;MemberId;Name;State;UpperThresholdNoncritical;UpperThresholdCritical;
@@ -846,14 +885,18 @@ monitors:
           computes:
           - type: json2Table
             entryKey: /Entry/Value/Voltages
-            properties: [ ../../Column(3), /MemberId, /Name, /Status/State, /UpperThresholdNoncritical, /UpperThresholdCritical ]
+            properties: [ ../../Column(3), /MemberId, /Name, /Status/State, /UpperThresholdNoncritical, /UpperThresholdCritical, /LowerThresholdNonCritical, /LowerThresholdCritical ]
           # Exclude only the unpopulated slots: a sensor that is not Enabled (StandbyOffline while the host is off, ...) still exists
           - type: excludeMatchingLines
             column: 5
             regExp: Absent
+          # An empty array gives one row without MemberId
+          - type: excludeMatchingLines
+            column: 3
+            regExp: ^$
       mapping:
         # Voltage Instance Table
-        # JSONID;<System>;MemberId;Name;State;UpperThresholdNoncritical;UpperThresholdCritical;
+        # JSONID;<System>;MemberId;Name;State;UpperThresholdNoncritical;UpperThresholdCritical;LowerThresholdNonCritical;LowerThresholdCritical;
         forEachRowOf: "${source::voltages}"
         attributes:
           id: = $3
@@ -864,6 +907,8 @@ monitors:
         metrics:
           hw.voltage.limit{limit_type="high.degraded"}: = $6
           hw.voltage.limit{limit_type="high.critical"}: = $7
+          hw.voltage.limit{limit_type="low.degraded"}: = $8
+          hw.voltage.limit{limit_type="low.critical"}: = $9
     collect:
       # Collection Type
       type: multiInstance
@@ -991,7 +1036,13 @@ monitors:
           computes:
           - type: json2Table
             entryKey: /
-            properties: [ /Id, /Status/Health, /Status/State, /Status/Health, /SpeedMbps ]
+            properties: [ /Id, /Status/Health, /Status/State, /Status/Health, /SpeedMbps, /LinkStatus ]
+          # State only tells that the interface is enabled: the link is in LinkStatus, when the service has it
+          - type: awk
+            output: table
+            script: |
+              $7 != "" && $7 != "NULL" { $4 = ($7 == "LinkUp") ? "Enabled" : "Disabled" }
+              { print }
           - type: translate
             column: 3
             translationTable: "${translation::StatusTranslationTable}"
@@ -1003,7 +1054,7 @@ monitors:
             translationTable: "${translation::StatusInformationTranslationTable}"
       mapping:
         # NetworkCard Value Table
-        # JSONID;Id;NetworkCardStatus;LinkStatus;StatusInformation;SpeedMbps;
+        # JSONID;Id;NetworkCardStatus;LinkStatus;StatusInformation;SpeedMbps;ReportedLinkStatus;
         forEachRowOf: "${source::ethernetInterfaces}"
         attributes:
           id: = $2

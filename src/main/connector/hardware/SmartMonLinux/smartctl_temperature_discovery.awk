@@ -73,9 +73,9 @@ $0 ~ /^Current Drive Temperature:[ \t]*[0-9]+[ \t]+C$/ {
 }
 
 $0 ~ /^Drive Trip Temperature:/ {
-    # Prefer vendor-provided trip temperature when available.
+    # Prefer vendor-provided trip temperature when available (0 when the disk reports none).
     value = extract_last_integer($0)
-    if (value != "") {
+    if (value + 0 > 0) {
         warning_threshold = value
     }
     next

@@ -4,7 +4,7 @@ extends:
 connector:
   displayName: Libre Hardware Monitor
   platforms: Microsoft Windows
-  reliesOn: Libre Hardware Monitor
+  reliesOn: Libre Hardware Monitor up to 0.9.4 (later versions have no WMI provider)
   information: This connector enables hardware monitoring for processors, temperatures, fans, voltages, GPU, memory modules, physical disk of a computer.
   detection:
     appliesTo:
@@ -295,7 +295,7 @@ monitors:
           # Name, Parent, CPUPowerConsumption
           type: wmi
           continueOnFailure: true
-          query: SELECT Name, Parent, Value FROM Sensor where SensorType='Power' and Name = 'CPU Package' or Name ='Package'
+          query: SELECT Name, Parent, Value FROM Sensor where SensorType='Power' and (Name = 'CPU Package' or Name ='Package')
           namespace: root\LibreHardwareMonitor
         cpusWithPower:
           # Source 1 : Hardware ID and Name
@@ -352,7 +352,7 @@ monitors:
           # SensorName;CpuDeviceID;CPUPowerConsumption
           type: wmi
           continueOnFailure: true
-          query: SELECT Name, Parent, Value FROM Sensor where SensorType='Power' and Name = 'CPU Package' or Name ='Package'
+          query: SELECT Name, Parent, Value FROM Sensor where SensorType='Power' and (Name = 'CPU Package' or Name ='Package')
           namespace: root\LibreHardwareMonitor
         clocksWithPower:
           # Source 1 : Hardware ID and Name

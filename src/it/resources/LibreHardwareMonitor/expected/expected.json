@@ -357,16 +357,31 @@
     "is_endpoint" : false
   }, {
     "metrics" : {
-      "__hw.gpu.io{direction=\"transmit\"}.fake_counter_from" : {
-        "name" : "__hw.gpu.io{direction=\"transmit\"}.fake_counter_from",
+      "hw.power{hw.type=\"gpu\"}" : {
+        "name" : "hw.power{hw.type=\"gpu\"}",
         "collectTime" : 1796995807587,
         "previousCollectTime" : null,
         "attributes" : {
-          "direction" : "transmit"
+          "hw.type" : "gpu"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.071640834,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "__hw.energy{hw.type=\"gpu\"}.fake_counter_from" : {
+        "name" : "__hw.energy{hw.type=\"gpu\"}.fake_counter_from",
+        "collectTime" : 1796995807587,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "gpu"
         },
         "resetMetricTime" : false,
         "metricType" : null,
-        "value" : 0.0,
+        "value" : 0.071640834,
         "previousValue" : null,
         "rate" : null,
         "type" : "NumberMetric",
@@ -381,21 +396,6 @@
         },
         "resetMetricTime" : false,
         "metricType" : "Gauge",
-        "value" : 0.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "__hw.gpu.io{direction=\"receive\"}.fake_counter_from" : {
-        "name" : "__hw.gpu.io{direction=\"receive\"}.fake_counter_from",
-        "collectTime" : 1796995807587,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "direction" : "receive"
-        },
-        "resetMetricTime" : false,
-        "metricType" : null,
         "value" : 0.0,
         "previousValue" : null,
         "rate" : null,
@@ -443,21 +443,6 @@
     "is_endpoint" : false
   }, {
     "metrics" : {
-      "__hw.gpu.io{direction=\"transmit\"}.fake_counter_from" : {
-        "name" : "__hw.gpu.io{direction=\"transmit\"}.fake_counter_from",
-        "collectTime" : 1796995807587,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "direction" : "transmit"
-        },
-        "resetMetricTime" : false,
-        "metricType" : null,
-        "value" : 0.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
       "hw.gpu.utilization{task=\"general\"}" : {
         "name" : "hw.gpu.utilization{task=\"general\"}",
         "collectTime" : 1796995807587,
@@ -468,21 +453,6 @@
         "resetMetricTime" : false,
         "metricType" : "Gauge",
         "value" : 0.15560729,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "__hw.gpu.io{direction=\"receive\"}.fake_counter_from" : {
-        "name" : "__hw.gpu.io{direction=\"receive\"}.fake_counter_from",
-        "collectTime" : 1796995807587,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "direction" : "receive"
-        },
-        "resetMetricTime" : false,
-        "metricType" : null,
-        "value" : 0.0,
         "previousValue" : null,
         "rate" : null,
         "type" : "NumberMetric",
@@ -568,36 +538,6 @@
         "metricType" : "UpDownCounter",
         "value" : 1.2884901888E10,
         "previousValue" : 1.2884901888E10,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "__hw.gpu.io{direction=\"transmit\"}.fake_counter_from" : {
-        "name" : "__hw.gpu.io{direction=\"transmit\"}.fake_counter_from",
-        "collectTime" : 1796995807587,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "direction" : "transmit"
-        },
-        "resetMetricTime" : false,
-        "metricType" : null,
-        "value" : 0.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "__hw.gpu.io{direction=\"receive\"}.fake_counter_from" : {
-        "name" : "__hw.gpu.io{direction=\"receive\"}.fake_counter_from",
-        "collectTime" : 1796995807587,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "direction" : "receive"
-        },
-        "resetMetricTime" : false,
-        "metricType" : null,
-        "value" : 0.0,
-        "previousValue" : null,
         "rate" : null,
         "type" : "NumberMetric",
         "updated" : true
@@ -954,7 +894,7 @@
         },
         "resetMetricTime" : false,
         "metricType" : "Gauge",
-        "value" : 51.49,
+        "value" : 51.57,
         "previousValue" : null,
         "rate" : null,
         "type" : "NumberMetric",

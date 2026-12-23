@@ -15,7 +15,8 @@ legacy {
 	next
 }
 
-/RX:/ {
+# The VF blocks of an SR-IOV port also have RX: and TX: lines, without errors
+/RX:/ && /errors/ {
 	getline
 	rx_bytes = $1
 	rx_packets = $2
@@ -25,7 +26,7 @@ legacy {
 	rx_mcast = $6
 }
 
-/TX:/ {
+/TX:/ && /errors/ {
 	getline
 	tx_bytes = $1
 	tx_packets = $2

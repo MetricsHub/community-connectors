@@ -77,6 +77,8 @@ NF >= 2 {
   description  = $2
 
   if (currentState == "" || currentState == "N/A") next
+  # An absent device or optional module is not a failure: skip its presence sensor
+  if (tolower(currentState) ~ /device absent/) next
   if (!parse_desc(description)) next
 
   # OEM State,Value=XXXX -> reverse bytes -> 0xYYXX

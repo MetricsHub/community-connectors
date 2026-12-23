@@ -105,7 +105,7 @@ monitors:
                   psd.tup_deleted, -- $10
                   coalesce(psd.blks_hit, 0) * current_setting('block_size')::int AS blks_hit_bytes, -- $11
                   coalesce(psd.blks_read, 0) * current_setting('block_size')::int AS blks_read_bytes, -- $12
-                  pg_database_size(db.datname) AS db_size, -- $13
+                  CASE WHEN has_database_privilege(db.oid, 'CONNECT') OR pg_has_role('pg_read_all_stats', 'USAGE') THEN pg_database_size(db.oid) END AS db_size, -- $13
                   psd.active_time / 1000.0 AS active_time_seconds, -- $14
                   psd.session_time / 1000.0 AS session_time_seconds, -- $15
                   psd.idle_in_transaction_time / 1000.0 AS idle_in_tx_time_seconds, --$16
@@ -113,8 +113,8 @@ monitors:
                   psd.sessions_abandoned, -- $18
                   psd.sessions_fatal, -- $19
                   psd.sessions_killed, -- $20
-                  a.active_connections AS active_connections, -- $21
-                  a.idle_connections AS idle_connections -- $22
+                  COALESCE(a.active_connections, 0) AS active_connections, -- $21
+                  COALESCE(a.idle_connections, 0) AS idle_connections -- $22
               FROM pg_stat_database psd
               JOIN pg_database db ON db.oid = psd.datid
               LEFT JOIN (
@@ -122,7 +122,8 @@ monitors:
                           COUNT(*) FILTER (WHERE state = 'active') AS active_connections,
                           COUNT(*) FILTER (WHERE state = 'idle') AS idle_connections
                     FROM pg_stat_activity
-                    WHERE datname IS NOT NULL
+                    -- Not the parallel workers nor the WAL senders, which have a state too
+                    WHERE datname IS NOT NULL AND backend_type = 'client backend'
                     GROUP BY datname
                 ) a ON a.datname = db.datname
               WHERE db.datistemplate = false
@@ -177,7 +178,11 @@ monitors:
                 cp.sync_time / 1000.0 AS sync_time_s, -- $13
                 wal.wal_buffers_full, -- $14
                 wal.wal_bytes, -- $15
-                pg_size_bytes(current_setting('shared_buffers')) AS shared_buffers_bytes --$16
+                pg_size_bytes(current_setting('shared_buffers')) AS shared_buffers_bytes, -- $16
+                -- Client sessions only, as max_connections counts them. Without pg_read_all_stats, the sessions of other users have
+                -- no backend type: their parallel and logical replication workers are counted too
+                (SELECT COUNT(*) FROM pg_stat_activity
+                  WHERE backend_type = 'client backend' OR (backend_type IS NULL AND usename IS NOT NULL AND datname IS NOT NULL)) AS current_connections -- $17
             FROM 
                 (SELECT SUM(sessions) AS total_connections
                 FROM pg_stat_database) a,
@@ -198,6 +203,8 @@ monitors:
           db.server.uptime: = $4
           # The sessions established to every database since the statistics were reset: PostgreSQL does not count the failed attempts
           db.server.connections{db.connection.state="success"}: = $5
+          # Every client connection, whatever its state: compare it with db.server.connections.limit
+          db.server.current_connections: = $17
           db.server.postgresql.bgwriter.buffers{db.buffer.state="allocated"}: = $6
           db.server.postgresql.bgwriter.buffers{db.buffer.state="clean"}: = $7
           db.server.postgresql.bgwriter.clean_stops: = $8
@@ -258,7 +265,7 @@ monitors:
             SELECT current_database() AS db_name,
                   relname AS relation, 
                   mode AS lock_type, 
-                  COUNT(pid) AS locks
+                  COUNT(*) AS locks
             FROM pg_locks 
             JOIN pg_class ON pg_locks.relation = pg_class.oid
             -- pg_locks covers every database: a relation OID only means this table in the current one (or a shared catalog, database 0)

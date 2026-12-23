@@ -357,7 +357,7 @@ function chassisLed(name, color, onStatus, state) {
 						status = status "ok|"
 					}
 				}
-				if (sensorName ~ /^PS[0-9]+\057FAN_ERR/) {
+				if (sensorName ~ /^PS[0-9]+\057T_WARN/) {
 					if (sensorReading == 1) {
 						status = status "degraded|"
 						statusInformation = statusInformation sensorName " Temperature Warning - "
@@ -664,7 +664,11 @@ function chassisLed(name, color, onStatus, state) {
 				status = status "failed|"
 				statusInformation = statusInformation sensorName ": Uncorrectable Errors - "
 			} else if (lcaseSensorReading == "parity") {
-				status = status "ok|"
+				status = status "failed|"
+				statusInformation = statusInformation sensorName ": Parity Error - "
+			} else if (lcaseSensorReading == "critical overtemperature") {
+				status = status "failed|"
+				statusInformation = statusInformation sensorName ": Critical Overtemperature - "
 			} else if (lcaseSensorReading == "memory scrub failed") {
 				status = status "failed|"
 				statusInformation = statusInformation sensorName ": Memory Scrub Failed - "
