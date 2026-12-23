@@ -22,7 +22,8 @@ Use this guide when creating, reviewing, or fixing connectors. This file, [RULES
 
 ## Recommended Connector Structure
 
-- The `connector:` header declares `displayName` and `platforms` (required), plus `reliesOn`, `version`, and `information` (recommended); see [Connector Structure](src/site/markdown/develop/connector-structure.md).
+- The `connector:` header declares `displayName`, `platforms` and `information` (required), plus `reliesOn` and `version` (recommended); see [Connector Structure](src/site/markdown/develop/connector-structure.md).
+- The user documentation of a connector is in `<ConnectorId>.md`, next to `<ConnectorId>.yaml`; `information` in the YAML file is its short description, in one sentence. Write both with a new connector, and update them when a change affects what is monitored, supported or required; see [Connector Documentation](src/site/markdown/develop/documentation.md).
 - Prefer one `simple:` job per monitor instead of split `discovery:` and `collect:` jobs when feasible.
 - Use explicit, meaningful source names (`login`, `switches`, `ports`, `sensors`) instead of `source(1)`, `source(2)`, etc.
 - Put authentication/session setup in root `beforeAll:` and cleanup in `afterAll:`.

@@ -50,6 +50,18 @@ class ConnectorLibraryIT {
 	/** The catalog of the metric signatures, see RULES_FOR_METRICS.md */
 	private static final Path CATALOG = Path.of("METRICS.md");
 
+	/** The information of a connector: its short description, on one line */
+	private static final Pattern INFORMATION = Pattern.compile(".{90,170}");
+
+	/** A heading that the page of the connector already has */
+	private static final Pattern GENERATED_HEADING = Pattern.compile(
+		"^#+ (Target|Prerequisites|Examples|Connector Activation Criteria|Metrics|Tools)\\s*$",
+		Pattern.MULTILINE
+	);
+
+	/** A link to the documentation of another connector: [Linux System](../../system/Linux/Linux.md) */
+	private static final Pattern CONNECTOR_LINK = Pattern.compile("\\]\\(([^):]+)\\.md\\)");
+
 	private static final Pattern CATALOG_ENTRY = Pattern.compile("^- `([^`]+)`");
 
 	private static final Pattern ATTRIBUTE = Pattern.compile("([\\w.-]+)\\s*=\\s*\"([^\"]*)\"");
@@ -354,6 +366,42 @@ class ConnectorLibraryIT {
 			}
 		}
 		assertEquals(List.of(), legacy, "These mappings write the legacy source or type: write forEachRowOf, or no table");
+	}
+
+	@Test
+	void everyConnectorIsDocumented() throws IOException {
+		final List<String> invalid = new ArrayList<>();
+		try (Stream<Path> files = Files.walk(CONNECTOR_DIRECTORY)) {
+			for (final Path file : files.filter(file -> file.toString().toLowerCase().endsWith(".yaml")).sorted().toList()) {
+				if (!isConnector(file)) {
+					continue;
+				}
+				final String information = RawConnectorLibraryParser.OBJECT_MAPPER.readTree(file.toFile())
+					.path("connector")
+					.path("information")
+					.asText();
+				if (!INFORMATION.matcher(information).matches()) {
+					invalid.add(file + ": the information must be one sentence of 90 to 170 characters");
+				}
+				final Path documentation = file.resolveSibling(file.getFileName().toString().replaceFirst("\\.yaml$", ".md"));
+				if (!Files.isRegularFile(documentation)) {
+					invalid.add(documentation + ": missing");
+					continue;
+				}
+				final String markdown = Files.readString(documentation);
+				if (markdown.isBlank() || markdown.startsWith("#") || markdown.startsWith("---")) {
+					invalid.add(documentation + ": must start with an introduction, without title or front matter");
+				}
+				GENERATED_HEADING.matcher(markdown)
+					.results()
+					.forEach(match -> invalid.add(documentation + ": " + match.group().trim()));
+				CONNECTOR_LINK.matcher(markdown)
+					.results()
+					.filter(match -> !Files.isRegularFile(file.resolveSibling(match.group(1) + ".yaml")))
+					.forEach(match -> invalid.add(documentation + ": no connector " + match.group(1)));
+			}
+		}
+		assertEquals(List.of(), invalid, "These connectors are not documented as in develop/documentation.md");
 	}
 
 	@Test

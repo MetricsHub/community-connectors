@@ -19,7 +19,7 @@ This page describes how a connector change travels from your machine to the rele
 
 Keep the scope tight: only the files required for the connector change.
 
-- The connector YAML under `src/main/connector/<category>/<ConnectorId>/<ConnectorId>.yaml`, plus its embedded files (`.awk` scripts, header files, ...) in the same folder.
+- The connector YAML under `src/main/connector/<category>/<ConnectorId>/<ConnectorId>.yaml`, plus its documentation (`<ConnectorId>.md`) and its embedded files (`.awk` scripts, header files, ...) in the same folder.
 - Integration-test resources under `src/it/resources/<ConnectorId>/` (`config/metricshub.yaml`, `emulation/`, `expected/expected.json`) and the connector's test class `src/it/java/org/metricshub/connector/it/<ConnectorId>IT.java` — see [Integration Testing](integration-testing.html).
 - Any emulator or script used to develop and test the connector, committed alongside the test resources so reviewers and future maintainers can reproduce your results.
 
@@ -101,6 +101,7 @@ Before requesting review, verify:
 - `hw.status` values map to the supported states (`ok`, `degraded`, `failed`) through `translations` that actually resolve; a translation (typically its `default:`) may give `UNKNOWN`, never `critical`.
 - Topology is coherent: no self-referential `hw.parent.id`, no fabricated instance IDs, `serial_number` contains an actual serial number (not a WWN or unrelated ID).
 - Temperature monitors expose limits where applicable (`hw.temperature.limit` with `limit_type` such as `high.degraded` / `high.critical`).
+- The Markdown file of the connector tells the user what is monitored, which systems are covered and what to prepare, and is true — see [Connector Documentation](documentation.html).
 - Mapping expressions (`= ...`) and AWK scripts pass the [AWK Review Checklist](references-and-expressions.html#awk-review-checklist): MetricsHub does not check them when it loads the connector.
 - The replay integration test passes: `mvn verify`.
 
