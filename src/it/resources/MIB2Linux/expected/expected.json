@@ -1,0 +1,683 @@
+{
+  "total" : 5,
+  "monitors" : [ {
+    "metrics" : {
+      "metricshub.connector.status" : {
+        "name" : "metricshub.connector.status",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : 1798049121178,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : "ok",
+        "previousValue" : "ok",
+        "stateSet" : [ "ok", "failed" ],
+        "type" : "StateSetMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "filename" : "MIB2Linux.yaml",
+      "name" : "MIB-2 Standard SNMP Agent - Network Interfaces - Linux",
+      "connector_id" : "MIB2Linux",
+      "applies_to_os" : "linux",
+      "parent.id" : "localhost",
+      "id" : "MIB2Linux"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : {
+      "StatusInformation" : "Executed SnmpGetNextCriterion Criterion:\n- OID: 1.3.6.1.2.1.2.2.1\n\nResult:\n1.3.6.1.2.1.2.2.1.1.1\tASN_INTEGER\t1\n\nMessage:\n====================================\nHostname localhost - Successful SNMP GetNext of 1.3.6.1.2.1.2.2.1. Returned result: 1.3.6.1.2.1.2.2.1.1.1\tASN_INTEGER\t1.\n====================================\n\nConclusion:\nTest on localhost SUCCEEDED"
+    },
+    "alertRules" : { },
+    "discoveryTime" : 1798049121178,
+    "type" : "connector",
+    "id" : "connector_MIB2Linux",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "endpointHost" : false,
+    "connector" : true,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "metricshub.host.up{protocol=\"emulation\", check=\"connectivity\"}" : {
+        "name" : "metricshub.host.up{protocol=\"emulation\", check=\"connectivity\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "protocol" : "emulation",
+          "check" : "connectivity"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.host.power{quality=\"estimated\"}" : {
+        "name" : "hw.host.power{quality=\"estimated\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "quality" : "estimated"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 41.67,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "metricshub.host.configured" : {
+        "name" : "metricshub.host.configured",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : 1798049121178,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "host.name" : "localhost",
+      "os.type" : "linux",
+      "host.type" : "compute"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1798049121235,
+    "type" : "host",
+    "id" : "endpoint_host_localhost",
+    "identifyingAttributeKeys" : [ "host.name" ],
+    "endpoint" : true,
+    "endpointHost" : true,
+    "connector" : false,
+    "is_endpoint" : true
+  }, {
+    "metrics" : {
+      "hw.network.dropped{network.io.direction=\"receive\"}" : {
+        "name" : "hw.network.dropped{network.io.direction=\"receive\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "network.io.direction" : "receive"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.status{hw.type=\"network\"}" : {
+        "name" : "hw.status{hw.type=\"network\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "network"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : "ok",
+        "previousValue" : null,
+        "stateSet" : [ "failed", "degraded", "ok" ],
+        "type" : "StateSetMetric",
+        "updated" : true
+      },
+      "hw.status{hw.type=\"network\", state=\"present\"}" : {
+        "name" : "hw.status{hw.type=\"network\", state=\"present\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : 1798049121178,
+        "attributes" : {
+          "state" : "present",
+          "hw.type" : "network"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.network.io{direction=\"transmit\"}" : {
+        "name" : "hw.network.io{direction=\"transmit\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "direction" : "transmit"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 4000.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.network.packets{direction=\"receive\"}" : {
+        "name" : "hw.network.packets{direction=\"receive\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "direction" : "receive"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 200.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.network.dropped{network.io.direction=\"transmit\"}" : {
+        "name" : "hw.network.dropped{network.io.direction=\"transmit\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "network.io.direction" : "transmit"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.network.bandwidth.limit" : {
+        "name" : "hw.network.bandwidth.limit",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.25E8,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.network.packets{direction=\"transmit\"}" : {
+        "name" : "hw.network.packets{direction=\"transmit\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "direction" : "transmit"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 400.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.network.io{direction=\"receive\"}" : {
+        "name" : "hw.network.io{direction=\"receive\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "direction" : "receive"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 2000.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.network.up" : {
+        "name" : "hw.network.up",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"network\"}" : {
+        "name" : "hw.errors{hw.type=\"network\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "network"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.power{hw.type=\"network\"}" : {
+        "name" : "hw.power{hw.type=\"network\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "network"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 11.25,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "ens192",
+      "physical_address" : "02 00 00 00 00 02",
+      "hw.parent.type" : "enclosure",
+      "name" : "ens192 (Ethernet)",
+      "connector_id" : "MIB2Linux",
+      "physical_address_type" : "MAC",
+      "device_type" : "Ethernet",
+      "id" : "2"
+    },
+    "conditionalCollection" : {
+      "hw.network.bandwidth.limit" : "1000000000"
+    },
+    "legacyTextParameters" : {
+      "StatusInformation" : "Up"
+    },
+    "alertRules" : { },
+    "discoveryTime" : 1798049121178,
+    "type" : "network",
+    "id" : "MIB2Linux_network_2",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "endpointHost" : false,
+    "connector" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.network.dropped{network.io.direction=\"receive\"}" : {
+        "name" : "hw.network.dropped{network.io.direction=\"receive\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "network.io.direction" : "receive"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.status{hw.type=\"network\"}" : {
+        "name" : "hw.status{hw.type=\"network\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "network"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : "ok",
+        "previousValue" : null,
+        "stateSet" : [ "failed", "degraded", "ok" ],
+        "type" : "StateSetMetric",
+        "updated" : true
+      },
+      "hw.status{hw.type=\"network\", state=\"present\"}" : {
+        "name" : "hw.status{hw.type=\"network\", state=\"present\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : 1798049121178,
+        "attributes" : {
+          "state" : "present",
+          "hw.type" : "network"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.network.io{direction=\"transmit\"}" : {
+        "name" : "hw.network.io{direction=\"transmit\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "direction" : "transmit"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 6000.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.network.packets{direction=\"receive\"}" : {
+        "name" : "hw.network.packets{direction=\"receive\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "direction" : "receive"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 300.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.network.dropped{network.io.direction=\"transmit\"}" : {
+        "name" : "hw.network.dropped{network.io.direction=\"transmit\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "network.io.direction" : "transmit"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.network.bandwidth.limit" : {
+        "name" : "hw.network.bandwidth.limit",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.25E9,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.network.packets{direction=\"transmit\"}" : {
+        "name" : "hw.network.packets{direction=\"transmit\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "direction" : "transmit"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 600.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.network.io{direction=\"receive\"}" : {
+        "name" : "hw.network.io{direction=\"receive\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "direction" : "receive"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 3000.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.network.up" : {
+        "name" : "hw.network.up",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"network\"}" : {
+        "name" : "hw.errors{hw.type=\"network\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "network"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.power{hw.type=\"network\"}" : {
+        "name" : "hw.power{hw.type=\"network\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "network"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 15.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "enp3s0f1",
+      "physical_address" : "02 00 00 00 00 03",
+      "hw.parent.type" : "enclosure",
+      "name" : "enp3s0f1 (Ethernet)",
+      "connector_id" : "MIB2Linux",
+      "physical_address_type" : "MAC",
+      "device_type" : "Ethernet",
+      "id" : "3"
+    },
+    "conditionalCollection" : {
+      "hw.network.bandwidth.limit" : "10000000000"
+    },
+    "legacyTextParameters" : {
+      "StatusInformation" : "Up"
+    },
+    "alertRules" : { },
+    "discoveryTime" : 1798049121178,
+    "type" : "network",
+    "id" : "MIB2Linux_network_3",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "endpointHost" : false,
+    "connector" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.network.dropped{network.io.direction=\"receive\"}" : {
+        "name" : "hw.network.dropped{network.io.direction=\"receive\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "network.io.direction" : "receive"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.status{hw.type=\"network\"}" : {
+        "name" : "hw.status{hw.type=\"network\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "network"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : "ok",
+        "previousValue" : null,
+        "stateSet" : [ "failed", "degraded", "ok" ],
+        "type" : "StateSetMetric",
+        "updated" : true
+      },
+      "hw.status{hw.type=\"network\", state=\"present\"}" : {
+        "name" : "hw.status{hw.type=\"network\", state=\"present\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : 1798049121178,
+        "attributes" : {
+          "state" : "present",
+          "hw.type" : "network"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.network.io{direction=\"transmit\"}" : {
+        "name" : "hw.network.io{direction=\"transmit\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "direction" : "transmit"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 8000.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.network.packets{direction=\"receive\"}" : {
+        "name" : "hw.network.packets{direction=\"receive\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "direction" : "receive"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 400.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.network.dropped{network.io.direction=\"transmit\"}" : {
+        "name" : "hw.network.dropped{network.io.direction=\"transmit\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "network.io.direction" : "transmit"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.network.bandwidth.limit" : {
+        "name" : "hw.network.bandwidth.limit",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.25E8,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.network.packets{direction=\"transmit\"}" : {
+        "name" : "hw.network.packets{direction=\"transmit\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "direction" : "transmit"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 800.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.network.io{direction=\"receive\"}" : {
+        "name" : "hw.network.io{direction=\"receive\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "direction" : "receive"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 4000.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.network.up" : {
+        "name" : "hw.network.up",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"network\"}" : {
+        "name" : "hw.errors{hw.type=\"network\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "network"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.power{hw.type=\"network\"}" : {
+        "name" : "hw.power{hw.type=\"network\"}",
+        "collectTime" : 1798049121235,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "network"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 11.25,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "eth0",
+      "physical_address" : "02 00 00 00 00 04",
+      "hw.parent.type" : "enclosure",
+      "name" : "eth0 (Ethernet)",
+      "connector_id" : "MIB2Linux",
+      "physical_address_type" : "MAC",
+      "device_type" : "Ethernet",
+      "id" : "4"
+    },
+    "conditionalCollection" : {
+      "hw.network.bandwidth.limit" : "1000000000"
+    },
+    "legacyTextParameters" : {
+      "StatusInformation" : "Up"
+    },
+    "alertRules" : { },
+    "discoveryTime" : 1798049121178,
+    "type" : "network",
+    "id" : "MIB2Linux_network_4",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "endpointHost" : false,
+    "connector" : false,
+    "is_endpoint" : false
+  } ]
+}
