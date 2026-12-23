@@ -132,6 +132,10 @@ monitors:
         metrics:
           hw.voltage.limit{limit_type="low.critical"}: = milliVolt2Volt($4)
           hw.voltage.limit{limit_type="high.critical"}: = milliVolt2Volt($5)
+          # With a single limit, repeat it as the degraded one: the engine would derive a degraded limit 10% further in,
+          # which healthy voltages reach
+          hw.voltage.limit{limit_type="low.degraded"}: '= milliVolt2Volt($5 == "" ? $4 : "")'
+          hw.voltage.limit{limit_type="high.degraded"}: '= milliVolt2Volt($4 == "" ? $5 : "")'
     collect:
       # Collection Type
       type: multiInstance
