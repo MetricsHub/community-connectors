@@ -61,9 +61,6 @@ END {
 			} else if (parentDeviceId ~ "^/hdd") {
 				wThres = 45
 				aThres = 60
-			} else if (deviceType == "Motherboard") {
-				wThres = 40
-				aThres = 45
 			} else if (deviceType == "Memory" || deviceType == "Network") {
 				wThres = 50
 				aThres = 60
