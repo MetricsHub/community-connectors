@@ -74,6 +74,10 @@ connector:
     # Limit: when the host type is not declared, a management card or storage system that serves this table and has no connector of its own looks like a router
     - type: snmpGetNext
       oid: 1.3.6.1.2.1.99.1.1
+    # Criteria(3): the ENTITY-MIB entPhysicalTable is there: the enclosure, which the ports have as parent, is its chassis entity.
+    # A router without it gets MIB2, which reports the ports without enclosure.
+    - type: snmpGetNext
+      oid: 1.3.6.1.2.1.47.1.1.1
 monitors:
   network:
     discovery:
