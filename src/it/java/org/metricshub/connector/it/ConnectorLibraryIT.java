@@ -50,6 +50,21 @@ class ConnectorLibraryIT {
 	/** The catalog of the metric signatures, see RULES_FOR_METRICS.md */
 	private static final Path CATALOG = Path.of("METRICS.md");
 
+	/** The information of a connector: a Markdown document, with a short description in its front matter */
+	private static final Pattern INFORMATION = Pattern.compile(
+		"---\ndescription: \"[^\n]{90,170}\"\n---\n\n[^#].*",
+		Pattern.DOTALL
+	);
+
+	/** A heading that the page of the connector already has */
+	private static final Pattern GENERATED_HEADING = Pattern.compile(
+		"^#+ (Target|Prerequisites|Examples|Connector Activation Criteria|Metrics|Tools)$",
+		Pattern.MULTILINE
+	);
+
+	/** A link to another connector: [Linux System](Linux.md) */
+	private static final Pattern CONNECTOR_LINK = Pattern.compile("\\]\\(([\\w-]+)\\.md\\)");
+
 	private static final Pattern CATALOG_ENTRY = Pattern.compile("^- `([^`]+)`");
 
 	private static final Pattern ATTRIBUTE = Pattern.compile("([\\w.-]+)\\s*=\\s*\"([^\"]*)\"");
@@ -354,6 +369,38 @@ class ConnectorLibraryIT {
 			}
 		}
 		assertEquals(List.of(), legacy, "These mappings write the legacy source or type: write forEachRowOf, or no table");
+	}
+
+	@Test
+	void everyConnectorIsDocumented() throws IOException {
+		final Set<String> ids = new TreeSet<>();
+		try (Stream<Path> files = Files.walk(CONNECTOR_DIRECTORY)) {
+			files.map(file -> file.getFileName().toString()).filter(name -> name.endsWith(".yaml")).forEach(ids::add);
+		}
+		final List<String> invalid = new ArrayList<>();
+		try (Stream<Path> files = Files.walk(CONNECTOR_DIRECTORY)) {
+			for (final Path file : files.filter(file -> file.toString().toLowerCase().endsWith(".yaml")).sorted().toList()) {
+				if (!isConnector(file)) {
+					continue;
+				}
+				final String information = RawConnectorLibraryParser.OBJECT_MAPPER.readTree(file.toFile())
+					.path("connector")
+					.path("information")
+					.asText();
+				if (!INFORMATION.matcher(information).matches()) {
+					invalid.add(file + ": no front matter with a description of 90 to 170 characters, then an introduction");
+				}
+				if (information.contains("${")) {
+					invalid.add(file + ": ${ is replaced when the connector is loaded");
+				}
+				GENERATED_HEADING.matcher(information).results().forEach(match -> invalid.add(file + ": " + match.group()));
+				CONNECTOR_LINK.matcher(information)
+					.results()
+					.filter(match -> !ids.contains(match.group(1) + ".yaml"))
+					.forEach(match -> invalid.add(file + ": no connector " + match.group(1)));
+			}
+		}
+		assertEquals(List.of(), invalid, "The information of these connectors is invalid, see develop/information.md");
 	}
 
 	@Test

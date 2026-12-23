@@ -129,7 +129,12 @@ connector:
   platforms: Example Platform
   reliesOn: Example REST API
   version: 1.0
-  information: Monitors device sensors through REST endpoints.
+  information: |
+    ---
+    description: "Monitor Example devices through their REST API: temperatures, fans and power supplies, with nothing to install on the device."
+    ---
+
+    The **Example Device (REST)** connector monitors the sensors of the Example devices through their REST API.
 
   # Detection criteria must all match for the connector to be
   # activated on the targeted platform

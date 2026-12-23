@@ -101,6 +101,7 @@ Before requesting review, verify:
 - `hw.status` values map to the supported states (`ok`, `degraded`, `failed`) through `translations` that actually resolve; a translation (typically its `default:`) may give `UNKNOWN`, never `critical`.
 - Topology is coherent: no self-referential `hw.parent.id`, no fabricated instance IDs, `serial_number` contains an actual serial number (not a WWN or unrelated ID).
 - Temperature monitors expose limits where applicable (`hw.temperature.limit` with `limit_type` such as `high.degraded` / `high.critical`).
+- `information` tells the user what is monitored, which systems are covered and what to prepare, and is true — see [Connector Information](information.html).
 - Mapping expressions (`= ...`) and AWK scripts pass the [AWK Review Checklist](references-and-expressions.html#awk-review-checklist): MetricsHub does not check them when it loads the connector.
 - The replay integration test passes: `mvn verify`.
 
