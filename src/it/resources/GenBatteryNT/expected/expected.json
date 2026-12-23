@@ -1,0 +1,233 @@
+{
+  "total" : 4,
+  "monitors" : [ {
+    "metrics" : {
+      "hw.battery.charge" : {
+        "name" : "hw.battery.charge",
+        "collectTime" : 1798049119814,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 1.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.status{hw.type=\"battery\"}" : {
+        "name" : "hw.status{hw.type=\"battery\"}",
+        "collectTime" : 1798049119814,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "battery"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : "ok",
+        "previousValue" : null,
+        "stateSet" : [ "failed", "degraded", "ok" ],
+        "type" : "StateSetMetric",
+        "updated" : true
+      },
+      "hw.status{hw.type=\"battery\", state=\"present\"}" : {
+        "name" : "hw.status{hw.type=\"battery\", state=\"present\"}",
+        "collectTime" : 1798049119814,
+        "previousCollectTime" : 1798049119279,
+        "attributes" : {
+          "state" : "present",
+          "hw.type" : "battery"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "chemistry" : "Lithium-ion",
+      "hw.parent.type" : "enclosure",
+      "vendor" : "",
+      "name" : "BAT0 ( Example A)",
+      "connector_id" : "GenBatteryNT",
+      "model" : "Example A",
+      "id" : "BAT0"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : {
+      "StatusInformation" : "On AC"
+    },
+    "alertRules" : { },
+    "discoveryTime" : 1798049119279,
+    "type" : "battery",
+    "id" : "GenBatteryNT_battery_BAT0",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "endpointHost" : false,
+    "connector" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.battery.charge" : {
+        "name" : "hw.battery.charge",
+        "collectTime" : 1798049119814,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.6,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.status{hw.type=\"battery\"}" : {
+        "name" : "hw.status{hw.type=\"battery\"}",
+        "collectTime" : 1798049119814,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "battery"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : "degraded",
+        "previousValue" : null,
+        "stateSet" : [ "failed", "degraded", "ok" ],
+        "type" : "StateSetMetric",
+        "updated" : true
+      },
+      "hw.battery.time_left" : {
+        "name" : "hw.battery.time_left",
+        "collectTime" : 1798049119814,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 5400.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.status{hw.type=\"battery\", state=\"present\"}" : {
+        "name" : "hw.status{hw.type=\"battery\", state=\"present\"}",
+        "collectTime" : 1798049119814,
+        "previousCollectTime" : 1798049119279,
+        "attributes" : {
+          "state" : "present",
+          "hw.type" : "battery"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "chemistry" : "Lithium-ion",
+      "hw.parent.type" : "enclosure",
+      "vendor" : "",
+      "name" : "BAT1 ( Example B)",
+      "connector_id" : "GenBatteryNT",
+      "model" : "Example B",
+      "id" : "BAT1"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : {
+      "StatusInformation" : "Predicted Failure Discharging"
+    },
+    "alertRules" : { },
+    "discoveryTime" : 1798049119279,
+    "type" : "battery",
+    "id" : "GenBatteryNT_battery_BAT1",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "endpointHost" : false,
+    "connector" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "metricshub.connector.status" : {
+        "name" : "metricshub.connector.status",
+        "collectTime" : 1798049119814,
+        "previousCollectTime" : 1798049119279,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : "ok",
+        "previousValue" : "ok",
+        "stateSet" : [ "ok", "failed" ],
+        "type" : "StateSetMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "filename" : "GenBatteryNT.yaml",
+      "name" : "WMI - Battery",
+      "connector_id" : "GenBatteryNT",
+      "applies_to_os" : "windows",
+      "parent.id" : "localhost",
+      "id" : "GenBatteryNT"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : {
+      "StatusInformation" : "Executed DeviceTypeCriterion Criterion:\n- Keep: [WINDOWS]\n- Exclude: []\n\nResult:\nConfigured OS type : WINDOWS\n\nMessage:\n====================================\nSuccessful OS detection operation\n====================================\n\n\nExecuted ServiceCriterion Criterion:\n- Service: WINMGMT\n\nResult:\nThe WINMGMT Windows Service is currently running.\n\nMessage:\n====================================\nServiceCriterion test succeeded:\n- Service: WINMGMT\n\nResult: The WINMGMT Windows Service is currently running.\n====================================\n\n\nExecuted WmiCriterion Criterion:\n- WQL Query: SELECT DeviceID FROM Win32_Battery\n- Namespace: root\\cimv2\n\nResult:\nBAT0;\nBAT1;\n\nMessage:\n====================================\nWmiCriterion test succeeded:\n- WQL Query: SELECT DeviceID FROM Win32_Battery\n- Namespace: root\\cimv2\n\nResult: BAT0;\nBAT1;\n====================================\n\nConclusion:\nTest on localhost SUCCEEDED"
+    },
+    "alertRules" : { },
+    "discoveryTime" : 1798049119279,
+    "type" : "connector",
+    "id" : "connector_GenBatteryNT",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "endpointHost" : false,
+    "connector" : true,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "metricshub.host.up{protocol=\"emulation\", check=\"connectivity\"}" : {
+        "name" : "metricshub.host.up{protocol=\"emulation\", check=\"connectivity\"}",
+        "collectTime" : 1798049119814,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "protocol" : "emulation",
+          "check" : "connectivity"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "metricshub.host.configured" : {
+        "name" : "metricshub.host.configured",
+        "collectTime" : 1798049119814,
+        "previousCollectTime" : 1798049119279,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "host.name" : "localhost",
+      "os.type" : "windows",
+      "host.type" : "compute"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1798049119814,
+    "type" : "host",
+    "id" : "endpoint_host_localhost",
+    "identifyingAttributeKeys" : [ "host.name" ],
+    "endpoint" : true,
+    "endpointHost" : true,
+    "connector" : false,
+    "is_endpoint" : true
+  } ]
+}
