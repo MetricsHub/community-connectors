@@ -18,6 +18,8 @@ BEGIN {
 	temperature = ""
 	warnTemperature = ""
 	critTemperature = ""
+	tLimitMargin = ""
+	tLimitSlowdown = ""
 	powerConsumption = ""
 	minPowerLimit = ""
 	maxPowerLimit = ""
@@ -178,6 +180,17 @@ section ~ /^    (GPU )?Power Readings/ && /Power Draw/ && /[0-9]/ {
 	gsub(/ C/, "", critTemperature)
 }
 
+#Recent GPUs report their limits as a margin (T.Limit), which goes down as the temperature goes up
+/GPU (Current )?T\.Limit Temp/ && /[0-9]/ {
+	tLimitMargin = $2
+	gsub(/ C/, "", tLimitMargin)
+}
+
+/GPU Slowdown T\.Limit Temp/ && /[0-9]/ {
+	tLimitSlowdown = $2
+	gsub(/ C/, "", tLimitSlowdown)
+}
+
 #We will now print all the relevant information, separated by classes. Processes being the last category, this will allow us to print these at the end of each card.
 #We then reset all variables to empty values for the next card, except the driver and CUDA versions which are global to all cards.
 /Processes/ {
@@ -185,6 +198,9 @@ section ~ /^    (GPU )?Power Readings/ && /Power Draw/ && /[0-9]/ {
 	#Based on Free rather than Used, as Total = Used + Reserved + Free: it reaches 100% when the frame buffer is exhausted.
 	if (totalMemory > 0 && freeMemory != "") {
 		memoryUtilization = (totalMemory - freeMemory) * 100 / totalMemory
+	}
+	if (critTemperature == "" && temperature != "" && tLimitMargin != "" && tLimitSlowdown != "") {
+		critTemperature = temperature + tLimitMargin - tLimitSlowdown
 	}
 	print "GPU", "GPU" gpuID, (transferredBytes * 1024), (receivedBytes * 1024), gpuUtilization, memoryUtilization, encoderUtilization, decoderUtilization, powerConsumption, minPowerLimit, maxPowerLimit, correctable, uncorrectable, model, serialNumber, gpuUuid vBios, driverVersion, cudaVersion, firmwareVersion, totalMemory, usedMemory, reservedMemory, freeMemory
 	print "TEMPERATURE", "GPU" gpuID, temperature, warnTemperature, critTemperature
@@ -205,6 +221,8 @@ section ~ /^    (GPU )?Power Readings/ && /Power Draw/ && /[0-9]/ {
 	temperature = ""
 	warnTemperature = ""
 	critTemperature = ""
+	tLimitMargin = ""
+	tLimitSlowdown = ""
 	powerConsumption = ""
 	minPowerLimit = ""
 	maxPowerLimit = ""
