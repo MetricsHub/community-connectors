@@ -89,6 +89,12 @@ function get_field_value(record_text, label_text,    re, segment, line_end){
   return trim(segment)
 }
 
+# A voltage threshold in mV, empty when it is not defined (0 is not a threshold)
+function get_millivolts(record_text, label_text,    volts){
+  volts=get_field_value(record_text,label_text)
+  return (is_number(volts) && volts+0!=0) ? volts*1000 : ""
+}
+
 function strip_record_prefix(line){ sub("^[A-Z]+" SUBSEP, "", line); return line }
 
 function extract_fru_id(record_text,    description_text,id_token){
@@ -401,19 +407,12 @@ function flush_fru_lines(    i,id){
     print "Fan", sensor_hex_id, sensor_name, device_location, numeric_value, threshold_low, threshold_high
   }
   else if(unit_text=="Volts"){
-    threshold_low=get_field_value(record_text,"Lower non-critical")
-    if(!is_number(threshold_low) || threshold_low==0) threshold_low=get_field_value(record_text,"Lower critical")
-    if(!is_number(threshold_low) || threshold_low==0) threshold_low=get_field_value(record_text,"Lower non-recoverable")
+    lower_critical=get_millivolts(record_text,"Lower critical")
+    if(lower_critical=="") lower_critical=get_millivolts(record_text,"Lower non-recoverable")
+    upper_critical=get_millivolts(record_text,"Upper critical")
+    if(upper_critical=="") upper_critical=get_millivolts(record_text,"Upper non-recoverable")
 
-    threshold_high=get_field_value(record_text,"Upper non-critical")
-    if(!is_number(threshold_high) || threshold_high==0) threshold_high=get_field_value(record_text,"Upper critical")
-    if(!is_number(threshold_high) || threshold_high==0) threshold_high=get_field_value(record_text,"Upper non-recoverable")
-
-    if(!is_number(threshold_low) || threshold_low==0) threshold_low=""; else threshold_low=threshold_low*1000
-    if(!is_number(threshold_high) || threshold_high==0) threshold_high=""; else threshold_high=threshold_high*1000
-    numeric_value=numeric_value*1000
-
-    print "Voltage", sensor_hex_id, sensor_name, device_location, numeric_value, threshold_low, threshold_high
+    print "Voltage", sensor_hex_id, sensor_name, device_location, numeric_value*1000, get_millivolts(record_text,"Lower non-critical"), lower_critical, get_millivolts(record_text,"Upper non-critical"), upper_critical
   }
   else if(unit_text=="Amps"){
     print "Current", sensor_hex_id, sensor_name, device_location, numeric_value

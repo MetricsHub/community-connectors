@@ -1,5 +1,5 @@
 {
-  "total" : 51,
+  "total" : 53,
   "monitors" : [ {
     "metrics" : {
       "hw.status{hw.type=\"battery\"}" : {
@@ -3301,6 +3301,158 @@
     "identifyingAttributeKeys" : [ "id" ],
     "endpointHost" : false,
     "endpoint" : false,
+    "connector" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.voltage" : {
+        "name" : "hw.voltage",
+        "collectTime" : 1798049124125,
+        "previousCollectTime" : 1798049123627,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 11.98,
+        "previousValue" : 11.98,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.voltage.limit{limit_type=\"low.critical\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"low.critical\"}",
+        "collectTime" : 1798049124125,
+        "previousCollectTime" : 1798049123627,
+        "attributes" : {
+          "limit_type" : "low.critical"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 10.8,
+        "previousValue" : 10.8,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1798049124125,
+        "previousCollectTime" : 1798049123627,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 13.2,
+        "previousValue" : 13.2,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1798049124125,
+        "previousCollectTime" : 1798049123627,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 12.8,
+        "previousValue" : 12.8,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.voltage.limit{limit_type=\"low.degraded\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"low.degraded\"}",
+        "collectTime" : 1798049124125,
+        "previousCollectTime" : 1798049123627,
+        "attributes" : {
+          "limit_type" : "low.degraded"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 11.2,
+        "previousValue" : 11.2,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "IPMI",
+      "sensor_location" : "System board 1",
+      "name" : "Example 12V (System board 1)",
+      "connector_id" : "WmiIpmi",
+      "id" : "90.0.32"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1798049124125,
+    "type" : "voltage",
+    "id" : "WmiIpmi_voltage_90.0.32",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "endpointHost" : false,
+    "connector" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.voltage" : {
+        "name" : "hw.voltage",
+        "collectTime" : 1798049124125,
+        "previousCollectTime" : 1798049123627,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 3.3,
+        "previousValue" : 3.3,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.voltage.limit{limit_type=\"low.critical\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"low.critical\"}",
+        "collectTime" : 1798049124125,
+        "previousCollectTime" : 1798049123627,
+        "attributes" : {
+          "limit_type" : "low.critical"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 3.0,
+        "previousValue" : 3.0,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1798049124125,
+        "previousCollectTime" : 1798049123627,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 3.6,
+        "previousValue" : 3.6,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "IPMI",
+      "sensor_location" : "System board 1",
+      "name" : "Example 3.3V (System board 1)",
+      "connector_id" : "WmiIpmi",
+      "id" : "91.0.32"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1798049124125,
+    "type" : "voltage",
+    "id" : "WmiIpmi_voltage_91.0.32",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "endpointHost" : false,
     "connector" : false,
     "is_endpoint" : false
   } ]
