@@ -3,7 +3,7 @@ The **Linux IPMI (ipmitool)** connector monitors the hardware of a physical Linu
 ## What ipmitool reports about the server
 
 - **Cooling**: temperatures and fan speeds, with the warning and critical thresholds stored in the BMC
-- **Voltages**, with their lower and upper limits
+- **Voltages**, with their lower and upper warning and critical limits
 - **Power supplies**: failure, predicted failure, loss of AC input
 - **Processors and memory**: internal errors, thermal trip, correctable and uncorrectable ECC errors
 - **Disk bays, batteries, add-in cards and blades**, if the vendor gave them a sensor

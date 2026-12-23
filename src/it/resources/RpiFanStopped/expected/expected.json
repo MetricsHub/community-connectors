@@ -1,0 +1,267 @@
+{
+  "total" : 5,
+  "monitors" : [ {
+    "metrics" : {
+      "metricshub.connector.status" : {
+        "name" : "metricshub.connector.status",
+        "collectTime" : 1798049122227,
+        "previousCollectTime" : 1798049122154,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : "ok",
+        "previousValue" : "ok",
+        "stateSet" : [ "ok", "failed" ],
+        "type" : "StateSetMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "filename" : "Rpi.yaml",
+      "name" : "Raspberry Pi Hardware",
+      "connector_id" : "Rpi",
+      "applies_to_os" : "linux",
+      "parent.id" : "localhost",
+      "id" : "Rpi"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : {
+      "StatusInformation" : "Executed CommandLineCriterion Criterion:\n- CommandLine: test -r /sys/firmware/devicetree/base/model && tr -d '\\000' < /sys/firmware/devicetree/base/model\n\n- ExecuteLocally: false\n- ExpectedResult: ^Raspberry Pi\n\nResult:\nRaspberry Pi 5 Model B Rev 1.0\n\nMessage:\n====================================\nCommandLineCriterion test succeeded:\n- CommandLine: test -r /sys/firmware/devicetree/base/model && tr -d '\\000' < /sys/firmware/devicetree/base/model\n\n- ExecuteLocally: false\n- ExpectedResult: ^Raspberry Pi\n\nResult: Raspberry Pi 5 Model B Rev 1.0\n====================================\n\nConclusion:\nTest on localhost SUCCEEDED"
+    },
+    "alertRules" : { },
+    "discoveryTime" : 1798049122154,
+    "type" : "connector",
+    "id" : "connector_Rpi",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "endpointHost" : false,
+    "connector" : true,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.status{hw.type=\"enclosure\", state=\"present\"}" : {
+        "name" : "hw.status{hw.type=\"enclosure\", state=\"present\"}",
+        "collectTime" : 1798049122227,
+        "previousCollectTime" : 1798049122154,
+        "attributes" : {
+          "state" : "present",
+          "hw.type" : "enclosure"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "vendor" : "Raspberry Pi",
+      "connector_id" : "Rpi",
+      "name" : "Computer: Raspberry Pi 5 Model B Rev 1.0",
+      "model" : "Raspberry Pi 5 Model B Rev 1.0",
+      "serial_number" : "1000000000000001",
+      "id" : "raspberry-pi",
+      "type" : "Computer"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1798049122227,
+    "type" : "enclosure",
+    "id" : "Rpi_enclosure_raspberry-pi",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "endpointHost" : false,
+    "connector" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.status{hw.type=\"fan\", state=\"present\"}" : {
+        "name" : "hw.status{hw.type=\"fan\", state=\"present\"}",
+        "collectTime" : 1798049122227,
+        "previousCollectTime" : 1798049122154,
+        "attributes" : {
+          "state" : "present",
+          "hw.type" : "fan"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.power{hw.type=\"fan\"}" : {
+        "name" : "hw.power{hw.type=\"fan\"}",
+        "collectTime" : 1798049122227,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "fan"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 5.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "Cooling fan",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "raspberry-pi",
+      "sensor_location" : "Board",
+      "name" : "Cooling fan",
+      "connector_id" : "Rpi",
+      "id" : "cooling-fan"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1798049122227,
+    "type" : "fan",
+    "id" : "Rpi_fan_cooling-fan",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "endpointHost" : false,
+    "connector" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "metricshub.host.up{protocol=\"emulation\", check=\"connectivity\"}" : {
+        "name" : "metricshub.host.up{protocol=\"emulation\", check=\"connectivity\"}",
+        "collectTime" : 1798049122227,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "protocol" : "emulation",
+          "check" : "connectivity"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.host.heating_margin" : {
+        "name" : "hw.host.heating_margin",
+        "collectTime" : 1798049122227,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 38.75,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.host.power{quality=\"estimated\"}" : {
+        "name" : "hw.host.power{quality=\"estimated\"}",
+        "collectTime" : 1798049122227,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "quality" : "estimated"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 5.56,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "metricshub.host.configured" : {
+        "name" : "metricshub.host.configured",
+        "collectTime" : 1798049122227,
+        "previousCollectTime" : 1798049122154,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "host.name" : "localhost",
+      "os.type" : "linux",
+      "host.type" : "compute"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1798049122227,
+    "type" : "host",
+    "id" : "endpoint_host_localhost",
+    "identifyingAttributeKeys" : [ "host.name" ],
+    "endpoint" : true,
+    "endpointHost" : true,
+    "connector" : false,
+    "is_endpoint" : true
+  }, {
+    "metrics" : {
+      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1798049122227,
+        "previousCollectTime" : 1798049122154,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 80.0,
+        "previousValue" : 80.0,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1798049122227,
+        "previousCollectTime" : 1798049122154,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 85.0,
+        "previousValue" : 85.0,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature" : {
+        "name" : "hw.temperature",
+        "collectTime" : 1798049122227,
+        "previousCollectTime" : 1798049122154,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 41.25,
+        "previousValue" : 41.25,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "CPU temperature",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "raspberry-pi",
+      "__is_cpu_sensor" : "true",
+      "sensor_location" : "CPU",
+      "name" : "CPU temperature",
+      "connector_id" : "Rpi",
+      "id" : "cpu"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1798049122227,
+    "type" : "temperature",
+    "id" : "Rpi_temperature_cpu",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "endpointHost" : false,
+    "connector" : false,
+    "is_endpoint" : false
+  } ]
+}

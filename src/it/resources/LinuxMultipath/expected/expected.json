@@ -1,0 +1,157 @@
+{
+  "total" : 4,
+  "monitors" : [ {
+    "metrics" : {
+      "metricshub.connector.status" : {
+        "name" : "metricshub.connector.status",
+        "collectTime" : 1798052604811,
+        "previousCollectTime" : 1798052604121,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : "ok",
+        "previousValue" : "ok",
+        "stateSet" : [ "ok", "failed" ],
+        "type" : "StateSetMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "filename" : "LinuxMultipath.yaml",
+      "name" : "Linux - Multipath",
+      "connector_id" : "LinuxMultipath",
+      "applies_to_os" : "linux",
+      "parent.id" : "localhost",
+      "id" : "LinuxMultipath"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : {
+      "StatusInformation" : "Executed DeviceTypeCriterion Criterion:\n- Keep: [LINUX]\n- Exclude: []\n\nResult:\nConfigured OS type : LINUX\n\nMessage:\n====================================\nSuccessful OS detection operation\n====================================\n\n\nExecuted CommandLineCriterion Criterion:\n- CommandLine: ${sudo::multipath} -l\n- ExecuteLocally: false\n- ExpectedResult: ^\\\\_|^`-\\+-\n\nResult:\nmpatha (360000000000000000000000000000001) dm-0 EXAMPLE,ARRAY\nsize=100G features='0' hwhandler='0' wp=rw\n|-+- policy='service-time 0' prio=0 status=active\n| |- 1:0:0:1 sdb 8:16 active undef running\n| `- 2:0:0:1 sdc 8:32 active undef running\n`-+- policy='service-time 0' prio=0 status=enabled\n  `- 3:0:0:1 sdd 8:48 failed undef running\nmpathb (360000000000000000000000000000002) dm-1 EXAMPLE,ARRAY\nsize=50G features='0' hwhandler='0' wp=rw\n`-+- policy='service-time 0' prio=0 status=enabled\n  |- 1:0:0:2 sde 8:64 failed undef running\n  `- 2:0:0:2 sdf 8:80 failed undef running\n\n\nMessage:\n====================================\nCommandLineCriterion test succeeded:\n- CommandLine: ${sudo::multipath} -l\n- ExecuteLocally: false\n- ExpectedResult: ^\\\\_|^`-\\+-\n\nResult: mpatha (360000000000000000000000000000001) dm-0 EXAMPLE,ARRAY\nsize=100G features='0' hwhandler='0' wp=rw\n|-+- policy='service-time 0' prio=0 status=active\n| |- 1:0:0:1 sdb 8:16 active undef running\n| `- 2:0:0:1 sdc 8:32 active undef running\n`-+- policy='service-time 0' prio=0 status=enabled\n  `- 3:0:0:1 sdd 8:48 failed undef running\nmpathb (360000000000000000000000000000002) dm-1 EXAMPLE,ARRAY\nsize=50G features='0' hwhandler='0' wp=rw\n`-+- policy='service-time 0' prio=0 status=enabled\n  |- 1:0:0:2 sde 8:64 failed undef running\n  `- 2:0:0:2 sdf 8:80 failed undef running\n\n====================================\n\nConclusion:\nTest on localhost SUCCEEDED"
+    },
+    "alertRules" : { },
+    "discoveryTime" : 1798052604121,
+    "type" : "connector",
+    "id" : "connector_LinuxMultipath",
+    "identifyingAttributeKeys" : [ "id" ],
+    "connector" : true,
+    "endpoint" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "metricshub.host.up{protocol=\"emulation\", check=\"connectivity\"}" : {
+        "name" : "metricshub.host.up{protocol=\"emulation\", check=\"connectivity\"}",
+        "collectTime" : 1798052604811,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "protocol" : "emulation",
+          "check" : "connectivity"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "metricshub.host.configured" : {
+        "name" : "metricshub.host.configured",
+        "collectTime" : 1798052604811,
+        "previousCollectTime" : 1798052604121,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "os.type" : "linux",
+      "host.name" : "localhost",
+      "host.type" : "compute"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1798052604811,
+    "type" : "host",
+    "id" : "endpoint_host_localhost",
+    "identifyingAttributeKeys" : [ "host.name" ],
+    "connector" : false,
+    "endpoint" : true,
+    "endpointHost" : true,
+    "is_endpoint" : true
+  }, {
+    "metrics" : {
+      "hw.lun.paths" : {
+        "name" : "hw.lun.paths",
+        "collectTime" : 1798052604811,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 2.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "name" : "mpatha (360000000000000000000000000000001) dm-0 EXAMPLE,ARRAY",
+      "connector_id" : "LinuxMultipath",
+      "hw.parent.type" : "enclosure",
+      "array_name" : "mpatha (360000000000000000000000000000001) dm-0 EXAMPLE,ARRAY",
+      "id" : "mpatha"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : {
+      "AvailablePathInformation" : "Path: 1:0:0:1 sdb - Path: 2:0:0:1 sdc"
+    },
+    "alertRules" : { },
+    "discoveryTime" : 1798052604121,
+    "type" : "lun",
+    "id" : "LinuxMultipath_lun_mpatha",
+    "identifyingAttributeKeys" : [ "id" ],
+    "connector" : false,
+    "endpoint" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.lun.paths" : {
+        "name" : "hw.lun.paths",
+        "collectTime" : 1798052604811,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "name" : "mpathb (360000000000000000000000000000002) dm-1 EXAMPLE,ARRAY",
+      "connector_id" : "LinuxMultipath",
+      "hw.parent.type" : "enclosure",
+      "array_name" : "mpathb (360000000000000000000000000000002) dm-1 EXAMPLE,ARRAY",
+      "id" : "mpathb"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : {
+      "AvailablePathInformation" : ""
+    },
+    "alertRules" : { },
+    "discoveryTime" : 1798052604121,
+    "type" : "lun",
+    "id" : "LinuxMultipath_lun_mpathb",
+    "identifyingAttributeKeys" : [ "id" ],
+    "connector" : false,
+    "endpoint" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  } ]
+}

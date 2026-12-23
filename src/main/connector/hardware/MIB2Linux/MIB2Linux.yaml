@@ -22,21 +22,22 @@ monitors:
   network:
     discovery:
       sources:
-        ifTable:
+        ports:
           computes:
-            # Keep only eth[0-9] and vmnic[0-9] cards
-            # PortID;Description;PortType;MacAddress;AdminStatus;
+            # Keep only the network cards, by the name of the interface: ifName, or else ifDescr (see MIB2-header).
+            # ifDescr is the model of the PCI card when Net-SNMP is built with the PCI library, as on Debian.
+            # PortID;Description;PortType;MacAddress;AdminStatus;bandwidth;ID;Name;Alias;
           - type: keepOnlyMatchingLines
-            column: 2
-            regExp: "^eth[0-9]+$|^vmnic[0-9]+$|^em[0-9]+$|^p[0-9]+p[0-9]+$|^en[ospx]"
+            column: 8
+            regExp: "^eth[0-9]+$|^vmnic[0-9]+$|^em[0-9]+$|^p[0-9]+p[0-9]+$|^en[ospx][0-9a-z]*$"
       mapping:
         # PortID;Description;PortType;MacAddress;AdminStatus;bandwidth;ID;Name;Alias;
         forEachRowOf: ${source::ports}
         attributes:
           id: = $1
-          __display_id: = $2
+          __display_id: = $8
           physical_address: = $4
           physical_address_type: MAC
           device_type: = $3
           hw.parent.type: enclosure
-          name: = $2 " (" $3 ")"
+          name: = $8 " (" $3 ")"

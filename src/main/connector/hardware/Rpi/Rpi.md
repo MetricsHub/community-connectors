@@ -14,7 +14,7 @@ The connector is activated on any board whose Linux device tree gives a model th
 
 The fan is mostly a matter of model:
 
-- **Raspberry Pi 5**: the fan plugged into the fan connector of the board, such as the Active Cooler, reports its speed. By default, it is stopped below 50 °C, so a speed of 0 is normal on a cool board. MetricsHub applies its default minimum of 500 RPM to this fan: exclude it from a generic alert on slow fans, and alert on the temperature instead.
+- **Raspberry Pi 5**: the fan plugged into the fan connector of the board, such as the Active Cooler, reports its speed. By default, it is stopped below 50 °C: no speed is reported as long as the board does not ask the fan to run. A speed of 0 RPM means that the fan should run and does not.
 - **Earlier models**: a fan powered by the GPIO pins generally has no tachometer visible to Linux, so no fan appears.
 
 ## Check the sensors

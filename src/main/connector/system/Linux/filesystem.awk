@@ -29,6 +29,9 @@ $1 ~ /\/dev/ {
 
 	if (size <= 0) next
 
+	# Read-only images, always 100% full (Snap packages)
+	if (fstype == "squashfs") next
+
 	reserved = size - (used + free)
 	if (reserved < 0) reserved = 0
 

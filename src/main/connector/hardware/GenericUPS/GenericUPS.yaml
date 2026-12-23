@@ -24,12 +24,14 @@ monitors:
       mapping:
         forEachRowOf: ${source::identity}
         attributes:
-          id: = $4
+          # The UPS-MIB describes a single UPS per agent. Its name can change or be empty: for display only
+          id: UPS
+          __display_id: '= $4 == "" ? "UPS" : $4'
           vendor: = $1
           model: = $2
           type: UPS
           info: = $3
-          name: '= "Enclosure: (" $1 " " $2 ")"'
+          name: '= "Enclosure: " ($4 == "" ? "" : $4 " ") "(" $1 " " $2 ")"'
     collect:
       sources:
         alarmsPresent:
@@ -41,6 +43,34 @@ monitors:
             column: 1
             value: MSHW
             # MSHW;AlarmsPresent;
+        activeAlarms:
+          # The active alarms (upsAlarmDescr)
+          type: snmpTable
+          continueOnFailure: true
+          oid: 1.3.6.1.2.1.33.1.6.2.1
+          selectColumns: [ 2 ]
+          computes:
+            # Rate each alarm and keep the worst status
+            # MSHW;Status;StatusInformation;
+          - type: awk
+            script: ${file::alarms.awk}
+            output: table
+        alarmStatus:
+          # MSHW;AlarmsPresent;MSHW;Status;StatusInformation;
+          type: tableJoin
+          joinType: left
+          leftTable: ${source::alarmsPresent}
+          rightTable: ${source::activeAlarms}
+          leftKeyColumn: 1
+          rightKeyColumn: 1
+          rightColumns: 3
+          computes:
+            # Alarms that the UPS counts without listing them: failed
+            # MSHW;Status;StatusInformation;
+          - type: awk
+            output: table
+            script: |
+              { print $1, ($2 == 0 ? "ok" : ($4 == "" ? "failed" : $4)), ($2 == 0 ? "" : $5) }
         powerConsumption:
           type: snmpTable
           oid: 1.3.6.1.2.1.33.1.4.4.1
@@ -51,43 +81,22 @@ monitors:
             output: table
             # MSHW;PowerConsumption;
         statusWithPower:
+          # MSHW;Status;StatusInformation;MSHW;PowerConsumption;
           type: tableJoin
           joinType: left
-          leftTable: ${source::alarmsPresent}
+          leftTable: ${source::alarmStatus}
           rightTable: ${source::powerConsumption}
           leftKeyColumn: 1
           rightKeyColumn: 1
           rightColumns: 2
-          computes:
-          - type: translate
-            column: 2
-            translationTable: ${translation::enclosureStatusTranslationTable}
-        alarmDescriptions:
-          type: snmpTable
-          continueOnFailure: true
-          oid: 1.3.6.1.2.1.33.1.6.2.1
-          selectColumns: [ 2 ]
-          computes:
-          - type: insertColumn
-            column: 1
-            value: MSHW
-            # MSHW;AlarmDescription;
-        statusWithAlarms:
-          type: tableJoin
-          joinType: left
-          leftTable: ${source::statusWithPower}
-          rightTable: ${source::alarmDescriptions}
-          leftKeyColumn: 1
-          rightKeyColumn: 1
-          rightColumns: 2
       mapping:
-        forEachRowOf: ${source::statusWithAlarms}
+        forEachRowOf: ${source::statusWithPower}
         metrics:
           hw.status{hw.type="enclosure"}: = $2
-          hw.enclosure.power: = $4
-          hw.enclosure.energy: = fakeCounter($4)
+          hw.enclosure.power: = $5
+          hw.enclosure.energy: = fakeCounter($5)
         legacyTextParameters:
-          StatusInformation: = $6
+          StatusInformation: = $3
   battery:
     discovery:
       sources:
@@ -380,6 +389,3 @@ translations:
     "2": ok
     "3": degraded
     "4": failed
-  enclosureStatusTranslationTable:
-    "0": ok
-    default: failed

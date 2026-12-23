@@ -1,6 +1,6 @@
 The **MIB-2 Standard SNMP Agent - Network Interfaces** connector monitors the network ports of any device that implements the standard interface tables of SNMP: MIB-2 (`ifTable`) and, when available, IF-MIB (`ifXTable`). It reports the link status, the speed, the traffic and the errors of each Ethernet or Fibre Channel port, whatever the vendor of the device.
 
-It is a generic connector, for devices that have no better one: routers and firewalls without sensors, storage systems, management cards, appliances, and also HP-UX, OpenVMS and Tru64 hosts with an SNMP agent. Linux and Windows hosts have their own variants, listed below.
+It is a generic connector, for devices that have no better one: routers and firewalls without sensors or without an inventory (ENTITY-MIB), storage systems, management cards, appliances, and also HP-UX, OpenVMS and Tru64 hosts with an SNMP agent. Linux and Windows hosts have their own variants, listed below.
 
 ## What is monitored on the network ports
 
@@ -35,7 +35,7 @@ The command must list one line per interface: `1` is up, `2` is down.
 | --- | --- |
 | Ethernet switch with an inventory (ENTITY-MIB) | [Ethernet Switch with Sensors](../MIB2Switch/MIB2Switch.md) |
 | Other managed Ethernet switch | [Generic Ethernet Switch](../GenericSwitchEnclosure/GenericSwitchEnclosure.md) |
-| Router or firewall with standard sensors | [Router with Sensors](../MIB2Router/MIB2Router.md) |
+| Router or firewall with standard sensors and an inventory (ENTITY-MIB) | [Router with Sensors](../MIB2Router/MIB2Router.md) |
 | Linux host | [MIB-2 for Linux](../MIB2Linux/MIB2Linux.md) |
 | Windows host | [MIB-2 for Windows](../MIB2NT/MIB2NT.md) |
 | Anything else | This one |

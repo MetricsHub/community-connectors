@@ -14,7 +14,7 @@ MetricsHub tries to do better first:
 1. If the switch has a dedicated connector that reports its ports or its chassis (most of these are in MetricsHub Enterprise), this one steps aside.
 2. If the switch publishes its inventory (ENTITY-MIB), [Ethernet Switch with Sensors](../MIB2Switch/MIB2Switch.md) is used. It adds the model, the serial number and the sensors.
 3. Otherwise, this connector is used, provided that the device answers for BRIDGE-MIB (`1.3.6.1.2.1.17`), which distinguishes a switch from other network devices.
-4. A device without BRIDGE-MIB is monitored with [MIB-2 Network Interfaces](../MIB2/MIB2.md), or with [Router with Sensors](../MIB2Router/MIB2Router.md) if it has sensors.
+4. A device without BRIDGE-MIB is monitored with [MIB-2 Network Interfaces](../MIB2/MIB2.md), or with [Router with Sensors](../MIB2Router/MIB2Router.md) if it has sensors and an ENTITY-MIB inventory.
 
 An unmanaged switch has no SNMP agent and cannot be monitored. On "smart" or "web-managed" models, check that SNMP exists and is enabled.
 

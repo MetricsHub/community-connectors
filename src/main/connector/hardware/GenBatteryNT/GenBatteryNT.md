@@ -2,7 +2,7 @@ The **WMI - Battery** connector monitors the batteries that Windows knows about,
 
 ## What is reported for each battery
 
-- **Status**: a battery that Windows reports in error, degraded, or with no communication
+- **Status**: a battery that Windows reports in error, degraded, about to fail (*Pred Fail*), or with no communication
 - **Charge**: percentage of the full charge that remains
 - **Remaining time**: how long the computer can still run at its present load. On external power, Windows often gives no estimate, and the value is then missing.
 

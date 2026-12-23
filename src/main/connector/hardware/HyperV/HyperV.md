@@ -25,11 +25,11 @@ Any Windows system with the Hyper-V role and its PowerShell module, that is Wind
 To check the result, run this command with the account:
 
 ```powershell
-Get-VM | Select-Object VMName, ProcessorCount, State
+Get-VM | Select-Object VMName, Id, ProcessorCount, State
 ```
 
 ## When no virtual machine appears
 
 - The connector recognizes Hyper-V by the output of `Get-VM`: it is not activated on a host without any virtual machine.
 - If `Get-VM` lists the VMs for an administrator but not for the account of MetricsHub, this account is most likely not in the **Hyper-V Administrators** group. An account that is only in the local *Administrators* group may see no VM either, unless its session is elevated.
-- Virtual machines are identified by their name. Give distinct names to the VMs of a host: two VMs with the same name cannot be told apart.
+- Virtual machines are identified by their GUID (the `Id` column of `Get-VM`). Two VMs with the same name are both monitored; their `id` attribute tells them apart.

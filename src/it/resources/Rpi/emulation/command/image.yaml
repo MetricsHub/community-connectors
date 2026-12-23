@@ -13,6 +13,7 @@ image:
       case "$value" in
         ''|*[!0-9]*) continue ;;
       esac;
+      if test "$value" = 0 && test "$(cat "${input%fan1_input}pwm1" 2>/dev/null)" = 0; then value=; fi;
       printf 'cooling-fan;Cooling fan;%s\n' "$value";
       break;
     done

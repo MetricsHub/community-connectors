@@ -1,0 +1,282 @@
+{
+  "total" : 5,
+  "monitors" : [ {
+    "metrics" : {
+      "metricshub.connector.status" : {
+        "name" : "metricshub.connector.status",
+        "collectTime" : 1798052605188,
+        "previousCollectTime" : 1798052605113,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : "ok",
+        "previousValue" : "ok",
+        "stateSet" : [ "ok", "failed" ],
+        "type" : "StateSetMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "filename" : "HyperV.yaml",
+      "name" : "Hyper-V",
+      "connector_id" : "HyperV",
+      "applies_to_os" : "windows",
+      "parent.id" : "localhost",
+      "id" : "HyperV"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : {
+      "StatusInformation" : "Executed CommandLineCriterion Criterion:\n- CommandLine: Powershell.exe Get-VM\n- ExecuteLocally: false\n- ExpectedResult: State\n\nResult:\n\nName  State   CPUUsage(%) MemoryAssigned(M) Uptime             Status             Version\n----  -----   ----------- ----------------- ------             ------             -------\nweb01 Running 2           4096              12.03:15:42.123000 Operating normally 9.0\nweb01 Off     0           0                 00:00:00           Operating normally 9.0\ndb01  Paused  0           8192              3.01:00:10.456000  Operating normally 9.0\n\n\n\nMessage:\n====================================\nCommandLineCriterion test succeeded:\n- CommandLine: Powershell.exe Get-VM\n- ExecuteLocally: false\n- ExpectedResult: State\n\nResult: \nName  State   CPUUsage(%) MemoryAssigned(M) Uptime             Status             Version\n----  -----   ----------- ----------------- ------             ------             -------\nweb01 Running 2           4096              12.03:15:42.123000 Operating normally 9.0\nweb01 Off     0           0                 00:00:00           Operating normally 9.0\ndb01  Paused  0           8192              3.01:00:10.456000  Operating normally 9.0\n\n\n====================================\n\nConclusion:\nTest on localhost SUCCEEDED"
+    },
+    "alertRules" : { },
+    "discoveryTime" : 1798052605113,
+    "type" : "connector",
+    "id" : "connector_HyperV",
+    "identifyingAttributeKeys" : [ "id" ],
+    "connector" : true,
+    "endpoint" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "metricshub.host.up{protocol=\"emulation\", check=\"connectivity\"}" : {
+        "name" : "metricshub.host.up{protocol=\"emulation\", check=\"connectivity\"}",
+        "collectTime" : 1798052605188,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "protocol" : "emulation",
+          "check" : "connectivity"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "metricshub.host.configured" : {
+        "name" : "metricshub.host.configured",
+        "collectTime" : 1798052605188,
+        "previousCollectTime" : 1798052605113,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "os.type" : "windows",
+      "host.name" : "localhost",
+      "host.type" : "compute"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1798052605188,
+    "type" : "host",
+    "id" : "endpoint_host_localhost",
+    "identifyingAttributeKeys" : [ "host.name" ],
+    "connector" : false,
+    "endpoint" : true,
+    "endpointHost" : true,
+    "is_endpoint" : true
+  }, {
+    "metrics" : {
+      "hw.vm.vcpu.count" : {
+        "name" : "hw.vm.vcpu.count",
+        "collectTime" : 1798052605188,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 4.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.power_state{hw.type=\"vm\"}" : {
+        "name" : "hw.power_state{hw.type=\"vm\"}",
+        "collectTime" : 1798052605188,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "vm"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : "on",
+        "previousValue" : null,
+        "stateSet" : [ "off", "suspended", "on" ],
+        "type" : "StateSetMetric",
+        "updated" : true
+      },
+      "hw.vm.power_ratio" : {
+        "name" : "hw.vm.power_ratio",
+        "collectTime" : 1798052605188,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 1.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "web01",
+      "hw.parent.type" : "enclosure",
+      "vm.host.name" : "web01",
+      "name" : "web01",
+      "connector_id" : "HyperV",
+      "id" : "11111111-2222-4333-8444-555555555551",
+      "__power_source_id" : "endpoint_host_localhost",
+      "info" : "GUID: 11111111-2222-4333-8444-555555555551"
+    },
+    "conditionalCollection" : {
+      "hw.power{hw.type=\"vm\"}" : "0"
+    },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1798052605113,
+    "type" : "vm",
+    "id" : "HyperV_vm_11111111-2222-4333-8444-555555555551",
+    "identifyingAttributeKeys" : [ "id" ],
+    "connector" : false,
+    "endpoint" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.vm.vcpu.count" : {
+        "name" : "hw.vm.vcpu.count",
+        "collectTime" : 1798052605188,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 2.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.power_state{hw.type=\"vm\"}" : {
+        "name" : "hw.power_state{hw.type=\"vm\"}",
+        "collectTime" : 1798052605188,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "vm"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : "off",
+        "previousValue" : null,
+        "stateSet" : [ "off", "suspended", "on" ],
+        "type" : "StateSetMetric",
+        "updated" : true
+      },
+      "hw.vm.power_ratio" : {
+        "name" : "hw.vm.power_ratio",
+        "collectTime" : 1798052605188,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "web01",
+      "hw.parent.type" : "enclosure",
+      "vm.host.name" : "web01",
+      "name" : "web01",
+      "connector_id" : "HyperV",
+      "id" : "11111111-2222-4333-8444-555555555552",
+      "__power_source_id" : "endpoint_host_localhost",
+      "info" : "GUID: 11111111-2222-4333-8444-555555555552"
+    },
+    "conditionalCollection" : {
+      "hw.power{hw.type=\"vm\"}" : "0"
+    },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1798052605113,
+    "type" : "vm",
+    "id" : "HyperV_vm_11111111-2222-4333-8444-555555555552",
+    "identifyingAttributeKeys" : [ "id" ],
+    "connector" : false,
+    "endpoint" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.vm.vcpu.count" : {
+        "name" : "hw.vm.vcpu.count",
+        "collectTime" : 1798052605188,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 8.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.power_state{hw.type=\"vm\"}" : {
+        "name" : "hw.power_state{hw.type=\"vm\"}",
+        "collectTime" : 1798052605188,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "vm"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : "suspended",
+        "previousValue" : null,
+        "stateSet" : [ "off", "suspended", "on" ],
+        "type" : "StateSetMetric",
+        "updated" : true
+      },
+      "hw.vm.power_ratio" : {
+        "name" : "hw.vm.power_ratio",
+        "collectTime" : 1798052605188,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.0,
+        "previousValue" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "db01",
+      "hw.parent.type" : "enclosure",
+      "vm.host.name" : "db01",
+      "name" : "db01",
+      "connector_id" : "HyperV",
+      "id" : "11111111-2222-4333-8444-555555555553",
+      "__power_source_id" : "endpoint_host_localhost",
+      "info" : "GUID: 11111111-2222-4333-8444-555555555553"
+    },
+    "conditionalCollection" : {
+      "hw.power{hw.type=\"vm\"}" : "0"
+    },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1798052605113,
+    "type" : "vm",
+    "id" : "HyperV_vm_11111111-2222-4333-8444-555555555553",
+    "identifyingAttributeKeys" : [ "id" ],
+    "connector" : false,
+    "endpoint" : false,
+    "endpointHost" : false,
+    "is_endpoint" : false
+  } ]
+}

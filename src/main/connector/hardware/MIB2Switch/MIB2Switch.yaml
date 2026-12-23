@@ -34,7 +34,7 @@ connector:
     # Criteria(2): the BRIDGE-MIB (dot1dBase) is there, as on every managed Ethernet switch.
     # appliesTo is not enough: when the user does not declare the host type, the connector is also tested on hosts
     # that may be storage systems, management cards or UPS cards, which all have an interface table.
-    # Limit: routers and firewalls do not implement the BRIDGE-MIB: they get MIB2Router if they have ENTITY-SENSOR-MIB sensors, MIB2 otherwise (ports, no enclosure)
+    # Limit: routers and firewalls do not implement the BRIDGE-MIB: they get MIB2Router if they have ENTITY-SENSOR-MIB sensors and the ENTITY-MIB, MIB2 otherwise (ports, no enclosure)
     - type: snmpGetNext
       oid: 1.3.6.1.2.1.17.1
     # Criteria(3): the ENTITY-MIB entPhysicalTable is there: the enclosure, which the ports have as parent, is its chassis entity.

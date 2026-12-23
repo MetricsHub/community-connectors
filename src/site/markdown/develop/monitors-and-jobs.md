@@ -88,7 +88,9 @@ monitors:
       mapping:
         forEachRowOf: ${source::upsIdentity}
         attributes:
-          id: = $4
+          # A single UPS per agent. Its name ($4) can change or be empty: for display only
+          id: UPS
+          __display_id: = $4
           vendor: = $1
           model: = $2
           type: UPS

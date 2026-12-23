@@ -3,7 +3,8 @@
 # Not a connector by itself: each connector extends it and provides
 # monitors.enclosure.simple.sources.interpretedSensors, the device table printed by interpret_sensors.awk
 # (DeviceType;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation
-# for devices, SensorType;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold for numeric sensors).
+# for devices, SensorType;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold for numeric sensors,
+# Voltage;SensorID;SensorName;Location;Value;LowDegraded;LowCritical;HighDegraded;HighCritical for voltages).
 monitors:
   enclosure:
     simple:
@@ -159,12 +160,11 @@ monitors:
       sources:
         voltages:
           # voltages = copy of Enclosure.Simple.interpretedSensors
-          # SensorType;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold
           type: copy
           from: ${source::monitors.enclosure.simple.sources.interpretedSensors}
           computes:
-            # Keep only fans
-            # Voltage;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold
+            # Keep only voltages (mV)
+            # Voltage;SensorID;SensorName;Location;Value;LowDegraded;LowCritical;HighDegraded;HighCritical
           - type: keepOnlyMatchingLines
             column: 1
             valueList: [ voltage ]
@@ -179,8 +179,10 @@ monitors:
           name: = $3 " (" $4 ")"
         metrics:
           hw.voltage: = milliVolt2Volt($5)
-          hw.voltage.limit{limit_type="low.critical"}: = milliVolt2Volt($6)
-          hw.voltage.limit{limit_type="high.critical"}: = milliVolt2Volt($7)
+          hw.voltage.limit{limit_type="low.degraded"}: = milliVolt2Volt($6)
+          hw.voltage.limit{limit_type="low.critical"}: = milliVolt2Volt($7)
+          hw.voltage.limit{limit_type="high.degraded"}: = milliVolt2Volt($8)
+          hw.voltage.limit{limit_type="high.critical"}: = milliVolt2Volt($9)
 
   power_supply:
     simple:
