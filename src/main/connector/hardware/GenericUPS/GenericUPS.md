@@ -10,8 +10,8 @@ The **Generic UPS** connector monitors uninterruptible power supplies of any ven
 
 | Status of the UPS | Active alarms |
 | --- | --- |
-| Failed | Battery to replace or depleted, output out of tolerance or overloaded, failed charger, fan, fuse or diagnostic test, general fault, lost communication, UPS waiting for the power to return, and any alarm that is not in the standard |
-| Degraded | Operation on battery or on bypass, low battery, temperature, input or bypass out of tolerance, output or UPS switched off, shutdown pending or imminent |
+| Failed | Battery to replace or depleted, output out of tolerance or overloaded, failed charger, fan, fuse or diagnostic test, general fault, lost communication, shutdown imminent, UPS waiting for the power to return, and any alarm that is not in the standard |
+| Degraded | Operation on battery or on bypass, low battery, temperature, input or bypass out of tolerance, output or UPS switched off, shutdown pending |
 | Good | Battery test in progress, output or UPS switched off as requested, or no alarm |
 
 The load in percent, the frequencies and the currents are not reported. Outlets, environment probes and the individual batteries are not in the standard MIB.
