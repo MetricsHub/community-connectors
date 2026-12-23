@@ -61,12 +61,7 @@ connector:
   - VendorX
   reliesOn: SNMP
   version: 1.0
-  information: |
-    ---
-    description: "Monitor Example devices through SNMP: ..."
-    ---
-
-    The **Example Device (SNMP)** connector monitors...
+  information: "Monitor Example devices through SNMP: ..."
   variables: {}
   detection: {}
   healthChecks: {}
@@ -78,7 +73,7 @@ connector:
 | `platforms`    | Yes         | Platform grouping used in generated docs.                            |
 | `reliesOn`     | Recommended | Main instrumentation layer.                                          |
 | `version`      | Recommended | Connector version.                                                   |
-| `information`  | Yes         | User documentation, see [Connector Information](information.html).   |
+| `information`  | Yes         | Short description, see [Connector Documentation](documentation.html). |
 | `variables`    | No          | Optional defaults configurable by users.                             |
 | `detection`    | Yes         | Criteria used to select connector.                                   |
 | `healthChecks` | No          | Lightweight health checks used for periodic connector re-validation. |

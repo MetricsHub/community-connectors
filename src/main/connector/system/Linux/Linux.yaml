@@ -15,53 +15,7 @@ connector:
   displayName: Linux System
   platforms: Linux
   reliesOn: Linux commands and /proc
-  information: |
-    ---
-    description: "Monitor Linux servers over SSH without an agent: CPU, memory, swap, file systems, disk activity, network traffic and uptime, read from /proc and df."
-    ---
-
-    The **Linux System** connector monitors the operating system of Linux servers and virtual machines: CPU, memory, swap, file systems, disk activity, network traffic and uptime. MetricsHub reads `/proc` and `/sys` and runs a few standard commands over SSH, or directly on the machine where it is installed. There is no agent to deploy on the monitored hosts.
-
-    ## What is monitored on the Linux host
-
-    - **CPU**: time and usage of each logical processor, split between user, nice, system, I/O wait and idle. A high I/O wait points to slow storage rather than to a lack of CPU. The time stolen by the hypervisor from a virtual machine is not reported.
-    - **Memory**: used, free, buffers and cache. The cache is counted apart, so a server that caches files does not look short of memory.
-    - **Swap**: used and free space of each swap device or file, pages swapped in and out, minor and major page faults
-    - **File systems**: used, free and reserved space of each mounted device
-    - **Disks**: throughput, operations and busy time of each whole disk (`sd*`, `hd*`, `vd*`, `xvd*`, `nvme*`, `mmcblk*`)
-    - **Network**: traffic, errors, dropped packets and speed of each network card
-    - **System**: uptime, distribution and kernel version. An uptime that restarts from zero reveals a reboot.
-
-    The connector reports figures, not failures. For the health of the hardware, add [SmartMon Tools](SmartMonLinux.md) for the disks, [lm_sensors](lmsensors.md) for the temperatures and fans, and [Linux - Network (ip)](LinuxIPNetwork.md) for the link status of the network cards.
-
-    To follow an application, use [Linux - Processes (ps)](LinuxProcess.md) or [Linux - Service (systemctl)](LinuxService.md).
-
-    ## Which Linux distributions are supported?
-
-    The connector needs the GNU tools of the common distributions, such as Red Hat Enterprise Linux, SUSE, Debian and Ubuntu: `uname -o` must answer `GNU/Linux`. It is not activated on Alpine Linux, where the `uname` command of BusyBox answers `Linux`.
-
-    On older systems, where `ip` or the recent options of `df` are missing, it falls back to `/proc/net/dev` and to the POSIX output of `df`.
-
-    ## Prepare the Linux host
-
-    Create an ordinary user that can log in with SSH, with a password or a key. All the metrics are collected without `root` and without `sudo`.
-
-    Only the tools that an AI assistant can run through MetricsHub, such as reading the journal or restarting a service, may need `sudo`.
-
-    To check the account:
-
-    ```bash
-    ssh metricshub@server01 'uname -o; df -PT; cat /proc/diskstats'
-    ```
-
-    ## File systems, disks and interfaces that are left out
-
-    - **NFS and SMB shares**, `tmpfs` and other file systems that are not on a device in `/dev`.
-    - **ZFS datasets**
-    - **Disk activity of partitions, LVM volumes and software RAID** (`dm-*`, `md*`). Their file systems are reported.
-    - **Virtual interfaces**: bonds, bridges, VLANs, container interfaces and the loopback. The members of a bond are measured one by one.
-
-    Snap packages, on the other hand, are included. They are mounted from read-only images that are always 100% full: exclude the mount points under `/snap` from your alerts on disk space.
+  information: "Monitor Linux servers over SSH without an agent: CPU, memory, swap, file systems, disk activity, network traffic and uptime, read from /proc and df."
   detection:
     appliesTo:
     - linux

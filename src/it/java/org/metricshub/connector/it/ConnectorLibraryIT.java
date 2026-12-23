@@ -50,20 +50,17 @@ class ConnectorLibraryIT {
 	/** The catalog of the metric signatures, see RULES_FOR_METRICS.md */
 	private static final Path CATALOG = Path.of("METRICS.md");
 
-	/** The information of a connector: a Markdown document, with a short description in its front matter */
-	private static final Pattern INFORMATION = Pattern.compile(
-		"---\ndescription: \"[^\n]{90,170}\"\n---\n\n[^#].*",
-		Pattern.DOTALL
-	);
+	/** The information of a connector: its short description, on one line */
+	private static final Pattern INFORMATION = Pattern.compile(".{90,170}");
 
 	/** A heading that the page of the connector already has */
 	private static final Pattern GENERATED_HEADING = Pattern.compile(
-		"^#+ (Target|Prerequisites|Examples|Connector Activation Criteria|Metrics|Tools)$",
+		"^#+ (Target|Prerequisites|Examples|Connector Activation Criteria|Metrics|Tools)\\s*$",
 		Pattern.MULTILINE
 	);
 
-	/** A link to another connector: [Linux System](Linux.md) */
-	private static final Pattern CONNECTOR_LINK = Pattern.compile("\\]\\(([\\w-]+)\\.md\\)");
+	/** A link to the documentation of another connector: [Linux System](../../system/Linux/Linux.md) */
+	private static final Pattern CONNECTOR_LINK = Pattern.compile("\\]\\(([^):]+)\\.md\\)");
 
 	private static final Pattern CATALOG_ENTRY = Pattern.compile("^- `([^`]+)`");
 
@@ -373,10 +370,6 @@ class ConnectorLibraryIT {
 
 	@Test
 	void everyConnectorIsDocumented() throws IOException {
-		final Set<String> ids = new TreeSet<>();
-		try (Stream<Path> files = Files.walk(CONNECTOR_DIRECTORY)) {
-			files.map(file -> file.getFileName().toString()).filter(name -> name.endsWith(".yaml")).forEach(ids::add);
-		}
 		final List<String> invalid = new ArrayList<>();
 		try (Stream<Path> files = Files.walk(CONNECTOR_DIRECTORY)) {
 			for (final Path file : files.filter(file -> file.toString().toLowerCase().endsWith(".yaml")).sorted().toList()) {
@@ -388,19 +381,27 @@ class ConnectorLibraryIT {
 					.path("information")
 					.asText();
 				if (!INFORMATION.matcher(information).matches()) {
-					invalid.add(file + ": no front matter with a description of 90 to 170 characters, then an introduction");
+					invalid.add(file + ": the information must be one sentence of 90 to 170 characters");
 				}
-				if (information.contains("${")) {
-					invalid.add(file + ": ${ is replaced when the connector is loaded");
+				final Path documentation = file.resolveSibling(file.getFileName().toString().replaceFirst("\\.yaml$", ".md"));
+				if (!Files.isRegularFile(documentation)) {
+					invalid.add(documentation + ": missing");
+					continue;
 				}
-				GENERATED_HEADING.matcher(information).results().forEach(match -> invalid.add(file + ": " + match.group()));
-				CONNECTOR_LINK.matcher(information)
+				final String markdown = Files.readString(documentation);
+				if (markdown.isBlank() || markdown.startsWith("#") || markdown.startsWith("---")) {
+					invalid.add(documentation + ": must start with an introduction, without title or front matter");
+				}
+				GENERATED_HEADING.matcher(markdown)
 					.results()
-					.filter(match -> !ids.contains(match.group(1) + ".yaml"))
-					.forEach(match -> invalid.add(file + ": no connector " + match.group(1)));
+					.forEach(match -> invalid.add(documentation + ": " + match.group().trim()));
+				CONNECTOR_LINK.matcher(markdown)
+					.results()
+					.filter(match -> !Files.isRegularFile(file.resolveSibling(match.group(1) + ".yaml")))
+					.forEach(match -> invalid.add(documentation + ": no connector " + match.group(1)));
 			}
 		}
-		assertEquals(List.of(), invalid, "The information of these connectors is invalid, see develop/information.md");
+		assertEquals(List.of(), invalid, "These connectors are not documented as in develop/documentation.md");
 	}
 
 	@Test
