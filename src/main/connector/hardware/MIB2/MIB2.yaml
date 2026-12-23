@@ -28,6 +28,7 @@ monitors:
           selectColumns: [ ID, 8 ]
           computes:
           # Exclude OperationalStatus 6 = Component Not Present, as MIB2Switch, MIB2Router and GenericSwitchEnclosure do
+          # An empty port is of no interest. A port already discovered keeps its monitor, and the engine marks it as missing
           - type: excludeMatchingLines
             column: 2
             valueList: [ 6 ]
