@@ -173,6 +173,10 @@ monitors:
           # device. The globs tolerate the hwmon index changing between boots.
           # Non-numeric readings are skipped. Without a readable tachometer,
           # the command prints nothing and no fan monitor is created.
+          #
+          # pwm1, in the same folder, is the requested speed (0 to 255). When
+          # both are 0, the board is cool and the fan is stopped on purpose:
+          # its speed is left empty, or it would raise a critical alert.
           commandLine: >-
             for input in /sys/devices/platform/cooling_fan/hwmon/*/fan1_input /sys/class/hwmon/hwmon*/fan1_input; do
               test -r "$input" || continue;
@@ -180,6 +184,7 @@ monitors:
               case "$value" in
                 ''|*[!0-9]*) continue ;;
               esac;
+              if test "$value" = 0 && test "$(cat "${input%fan1_input}pwm1" 2>/dev/null)" = 0; then value=; fi;
               printf 'cooling-fan;Cooling fan;%s\n' "$value";
               break;
             done
