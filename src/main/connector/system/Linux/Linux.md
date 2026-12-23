@@ -20,7 +20,7 @@ The common distributions, such as Red Hat Enterprise Linux, SUSE, Debian and Ubu
 
 On older systems and on Alpine Linux, where `ip` or the recent options of `df` are missing, it falls back to `/proc/net/dev` and to the POSIX output of `df`.
 
-On Alpine Linux, the tools for an AI assistant that rely on `ps`, `df` or `free` may need the *procps* and *coreutils* packages, and those that rely on systemd do not work.
+On Alpine Linux, the tools for an AI assistant that rely on `ps` or `df` may need the *procps* and *coreutils* packages, and those that rely on systemd do not work.
 
 ## Prepare the Linux host
 

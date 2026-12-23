@@ -21,7 +21,7 @@ snmpwalk -v2c -c <community> <router> 1.3.6.1.2.1.47.1.1.1
 ```
 
 - All three answer: this connector is selected.
-- The sensors (second command) or the physical entities (third one) are missing: [MIB-2 Network Interfaces](../MIB2/MIB2.md) monitors the ports, without the chassis and the sensors.
+- The sensors (second command) or the physical entities (third one) are missing: [MIB-2 Network Interfaces](../MIB2/MIB2.md) monitors the ports, without the chassis and the sensors. If the device runs Linux, set `host.type` to `network`: otherwise [MIB-2 for Linux](../MIB2Linux/MIB2Linux.md) is selected, and ignores the ports that are not named like Linux network cards.
 
 ## Prepare SNMP on the router
 
