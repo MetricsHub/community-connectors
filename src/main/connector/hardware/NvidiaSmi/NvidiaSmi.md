@@ -4,7 +4,7 @@ The **Nvidia-Smi** connector monitors the NVIDIA GPUs of Linux and Windows hosts
 
 - **Utilization** of the GPU, and of its video encoder and decoder
 - **Memory**: used, reserved and free
-- **Temperature**, with a warning at the target temperature and a critical threshold at the slowdown temperature, where the GPU reduces its clocks. For recent GPUs that report their limits as a margin (*T.Limit* in `nvidia-smi -q`), the slowdown temperature is computed from this margin
+- **Temperature**, with a warning at the target temperature and a critical threshold at the slowdown temperature, where the GPU reduces its clocks. For recent GPUs that report their limits as a margin (*T.Limit* in `nvidia-smi -q`), the slowdown temperature is computed from this margin, and so is the warning, at the maximum operating temperature, when the GPU has no target temperature
 - **Power** drawn and energy consumed
 - **PCIe traffic**, received and transmitted
 - **Voltage**, with older drivers only: NVIDIA deprecated it in version 570, which always shows `N/A`, and removed it in version 580

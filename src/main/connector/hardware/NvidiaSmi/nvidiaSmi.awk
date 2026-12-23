@@ -20,6 +20,7 @@ BEGIN {
 	critTemperature = ""
 	tLimitMargin = ""
 	tLimitSlowdown = ""
+	tLimitMaxOperating = ""
 	powerConsumption = ""
 	minPowerLimit = ""
 	maxPowerLimit = ""
@@ -191,6 +192,11 @@ section ~ /^    (GPU )?Power Readings/ && /Power Draw/ && /[0-9]/ {
 	gsub(/ C/, "", tLimitSlowdown)
 }
 
+/GPU Max Operating T\.Limit Temp/ && /[0-9]/ {
+	tLimitMaxOperating = $2
+	gsub(/ C/, "", tLimitMaxOperating)
+}
+
 #We will now print all the relevant information, separated by classes. Processes being the last category, this will allow us to print these at the end of each card.
 #We then reset all variables to empty values for the next card, except the driver and CUDA versions which are global to all cards.
 /Processes/ {
@@ -201,6 +207,10 @@ section ~ /^    (GPU )?Power Readings/ && /Power Draw/ && /[0-9]/ {
 	}
 	if (critTemperature == "" && temperature != "" && tLimitMargin != "" && tLimitSlowdown != "") {
 		critTemperature = temperature + tLimitMargin - tLimitSlowdown
+	}
+	#Without a target temperature, the engine would set the warning at 90% of the critical limit, inside the normal range of the GPU
+	if (warnTemperature == "" && temperature != "" && tLimitMargin != "" && tLimitMaxOperating != "") {
+		warnTemperature = temperature + tLimitMargin - tLimitMaxOperating
 	}
 	print "GPU", "GPU" gpuID, (transferredBytes * 1024), (receivedBytes * 1024), gpuUtilization, memoryUtilization, encoderUtilization, decoderUtilization, powerConsumption, minPowerLimit, maxPowerLimit, correctable, uncorrectable, model, serialNumber, gpuUuid vBios, driverVersion, cudaVersion, firmwareVersion, totalMemory, usedMemory, reservedMemory, freeMemory
 	print "TEMPERATURE", "GPU" gpuID, temperature, warnTemperature, critTemperature
@@ -223,6 +233,7 @@ section ~ /^    (GPU )?Power Readings/ && /Power Draw/ && /[0-9]/ {
 	critTemperature = ""
 	tLimitMargin = ""
 	tLimitSlowdown = ""
+	tLimitMaxOperating = ""
 	powerConsumption = ""
 	minPowerLimit = ""
 	maxPowerLimit = ""
