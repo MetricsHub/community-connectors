@@ -181,14 +181,14 @@ function chassisLed(name, color, onStatus, state) {
 	if (deviceType == "Temperature" && entityID == "SEL Fullness") {
 		next
 	}
-	# Simply re-print numeric sensors (SensorType;SensorID;SensorName;Location;Value;Threshold1;Threshold2)
+	# Simply re-print numeric sensors (SensorType;SensorID;SensorName;Location;Value;Threshold1;Threshold2;Threshold3;Threshold4)
 	# and FRUs (FRU;Vendor;Model;SerialNumber)
 	if (deviceType == "FRU") {
 		print $1, $2, $3, $4
 		next
 	}
 	if (deviceType == "Voltage" || deviceType == "Temperature" || deviceType == "Fan" || deviceType == "Current" || deviceType == "PowerConsumption" || deviceType == "EnergyUsage") {
-		print $1, $2, $3, $4, $5, $6, $7
+		print $1, $2, $3, $4, $5, $6, $7, $8, $9
 		next
 	}
 	##############################################################

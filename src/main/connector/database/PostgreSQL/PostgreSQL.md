@@ -37,4 +37,4 @@ psql -h <server> -U metricshub -d postgres -c "SELECT * FROM pg_stat_checkpointe
 
 - Only the server that sends the WAL knows its standbys: monitor the primary, and any standby that feeds other ones.
 - PostgreSQL only lists the standbys that are connected. When one disconnects, its metrics stop, no failed state is reported, and the standby is removed after one hour.
-- The standbys are told apart by their user and application name. Set a distinct `cluster_name` on each standby, or `application_name` in its `primary_conninfo`: by default, they are all named `walreceiver`.
+- The standbys are told apart by their user, application name and address. When several standbys connect from the same address, or when the account cannot see the addresses, set a distinct `cluster_name` on each standby, or `application_name` in its `primary_conninfo`: by default, they are all named `walreceiver`.

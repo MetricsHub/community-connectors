@@ -25,7 +25,7 @@ monitors:
       sources:
         vms:
           type: commandLine
-          commandLine: PowerShell.exe "Get-VM | Select-Object VMName, Id | ConvertTo-CSV -Delimiter ';'"
+          commandLine: PowerShell.exe "Get-VM | Select-Object Id, VMName | ConvertTo-CSV -Delimiter ';'"
           # Skip the #TYPE line and the header
           beginAtLineNumber: 2
           computes:
@@ -33,16 +33,17 @@ monitors:
           - type: awk
             output: table
             script: |
-              { gsub(/"/, "", $1); gsub(/"/, "", $2); print $1, "GUID: " $2 }
+              { gsub(/"/, "", $1); gsub(/"/, "", $2); print $1, $2 }
       mapping:
         forEachRowOf: ${source::vms}
         attributes:
+          # The GUID: several VMs can have the same name
           id: = $1
-          __display_id: = $1
-          vm.host.name: = $1
-          info: = $2
+          __display_id: = $2
+          vm.host.name: = $2
+          info: '= "GUID: " $1'
           hw.parent.type: enclosure
-          name: = $1 " (" $1 ")"
+          name: = $2
         conditionalCollection:
           hw.power{hw.type="vm"}: 0
     collect:
@@ -50,7 +51,7 @@ monitors:
       sources:
         vms:
           type: commandLine
-          commandLine: PowerShell.exe "Get-VM | Select-Object VMName, ProcessorCount, State | ConvertTo-CSV -Delimiter ';'"
+          commandLine: PowerShell.exe "Get-VM | Select-Object Id, ProcessorCount, State | ConvertTo-CSV -Delimiter ';'"
           # Skip the #TYPE line and the header
           beginAtLineNumber: 2
           computes:

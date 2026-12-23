@@ -1,0 +1,18 @@
+image:
+# Service criterion: WINMGMT (internally converted to WMI query)
+- request:
+    wql: SELECT Name, State FROM Win32_Service WHERE Name = 'WINMGMT'
+    namespace: root\cimv2
+  response: service.csv
+- request:
+    wql: SELECT DeviceID FROM Win32_Battery
+    namespace: root\cimv2
+  response: detection.csv
+- request:
+    wql: SELECT Chemistry, DeviceID, Name FROM Win32_Battery
+    namespace: root\cimv2
+  response: battery-discovery.csv
+- request:
+    wql: SELECT BatteryStatus, DeviceID, EstimatedChargeRemaining, EstimatedRunTime, Status FROM Win32_Battery
+    namespace: root\cimv2
+  response: battery-collect.csv

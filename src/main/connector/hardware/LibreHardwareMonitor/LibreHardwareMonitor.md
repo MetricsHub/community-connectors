@@ -41,6 +41,5 @@ For Intel processors, Libre Hardware Monitor gives the distance to the maximum t
 | Hard disk | 45 °C | 60 °C |
 | Memory module and network card | 50 °C | 60 °C |
 | Power supply | 55 °C | 65 °C |
-| Motherboard | 40 °C | 45 °C |
 
-The motherboard values are low for a machine in a warm room. Fans and voltages at 0 during the discovery are taken for unused inputs and are not monitored.
+The other sensors, such as those of the motherboard, have no threshold. Fans and voltages at 0 during the discovery are taken for unused inputs and are not monitored.

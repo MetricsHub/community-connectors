@@ -1,5 +1,5 @@
 {
-  "total" : 17,
+  "total" : 20,
   "monitors" : [ {
     "metrics" : {
       "metricshub.connector.status" : {
@@ -1955,6 +1955,255 @@
     "identifyingAttributeKeys" : [ "db.namespace", "db.server.lock.relation", "db.server.lock.type" ],
     "endpointHost" : false,
     "endpoint" : false,
+    "connector" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "db.server.postgresql.replication.flush_lag.time" : {
+        "name" : "db.server.postgresql.replication.flush_lag.time",
+        "collectTime" : 1798049123444,
+        "previousCollectTime" : 1798049123407,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.002,
+        "previousValue" : 0.002,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "db.server.postgresql.replication.status" : {
+        "name" : "db.server.postgresql.replication.status",
+        "collectTime" : 1798049123444,
+        "previousCollectTime" : 1798049123407,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : "streaming",
+        "previousValue" : "streaming",
+        "stateSet" : [ "streaming", "backup", "startup", "catchup", "stopping" ],
+        "type" : "StateSetMetric",
+        "updated" : true
+      },
+      "db.server.postgresql.replication.replay_lag.time" : {
+        "name" : "db.server.postgresql.replication.replay_lag.time",
+        "collectTime" : 1798049123444,
+        "previousCollectTime" : 1798049123407,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.003,
+        "previousValue" : 0.003,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "db.server.postgresql.replication.lag" : {
+        "name" : "db.server.postgresql.replication.lag",
+        "collectTime" : 1798049123444,
+        "previousCollectTime" : 1798049123407,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 1024.0,
+        "previousValue" : 1024.0,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "db.server.postgresql.replication.write_lag.time" : {
+        "name" : "db.server.postgresql.replication.write_lag.time",
+        "collectTime" : 1798049123444,
+        "previousCollectTime" : 1798049123407,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.001,
+        "previousValue" : 0.001,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "connector_id" : "PostgreSQL",
+      "db.replication.host.id" : "192.0.2.11",
+      "db.system.name" : "postgresql",
+      "db.user.name" : "replicator",
+      "db.replication.host.name" : "",
+      "db.server.application_name" : "walreceiver"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1798049123444,
+    "type" : "replication",
+    "id" : "PostgreSQL_replication_192.0.2.11_walreceiver_replicator",
+    "identifyingAttributeKeys" : [ "db.user.name", "db.server.application_name", "db.replication.host.id" ],
+    "endpoint" : false,
+    "endpointHost" : false,
+    "connector" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "db.server.postgresql.replication.flush_lag.time" : {
+        "name" : "db.server.postgresql.replication.flush_lag.time",
+        "collectTime" : 1798049123444,
+        "previousCollectTime" : 1798049123407,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.6,
+        "previousValue" : 0.6,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "db.server.postgresql.replication.status" : {
+        "name" : "db.server.postgresql.replication.status",
+        "collectTime" : 1798049123444,
+        "previousCollectTime" : 1798049123407,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : "catchup",
+        "previousValue" : "catchup",
+        "stateSet" : [ "streaming", "backup", "startup", "catchup", "stopping" ],
+        "type" : "StateSetMetric",
+        "updated" : true
+      },
+      "db.server.postgresql.replication.replay_lag.time" : {
+        "name" : "db.server.postgresql.replication.replay_lag.time",
+        "collectTime" : 1798049123444,
+        "previousCollectTime" : 1798049123407,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.7,
+        "previousValue" : 0.7,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "db.server.postgresql.replication.lag" : {
+        "name" : "db.server.postgresql.replication.lag",
+        "collectTime" : 1798049123444,
+        "previousCollectTime" : 1798049123407,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 4096.0,
+        "previousValue" : 4096.0,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "db.server.postgresql.replication.write_lag.time" : {
+        "name" : "db.server.postgresql.replication.write_lag.time",
+        "collectTime" : 1798049123444,
+        "previousCollectTime" : 1798049123407,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.5,
+        "previousValue" : 0.5,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "connector_id" : "PostgreSQL",
+      "db.replication.host.id" : "192.0.2.12",
+      "db.system.name" : "postgresql",
+      "db.user.name" : "replicator",
+      "db.replication.host.name" : "",
+      "db.server.application_name" : "walreceiver"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1798049123444,
+    "type" : "replication",
+    "id" : "PostgreSQL_replication_192.0.2.12_walreceiver_replicator",
+    "identifyingAttributeKeys" : [ "db.user.name", "db.server.application_name", "db.replication.host.id" ],
+    "endpoint" : false,
+    "endpointHost" : false,
+    "connector" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "db.server.postgresql.replication.flush_lag.time" : {
+        "name" : "db.server.postgresql.replication.flush_lag.time",
+        "collectTime" : 1798049123444,
+        "previousCollectTime" : 1798049123407,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.001,
+        "previousValue" : 0.001,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "db.server.postgresql.replication.status" : {
+        "name" : "db.server.postgresql.replication.status",
+        "collectTime" : 1798049123444,
+        "previousCollectTime" : 1798049123407,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : "streaming",
+        "previousValue" : "streaming",
+        "stateSet" : [ "streaming", "backup", "startup", "catchup", "stopping" ],
+        "type" : "StateSetMetric",
+        "updated" : true
+      },
+      "db.server.postgresql.replication.replay_lag.time" : {
+        "name" : "db.server.postgresql.replication.replay_lag.time",
+        "collectTime" : 1798049123444,
+        "previousCollectTime" : 1798049123407,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.001,
+        "previousValue" : 0.001,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "db.server.postgresql.replication.lag" : {
+        "name" : "db.server.postgresql.replication.lag",
+        "collectTime" : 1798049123444,
+        "previousCollectTime" : 1798049123407,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.0,
+        "previousValue" : 0.0,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "db.server.postgresql.replication.write_lag.time" : {
+        "name" : "db.server.postgresql.replication.write_lag.time",
+        "collectTime" : 1798049123444,
+        "previousCollectTime" : 1798049123407,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.001,
+        "previousValue" : 0.001,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "connector_id" : "PostgreSQL",
+      "db.replication.host.id" : "",
+      "db.system.name" : "postgresql",
+      "db.user.name" : "replicator",
+      "db.replication.host.name" : "",
+      "db.server.application_name" : "local"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1798049123444,
+    "type" : "replication",
+    "id" : "PostgreSQL_replication__local_replicator",
+    "identifyingAttributeKeys" : [ "db.user.name", "db.server.application_name", "db.replication.host.id" ],
+    "endpoint" : false,
+    "endpointHost" : false,
     "connector" : false,
     "is_endpoint" : false
   } ]

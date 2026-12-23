@@ -1,0 +1,12 @@
+mpatha (360000000000000000000000000000001) dm-0 EXAMPLE,ARRAY
+size=100G features='0' hwhandler='0' wp=rw
+|-+- policy='service-time 0' prio=0 status=active
+| |- 1:0:0:1 sdb 8:16 active undef running
+| `- 2:0:0:1 sdc 8:32 active undef running
+`-+- policy='service-time 0' prio=0 status=enabled
+  `- 3:0:0:1 sdd 8:48 failed undef running
+mpathb (360000000000000000000000000000002) dm-1 EXAMPLE,ARRAY
+size=50G features='0' hwhandler='0' wp=rw
+`-+- policy='service-time 0' prio=0 status=enabled
+  |- 1:0:0:2 sde 8:64 failed undef running
+  `- 2:0:0:2 sdf 8:80 failed undef running

@@ -11,7 +11,7 @@ The connector keeps the interfaces that are enabled and whose name is the one of
 
 For each of them, it reports a link that goes down, the speed, the bytes and packets in both directions, the errors and the discarded packets.
 
-Bonds, bridges, Wi-Fi cards, tunnels and the interfaces of containers are ignored, as well as cards with a custom name. VLAN interfaces are ignored on cards such as `eth0` or `em1`, but not when their name starts like `ens192.100`. The members of a bond are monitored one by one, which shows the loss of a link that the bond hides.
+Bonds, bridges, VLAN interfaces (`ens192.100`), Wi-Fi cards, tunnels and the interfaces of containers are ignored, as well as cards with a custom name. The members of a bond are monitored one by one, which shows the loss of a link that the bond hides.
 
 ## Prepare snmpd on the Linux server
 
@@ -30,14 +30,17 @@ Then restart the service (`systemctl restart snmpd`) and allow UDP port 161 from
 To check the result from the MetricsHub host:
 
 ```bash
-snmpwalk -v2c -c <community> <server> 1.3.6.1.2.1.2.2.1.2
+snmpwalk -v2c -c <community> <server> 1.3.6.1.2.1.31.1.1.1.1
 ```
 
 ## No interface is found, although SNMP works
 
-Look at the output of the command above. It must show the names of the interfaces, such as `eth0`. When Net-SNMP is built with the PCI library, as in [the Debian package](https://salsa.debian.org/debian/net-snmp/-/blob/master/debian/control), it returns [the vendor and model of the PCI card](https://github.com/net-snmp/net-snmp/blob/master/agent/mibgroup/if-mib/data_access/interface_linux.c) instead, and the connector does not recognize the card.
+Look at the output of the command above. It must show the names of the interfaces (`ifName`), such as `eth0`:
 
-In that case, exclude the `MIB2Linux` connector from the resource, and:
+- If it shows nothing, the view of `snmpd` leaves out `1.3.6.1.2.1.31`. The connector then uses the descriptions of the interfaces (`1.3.6.1.2.1.2.2.1.2`), but when Net-SNMP is built with the PCI library, as in [the Debian package](https://salsa.debian.org/debian/net-snmp/-/blob/master/debian/control), they hold [the vendor and model of the PCI card](https://github.com/net-snmp/net-snmp/blob/master/agent/mibgroup/if-mib/data_access/interface_linux.c), and the connector does not recognize the card.
+- If the cards have a custom name, the connector does not recognize them either.
+
+When you cannot change the view or the names, exclude the `MIB2Linux` connector from the resource, and:
 
 - If SSH is available, [Linux - Network (ip)](../LinuxNetwork/LinuxIPNetwork/LinuxIPNetwork.md) is then selected.
 - With SNMP only, force [MIB-2 Network Interfaces](../MIB2/MIB2.md) (`+MIB2`), which does not filter the interfaces by name. It may also list bridges and other virtual interfaces.

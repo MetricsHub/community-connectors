@@ -19,7 +19,7 @@
 # Output format:
 #   Temperature;SensorID;SensorName;DeviceID;Value;UpperNonCritical;UpperCritical
 #   Fan;SensorID;SensorName;DeviceID;Value;LowerNonCritical;LowerCritical
-#   Voltage;SensorID;SensorName;DeviceID;Value(mV);LowerThreshold;UpperThreshold
+#   Voltage;SensorID;SensorName;DeviceID;Value(mV);LowerNonCritical;LowerCritical;UpperNonCritical;UpperCritical
 #   Current;SensorID;SensorName;DeviceID;Value
 #   PowerConsumption;SensorID;SensorName;DeviceID;Value;UpperNonCritical;UpperCritical
 #   EnergyUsage;SensorID;SensorName;DeviceID;Value(Wh)
@@ -41,6 +41,9 @@ function powerOfTen(exponent,   result, i) {
   else if (exponent < 0) for (i=0; i<(-exponent); i++) result /= 10
   return result
 }
+
+# A voltage threshold in mV, empty when it is not defined (0 is not a threshold)
+function milliVolts(threshold) { return (isNumeric(threshold) && threshold != 0) ? threshold * unitScale * 1000 : "" }
 
 # Parse Description like: "<SensorName>(<SensorID>): <something> for <DeviceType> <DeviceID>"
 function parse_description(description,   openParenPos, afterParen, closeParenPos, forPos) {
@@ -137,16 +140,7 @@ NF >= 9 {
 
     value = currentReadingRaw * unitScale * 1000
 
-    lowerThreshold = lowerNonCriticalThreshold
-    if (!isNumeric(lowerThreshold)) lowerThreshold = lowerCriticalThreshold
-
-    upperThreshold = upperNonCriticalThreshold
-    if (!isNumeric(upperThreshold)) upperThreshold = upperCriticalThreshold
-
-    if (isNumeric(lowerThreshold)) lowerThreshold = lowerThreshold * unitScale * 1000; else lowerThreshold = ""
-    if (isNumeric(upperThreshold)) upperThreshold = upperThreshold * unitScale * 1000; else upperThreshold = ""
-
-    print "Voltage", sensorID, sensorName, deviceID, value, lowerThreshold, upperThreshold
+    print "Voltage", sensorID, sensorName, deviceID, value, milliVolts(lowerNonCriticalThreshold), milliVolts(lowerCriticalThreshold), milliVolts(upperNonCriticalThreshold), milliVolts(upperCriticalThreshold)
     next
   }
 

@@ -97,24 +97,23 @@ monitors:
                   psd.xact_commit, -- $2
                   psd.xact_rollback, -- $3
                   psd.deadlocks, -- $4
-                  psd.temp_files, -- $5
-                  psd.tup_updated, -- $6
-                  psd.tup_returned, -- $7
-                  psd.tup_fetched,  -- $8
-                  psd.tup_inserted, -- $9
-                  psd.tup_deleted, -- $10
-                  coalesce(psd.blks_hit, 0) * current_setting('block_size')::int AS blks_hit_bytes, -- $11
-                  coalesce(psd.blks_read, 0) * current_setting('block_size')::int AS blks_read_bytes, -- $12
-                  CASE WHEN has_database_privilege(db.oid, 'CONNECT') OR pg_has_role('pg_read_all_stats', 'USAGE') THEN pg_database_size(db.oid) END AS db_size, -- $13
-                  psd.active_time / 1000.0 AS active_time_seconds, -- $14
-                  psd.session_time / 1000.0 AS session_time_seconds, -- $15
-                  psd.idle_in_transaction_time / 1000.0 AS idle_in_tx_time_seconds, --$16
-                  psd.sessions, -- $17
-                  psd.sessions_abandoned, -- $18
-                  psd.sessions_fatal, -- $19
-                  psd.sessions_killed, -- $20
-                  COALESCE(a.active_connections, 0) AS active_connections, -- $21
-                  COALESCE(a.idle_connections, 0) AS idle_connections -- $22
+                  psd.tup_updated, -- $5
+                  psd.tup_returned, -- $6
+                  psd.tup_fetched,  -- $7
+                  psd.tup_inserted, -- $8
+                  psd.tup_deleted, -- $9
+                  coalesce(psd.blks_hit, 0) * current_setting('block_size')::int AS blks_hit_bytes, -- $10
+                  coalesce(psd.blks_read, 0) * current_setting('block_size')::int AS blks_read_bytes, -- $11
+                  CASE WHEN has_database_privilege(db.oid, 'CONNECT') OR pg_has_role('pg_read_all_stats', 'USAGE') THEN pg_database_size(db.oid) END AS db_size, -- $12
+                  psd.active_time / 1000.0 AS active_time_seconds, -- $13
+                  psd.session_time / 1000.0 AS session_time_seconds, -- $14
+                  psd.idle_in_transaction_time / 1000.0 AS idle_in_tx_time_seconds, --$15
+                  psd.sessions, -- $16
+                  psd.sessions_abandoned, -- $17
+                  psd.sessions_fatal, -- $18
+                  psd.sessions_killed, -- $19
+                  COALESCE(a.active_connections, 0) AS active_connections, -- $20
+                  COALESCE(a.idle_connections, 0) AS idle_connections -- $21
               FROM pg_stat_database psd
               JOIN pg_database db ON db.oid = psd.datid
               LEFT JOIN (
@@ -137,23 +136,23 @@ monitors:
           db.server.commits: = $2
           db.server.rollbacks: = $3
           db.server.errors{error.type="deadlocks"}: = $4
-          db.server.row_operations{db.row_operation.type="update"}: = $6
-          db.server.row_operations{db.row_operation.type="read"}: = $7
-          db.server.postgresql.index.row_operations{db.row_operation.type="fetch"}: = $8
-          db.server.row_operations{db.row_operation.type="insert"}: = $9
-          db.server.row_operations{db.row_operation.type="delete"}: = $10
-          db.server.cache.io{db.io.direction="read", db.cache.state="hit", db.postgresql.cache.type="shared_buffer"}: = $11
-          db.server.cache.io{db.io.direction="read", db.cache.state="miss", db.postgresql.cache.type="shared_buffer"}: = $12
-          db.server.size: = $13
-          db.server.operation_time{db.operation.type="sql"}: = $14
-          db.server.postgresql.session_time: = $15
-          db.server.postgresql.transaction_time{db.transaction.state="idle"}: = $16
-          db.server.sessions: = $17
-          db.server.errors{error.type="session_abandoned"}: = $18
-          db.server.errors{error.type="session_fatal_error"}: = $19
-          db.server.errors{error.type="session_killed"}: = $20
-          db.server.current_connections{db.connection.state="active"}: = $21
-          db.server.current_connections{db.connection.state="idle"}: = $22
+          db.server.row_operations{db.row_operation.type="update"}: = $5
+          db.server.row_operations{db.row_operation.type="read"}: = $6
+          db.server.postgresql.index.row_operations{db.row_operation.type="fetch"}: = $7
+          db.server.row_operations{db.row_operation.type="insert"}: = $8
+          db.server.row_operations{db.row_operation.type="delete"}: = $9
+          db.server.cache.io{db.io.direction="read", db.cache.state="hit", db.postgresql.cache.type="shared_buffer"}: = $10
+          db.server.cache.io{db.io.direction="read", db.cache.state="miss", db.postgresql.cache.type="shared_buffer"}: = $11
+          db.server.size: = $12
+          db.server.operation_time{db.operation.type="sql"}: = $13
+          db.server.postgresql.session_time: = $14
+          db.server.postgresql.transaction_time{db.transaction.state="idle"}: = $15
+          db.server.sessions: = $16
+          db.server.errors{error.type="session_abandoned"}: = $17
+          db.server.errors{error.type="session_fatal_error"}: = $18
+          db.server.errors{error.type="session_killed"}: = $19
+          db.server.current_connections{db.connection.state="active"}: = $20
+          db.server.current_connections{db.connection.state="idle"}: = $21
 
   #Postgresql
   postgresql:
@@ -219,7 +218,9 @@ monitors:
 
   #Replication
   replication:
-    keys: [ db.user.name, db.server.application_name ]
+    # The address tells apart the standbys that share both names (walreceiver by default). It is empty, never NULL, for a
+    # standby connected through a Unix socket or hidden from this account: a key without value would discard the monitor.
+    keys: [ db.user.name, db.server.application_name, db.replication.host.id ]
     # Stopgap: pg_stat_replication only lists the connected standbys, so a disconnected standby would lose its monitor
     # at the next collect. Keep it for 1 hour through short outages (an older engine ignores this property).
     removalDelay: 1h
@@ -232,7 +233,7 @@ monitors:
               usename,
               application_name,
               client_hostname,
-              client_addr,
+              COALESCE(host(client_addr), '') AS client_addr,
               EXTRACT(EPOCH FROM write_lag) AS write_lag_seconds,
               EXTRACT(EPOCH FROM flush_lag) AS flush_lag_seconds,
               EXTRACT(EPOCH FROM replay_lag) AS replay_lag_seconds,
