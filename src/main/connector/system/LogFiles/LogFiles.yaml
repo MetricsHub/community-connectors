@@ -120,7 +120,7 @@ connector:
       description: "true to also match the last segment of matchPath in the directories below (down to 4 levels of subdirectories)."
       defaultValue: "false"
     modifiedSince:
-      description: "Only the files modified since this duration (2d, 12h); empty for every file. For dated files (app-2026-12-05.log). Measured on the clock of MetricsHub: keep it generous (2d rather than 1h)."
+      description: "Only the files modified since this duration (2d, 12h); empty for every file. For dated files (app-2026-12-05.log). The age is computed on the clock of the host: keep it generous (2d rather than 1h)."
       defaultValue: ""
 
 beforeAll:
