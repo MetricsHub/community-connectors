@@ -17,6 +17,8 @@ The disks that `smartd` finds behind a hardware RAID controller, listed as `/dev
 
 The disks behind a controller that `smartd` finds under another device, because a line of `smartd.conf` names it with a `-d` option (`/dev/sda -d megaraid,0`, `/dev/twa0 -d 3ware,1`), are monitored one by one. Each is identified by the device and the option, such as `/dev/sda megaraid,00`. They have no read test: the device is then the RAID volume or the controller, not the disk.
 
+The connector no longer monitors disks behind a JMicron RAID controller that `smartd` labels `jmb39x_disk_*`. The label does not identify the controller variant. Guessing the `smartctl` option could cause a write to the RAID volume. Disks connected through a `[USB JMicron]` bridge remain supported.
+
 For the space and the activity of the disks, use [Linux System](../../system/Linux/Linux.md).
 
 ## Set up smartmontools

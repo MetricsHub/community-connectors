@@ -79,6 +79,12 @@ while IFS= read -r line; do
                     continue
                     ;;
             esac
+            # The label of a JMicron RAID does not give its variant, and smartctl would write to its volume to read a disk
+            case "$LABEL" in
+                jmb39x_disk_*)
+                    continue
+                    ;;
+            esac
 
             if [ -n "$LABEL" ]; then
                 # smartctl label encodes transport and optional slot/index.
