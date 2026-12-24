@@ -14,7 +14,7 @@ function printFan(  id) {
 		id = DName "-" FName
 		if (Value > 0) {
 			spinning[id] = 1
-		} else if (!(id in spinning) || DName ~ /^(amdgpu|i915|nouveau|radeon|xe)-/) {
+		} else if (Value < 0 || !(id in spinning) || DName ~ /^(amdgpu|i915|nouveau|radeon|xe)-/) {
 			Value = ""
 		}
 		print id, Value, Min
