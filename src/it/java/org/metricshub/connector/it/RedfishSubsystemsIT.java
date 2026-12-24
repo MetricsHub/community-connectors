@@ -3,6 +3,7 @@ package org.metricshub.connector.it;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -31,6 +32,9 @@ class RedfishSubsystemsIT extends AbstractConnectorReplayIT {
 
 	private static final String DISK_ID = "Redfish_physical_disk_/redfish/v1/Systems/437XR1138R2/Storage/1/Drives/D1";
 	private static final String SIMPLE_ID = "Redfish_physical_disk_/redfish/v1/Systems/437XR1138R2/SimpleStorage/1#/Devices/SASBay1";
+	private static final String SIMPLE_DRIVE_3 = "Redfish_physical_disk_/redfish/v1/Systems/437XR1138R2/SimpleStorage/2#/Devices/Drive3";
+	private static final String CPU_PATH = "/redfish/v1/Systems/437XR1138R2/Processors/CPU1";
+	private static final String BUSY = "<html>Busy</html>";
 
 	RedfishSubsystemsIT() {
 		super("RedfishSubsystems");
@@ -53,6 +57,7 @@ class RedfishSubsystemsIT extends AbstractConnectorReplayIT {
 	@ParameterizedTest
 	@CsvSource({
 		"Systems-437XR1138R2-Storage-1.json, <html>Busy</html>",
+		"Systems-437XR1138R2-Storage-1.json, '{\"Id\":\"1\",\"Drives\":[]}'",
 		"Systems-437XR1138R2-Storage.json, '{\"Members@odata.count\":0,\"Members\":[]}'"
 	})
 	void missingControllerDoesNotCreateSimpleStorageDuplicate(
@@ -89,6 +94,27 @@ class RedfishSubsystemsIT extends AbstractConnectorReplayIT {
 	}
 
 	@Test
+	void unreadableEmptySlotDoesNotDisableSimpleStorage(@TempDir final Path http) throws Exception {
+		final var job = prepareReplay(http);
+		Files.writeString(http.resolve("Systems-437XR1138R2-Storage-1.json"),
+			"{\"Id\":\"1\",\"Drives\":[{\"@odata.id\":\"/redfish/v1/Systems/437XR1138R2/Storage/1/Drives/D4\"}]}");
+		Files.writeString(http.resolve("Chassis-1U-Drives-D1.json"), "{\"Id\":\"D1\",\"Status\":{\"State\":\"Absent\"}}");
+		final Path slot = http.resolve("Systems-437XR1138R2-Storage-1-Drives-D4.json");
+		final String empty = Files.readString(slot);
+		job.executeStrategies();
+		assertPresent(job, "physical_disk", SIMPLE_ID, 1);
+		job.executeCollect();
+
+		Files.writeString(slot, BUSY);
+		job.executeStrategies();
+		job.executeCollect();
+
+		Files.writeString(slot, empty);
+		job.executeStrategies();
+		assertPresent(job, "physical_disk", SIMPLE_ID, 1);
+	}
+
+	@Test
 	void chassisReportsFailureUnderOriginalDiskId(@TempDir final Path http) throws Exception {
 		final var job = prepareReplay(http);
 		job.executeStrategies();
@@ -102,6 +128,61 @@ class RedfishSubsystemsIT extends AbstractConnectorReplayIT {
 		job.executeStrategies();
 		assertEquals("failed", telemetry.findMonitorByTypeAndId("physical_disk", DISK_ID).getMetric(status).getValue());
 		assertNoDuplicate(job);
+	}
+
+	@Test
+	void driveThatMissedTheDiscoveryIsStillCollected(@TempDir final Path http) throws Exception {
+		final var job = prepareReplay(http);
+		job.executeStrategies();
+		final Path drive = http.resolve("Chassis-1U-Drives-D2.json");
+		final String original = Files.readString(drive);
+		Files.delete(drive);
+		job.executeStrategies();
+
+		Files.writeString(drive, original.replace("\"Warning\"", "\"Critical\""));
+		job.executeCollect();
+		assertStatus(job, "physical_disk", "/redfish/v1/Chassis/1U/Drives/D2", "failed");
+	}
+
+	@ParameterizedTest
+	@CsvSource({
+		"Chassis-1U.json, /redfish/v1/Chassis/1U/Drives/D3",
+		"Chassis-1U-Drives-D2.json, /redfish/v1/Chassis/1U/Drives/D3",
+		"Systems-437XR1138R2-SimpleStorage.json, /redfish/v1/Systems/437XR1138R2/SimpleStorage/2#/Devices/SATADOM",
+		"Systems-437XR1138R2-SimpleStorage-2.json, /redfish/v1/Systems/437XR1138R2/SimpleStorage/2#/Devices/SATADOM"
+	})
+	void answerThatIsNotJsonRemovesNoDisk(final String file, final String id, @TempDir final Path http) throws Exception {
+		final var job = prepareReplay(http);
+		job.executeStrategies();
+		Files.writeString(http.resolve(file), BUSY);
+		job.executeStrategies();
+		assertPresent(job, "physical_disk", "Redfish_physical_disk_" + id, 1);
+	}
+
+	@Test
+	void emptySlotReleasesTheSimpleStorageDevice(@TempDir final Path http) throws Exception {
+		final var job = prepareReplay(http);
+		job.executeStrategies();
+		assertFalse(job.getTelemetryManager().findMonitorsByType("physical_disk").containsKey(SIMPLE_DRIVE_3));
+		Files.writeString(http.resolve("Chassis-1U-Drives-D3.json"), "{\"Id\":\"D3\",\"Status\":{\"State\":\"Absent\"}}");
+		job.executeStrategies();
+		assertPresent(job, "physical_disk", SIMPLE_DRIVE_3, 1);
+	}
+
+	@Test
+	void driveGoneForADayReleasesTheSimpleStorageDevice(@TempDir final Path http) throws Exception {
+		final var job = prepareReplay(http);
+		job.executeStrategies();
+		final Path chassis = http.resolve("Chassis-1U.json");
+		final ObjectNode node = new ObjectMapper().readValue(chassis.toFile(), ObjectNode.class);
+		((ObjectNode) node.get("Links")).remove("Drives");
+		Files.writeString(chassis, node.toString());
+		for (int discovery = 1; discovery <= 25; discovery++) {
+			job.executeStrategies();
+		}
+		assertFalse(job.getTelemetryManager().findMonitorsByType("physical_disk").containsKey(SIMPLE_DRIVE_3));
+		job.executeStrategies();
+		assertPresent(job, "physical_disk", SIMPLE_DRIVE_3, 1);
 	}
 
 	@Test
@@ -126,6 +207,43 @@ class RedfishSubsystemsIT extends AbstractConnectorReplayIT {
 	}
 
 	@Test
+	void busyPowerResourceKeepsItsVoltages(@TempDir final Path http) throws Exception {
+		final var job = prepareReplay(http);
+		// Without this, the discovery is partial and no voltage is ever removed
+		Files.writeString(http.resolve("Chassis-1U-Sensors-BusyTemp.json"), "{\"Name\":\"Busy\",\"ReadingType\":\"Temperature\"}");
+		job.executeStrategies();
+		Files.writeString(http.resolve("Chassis-2U-Power.json"), BUSY);
+		job.executeStrategies();
+		final var voltages = job.getTelemetryManager().findMonitorsByType("voltage");
+		assertTrue(voltages.containsKey("Redfish_voltage_/redfish/v1/Chassis/2U/Power#/Voltages/0"), voltages.keySet()::toString);
+	}
+
+	@Test
+	void busySystemDoesNotHideTheCpuOfAnother(@TempDir final Path http) throws Exception {
+		final var job = prepareReplay(http);
+		job.executeStrategies();
+		assertStatus(job, "cpu", CPU_PATH, "ok");
+		Files.writeString(http.resolve("Systems-437XR1138R3.json"), BUSY);
+		final Path cpu = http.resolve("Systems-437XR1138R2-Processors-CPU1.json");
+		Files.writeString(cpu, Files.readString(cpu).replace("\"OK\"", "\"Critical\""));
+		job.executeCollect();
+		assertStatus(job, "cpu", CPU_PATH, "failed");
+	}
+
+	@Test
+	void collectionsAreReadWhereTheSystemDeclaresThem(@TempDir final Path http) throws Exception {
+		final var job = prepareReplay(http);
+		for (final String file : new String[] { "image.yaml", "Systems-437XR1138R2.json" }) {
+			final Path path = http.resolve(file);
+			Files.writeString(path, Files.readString(path).replaceAll("(437XR1138R2/)(Processors|Memory|EthernetInterfaces)(?=[\"\\s])", "$1Other$2"));
+		}
+		job.executeStrategies();
+		assertStatus(job, "cpu", CPU_PATH, "ok");
+		assertStatus(job, "memory", "/redfish/v1/Systems/437XR1138R2/Memory/DIMM1", "ok");
+		assertStatus(job, "network", "/redfish/v1/Systems/437XR1138R2/EthernetInterfaces/1", "ok");
+	}
+
+	@Test
 	void undeclaredMemoryCollectionDoesNotMaskRemoval(@TempDir final Path http) throws Exception {
 		final var job = prepareReplay(http);
 		job.executeStrategies();
@@ -139,6 +257,12 @@ class RedfishSubsystemsIT extends AbstractConnectorReplayIT {
 		job.executeStrategies();
 		assertPresent(job, "memory", id, 0);
 		assertPresent(job, "memory", "Redfish_memory_/redfish/v1/Systems/437XR1138R2/Memory/DIMM1", 1);
+	}
+
+	private static void assertStatus(final EmulationITBase job, final String type, final String path, final String expected) {
+		final var monitor = job.getTelemetryManager().findMonitorByTypeAndId(type, "Redfish_" + type + "_" + path);
+		assertNotNull(monitor, path);
+		assertEquals(expected, monitor.getMetric("hw.status{hw.type=\"" + type + "\"}").getValue(), path);
 	}
 
 	private static void assertPresent(final EmulationITBase job, final String type, final String id, final double expected) {

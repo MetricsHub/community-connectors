@@ -4,7 +4,8 @@
 # Out: <System>;ID;Name;Manufacturer;Model;SerialNumber;Path of the Drive resource that answers, empty for simple
 #
 # path and described are kept from one discovery to the next (persistent: true): a request that fails must not give another
-# ID to a disk. Only another answer of the same URI replaces them
+# ID to a disk. So is filled: a Storage that listed a drive once may answer empty for a while, and this must not bring its
+# SimpleStorage devices back
 NR == 1 {
 	# The serial number that each URI gives now, to tell a disk that moved to another bay from a second URI
 	for (i in drives) {
@@ -15,17 +16,24 @@ NR == 1 {
 		split(key, disk, SUBSEP)
 		if ((path[key] in holds) && holds[path[key]] != disk[1]) {
 			delete path[key]
+			delete missed[key]
 		}
 	}
 	for (key in described) {
 		if (described[key] in holds) {
 			delete described[key]
+			delete unread[key]
 		}
 	}
 	for (i in storageDriveLinks) {
-		answered[storageDriveLinks[i][3]] = 1
-		if (storageDriveLinks[i][2] != "" && !absent[storageDriveLinks[i][2]]) {
-			filled[storageDriveLinks[i][3]] = 1
+		controller = storageDriveLinks[i][3]
+		uri = storageDriveLinks[i][2]
+		answered[controller] = 1
+		if (uri != "" && !(uri in holds)) {
+			# An empty slot or a drive: the next discovery tells
+			uncertain[controller] = 1
+		} else if (uri != "" && !absent[uri]) {
+			filled[controller] = 1
 		}
 	}
 }
@@ -66,7 +74,7 @@ $1 == "drive" {
 }
 
 # A SimpleStorage device is read in the Storage that its resource links to, unless this one answers without any drive
-$9 != "" && (!($9 in answered) || ($9 in filled)) {
+$9 != "" && (!($9 in answered) || ($9 in filled) || ($9 in uncertain)) {
 	next
 }
 
@@ -77,9 +85,26 @@ $9 != "" && (!($9 in answered) || ($9 in filled)) {
 }
 
 END {
+	# What did not answer for 24 discoveries, a day by default, is gone: an outage is shorter
+	for (key in path) {
+		if (key in seen) {
+			delete missed[key]
+		} else if (++missed[key] > 24) {
+			delete path[key]
+			delete missed[key]
+		}
+	}
+	for (key in described) {
+		if (described[key] in holds) {
+			delete unread[key]
+		} else if (++unread[key] > 24) {
+			delete described[key]
+			delete unread[key]
+		}
+	}
 	delete absent
 	delete holds
 	delete answered
-	delete filled
+	delete uncertain
 	delete seen
 }

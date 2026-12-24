@@ -5,7 +5,7 @@ The **Redfish (REST)** connector monitors the hardware of servers through [Redfi
 - **Server**: overall health, vendor, model and serial number
 - **Processors and memory modules**: health of each CPU and each populated DIMM slot
 - **Physical disks**: health of the drives of the `Storage` resource of each system, of the drives that the chassis links to, and of the `SimpleStorage` devices that are not described there
-- **Fans, temperatures and voltages**: value and health, with the thresholds of the vendor. The connector reads the `ThermalSubsystem`, `PowerSubsystem` and `Sensors` resources, or the `Thermal` and `Power` resources that they replace when the chassis still links to them
+- **Fans, temperatures and voltages**: value and health, with the thresholds of the vendor. The connector reads the `ThermalSubsystem`, `PowerSubsystem` and `Sensors` resources, or the `Thermal` and `Power` resources that they replace when the chassis still links to them. A fan with two rotors gives two fans when the BMC has a sensor for the second one
 - **Power supplies**: health and rated power
 - **Ethernet interfaces**: health, link up or down, and speed
 
@@ -37,6 +37,6 @@ Declare the BMC as a separate resource of type `oob`. The connector is not selec
 ## Limits of the Redfish connector
 
 - **A fan listed twice**: some OpenBMC firmwares describe a fan, with its health, and its tachometer, with its speed, without any link between the two. The connector then reports two fans.
-- **A disk listed twice**: a `SimpleStorage` device has no serial number. When its resource does not link to a `Storage` resource, it is recognized as one of the other drives of the server by its name and its model only.
+- **A disk listed twice**: a `SimpleStorage` device has no serial number. When its resource does not link to a `Storage` resource, it is recognized as one of the other drives of the server by its name and its model only. When its resource links to a `Storage` that lists no drive, the device is reported, even if the chassis also describes the disk. Once this `Storage` has listed a drive, the device is not reported until MetricsHub restarts, even if the `Storage` becomes empty.
 - **Slow with many sensors**: Redfish serves the members of `Sensors` one by one. The discovery of a BMC with hundreds of sensors sends hundreds of requests. The collection only reads the temperatures, the voltages and the tachometers.
-- **Missing components**: the connector follows the links of `/redfish/v1/Systems/<id>` and `/redfish/v1/Chassis/<id>`. Check there that the BMC declares the `Storage`, `ThermalSubsystem` or `Sensors` resource that you expect.
+- **Missing components**: the connector follows the links of `/redfish/v1/Systems/<id>` and `/redfish/v1/Chassis/<id>`. Check there that the BMC declares the `Processors`, `Memory`, `EthernetInterfaces`, `Storage`, `ThermalSubsystem` or `Sensors` resource that you expect.

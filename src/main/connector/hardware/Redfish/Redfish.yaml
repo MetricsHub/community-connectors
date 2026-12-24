@@ -109,6 +109,9 @@ monitors:
           executeForEachEntryOf:
             source: "${source::systemLinks}"
             concatMethod: json_array
+            computes:
+            - type: awk
+              script: ${file::json.awk}
           path: $2
           resultContent: body
           computes:
@@ -220,6 +223,9 @@ monitors:
           executeForEachEntryOf:
             source: "${source::thermalAndSensorLinks}"
             concatMethod: json_array_extended
+            computes:
+            - type: awk
+              script: ${file::json.awk}
           path: $3
           resultContent: body
         memberLinks:
@@ -247,7 +253,7 @@ monitors:
             computes:
             - type: json2Table
               entryKey: /
-              properties: [ /Name, /Status/State, /ReadingType, /ReadingUnits, /SpeedRPM, /Thresholds/LowerCaution/Reading, /Thresholds/LowerCritical/Reading, /Thresholds/UpperCaution/Reading, /Thresholds/UpperCritical/Reading, /SpeedPercent/Reading, /SpeedPercent/DataSourceUri, /SecondarySpeedPercent/DataSourceUri, /PowerSupplyType, /PowerCapacityWatts, /Model, /FirmwareVersion, /SerialNumber ]
+              properties: [ /Name, /Status/State, /ReadingType, /ReadingUnits, /SpeedRPM, /Thresholds/LowerCaution/Reading, /Thresholds/LowerCritical/Reading, /Thresholds/UpperCaution/Reading, /Thresholds/UpperCritical/Reading, /SpeedPercent/Reading, /SpeedPercent/DataSourceUri, /SecondarySpeedPercent/DataSourceUri ]
             # JsonID;Kind;<System>;Path;Name;... An answer that is not JSON is a failure: the component is not removed
             - type: awk
               output: table
@@ -269,6 +275,9 @@ monitors:
           executeForEachEntryOf:
             source: "${source::powerLinks}"
             concatMethod: json_array_extended
+            computes:
+            - type: awk
+              script: ${file::json.awk}
           path: $3
           resultContent: body
         powerMemberLinks:
@@ -354,6 +363,9 @@ monitors:
           executeForEachEntryOf:
             source: "${source::systemLinks}"
             concatMethod: json_array
+            computes:
+            - type: awk
+              script: ${file::json.awk}
           path: $2
           resultContent: body
           computes:
@@ -991,13 +1003,21 @@ monitors:
             output: table
             script: '$3 != "" { print $2 "#/Devices/" $3, $4, $4 }'
         driveLinks:
-          # <System>;ID;Name;Manufacturer;Model;SerialNumber;Path of the disks that a Drive resource describes
-          type: copy
-          from: "${source::monitors.physical_disk.discovery.sources.disks}"
+          # ID;Path of the disks that a Drive resource describes, then of the drives that did not answer the discovery
+          type: tableUnion
+          tables:
+          - "${source::monitors.physical_disk.discovery.sources.disks}"
+          - "${source::monitors.physical_disk.discovery.sources.driveLinks}"
           computes:
-          - type: excludeMatchingLines
-            column: 7
-            regExp: ^$
+          - type: awk
+            output: table
+            variables:
+              answers: "${source::monitors.physical_disk.discovery.sources.drives}"
+            script: |
+              NR == 1 { for (i in answers) answered[answers[i][2]] = 1 }
+              # The disks of the discovery have 7 columns, the links to the drives have 3 or 4
+              NF == 7 { if ($7 != "") print $2, $7; next }
+              !($3 in answered) { print $3, $3 }
         drives:
           type: http
           continueOnFailure: true
@@ -1012,8 +1032,8 @@ monitors:
               properties: [ /Status/Health ]
             - type: awk
               output: table
-              script: '{ print entry[1], $2, $2 } END { if (NR == 0) exit 1 }'
-          path: $7
+              script: '{ print entry[0], $2, $2 } END { if (NR == 0) exit 1 }'
+          path: $2
           resultContent: body
         disks:
           type: tableUnion

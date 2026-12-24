@@ -1,13 +1,12 @@
-# Sorts the members of the Fans, PowerSupplies and Sensors collections into the monitors they give.
+# Sorts the members of the Fans and Sensors collections into the monitors they give.
 # In:  JsonID;Kind;<System>;Path;Name;State;ReadingType;ReadingUnits;SpeedRPM;LowerCaution;LowerCritical;UpperCaution;
-#      UpperCritical;SpeedPercent;DataSourceUri;SecondaryDataSourceUri;PowerSupplyType;PowerCapacityWatts;Model;
-#      FirmwareVersion;SerialNumber
+#      UpperCritical;SpeedPercent;DataSourceUri;SecondaryDataSourceUri
 # Out: Monitor;Path;<System>;Name;LowDegraded;LowCritical;HighDegraded;HighCritical;MaxPercent;LowDegradedPercent;
-#      LowCriticalPercent;PowerSupplyType;PowerCapacityWatts;Model;FirmwareVersion;SerialNumber
+#      LowCriticalPercent
 {
 	# OpenBMC reports a tachometer in percent, with its speed in SpeedRPM: null while the host is off
 	percentTachometer = ($7 == "Percent" && $9 != "")
-	for (i = 1; i <= 21; i++) {
+	for (i = 1; i <= 16; i++) {
 		if ($i == "NULL") {
 			$i = ""
 		}
@@ -38,7 +37,7 @@ $6 == "Absent" || $4 == "" || ($4 in seen) {
 {
 	seen[$4] = 1
 	count++
-	for (i = 1; i <= 21; i++) {
+	for (i = 1; i <= 16; i++) {
 		cell[count, i] = $i
 	}
 	row[$4] = count
@@ -90,8 +89,6 @@ END {
 		units = cell[r, 8]
 		if (kind == "fans") {
 			printFan(r, row[cell[r, 15]], cell[r, 14] != "" || cell[r, 15] != "")
-		} else if (kind == "powerSupplies") {
-			print "power_supply", cell[r, 4], cell[r, 3], cell[r, 5], "", "", "", "", "", "", "", cell[r, 17], cell[r, 18], cell[r, 19], cell[r, 20], cell[r, 21]
 		} else if (type == "Rotational" || units == "RPM" || cell[r, 9] != "" || tachometer[r] || (cell[r, 4] in rotor)) {
 			# A tachometer that no fan refers to. ReadingType and SpeedRPM are optional
 			if (kind != "powerSensors" && !(cell[r, 4] in ofFan) && !(chassis(cell[r, 4]) in incomplete)) {
