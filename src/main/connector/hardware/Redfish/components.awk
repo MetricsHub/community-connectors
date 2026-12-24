@@ -20,8 +20,13 @@ $2 == "fans" {
 	if ($15 != "") {
 		ofFan[$15] = 1
 	}
+	# The second rotor is a fan of its own: the fan does not report its status
 	if ($16 != "") {
-		ofFan[$16] = 1
+		if ($6 == "Absent") {
+			ofFan[$16] = 1
+		} else {
+			rotor[$16] = 1
+		}
 	}
 }
 
@@ -87,7 +92,7 @@ END {
 			printFan(r, row[cell[r, 15]], cell[r, 14] != "" || cell[r, 15] != "")
 		} else if (kind == "powerSupplies") {
 			print "power_supply", cell[r, 4], cell[r, 3], cell[r, 5], "", "", "", "", "", "", "", cell[r, 17], cell[r, 18], cell[r, 19], cell[r, 20], cell[r, 21]
-		} else if (type == "Rotational" || units == "RPM" || cell[r, 9] != "" || tachometer[r]) {
+		} else if (type == "Rotational" || units == "RPM" || cell[r, 9] != "" || tachometer[r] || (cell[r, 4] in rotor)) {
 			# A tachometer that no fan refers to. ReadingType and SpeedRPM are optional
 			if (kind != "powerSensors" && !(cell[r, 4] in ofFan) && !(chassis(cell[r, 4]) in incomplete)) {
 				printFan(r, r, percent[r])
@@ -106,6 +111,7 @@ END {
 	delete seen
 	delete row
 	delete ofFan
+	delete rotor
 	delete answered
 	delete asked
 	delete incomplete

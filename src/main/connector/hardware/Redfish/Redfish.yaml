@@ -114,7 +114,7 @@ monitors:
           computes:
           - type: json2Table
             entryKey: /
-            properties: [ /@odata.id, /Name, /SerialNumber, /PartNumber, /Manufacturer, /Model, /SimpleStorage/@odata.id, /Storage/@odata.id ]
+            properties: [ /@odata.id, /Name, /SerialNumber, /PartNumber, /Manufacturer, /Model, /SimpleStorage/@odata.id, /Storage/@odata.id, /Processors/@odata.id, /Memory/@odata.id, /EthernetInterfaces/@odata.id ]
           # Without any system, the row is empty
           - type: excludeMatchingLines
             column: 2
@@ -147,6 +147,9 @@ monitors:
           executeForEachEntryOf:
             source: "${source::chassisCollection}"
             concatMethod: json_array_extended
+            computes:
+            - type: awk
+              script: ${file::json.awk}
           resultContent: body
         chassisLinks:
           type: copy
@@ -193,6 +196,20 @@ monitors:
           - type: awk
             output: table
             script: ${file::resourceLinks.awk}
+        thermalAndSensorLinks:
+          type: copy
+          from: "${source::resourceLinks}"
+          computes:
+          - type: excludeMatchingLines
+            column: 1
+            regExp: ^(power|powerSupplies)$
+        powerLinks:
+          type: copy
+          from: "${source::resourceLinks}"
+          computes:
+          - type: keepOnlyMatchingLines
+            column: 1
+            regExp: ^(power|powerSupplies)$
         resources:
           # For use in other Discoveries: JSON of the resources and of the collections
           type: http
@@ -201,7 +218,7 @@ monitors:
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::resourceLinks}"
+            source: "${source::thermalAndSensorLinks}"
             concatMethod: json_array_extended
           path: $3
           resultContent: body
@@ -242,9 +259,61 @@ monitors:
             output: table
             script: ${file::components.awk}
             persistent: true
+        powerResources:
+          # For use in other Discoveries: JSON of the resources and of the collections
+          type: http
+          continueOnFailure: true
+          method: GET
+          header: "${file::httpHeader.txt}"
+          authenticationToken: ${source::beforeAll.login}
+          executeForEachEntryOf:
+            source: "${source::powerLinks}"
+            concatMethod: json_array_extended
+          path: $3
+          resultContent: body
+        powerMemberLinks:
+          # JsonID;Kind;<System>;Path
+          type: copy
+          from: "${source::powerResources}"
+          computes:
+          - type: json2Table
+            entryKey: /Entry/Value/Members
+            properties: [ ../../Column(1), ../../Column(2), /@odata.id ]
+          # An empty collection gives one row without link
+          - type: excludeMatchingLines
+            column: 4
+            regExp: ^$
+        powerComponents:
+          # ponytail: one request per member, in sequence. $expand would read a collection at once, but few services have it
+          type: http
+          continueOnFailure: true
+          method: GET
+          header: "${file::httpHeader.txt}"
+          authenticationToken: ${source::beforeAll.login}
+          executeForEachEntryOf:
+            source: "${source::powerMemberLinks}"
+            # Each answer is parsed on its own: one that is not JSON must not lose the others
+            computes:
+            - type: json2Table
+              entryKey: /
+              properties: [ /Name, /Status/State, /PowerSupplyType, /PowerCapacityWatts, /Model, /FirmwareVersion, /SerialNumber ]
+            # JsonID;Kind;<System>;Path;Name;... An answer that is not JSON is a failure: the component is not removed
+            - type: awk
+              output: table
+              script: '{ for (i = NF; i > 1; i--) $(i + 3) = $i; for (i = 1; i <= 3; i++) $(i + 1) = entry[i]; print } END { if (NR == 0) exit 1 }'
+          path: $4
+          resultContent: body
+          computes:
+          - type: awk
+            output: table
+            script: |
+              { for (i = 1; i <= 11; i++) if ($i == "NULL") $i = "" }
+              $6 != "Absent" && $4 != "" && !seen[$4]++ {
+                print "power_supply", $4, $3, $5, "", "", "", "", "", "", "", $7, $8, $9, $10, $11
+              }
       mapping:
         # Enclosure Instance Table
-        # Json;odata.id;Name;SerialNumber;PartNumber;Manufacturer;Model;SimpleStorage;Storage
+        # Json;odata.id;Name;SerialNumber;PartNumber;Manufacturer;Model;SimpleStorage;Storage;Processors;Memory;EthernetInterfaces
         forEachRowOf: "${source::systems}"
         attributes:
           id: = $2
@@ -290,7 +359,7 @@ monitors:
           computes:
           - type: json2Table
             entryKey: /
-            properties: [ /@odata.id, /Status/Health, /Status/Health ]
+            properties: [ /@odata.id, /Status/Health, /Status/Health, /Processors/@odata.id, /Memory/@odata.id, /EthernetInterfaces/@odata.id ]
           # Without any system, the row is empty
           - type: excludeMatchingLines
             column: 2
@@ -359,8 +428,10 @@ monitors:
           resultContent: body
         componentLinks:
           # Monitor;Path of the components that the discovery kept: most of the sensors have no monitor
-          type: copy
-          from: "${source::monitors.enclosure.discovery.sources.components}"
+          type: tableUnion
+          tables:
+          - "${source::monitors.enclosure.discovery.sources.components}"
+          - "${source::monitors.enclosure.discovery.sources.powerComponents}"
           computes:
           - type: awk
             output: table
@@ -385,7 +456,7 @@ monitors:
           resultContent: body
       mapping:
         # Enclosure Value Table
-        # JsonID;odata.id;PatrolStatus;StatusInformation
+        # JsonID;odata.id;PatrolStatus;StatusInformation;Processors;Memory;EthernetInterfaces
         forEachRowOf: "${source::systems}"
         attributes:
           id: = $2
@@ -398,6 +469,13 @@ monitors:
     - id
     discovery:
       sources:
+        declaredLinks:
+          type: copy
+          from: "${source::monitors.enclosure.discovery.sources.systems}"
+          computes:
+          - type: awk
+            output: table
+            script: '$10 != "" && $10 != "NULL" { print $1, $2, $10 }'
         processorCollection:
           # Discovery
           type: http
@@ -406,9 +484,9 @@ monitors:
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::monitors.enclosure.discovery.sources.systemLinks}"
+            source: "${source::declaredLinks}"
             concatMethod: json_array_extended
-          path: $2/Processors
+          path: $3
           resultContent: body
           computes:
           - type: json2Table
@@ -451,6 +529,13 @@ monitors:
       # COLLECTION
       type: multiInstance
       sources:
+        declaredLinks:
+          type: copy
+          from: "${source::monitors.enclosure.collect.sources.systems}"
+          computes:
+          - type: awk
+            output: table
+            script: '$5 != "" && $5 != "NULL" { print $1, $2, $5 }'
         processorCollection:
           type: http
           continueOnFailure: true
@@ -458,9 +543,9 @@ monitors:
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::monitors.enclosure.collect.sources.systemLinks}"
+            source: "${source::declaredLinks}"
             concatMethod: json_array
-          path: $2/Processors
+          path: $3
           resultContent: body
           computes:
           - type: json2Table
@@ -506,6 +591,13 @@ monitors:
     - id
     discovery:
       sources:
+        declaredLinks:
+          type: copy
+          from: "${source::monitors.enclosure.discovery.sources.systems}"
+          computes:
+          - type: awk
+            output: table
+            script: '$11 != "" && $11 != "NULL" { print $1, $2, $11 }'
         memoryCollection:
           type: http
           continueOnFailure: true
@@ -513,9 +605,9 @@ monitors:
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::monitors.enclosure.discovery.sources.systemLinks}"
+            source: "${source::declaredLinks}"
             concatMethod: json_array_extended
-          path: $2/Memory
+          path: $3
           resultContent: body
           computes:
           - type: json2Table
@@ -563,6 +655,13 @@ monitors:
       # COLLECTION
       type: multiInstance
       sources:
+        declaredLinks:
+          type: copy
+          from: "${source::monitors.enclosure.collect.sources.systems}"
+          computes:
+          - type: awk
+            output: table
+            script: '$6 != "" && $6 != "NULL" { print $1, $2, $6 }'
         memoryCollection:
           type: http
           continueOnFailure: true
@@ -570,9 +669,9 @@ monitors:
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::monitors.enclosure.collect.sources.systemLinks}"
+            source: "${source::declaredLinks}"
             concatMethod: json_array
-          path: $2/Memory
+          path: $3
           resultContent: body
           computes:
           - type: json2Table
@@ -748,17 +847,14 @@ monitors:
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
             source: "${source::simpleStorageLinks}"
-            concatMethod: json_array_extended
+            # Each answer is parsed on its own. One that is not JSON is a failure: no disk is removed
+            computes:
+            - type: json2List
+            - type: awk
+              output: table
+              script: '$1 ~ /^\/Members\[[0-9]+\]\/@odata\.id$/ { print $1, entry[1], $2 } END { if (NR == 0) exit 1 }'
           path: $3
           resultContent: body
-          computes:
-          - type: json2Table
-            entryKey: /Entry/Value/Members
-            properties: [ ../../Column(2), /@odata.id ]
-          # An empty collection gives one row without link
-          - type: excludeMatchingLines
-            column: 3
-            regExp: ^$
         simpleStorageDevices:
           type: http
           continueOnFailure: true
@@ -768,16 +864,19 @@ monitors:
           executeForEachEntryOf:
             source: "${source::simpleStorageCollection}"
             concatMethod: json_array_extended
+            computes:
+            - type: awk
+              script: ${file::json.awk}
           path: $3
           resultContent: body
           computes:
           - type: json2Table
             entryKey: /Entry/Value/Devices
             properties: [ ../../Column(2), ../../Column(3), /Name, /Manufacturer, /Model, /SerialNumber, /Status/State, ../Links/Storage/@odata.id ]
-          # A device has no ID of its own, only a name. Those of a resource that links to a Storage are read there
+          # A device has no ID of its own, only a name. The Storage that its resource links to comes last
           - type: awk
             output: table
-            script: '$9 == "" || $9 == "NULL" { $1 = "simple"; $3 = $3 "#/Devices/" $4; $9 = ""; print }'
+            script: '{ $1 = "simple"; $3 = $3 "#/Devices/" $4; print }'
         storageLinks:
           # JsonID;<System>;Storage
           type: copy
@@ -794,18 +893,16 @@ monitors:
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
             source: "${source::storageLinks}"
-            concatMethod: json_array_extended
+            # Each answer is parsed on its own. One that is not JSON is a failure: no disk is removed
+            computes:
+            - type: json2List
+            - type: awk
+              output: table
+              script: '$1 ~ /^\/Members\[[0-9]+\]\/@odata\.id$/ { print $1, entry[1], $2 } END { if (NR == 0) exit 1 }'
           path: $3
           resultContent: body
-          computes:
-          - type: json2Table
-            entryKey: /Entry/Value/Members
-            properties: [ ../../Column(2), /@odata.id ]
-          # An empty collection gives one row without link
-          - type: excludeMatchingLines
-            column: 3
-            regExp: ^$
         storageDriveLinks:
+          # JsonID;<System>;Path;<Storage>, and a row without path for each Storage that answered
           type: http
           continueOnFailure: true
           method: GET
@@ -813,13 +910,15 @@ monitors:
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
             source: "${source::storageCollection}"
-            concatMethod: json_array_extended
+            computes:
+            - type: json2List
+            - type: awk
+              output: table
+              script: |
+                $1 ~ /^\/Drives\[[0-9]+\]\/@odata\.id$/ { print $1, entry[1], $2, entry[2] }
+                END { if (NR == 0) exit 1; print "", entry[1], "", entry[2] }
           path: $3
           resultContent: body
-          computes:
-          - type: json2Table
-            entryKey: /Entry/Value/Drives
-            properties: [ ../../Column(2), /@odata.id ]
         driveLinks:
           type: tableUnion
           tables:
@@ -838,20 +937,18 @@ monitors:
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
             source: "${source::driveLinks}"
-            concatMethod: json_array_extended
+            computes:
+            - type: json2Table
+              entryKey: /
+              properties: [ /Id, /Manufacturer, /Model, /SerialNumber, /Status/State, /Name ]
+            - type: awk
+              output: table
+              script: '{ print "drive", entry[1], entry[2], $2, $3, $4, $5, $6, $7 } END { if (NR == 0) exit 1 }'
           path: $3
           resultContent: body
-          computes:
-          - type: json2Table
-            entryKey: /Entry/Value
-            properties: [ ../Column(2), ../Column(3), /Id, /Manufacturer, /Model, /SerialNumber, /Status/State, /Name ]
-          - type: awk
-            output: table
-            script: '{ $1 = "drive"; print }'
         disks:
           type: tableUnion
           tables:
-          - "${source::driveLinks}"
           - "${source::drives}"
           - "${source::simpleStorageDevices}"
           computes:
@@ -861,7 +958,7 @@ monitors:
             persistent: true
       mapping:
         # PhysicalDisk Instance Table
-        # <System>;Path;Name;Manufacturer;Model;SerialNumber
+        # <System>;ID;Name;Manufacturer;Model;SerialNumber;Path
         forEachRowOf: "${source::disks}"
         attributes:
           id: = $2
@@ -893,6 +990,14 @@ monitors:
           - type: awk
             output: table
             script: '$3 != "" { print $2 "#/Devices/" $3, $4, $4 }'
+        driveLinks:
+          # <System>;ID;Name;Manufacturer;Model;SerialNumber;Path of the disks that a Drive resource describes
+          type: copy
+          from: "${source::monitors.physical_disk.discovery.sources.disks}"
+          computes:
+          - type: excludeMatchingLines
+            column: 7
+            regExp: ^$
         drives:
           type: http
           continueOnFailure: true
@@ -900,17 +1005,16 @@ monitors:
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::monitors.physical_disk.discovery.sources.driveLinks}"
-            concatMethod: json_array_extended
-          path: $3
+            source: "${source::driveLinks}"
+            computes:
+            - type: json2Table
+              entryKey: /
+              properties: [ /Status/Health ]
+            - type: awk
+              output: table
+              script: '{ print entry[1], $2, $2 } END { if (NR == 0) exit 1 }'
+          path: $7
           resultContent: body
-          computes:
-          - type: json2Table
-            entryKey: /Entry/Value
-            properties: [ ../Column(3), /Status/Health ]
-          - type: awk
-            output: table
-            script: '{ print $2, $3, $3 }'
         disks:
           type: tableUnion
           tables:
@@ -940,7 +1044,7 @@ monitors:
       sources:
         powerPowerSupplies:
           type: copy
-          from: "${source::monitors.enclosure.discovery.sources.resources}"
+          from: "${source::monitors.enclosure.discovery.sources.powerResources}"
           computes:
           - type: json2Table
             entryKey: /Entry/Value/PowerSupplies
@@ -952,7 +1056,7 @@ monitors:
               $4 != "" && $6 != "Absent" { print $3 "#/PowerSupplies/" $4, $2, $5, $7, $8, $9, $10, $11 }
         componentPowerSupplies:
           type: copy
-          from: "${source::monitors.enclosure.discovery.sources.components}"
+          from: "${source::monitors.enclosure.discovery.sources.powerComponents}"
           computes:
           - type: awk
             output: table
@@ -1161,7 +1265,7 @@ monitors:
       sources:
         powerVoltages:
           type: copy
-          from: "${source::monitors.enclosure.discovery.sources.resources}"
+          from: "${source::monitors.enclosure.discovery.sources.powerResources}"
           computes:
           - type: json2Table
             entryKey: /Entry/Value/Voltages
@@ -1253,6 +1357,13 @@ monitors:
     - id
     discovery:
       sources:
+        declaredLinks:
+          type: copy
+          from: "${source::monitors.enclosure.discovery.sources.systems}"
+          computes:
+          - type: awk
+            output: table
+            script: '$12 != "" && $12 != "NULL" { print $1, $2, $12 }'
         ethernetInterfaceCollection:
           type: http
           continueOnFailure: true
@@ -1260,9 +1371,9 @@ monitors:
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::monitors.enclosure.discovery.sources.systemLinks}"
+            source: "${source::declaredLinks}"
             concatMethod: json_array_extended
-          path: $2/EthernetInterfaces
+          path: $3
           resultContent: body
           computes:
           - type: json2Table
@@ -1308,6 +1419,13 @@ monitors:
       # Collection Type
       type: multiInstance
       sources:
+        declaredLinks:
+          type: copy
+          from: "${source::monitors.enclosure.collect.sources.systems}"
+          computes:
+          - type: awk
+            output: table
+            script: '$7 != "" && $7 != "NULL" { print $1, $2, $7 }'
         ethernetInterfaceCollection:
           type: http
           continueOnFailure: true
@@ -1315,9 +1433,9 @@ monitors:
           header: "${file::httpHeader.txt}"
           authenticationToken: ${source::beforeAll.login}
           executeForEachEntryOf:
-            source: "${source::monitors.enclosure.collect.sources.systemCollection}"
+            source: "${source::declaredLinks}"
             concatMethod: json_array
-          path: $2/EthernetInterfaces
+          path: $3
           resultContent: body
           computes:
           - type: json2Table

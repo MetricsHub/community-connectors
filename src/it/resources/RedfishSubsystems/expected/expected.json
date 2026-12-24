@@ -1,5 +1,5 @@
 {
-  "total" : 33,
+  "total" : 34,
   "monitors" : [ {
     "metrics" : {
       "metricshub.connector.status" : {
@@ -331,6 +331,122 @@
     "is_endpoint" : false
   }, {
     "metrics" : {
+      "hw.status{hw.type=\"fan\"}" : {
+        "name" : "hw.status{hw.type=\"fan\"}",
+        "collectTime" : 1798108213594,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "fan"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : "ok",
+        "previousValue" : null,
+        "stateSet" : [ "failed", "degraded", "ok" ],
+        "type" : "StateSetMetric",
+        "updated" : true
+      },
+      "hw.fan.speed_ratio.limit{limit_type=\"low.degraded\"}" : {
+        "name" : "hw.fan.speed_ratio.limit{limit_type=\"low.degraded\"}",
+        "collectTime" : 1798108213594,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "limit_type" : "low.degraded"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.05,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.status{hw.type=\"fan\", state=\"present\"}" : {
+        "name" : "hw.status{hw.type=\"fan\", state=\"present\"}",
+        "collectTime" : 1798108213594,
+        "previousCollectTime" : 1798108213181,
+        "attributes" : {
+          "state" : "present",
+          "hw.type" : "fan"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.fan.speed_ratio" : {
+        "name" : "hw.fan.speed_ratio",
+        "collectTime" : 1798108213594,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.44,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.power{hw.type=\"fan\"}" : {
+        "name" : "hw.power{hw.type=\"fan\"}",
+        "collectTime" : 1798108213594,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "fan"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 2.2,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.fan.speed_ratio.limit{limit_type=\"low.critical\"}" : {
+        "name" : "hw.fan.speed_ratio.limit{limit_type=\"low.critical\"}",
+        "collectTime" : 1798108213594,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "limit_type" : "low.critical"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "Chassis Fan #1 Rotor 2",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "/redfish/v1/Systems/437XR1138R2",
+      "name" : "Chassis Fan #1 Rotor 2",
+      "connector_id" : "Redfish",
+      "id" : "/redfish/v1/Chassis/1U/Sensors/FanBay1Rotor2",
+      "__id_count" : "9"
+    },
+    "conditionalCollection" : {
+      "hw.fan.speed_ratio" : "100"
+    },
+    "legacyTextParameters" : {
+      "StatusInformation" : "The device is running normal."
+    },
+    "alertRules" : { },
+    "discoveryTime" : 1798108213181,
+    "type" : "fan",
+    "id" : "Redfish_fan_/redfish/v1/Chassis/1U/Sensors/FanBay1Rotor2",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpointHost" : false,
+    "endpoint" : false,
+    "connector" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
       "hw.fan.speed_ratio.limit{limit_type=\"low.degraded\"}" : {
         "name" : "hw.fan.speed_ratio.limit{limit_type=\"low.degraded\"}",
         "collectTime" : 1798055392769,
@@ -471,7 +587,7 @@
       "name" : "Fan Bay 1",
       "connector_id" : "Redfish",
       "id" : "/redfish/v1/Chassis/1U/ThermalSubsystem/Fans/Bay1",
-      "__id_count" : "5"
+      "__id_count" : "4"
     },
     "conditionalCollection" : {
       "hw.fan.speed_ratio" : "100"
@@ -544,7 +660,7 @@
       "name" : "Fan Bay 2",
       "connector_id" : "Redfish",
       "id" : "/redfish/v1/Chassis/1U/ThermalSubsystem/Fans/Bay2",
-      "__id_count" : "8"
+      "__id_count" : "7"
     },
     "conditionalCollection" : {
       "hw.fan.speed_ratio" : "100"
@@ -660,7 +776,7 @@
       "name" : "Fan for CPU 1",
       "connector_id" : "Redfish",
       "id" : "/redfish/v1/Chassis/1U/ThermalSubsystem/Fans/CPU1",
-      "__id_count" : "6"
+      "__id_count" : "8"
     },
     "conditionalCollection" : {
       "hw.fan.speed_ratio" : "100"
@@ -819,7 +935,7 @@
       "name" : "Fan Bay 1",
       "connector_id" : "Redfish",
       "id" : "/redfish/v1/Chassis/2U/Thermal#/Fans/0",
-      "__id_count" : "4"
+      "__id_count" : "5"
     },
     "conditionalCollection" : {
       "hw.fan.speed_ratio" : "5000"
@@ -935,7 +1051,7 @@
       "name" : "Fan Bay 2",
       "connector_id" : "Redfish",
       "id" : "/redfish/v1/Chassis/2U/Thermal#/Fans/1",
-      "__id_count" : "7"
+      "__id_count" : "6"
     },
     "conditionalCollection" : {
       "hw.fan.speed_ratio" : "100"
@@ -1051,7 +1167,7 @@
       "name" : "fan0",
       "connector_id" : "Redfish",
       "id" : "/redfish/v1/Chassis/BMC_Board/Sensors/fantach_fan0",
-      "__id_count" : "3"
+      "__id_count" : "2"
     },
     "conditionalCollection" : {
       "hw.fan.speed_ratio" : ""
@@ -1283,7 +1399,7 @@
       "name" : "fan2",
       "connector_id" : "Redfish",
       "id" : "/redfish/v1/Chassis/BMC_Board/Sensors/fantach_fan2",
-      "__id_count" : "2"
+      "__id_count" : "3"
     },
     "conditionalCollection" : {
       "hw.fan.speed_ratio" : "100"
@@ -1810,7 +1926,7 @@
         },
         "resetMetricTime" : false,
         "metricType" : "Gauge",
-        "value" : 172.89,
+        "value" : 175.33,
         "previousValue" : null,
         "rate" : null,
         "type" : "NumberMetric",
