@@ -136,7 +136,7 @@ resources:
 
 From MetricsHub 3.9.09, an instance is added to what `connectors:` selects: with no `connectors:`, `prod-web` also runs the whole automatic detection, minus the default instance a configured instance replaces. In MetricsHub 3.9.08 and earlier, the instances replaced automatic detection. Write `connectors: [ +systemdProcess ]` to monitor the resource with that instance alone.
 
-An instance is forced by default: it runs whatever its detection criteria give, like a forced connector. With `force: false`, it goes through automatic detection instead: from MetricsHub 3.9.09, it runs where its detection passes, even when the connector declares `disableAutoDetection: true` (in MetricsHub 3.9.08 and earlier, such an instance never runs). The exclusions of `connectors:` (`!systemdProcess`, `!#system`) apply to it, but not to a forced instance.
+An instance is forced by default: like a forced connector, it skips the automatic-selection filters, but its detection criteria still run, and its jobs stop after three consecutive failures. With `force: false`, it goes through automatic detection instead, unless a `+systemdProcess` directive forces it: from MetricsHub 3.9.09, it runs where its detection passes, even when the connector declares `disableAutoDetection: true` (in MetricsHub 3.9.08 and earlier, such an instance never runs). The exclusions of `connectors:` (`!systemdProcess`, `!#system`) apply to it, but not to a forced instance.
 
 > [!IMPORTANT]
 > Always provide a `defaultValue`. A variable with no default and no user-configured value is **not** substituted — the literal `${var::name}` string survives into the connector and typically breaks at runtime.
