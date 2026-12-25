@@ -44,10 +44,10 @@ metricshub my-device --type storage --https --http-port 8443 -u admin -p \
 
 This forces your work-in-progress connector (`+MyConnector`) from your source tree (`-pd`) with DEBUG logging.
 
-For a connector that declares [variables](reuse-and-configuration.html), pass values with `--additional-connector`:
+For a connector that declares [variables](reuse-and-configuration.html), pass values with `--additional-connector`, and force that instance alone with `-c +<instance id>`:
 
 ```bash
-metricshub my-host -t linux --ssh -u monitor -p \
+metricshub my-host -t linux --ssh -u monitor -p -c +systemdProcess \
   --additional-connector systemdProcess --uses LinuxProcess -F matchName=systemd
 ```
 
