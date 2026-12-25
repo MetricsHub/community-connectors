@@ -10,7 +10,7 @@ description: Reference for the Windows service detection criterion.
 
 ## When to Use
 
-Use `service` only when local service presence is the intended detection signal for detecting a specific instrumentation software (like a vendor-specific server agent) **running on the same system as MetricsHub**. This detection criterion is only supported when MetricsHub is running on Windows.
+Use `service` only when local service presence is the intended detection signal for detecting a specific instrumentation software (like a vendor-specific server agent) **running on the same system as MetricsHub**. Over WMI, this detection criterion requires MetricsHub to run on Windows. Over WinRM, and when the host is emulated, it works whatever system MetricsHub runs on.
 
 ## Syntax
 
@@ -39,7 +39,7 @@ connector:
 ## Common Mistakes
 
 - Using display names instead of service names.
-- Relying on service detection where local runtime cannot execute Windows service checks.
+- Relying on service detection over WMI when MetricsHub does not run on Windows (configure WinRM instead).
 - Expecting `service` to replace deeper product checks.
 
 ## Examples
