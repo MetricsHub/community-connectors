@@ -42,7 +42,7 @@ The command must list one line per interface: `1` is up, `2` is down.
 
 MetricsHub makes this choice itself. The switch and router connectors replace this one when they match, and so do many vendor connectors. The others run beside it.
 
-On HP-UX, it takes over from *HP-UX - Network* (MetricsHub Enterprise), based on commands. Exclude `MIB2` from the resource to keep the commands.
+On HP-UX, it takes over from *HP-UX - Network*, based on commands, and from *HP-UX - Network (WBEM)* (MetricsHub Enterprise). Exclude `MIB2` from the resource to keep them.
 
 ## Limits
 
