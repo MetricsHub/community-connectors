@@ -18,7 +18,8 @@ connector:
       commandLine: "${sudo::/usr/bin/sensors} -h"
       expectedResult: "Usage: sensors "
       errorMessage: lm_sensors is not installed on this server.
-    # What the full hardware connectors (IPMI, management cards) report, and SmartMonLinux and NvidiaSmi do not
+    # A connector that reports any of the listed types disables this one. Not temperature: SmartMonLinux and NvidiaSmi report
+    # some, but not those of the server. The full hardware connectors (IPMI, management cards) report fans
     onLastResort: fan
     tags: [ hardware, linux ]
 monitors:

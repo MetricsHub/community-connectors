@@ -1,12 +1,34 @@
 # Sorts the members of the Fans and Sensors collections into the monitors they give.
-# In:  JsonID;Kind;<System>;Path;Name;State;ReadingType;ReadingUnits;SpeedRPM;LowerCaution;LowerCritical;UpperCaution;
-#      UpperCritical;SpeedPercent;DataSourceUri;SecondaryDataSourceUri
-# Out: Monitor;Path;<System>;Name;LowDegraded;LowCritical;HighDegraded;HighCritical;MaxPercent;LowDegradedPercent;
-#      LowCriticalPercent
+# In:  one member per row, with the columns that BEGIN names
+# Out: one monitor per row, with the columns of its type:
+#      fan;Path;<System>;Name;LowDegraded;LowCritical;MaxPercent;LowDegradedPercent;LowCriticalPercent
+#      temperature;Path;<System>;Name;HighDegraded;HighCritical
+#      voltage;Path;<System>;Name;LowDegraded;LowCritical;HighDegraded;HighCritical
+BEGIN {
+	KIND = 2 # Collection of the member, from resourceLinks.awk: fans, sensors, thermalSensors or powerSensors
+	SYSTEM = 3
+	PATH = 4
+	NAME = 5
+	STATE = 6
+	# Of a sensor
+	READING_TYPE = 7
+	READING_UNITS = 8
+	SPEED_RPM = 9
+	LOWER_CAUTION = 10
+	LOWER_CRITICAL = 11
+	UPPER_CAUTION = 12
+	UPPER_CRITICAL = 13
+	# Of a fan: its speed, and the paths of the sensors of its first and second rotors
+	SPEED_PERCENT = 14
+	SPEED_SENSOR = 15
+	SECOND_SENSOR = 16
+	COLUMNS = 16
+}
+
 {
 	# OpenBMC reports a tachometer in percent, with its speed in SpeedRPM: null while the host is off
-	percentTachometer = ($7 == "Percent" && $9 != "")
-	for (i = 1; i <= 16; i++) {
+	percentTachometer = ($READING_TYPE == "Percent" && $SPEED_RPM != "")
+	for (i = 1; i <= COLUMNS; i++) {
 		if ($i == "NULL") {
 			$i = ""
 		}
@@ -14,34 +36,34 @@
 }
 
 # The sensors of the speed of a fan: the fan itself reports it, and an empty slot has none
-$2 == "fans" {
-	answered[$4] = 1
-	if ($15 != "") {
-		ofFan[$15] = 1
+$KIND == "fans" {
+	answered[$PATH] = 1
+	if ($SPEED_SENSOR != "") {
+		ofFan[$SPEED_SENSOR] = 1
 	}
 	# The second rotor is a fan of its own: the fan does not report its status
-	if ($16 != "") {
-		if ($6 == "Absent") {
-			ofFan[$16] = 1
+	if ($SECOND_SENSOR != "") {
+		if ($STATE == "Absent") {
+			ofFan[$SECOND_SENSOR] = 1
 		} else {
-			rotor[$16] = 1
+			rotor[$SECOND_SENSOR] = 1
 		}
 	}
 }
 
 # Exclude only the empty slots, and what two chassis share
-$6 == "Absent" || $4 == "" || ($4 in seen) {
+$STATE == "Absent" || $PATH == "" || ($PATH in seen) {
 	next
 }
 
 {
-	seen[$4] = 1
+	seen[$PATH] = 1
 	count++
-	for (i = 1; i <= 16; i++) {
+	for (i = 1; i <= COLUMNS; i++) {
 		cell[count, i] = $i
 	}
-	row[$4] = count
-	percent[count] = ($7 == "Percent" || $8 == "%")
+	row[$PATH] = count
+	percent[count] = ($READING_TYPE == "Percent" || $READING_UNITS == "%")
 	tachometer[count] = percentTachometer
 }
 
@@ -50,13 +72,17 @@ function chassis(path) {
 	return path
 }
 
-# Prints a fan with the thresholds of the sensor of row s, in percent or in RPM. OpenBMC keeps the thresholds in RPM for a
-# reading in percent: above 100, they are no percentage
-function printFan(r, s, hasPercent) {
-	low = s ? cell[s, 10] : ""
-	critical = s ? cell[s, 11] : ""
-	inPercent = s && percent[s] && low + 0 <= 100 && critical + 0 <= 100
-	print "fan", cell[r, 4], cell[r, 3], cell[r, 5], (inPercent ? "" : low), (inPercent ? "" : critical), "", "", (hasPercent ? 100 : ""), (inPercent ? low : ""), (inPercent ? critical : ""), "", "", "", "", ""
+# Prints the fan of row r with the thresholds of the sensor of row s (none when s is empty), in percent or in RPM. OpenBMC
+# keeps the thresholds in RPM for a reading in percent: above 100, they are no percentage
+function printFan(r, s, hasPercent,  degraded, critical, max) {
+	degraded = s ? cell[s, LOWER_CAUTION] : ""
+	critical = s ? cell[s, LOWER_CRITICAL] : ""
+	max = hasPercent ? 100 : ""
+	if (s && percent[s] && degraded + 0 <= 100 && critical + 0 <= 100) {
+		print "fan", cell[r, PATH], cell[r, SYSTEM], cell[r, NAME], "", "", max, degraded, critical
+	} else {
+		print "fan", cell[r, PATH], cell[r, SYSTEM], cell[r, NAME], degraded, critical, max, "", ""
+	}
 }
 
 END {
@@ -84,23 +110,24 @@ END {
 		}
 	}
 	for (r = 1; r <= count; r++) {
-		kind = cell[r, 2]
-		type = cell[r, 7]
-		units = cell[r, 8]
+		kind = cell[r, KIND]
+		path = cell[r, PATH]
+		type = cell[r, READING_TYPE]
+		units = cell[r, READING_UNITS]
 		if (kind == "fans") {
-			printFan(r, row[cell[r, 15]], cell[r, 14] != "" || cell[r, 15] != "")
-		} else if (type == "Rotational" || units == "RPM" || cell[r, 9] != "" || tachometer[r] || (cell[r, 4] in rotor)) {
+			printFan(r, row[cell[r, SPEED_SENSOR]], cell[r, SPEED_PERCENT] != "" || cell[r, SPEED_SENSOR] != "")
+		} else if (type == "Rotational" || units == "RPM" || cell[r, SPEED_RPM] != "" || tachometer[r] || (path in rotor)) {
 			# A tachometer that no fan refers to. ReadingType and SpeedRPM are optional
-			if (kind != "powerSensors" && !(cell[r, 4] in ofFan) && !(chassis(cell[r, 4]) in incomplete)) {
+			if (kind != "powerSensors" && !(path in ofFan) && !(chassis(path) in incomplete)) {
 				printFan(r, r, percent[r])
 			}
 		} else if (units == "Cel" || (type == "Temperature" && units == "")) {
 			if (kind != "powerSensors") {
-				print "temperature", cell[r, 4], cell[r, 3], cell[r, 5], cell[r, 10], cell[r, 11], cell[r, 12], cell[r, 13], "", "", "", "", "", "", "", ""
+				print "temperature", path, cell[r, SYSTEM], cell[r, NAME], cell[r, UPPER_CAUTION], cell[r, UPPER_CRITICAL]
 			}
 		} else if (units == "V" || (type == "Voltage" && units == "")) {
 			if (kind != "thermalSensors") {
-				print "voltage", cell[r, 4], cell[r, 3], cell[r, 5], cell[r, 10], cell[r, 11], cell[r, 12], cell[r, 13], "", "", "", "", "", "", "", ""
+				print "voltage", path, cell[r, SYSTEM], cell[r, NAME], cell[r, LOWER_CAUTION], cell[r, LOWER_CRITICAL], cell[r, UPPER_CAUTION], cell[r, UPPER_CRITICAL]
 			}
 		}
 	}

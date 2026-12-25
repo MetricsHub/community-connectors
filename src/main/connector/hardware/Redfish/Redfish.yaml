@@ -313,13 +313,14 @@ monitors:
           path: $4
           resultContent: body
           computes:
+          # In:  JsonID;Kind;<System>;Path;Name;State;PowerSupplyType;PowerCapacityWatts;Model;FirmwareVersion;SerialNumber
+          # Out: power_supply;Path;<System>;Name;PowerSupplyType;PowerCapacityWatts;Model;FirmwareVersion;SerialNumber
           - type: awk
             output: table
             script: |
               { for (i = 1; i <= 11; i++) if ($i == "NULL") $i = "" }
-              $6 != "Absent" && $4 != "" && !seen[$4]++ {
-                print "power_supply", $4, $3, $5, "", "", "", "", "", "", "", $7, $8, $9, $10, $11
-              }
+              # Exclude only the empty slots, and what two chassis share
+              $6 != "Absent" && $4 != "" && !seen[$4]++ { print "power_supply", $4, $3, $5, $7, $8, $9, $10, $11 }
       mapping:
         # Enclosure Instance Table
         # Json;odata.id;Name;SerialNumber;PartNumber;Manufacturer;Model;SimpleStorage;Storage;Processors;Memory;EthernetInterfaces
@@ -750,7 +751,7 @@ monitors:
           computes:
           - type: awk
             output: table
-            script: '$1 == "fan" { print $2, $3, $4, $5, $6, $9, $10, $11 }'
+            script: '$1 == "fan" { print $2, $3, $4, $5, $6, $7, $8, $9 }'
         fans:
           type: tableUnion
           tables:
@@ -1080,7 +1081,7 @@ monitors:
           computes:
           - type: awk
             output: table
-            script: '$1 == "power_supply" { print $2, $3, $4, $12, $13, $14, $15, $16 }'
+            script: '{ print $2, $3, $4, $5, $6, $7, $8, $9 }'
         powerSupplies:
           type: tableUnion
           tables:
@@ -1172,7 +1173,7 @@ monitors:
           computes:
           - type: awk
             output: table
-            script: '$1 == "temperature" { print $2, $3, $4, $7, $8 }'
+            script: '$1 == "temperature" { print $2, $3, $4, $5, $6 }'
         metricsReadings:
           type: copy
           from: "${source::monitors.enclosure.discovery.sources.resources}"
