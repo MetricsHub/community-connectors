@@ -67,6 +67,10 @@ image:
       . /etc/os-release
       n="$NAME"
       v="$VERSION"
+    elif [ -r /etc.defaults/VERSION ]; then
+      . /etc.defaults/VERSION
+      n="Synology DSM"
+      v="${productversion:-$majorversion.$minorversion}-$buildnumber"
     fi
     [ -z "$n" ] && n=`head -n1 /etc/redhat-release 2>/dev/null`
     k=`/usr/bin/uname -r 2>/dev/null || /bin/uname -r 2>/dev/null || uname -r`
@@ -138,6 +142,10 @@ image:
       . /etc/os-release
       n="$NAME"
       v="$VERSION"
+    elif [ -r /etc.defaults/VERSION ]; then
+      . /etc.defaults/VERSION
+      n="Synology DSM"
+      v="${productversion:-$majorversion.$minorversion}-$buildnumber"
     fi
     [ -z "$n" ] && n=`head -n1 /etc/redhat-release 2>/dev/null`
     k=`/usr/bin/uname -r 2>/dev/null || /bin/uname -r 2>/dev/null || uname -r`
