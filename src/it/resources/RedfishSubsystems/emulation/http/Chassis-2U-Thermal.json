@@ -1,0 +1,57 @@
+{
+  "@odata.type": "#Thermal.v1_7_1.Thermal",
+  "@odata.id": "/redfish/v1/Chassis/2U/Thermal",
+  "Id": "Thermal",
+  "Name": "Thermal",
+  "Temperatures": [
+    {
+      "@odata.id": "/redfish/v1/Chassis/2U/Thermal#/Temperatures/0",
+      "MemberId": "0",
+      "Name": "CPU1 Temp",
+      "ReadingCelsius": 41,
+      "UpperThresholdNonCritical": 42,
+      "UpperThresholdCritical": 45,
+      "Status": {
+        "State": "Enabled",
+        "Health": "OK"
+      }
+    }
+  ],
+  "Fans": [
+    {
+      "@odata.id": "/redfish/v1/Chassis/2U/Thermal#/Fans/0",
+      "MemberId": "0",
+      "Name": "Fan Bay 1",
+      "Reading": 2100,
+      "ReadingUnits": "RPM",
+      "MaxReadingRange": 5000,
+      "LowerThresholdNonCritical": 500,
+      "LowerThresholdCritical": 200,
+      "Status": {
+        "State": "Enabled",
+        "Health": "OK"
+      }
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/2U/Thermal#/Fans/1",
+      "MemberId": "1",
+      "Name": "Fan Bay 2",
+      "Reading": 48,
+      "ReadingUnits": "Percent",
+      "LowerThresholdNonCritical": 15,
+      "LowerThresholdCritical": 10,
+      "Status": {
+        "State": "Enabled",
+        "Health": "OK"
+      }
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/2U/Thermal#/Fans/2",
+      "MemberId": "2",
+      "Name": "Fan Bay 3",
+      "Status": {
+        "State": "Absent"
+      }
+    }
+  ]
+}

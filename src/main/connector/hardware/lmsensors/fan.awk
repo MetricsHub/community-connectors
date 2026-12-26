@@ -3,20 +3,25 @@ BEGIN {
 	FName = ""
 	Value = ""
 	Min = ""
-	Max = ""
-	Alarm = ""
 }
 
-# Prints the fan read so far, if any (not every driver reports fanN_pulses), and resets its values for the next fan
-function printFan() {
+# Prints the fan read so far, if any (not every driver reports fanN_pulses), and resets its values for the next fan.
+# 0 RPM is an empty fan header until the fan is seen spinning: from then on, it is a stopped fan. The fan of a graphics
+# card stops when the card is idle: 0 RPM is never reported for it.
+# spinning is kept from one run to the next (persistent: true): do not set it in BEGIN
+function printFan(  id) {
 	if (FName != "") {
-		print DName "-" FName, Value, Min, Max, Alarm
+		id = DName "-" FName
+		if (Value > 0) {
+			spinning[id] = 1
+		} else if (Value < 0 || !(id in spinning) || DName ~ /^(amdgpu|i915|nouveau|radeon|xe)-/) {
+			Value = ""
+		}
+		print id, Value, Min
 	}
 	FName = ""
 	Value = ""
 	Min = ""
-	Max = ""
-	Alarm = ""
 }
 
 # A blank line, or a line that is not indented (a chip, or the label of a feature), ends the fan read so far
@@ -34,26 +39,11 @@ NF == 0 || $0 !~ /^[ \t]/ {
 			FName = $1
 			sub(/_input:$/, "", FName)
 			Value = $2
-			if (Value <= 0) {
-				Value = ""
-			}
 		}
 		if ($1 ~ /^fan[0-9]+_min:$/) {
 			Min = $2
 			if (Min <= 0) {
 				Min = ""
-			}
-		}
-		if ($1 ~ /^fan[0-9]+_max:$/) {
-			Max = $2
-			if (Max <= 0) {
-				Max = ""
-			}
-		}
-		if ($1 ~ /^fan[0-9]+_alarm:$/) {
-			Alarm = $2
-			if (Alarm <= 0) {
-				Alarm = ""
 			}
 		}
 	}
@@ -62,4 +52,3 @@ NF == 0 || $0 !~ /^[ \t]/ {
 END {
 	printFan()
 }
-
