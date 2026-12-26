@@ -81,7 +81,7 @@ With the table above, `520` = bits 3 and 9 set, and `192` = bits 6 and 7 set:
 ## Common Mistakes
 
 - Treating the cell as a binary string: the engine parses it as an integer and tests powers of two, so `"101"` means one-hundred-one, not bits 0 and 2.
-- A non-numeric value in the column aborts the compute for the whole table, leaving every row untranslated.
+- Expecting a cell that is empty or not a number to be translated or cleared: it is left unchanged, and the other rows are translated.
 - Forgetting to quote the table keys: `"13,1": AC Out-of-range` must be a quoted string key.
 - Expecting a `default` fallback — this compute ignores the `default` entry; unmatched bits are simply skipped.
 
