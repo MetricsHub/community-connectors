@@ -11,6 +11,14 @@ image:
       cat /proc/net/dev
     fi
 
+    # The frequency, before the times: /proc/cpuinfo has it on x86, most of the other architectures only in cpufreq, if at all
+    cpuFrequency=$(grep -E '^(processor|cpu MHz)' /proc/cpuinfo)
+    echo '##CPUFREQ##'
+    case "$cpuFrequency" in
+    *'cpu MHz'*) printf '%s\n' "$cpuFrequency" ;;
+    *) [ -d /sys/devices/system/cpu/cpu0/cpufreq ] && grep -H . /sys/devices/system/cpu/cpu[0-9]*/cpufreq/scaling_cur_freq 2>/dev/null ;;
+    esac
+
     echo '##CPU##'; cat /proc/stat
 
     echo '##MEM##'
@@ -85,6 +93,14 @@ image:
     else
       cat /proc/net/dev
     fi
+
+    # The frequency, before the times: /proc/cpuinfo has it on x86, most of the other architectures only in cpufreq, if at all
+    cpuFrequency=$(grep -E '^(processor|cpu MHz)' /proc/cpuinfo)
+    echo '##CPUFREQ##'
+    case "$cpuFrequency" in
+    *'cpu MHz'*) printf '%s\n' "$cpuFrequency" ;;
+    *) [ -d /sys/devices/system/cpu/cpu0/cpufreq ] && grep -H . /sys/devices/system/cpu/cpu[0-9]*/cpufreq/scaling_cur_freq 2>/dev/null ;;
+    esac
 
     echo '##CPU##'; cat /proc/stat
 

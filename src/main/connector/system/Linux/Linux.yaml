@@ -46,6 +46,14 @@ beforeAll:
         cat /proc/net/dev
       fi
 
+      # The frequency, before the times: /proc/cpuinfo has it on x86, most of the other architectures only in cpufreq, if at all
+      cpuFrequency=$(grep -E '^(processor|cpu MHz)' /proc/cpuinfo)
+      echo '##CPUFREQ##'
+      case "$cpuFrequency" in
+      *'cpu MHz'*) printf '%s\n' "$cpuFrequency" ;;
+      *) [ -d /sys/devices/system/cpu/cpu0/cpufreq ] && grep -H . /sys/devices/system/cpu/cpu[0-9]*/cpufreq/scaling_cur_freq 2>/dev/null ;;
+      esac
+
       echo '##CPU##'; cat /proc/stat
 
       echo '##MEM##'
@@ -121,18 +129,28 @@ monitors:
       type: multiInstance
       sources:
         cpuInfo:
-          # cpuId;user;nice;system;idle;iowait;total
+          # cpuId;user;nice;system;idle;iowait;total;frequency (Hz, empty when the host reports none)
           type: copy
           from: "${source::beforeAll.systemSnapshot}"
           computes:
           - type: awk
             script: |
-              /^##CPU##$/ { insec = 1; next }
+              /^##CPUFREQ##$/ { infreq = 1; next }
+              # processor : 0, then cpu MHz : 2095.076, or Unknown. Not the "cpu MHz dynamic" and "cpu MHz static" of s390x.
+              infreq && /^processor[ \t]*:/ { cpu = $NF }
+              infreq && /^cpu MHz[ \t]*:/ && $NF + 0 > 0 { frequency[cpu] = sprintf("%.0f", $NF * 1000000) }
+              # /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq:1800000, in kHz
+              infreq && /scaling_cur_freq:[0-9]+$/ {
+                split($0, part, ":")
+                cpu = part[1]; sub(/\/cpufreq.*/, "", cpu); sub(/.*cpu/, "", cpu)
+                if (part[2] > 0) frequency[cpu] = sprintf("%.0f", part[2] * 1000)
+              }
+              /^##CPU##$/ { infreq = 0; insec = 1; next }
               /^##[A-Z_]+##$/ { if (insec) exit; next }
               insec && /^cpu[0-9]/ {
                 sub("cpu","");
                 # total: user, nice, system, idle, iowait, irq, softirq and steal (guest is already in user and nice)
-                print $1, $2 / 100, $3 / 100, $4 / 100, $5 / 100, $6 / 100, ($2 + $3 + $4 + $5 + $6 + $7 + $8 + $9) / 100
+                print $1, $2 / 100, $3 / 100, $4 / 100, $5 / 100, $6 / 100, ($2 + $3 + $4 + $5 + $6 + $7 + $8 + $9) / 100, frequency[$1]
               }
             output: table
       mapping:
@@ -156,6 +174,7 @@ monitors:
           system.cpu.time{system.cpu.state="system"}: = $4
           system.cpu.time{system.cpu.state="idle"}: = $5
           system.cpu.time{system.cpu.state="io_wait"}: = $6
+          system.cpu.frequency: = $8
 
   # Memory
   memory:
