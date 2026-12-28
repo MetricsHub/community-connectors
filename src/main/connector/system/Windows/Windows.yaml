@@ -1408,7 +1408,8 @@ tools:
         default: 1000
         pattern: '[1-9][0-9]{0,4}'
     sources:
-      # Win32_InstalledWin32Program exists since Windows 10 and Server 2016 (build 14393). Never read Win32_Product: Windows
+      # Win32_InstalledWin32Program exists since Windows 10 and Server 2016 (build 14393), but Microsoft does not document it
+      # for Windows Server: the registry replaces it where it does not answer. Never read Win32_Product: Windows
       # Installer then checks, and sometimes repairs, every product.
       current:
         type: wmi
@@ -1419,17 +1420,9 @@ tools:
           output: table
           script: |
             $1 >= 14393 { print $1 }
-      older:
-        type: wmi
-        namespace: root\CIMv2
-        query: SELECT BuildNumber FROM Win32_OperatingSystem
-        computes:
-        - type: awk
-          output: table
-          script: |
-            $1 < 14393 { print $1 }
       programs:
         type: wmi
+        continueOnFailure: true
         namespace: root\CIMv2
         query: SELECT Name, Version, Vendor, MsiProductCode FROM Win32_InstalledWin32Program
         executeForEachEntryOf:
@@ -1439,15 +1432,37 @@ tools:
         - type: insertColumn
           column: 1
           value: program
-      # Only the installation dates are read from the registry where the class exists: the products are listed without them
+      answered:
+        type: wmi
+        namespace: root\CIMv2
+        query: SELECT BuildNumber FROM Win32_OperatingSystem
+        computes:
+        - type: awk
+          output: table
+          variables:
+            fromClass: ${source::programs}
+          script: |
+            length(fromClass) { print $1 }
+      older:
+        type: wmi
+        namespace: root\CIMv2
+        query: SELECT BuildNumber FROM Win32_OperatingSystem
+        computes:
+        - type: awk
+          output: table
+          variables:
+            fromClass: ${source::programs}
+          script: |
+            length(fromClass) == 0 { print $1 }
+      # Only the installation dates are read from the registry where the class answers: the products are listed without them
       dates:
         type: commandLine
         continueOnFailure: true
         commandLine: reg query HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall /s 2>NUL & reg query HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall /s 2>NUL
         executeForEachEntryOf:
-          source: ${source::current}
+          source: ${source::answered}
           concatMethod: list
-      # Before that, the products themselves are read from the registry
+      # Elsewhere, the products themselves are read from the registry
       uninstallKeys:
         type: commandLine
         commandLine: reg query HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall /s 2>NUL & reg query HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall /s 2>NUL
@@ -1465,6 +1480,7 @@ tools:
           output: table
           script: |
             function product() {
+              sub(/ +$/, "", value["DisplayName"])
               # Neither a component hidden from Programs and Features, nor an update of another product
               if (value["DisplayName"] != "" && value["SystemComponent"] != "0x1" && value["ParentKeyName"] == "") {
                 print "key", value["DisplayName"], value["DisplayVersion"], value["Publisher"], key, value["InstallDate"]

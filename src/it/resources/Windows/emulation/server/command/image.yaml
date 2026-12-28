@@ -1,5 +1,7 @@
 ---
 image:
+- command: 'reg query HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall /s 2>NUL & reg query HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall /s 2>NUL'
+  result: uninstall.txt
 - command: 'reg query HKLM\SOFTWARE\Policies\Microsoft\WindowsFirewall /s 2>NUL & reg query HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm /s 2>NUL'
   result: firewall-policies.txt
 - command: 'reg query HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy /s 2>NUL'

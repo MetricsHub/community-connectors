@@ -64,6 +64,7 @@ class WindowsToolsIT {
 			"client, firewall-rpc, firewall, port=135",
 			"client, firewall-name, firewall, name=remote.?desktop;count=1",
 			"client, windowsUpdate, windowsUpdate, count=3",
+			"server, installedSoftware, installedSoftware, ",
 			"server, drivers, drivers, ",
 			"server, installedFeatures, installedFeatures, ",
 			"server, antivirus, antivirus, ",
