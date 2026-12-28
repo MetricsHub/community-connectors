@@ -5,13 +5,17 @@ image:
     namespace: 'root\CIMv2'
   response: os.csv
 - request:
-    wql: 'SELECT ProductType FROM Win32_OperatingSystem WHERE ProductType <> 1'
+    wql: 'SELECT ProductType FROM Win32_OperatingSystem WHERE ProductType <> 1 AND OperatingSystemSKU <> 175'
     namespace: 'root\CIMv2'
   response: server.csv
 - request:
-    wql: 'SELECT ProductType FROM Win32_OperatingSystem WHERE ProductType = 1'
+    wql: 'SELECT ProductType FROM Win32_OperatingSystem WHERE ProductType = 1 OR OperatingSystemSKU = 175'
     namespace: 'root\CIMv2'
   response: client.csv
+- request:
+    wql: 'SELECT ProductType FROM Win32_OperatingSystem WHERE ProductType = 1'
+    namespace: 'root\CIMv2'
+  response: security-center-client.csv
 - request:
     wql: 'SELECT ID, Name, ParentID FROM Win32_ServerFeature'
     namespace: 'root\CIMv2'
@@ -20,3 +24,39 @@ image:
     wql: 'SELECT State, StartMode FROM Win32_Service WHERE Name = ''WinDefend'''
     namespace: 'root\CIMv2'
   response: defender-service.csv
+- request:
+    wql: 'SELECT AntivirusEnabled, AntispywareEnabled, RealTimeProtectionEnabled, OnAccessProtectionEnabled, BehaviorMonitorEnabled, IoavProtectionEnabled, NISEnabled, AMProductVersion, AMEngineVersion, AntivirusSignatureVersion, AntivirusSignatureLastUpdated, AntivirusSignatureAge, QuickScanEndTime, QuickScanAge, FullScanEndTime, FullScanAge FROM MSFT_MpComputerStatus'
+    namespace: 'root\Microsoft\Windows\Defender'
+  response: defender-status.csv
+- request:
+    wql: 'SELECT AMRunningMode, IsTamperProtected FROM MSFT_MpComputerStatus'
+    namespace: 'root\Microsoft\Windows\Defender'
+  response: defender-mode.csv
+- request:
+    wql: 'SELECT EnableNetworkProtection FROM MSFT_MpPreference'
+    namespace: 'root\Microsoft\Windows\Defender'
+  response: defender-network.csv
+- request:
+    wql: 'SELECT AllowNetworkProtectionOnWinServer FROM MSFT_MpPreference'
+    namespace: 'root\Microsoft\Windows\Defender'
+  response: defender-server-network.csv
+- request:
+    wql: 'SELECT ThreatID, ThreatName, SeverityID FROM MSFT_MpThreat'
+    namespace: 'root\Microsoft\Windows\Defender'
+  response: defender-threats.csv
+- request:
+    wql: 'SELECT InitialDetectionTime, ThreatID, ThreatStatusID, CleaningActionID, Resources, ProcessName FROM MSFT_MpThreatDetection'
+    namespace: 'root\Microsoft\Windows\Defender'
+  response: defender-detections.csv
+- request:
+    wql: 'SELECT DeviceID, DriverDate FROM Win32_PnPSignedDriver'
+    namespace: 'root\CIMv2'
+  response: driver-dates.csv
+- request:
+    wql: 'SELECT DeviceID, DeviceName, DeviceClass, DriverVersion, DriverProviderName, Signer, IsSigned FROM Win32_PnPSignedDriver'
+    namespace: 'root\CIMv2'
+  response: devices.csv
+- request:
+    wql: 'SELECT Name, DisplayName, State, StartMode, PathName FROM Win32_SystemDriver'
+    namespace: 'root\CIMv2'
+  response: kernel-drivers.csv

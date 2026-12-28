@@ -11,8 +11,12 @@ image:
 - request:
     wql: 'SELECT ProductType FROM Win32_OperatingSystem WHERE ProductType = 1'
     namespace: 'root\CIMv2'
-  response: client.csv
+  response: security-center-client.csv
 - request:
     wql: 'SELECT State, StartMode FROM Win32_Service WHERE Name = ''WinDefend'''
     namespace: 'root\CIMv2'
   response: defender-service.csv
+- request:
+    wql: 'SELECT DisplayName, State, StartMode FROM Win32_Service WHERE Name = ''MpsSvc'''
+    namespace: 'root\CIMv2'
+  response: firewall-service.csv

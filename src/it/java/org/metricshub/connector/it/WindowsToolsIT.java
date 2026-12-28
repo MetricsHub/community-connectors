@@ -34,7 +34,8 @@ import org.metricshub.extension.wmi.WmiConfiguration;
 
 /**
  * Runs the read-only tools of the Windows connector against made-up answers of three hosts: a Windows 11 client read
- * through WMI (dates in seconds, True and False), a Windows Server 2022 and a Windows Server 2008 R2. The expected
+ * through WMI (dates in seconds, True and False), a Windows Server 2022 read through WinRM (ISO 8601 dates, true and
+ * false) and a Windows Server 2008 R2. The expected
  * tables are in <code>src/it/resources/Windows/expected</code>, one row per line, the cells separated with " | ".
  */
 class WindowsToolsIT {
@@ -53,13 +54,17 @@ class WindowsToolsIT {
 		{
 			"client, installedSoftware, installedSoftware, ",
 			"client, installedSoftware-filtered, installedSoftware, name=^a;count=1",
+			"client, installedSoftware-none, installedSoftware, name=missing",
 			"client, drivers, drivers, ",
 			"client, drivers-class, drivers, deviceClass=net;name=acme",
 			"client, installedFeatures, installedFeatures, ",
 			"client, antivirus, antivirus, ",
 			"client, firewall, firewall, ",
 			"client, firewall-port, firewall, port=8085",
+			"client, firewall-rpc, firewall, port=135",
+			"client, firewall-name, firewall, name=remote.?desktop;count=1",
 			"client, windowsUpdate, windowsUpdate, count=3",
+			"server, drivers, drivers, ",
 			"server, installedFeatures, installedFeatures, ",
 			"server, antivirus, antivirus, ",
 			"older, installedSoftware, installedSoftware, ",

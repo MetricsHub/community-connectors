@@ -11,6 +11,24 @@ HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\WindowsFirewall\DomainProfile\Log
     LogDroppedPackets    REG_DWORD    0x1
     LogFilePath    REG_SZ    C:\Logs\firewall.log
 
+HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\WindowsFirewall\DomainProfile\GloballyOpenPorts
+    AllowUserPrefMerge    REG_DWORD    0x0
+
+HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\WindowsFirewall\DomainProfile\GloballyOpenPorts\List
+    8443:TCP:LocalSubnet:enabled:Web console    REG_SZ    8443:TCP:LocalSubnet:enabled:Web console
+    23:TCP:*:disabled:Telnet    REG_SZ    23:TCP:*:disabled:Telnet
+
+HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\WindowsFirewall\StandardProfile\AuthorizedApplications\List
+    C:\Acme\old.exe    REG_SZ    C:\Acme\old.exe:*:Enabled:Old application
+
+HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\WindowsFirewall\StandardProfile\Services\RemoteDesktop
+    Enabled    REG_DWORD    0x1
+    RemoteAddresses    REG_SZ    *
+
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm\PublicProfile
+    EnableFirewall    REG_DWORD    0x1
+    DefaultInboundAction    REG_DWORD    0x1
+
 HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\WindowsFirewall\FirewallRules
     RemoteDesktop-UserMode-In-TCP    REG_SZ    v2.31|Action=Allow|Active=TRUE|Dir=In|Protocol=6|Profile=Domain|LPort=3389|App=%SystemRoot%\system32\svchost.exe|Svc=termservice|Name=@FirewallAPI.dll,-28775|Desc=@FirewallAPI.dll,-28756|
     {AAAAAAAA-0000-0000-0000-000000000001}    REG_SZ    v2.31|Action=Block|Active=TRUE|Dir=In|Protocol=6|LPort2_10=8080-8090|LPort=9000|RA4=192.0.2.0/255.255.255.0|RA4=198.51.100.7|Name=Block the test servers|
