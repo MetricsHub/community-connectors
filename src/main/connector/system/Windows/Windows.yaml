@@ -1821,7 +1821,7 @@ tools:
               state = ($3 + 1 in states) ? states[$3 + 1] : "status " $3
               action = ($4 + 1 in actions) ? actions[$4 + 1] : $4
               # Without the arguments of a command line, which may hold a password
-              $5 = gensub(/([Cc]md[Ll]ine:_[^ |]*)((?!\|[A-Za-z]+:_).)*/, "\\1 ...", "g", $5)
+              $5 = gensub(/([Cc]md[Ll]ine:_[^\s|]*)((?!\|[A-Za-z]+:_)[\s\S])*/, "\\1 ...", "g", $5)
               gsub(/\|/, ", ", $5)
               print "Threat detected " iso($1), threat ", " state ", action: " action ", in " $5 ($6 == "" ? "" : ", by " $6)
             }
@@ -1837,7 +1837,7 @@ tools:
     description: Shows the state of the Windows firewall - its service, then its three profiles (Domain, Private, Public) with what each does with the connections that no rule matches and what it logs -, the profile in effect on each connected network, then the enabled inbound rules, by name, with their action, protocol, local ports, remote addresses and program or service. The origin of a setting or a rule is the host (local), a Group Policy, or the device management (MDM). A rule opens the host only in its profiles, when the firewall is on there; a local rule has no effect in a profile that says that the local rules are ignored, nor does any rule in one that says blocked, even with a rule; a block rule wins over an allow rule. Any means no restriction, but a rule may have others that are not returned, on its local addresses, remote ports, ICMP types, interfaces or users. Use it when a host cannot be reached on a port, or to check what it exposes. Windows_networkSockets lists the ports that a program listens on. Needs administrator rights.
     parameters:
       name:
-        description: Java regular expression, case-insensitive, that the name of the returned rules must contain, e.g. remote.?desktop (empty for all rules). The names are in the language of the host. Before Windows 8 and Server 2012, the rules that come with Windows have an identifier instead, e.g. RemoteDesktop-In-TCP; prefer the port there
+        description: Java regular expression, case-insensitive, that the name of the returned rules must contain, e.g. remote.?desktop (empty for all rules). The names are in the language of the host. Before Windows 8 and Server 2012, or when the firewall service is stopped, the rules that come with Windows have an identifier instead, e.g. RemoteDesktop-In-TCP; prefer the port there
         default: ''
         # Never sent to the host: MetricsHub keeps the matching rules
         pattern: '.*'
@@ -2222,8 +2222,9 @@ tools:
               else if (name !~ /_(ProviderSet|WinningProvider|LastWrite|ADMXInstanceData)$/) managed[name] = data
             }
             END {
-              wsus = value["UseWUServer"] == 1 && value["WUServer"] != ""
-              print "source", "", (wsus ? "WSUS" : "Windows Update"), (wsus ? value["WUServer"] : "")
+              server = value["UseWUServer"] == 1 ? value["WUServer"] : ""
+              if (server == "" && ("UpdateServiceUrl" in managed)) server = managed["UpdateServiceUrl"]
+              print "source", "", (server == "" ? "Windows Update" : "WSUS"), server
               split("disabled;notify before the download;download, then notify;download and install on schedule;set on the host;;notify before the installation and the restart", options, ";")
               if (value["NoAutoUpdate"] == 1) automatic = "disabled"
               else if (value["AUOptions"] in options) automatic = options[value["AUOptions"]]
@@ -2259,7 +2260,7 @@ tools:
           catch { 'waiting;;failed;' + (Clean $_.Exception.Message) };
           try { Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-WindowsUpdateClient/Operational'; Id = 25, 31 } -MaxEvents ${param::count} |
           ForEach-Object { $m = $_.Message; if ($_.Id -eq 31) { foreach ($p in $_.Properties) {
-          if ($p.Value -is [string]) { $m += ' ' + $p.Value } elseif ($p.Value -isnot [guid] -and $p.Value -gt 9999) { $m += ' 0x{0:X8}' -f $p.Value } } };
+          if ($p.Value -is [string]) { $m += ' ' + $p.Value } elseif ($p.Value -is [int]) { $m += ' 0x{0:X8}' -f $p.Value } } };
           'failure;{0:s};;{1}' -f $_.TimeCreated.ToUniversalTime(), (Clean $m) } }
           catch { if ($_.FullyQualifiedErrorId -notlike 'NoMatchingEventsFound*') { 'failure;;no data;' + (Clean $_.Exception.Message) } };
           try { $n = $s.GetTotalHistoryCount(); if ($n -gt 0) { foreach ($h in $s.QueryHistory(0, [Math]::Min($n, 2000))) {

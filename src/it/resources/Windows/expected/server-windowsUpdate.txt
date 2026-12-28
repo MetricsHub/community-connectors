@@ -1,4 +1,5 @@
 service |  | Stopped | wuauserv (Disabled)
-source |  | Windows Update |
+source |  | WSUS | http://wsus.example.com:8530
 automatic updates |  | no Group Policy |
+policy |  |  | UpdateServiceUrl = http://wsus.example.com:8530 (MDM)
 update agent |  | no data | the command that reads the updates and the history failed or took more than 15 minutes
