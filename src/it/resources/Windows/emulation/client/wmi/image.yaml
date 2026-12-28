@@ -61,6 +61,10 @@ image:
     namespace: 'root\Microsoft\Windows\Defender'
   response: defender-server-network.csv
 - request:
+    wql: 'SELECT AllowNetworkProtectionDownLevel FROM MSFT_MpPreference'
+    namespace: 'root\Microsoft\Windows\Defender'
+  response: defender-older-network.csv
+- request:
     wql: 'SELECT ThreatID, ThreatName, SeverityID FROM MSFT_MpThreat'
     namespace: 'root\Microsoft\Windows\Defender'
   response: defender-threats.csv

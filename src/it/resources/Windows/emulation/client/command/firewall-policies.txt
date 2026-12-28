@@ -23,7 +23,15 @@ HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\WindowsFirewall\StandardProfile\A
 
 HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\WindowsFirewall\StandardProfile\Services\RemoteDesktop
     Enabled    REG_DWORD    0x1
+    RemoteAddresses    REG_SZ    10.0.0.0/24
+
+HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\WindowsFirewall\StandardProfile\Services\FileAndPrint
+    Enabled    REG_DWORD    0x0
     RemoteAddresses    REG_SZ    *
+
+HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\WindowsFirewall\DomainProfile\IcmpSettings
+    AllowInboundEchoRequest    REG_DWORD    0x1
+    AllowOutboundSourceQuench    REG_DWORD    0x1
 
 HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm\PublicProfile
     EnableFirewall    REG_DWORD    0x1

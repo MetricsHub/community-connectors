@@ -8,5 +8,4 @@ rule | Acme RPC | allow, bypassing the block rules | Domain | TCP | RPC | Any | 
 rule | Acme server | allow | Domain | TCP | 8000-8085 | LocalSubnet, 192.0.2.1 | C:\Acme\server.exe | local
 rule | Block the test servers | block | Any | TCP | 8080-8090, 9000 | 192.0.2.0/255.255.255.0, 198.51.100.7 | Any | Group Policy
 rule | Old application | allow | Private, Public | Any | Any | Any | C:\Acme\old.exe | Group Policy
-rule | RemoteDesktop | allow | Private, Public | Any | those of the service | those of the policy | Any | Group Policy
 rule | Store application | allow | Domain, Private | Any | Any | Any | Microsoft Store application | local

@@ -1661,14 +1661,14 @@ tools:
       columns: [ id, name, parent ]
 
   antivirus:
-    description: Shows the antivirus protection of the host, as property;value rows - the service of Microsoft Defender Antivirus, whether its antivirus, antispyware, real-time, on-access, behavior, download, network and tamper protections are on, its running mode (Normal, or Passive when another antivirus protects the host), its product, engine and signature versions, the age of its signatures in days, its last scans, then the latest threats it detected, with their severity, status and files. On a Windows client, it also names the antivirus products registered in the Security Center. Windows Server has no Security Center, so another antivirus is not named there - look for it with Windows_installedSoftware. Use it to check the protection of a host, or after a suspicious event. Needs administrator rights.
+    description: Shows the antivirus protection of the host, as property;value rows - the service of Microsoft Defender Antivirus, whether its antivirus, antispyware, real-time, on-access, behavior, download, network and tamper protections are on, its running mode (Normal, or Passive when another antivirus protects the host), its product, engine and signature versions, the age of its signatures in days, its last scans, then the latest threats it detected, with their severity, status and files (a command line without its arguments). On a Windows client, it also names the antivirus products registered in the Security Center. Windows Server has no Security Center, so another antivirus is not named there - look for it with Windows_installedSoftware. Use it to check the protection of a host, or after a suspicious event. Needs administrator rights.
     parameters:
       count:
         type: integer
         description: How many of the latest threat detections to return, 1 to 99999
         default: 20
         pattern: '[1-9][0-9]{0,4}'
-    executionOrder: [ os, service, client, defender, status, mode, network, allowed, threats, detections, registered, properties ]
+    executionOrder: [ os, service, client, defender, status, mode, network, allowed, allowedOlder, threats, detections, registered, properties ]
     sources:
       os:
         type: wmi
@@ -1715,12 +1715,20 @@ tools:
         executeForEachEntryOf:
           source: ${source::defender}
           concatMethod: list
-      # Windows Server ignores the network protection without it
+      # Windows Server ignores the network protection without the first one, and, before 2019, without the second one
       allowed:
         type: wmi
         continueOnFailure: true
         namespace: root\Microsoft\Windows\Defender
         query: SELECT AllowNetworkProtectionOnWinServer FROM MSFT_MpPreference
+        executeForEachEntryOf:
+          source: ${source::defender}
+          concatMethod: list
+      allowedOlder:
+        type: wmi
+        continueOnFailure: true
+        namespace: root\Microsoft\Windows\Defender
+        query: SELECT AllowNetworkProtectionDownLevel FROM MSFT_MpPreference
         executeForEachEntryOf:
           source: ${source::defender}
           concatMethod: list
@@ -1782,7 +1790,7 @@ tools:
                 for (i = 1; i <= 7; i++) print names[i], onOff(status[0][i - 1])
                 if (length(network) && network[0][0] != "") {
                   protection = network[0][0] == 1 ? "on" : (network[0][0] == 2 ? "audit only" : "off")
-                  if (protection != "off" && os[0][1] != 1 && tolower(allowed[0][0]) != "true") protection = "set to " protection ", but ignored: not allowed on Windows Server"
+                  if (protection != "off" && os[0][1] != 1 && (tolower(allowed[0][0]) != "true" || (os[0][0] < 17763 && tolower(allowedOlder[0][0]) != "true"))) protection = "set to " protection ", but ignored: not allowed on Windows Server"
                   else if (protection != "off" && tolower(status[0][2]) != "true") protection = "set to " protection ", but ignored: the real-time protection is off"
                   print "Network protection", protection
                 }
@@ -1812,6 +1820,8 @@ tools:
               threat = ($2 in threats) ? threats[$2][1] " (" ((threats[$2][2] + 1 in severities) ? severities[threats[$2][2] + 1] : threats[$2][2]) ")" : "Threat " $2
               state = ($3 + 1 in states) ? states[$3 + 1] : "status " $3
               action = ($4 + 1 in actions) ? actions[$4 + 1] : $4
+              # Without the arguments of a command line, which may hold a password
+              $5 = gensub(/([Cc]md[Ll]ine:_[^ |]*)((?!\|[A-Za-z]+:_).)*/, "\\1 ...", "g", $5)
               gsub(/\|/, ", ", $5)
               print "Threat detected " iso($1), threat ", " state ", action: " action ", in " $5 ($6 == "" ? "" : ", by " $6)
             }
@@ -1851,7 +1861,8 @@ tools:
           output: table
           script: |
             { print "service", $1, $2 " (" $3 ")" ($2 == "Running" ? "" : ": the profiles and the rules below are not applied"), "", "", "", "", "", "" }
-      # The firewall classes exist since Windows 8 and Server 2012 (build 9200)
+      # The firewall classes exist since Windows 8 and Server 2012 (build 9200), and need the service. The registry
+      # has the same local settings and rules, with an identifier instead of the name of those of Windows.
       current:
         type: wmi
         namespace: root\CIMv2
@@ -1860,7 +1871,7 @@ tools:
         - type: awk
           output: table
           script: |
-            $1 >= 9200 { print $1 }
+            $1 >= 9200 && service[0][2] ~ /^Running/ { print $1 }
       older:
         type: wmi
         namespace: root\CIMv2
@@ -1869,7 +1880,7 @@ tools:
         - type: awk
           output: table
           script: |
-            $1 < 9200 { print $1 }
+            $1 < 9200 || service[0][2] !~ /^Running/ { print $1 }
       # The classes return the local settings only, never those of the policies
       policies:
         type: commandLine
@@ -1940,10 +1951,11 @@ tools:
               return found
             }
             # Only a policy can ignore the local rules
-            function ignored(profile, name) {
-              return values["Group Policy", profile, name] == "0x0" || values["MDM", profile, name] == "0x0"
+            function ignored(profile, name,  i, found) {
+              for (i = 1; i <= 2; i++) if (values[origins[i], profile, name] == "0x0") { used[origins[i]] = 1; found = 1 }
+              return found
             }
-            $2 ~ /Profile/ { values[$1, $2, $3] = $4; known[$1, $2] = 1 }
+            $2 ~ /Profile/ { values[$1, $2, $3] = $4; profile = $2; sub(/\\.*/, "", profile); known[$1, profile] = 1 }
             END {
               split("Group Policy;MDM;local", origins, ";")
               # StandardProfile, the name before Vista: the private profile of the host, and both profiles in a policy without them
@@ -2072,7 +2084,10 @@ tools:
             }
             # The exceptions of the policies written for the firewall of Windows XP, still applied:
             # 8443:TCP:*:enabled:Web, %ProgramFiles%\acme.exe:LocalSubnet:enabled:Acme, or a service such as RemoteDesktop
+            # StandardProfile, which the registry returns last, has no effect with one of the two others
+            $1 != "local" && $2 ~ /^(Private|Public)Profile/ { replaced[$1] = 1 }
             $1 != "local" && $2 ~ /Profile\\/ {
+              if ($2 ~ /^Standard/ && ($1 in replaced)) next
               profile = $2 ~ /^Standard/ ? "Private, Public" : substr($2, 1, index($2, "Profile") - 1)
               if ($2 ~ /GloballyOpenPorts\\List$/ && split($4, e, ":") >= 4 && tolower(e[4]) == "enabled") {
                 print "rule", (e[5] == "" ? $3 : e[5]), "allow", profile, e[2], e[1], (e[3] == "*" ? "Any" : e[3]), "Any", $1
@@ -2081,11 +2096,21 @@ tools:
                 split(substr($4, RSTART + 1), e, ":")
                 print "rule", (e[3] == "" ? $3 : e[3]), "allow", profile, "Any", "Any", (e[1] == "*" ? "Any" : e[1]), substr($4, 1, RSTART - 1), $1
               }
-              if ($2 ~ /\\(Services\\[^\\]+|RemoteAdminSettings)$/ && $3 == "Enabled" && $4 == "0x1") {
-                name = $2; sub(/.*\\/, "", name)
-                print "rule", name, "allow", profile, "Any", "those of the service", "those of the policy", "Any", $1
+              if ($2 ~ /IcmpSettings$/ && $3 ~ /^Allow(Inbound|Redirect)/ && $4 == "0x1") print "rule", $3, "allow", profile, "ICMPv4", "Any", "Any", "Any", $1
+              if ($2 ~ /\\(Services\\[^\\]+|RemoteAdminSettings)$/) {
+                if ($3 == "Enabled" && $4 == "0x1") enabled[$1, $2] = profile
+                if ($3 == "RemoteAddresses" && $4 != "*") from[$1, $2] = $4
               }
               next
+            }
+            END {
+              portsOf["RemoteDesktop"] = "TCP;3389"; portsOf["FileAndPrint"] = "TCP;139, 445;UDP;137, 138"
+              portsOf["UPnPFramework"] = "TCP;2869;UDP;1900"; portsOf["RemoteAdminSettings"] = "TCP;135, 445, RPC"
+              for (key in enabled) {
+                split(key, k, SUBSEP); name = k[2]; sub(/.*\\/, "", name)
+                n = split((name in portsOf) ? portsOf[name] : "Any;Any", e, ";")
+                for (i = 1; i < n; i += 2) print "rule", name, "allow", enabled[key], e[i], e[i + 1], ((key in from) ? from[key] : "Any"), "Any", k[1]
+              }
             }
             $2 != "FirewallRules" { next }
             {
@@ -2160,11 +2185,11 @@ tools:
       columns: [ kind, name, setting, profiles, protocol, localPorts, remoteAddresses, program, origin ]
 
   windowsUpdate:
-    description: Shows whether Windows Update works on the host, as rows of a kind, a date in UTC, a result and a detail - its services (service, with their state; wuauserv starts on demand, so it is normal to see it stopped), where the updates come from (source, Windows Update or a WSUS server), how they are installed (automatic updates) and the other policies (policy), the last successful search and installation (last search, last installation), the updates waiting to be installed (waiting, then one waiting update per update, with its publication date), the latest failed searches and downloads (failure), then the latest installations (installation, uninstallation) with their result and error code. The versions of the same update with the same result, such as the daily signatures of Defender, are one row, the latest, with their number. Use it to know how far behind a host is, or why an update does not install. Windows_installedUpdates lists the installed updates, Windows_rebootHistory tells whether a reboot is pending. Nothing is downloaded or installed. Needs administrator rights.
+    description: Shows whether Windows Update works on the host, as rows of a kind, a date in UTC, a result and a detail - its services (service, with their state; wuauserv starts on demand, so it is normal to see it stopped), where the updates come from (source, Windows Update or a WSUS server), how they are installed (automatic updates) and the other policies (policy, of a Group Policy or of the device management, MDM), the last successful search and installation (last search, last installation), the updates waiting to be installed (waiting, then one waiting update per update, with its publication date), the latest failed searches and downloads (failure), then the latest installations (installation, uninstallation) with their result and error code. The versions of the same update with the same result, such as the daily signatures of Defender, are one row, the latest, with their number, among the latest 2000 entries of the history. Use it to know how far behind a host is, or why an update does not install. Windows_installedUpdates lists the installed updates, Windows_rebootHistory tells whether a reboot is pending. Nothing is downloaded or installed. Needs administrator rights.
     parameters:
       searchOnline:
         type: boolean
-        description: true to look for the waiting updates on the WSUS server or on Windows Update, which can take minutes; false to list those that the last search of the host found, in seconds
+        description: true to look for the waiting updates on the WSUS server or on Windows Update, which can take minutes; false to list those that the last search of the host found, usually in less than a minute
         default: false
       count:
         type: integer
@@ -2183,14 +2208,18 @@ tools:
             { print "service", "", $2, $1 " (" $3 ")" }
       policies:
         type: commandLine
-        commandLine: reg query HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate /s 2>NUL
+        commandLine: reg query HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate /s 2>NUL & reg query HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\Update 2>NUL
         computes:
         - type: awk
           output: table
           script: |
+            /^HKEY/ { mdm = /PolicyManager/ }
             match($0, /    REG_[A-Z_]+ */) {
               name = substr($0, 5, RSTART - 5); data = substr($0, RSTART + RLENGTH)
-              value[name] = data ~ /^0x[0-9a-f]+$/ ? strtonum(data) : data
+              if (data ~ /^0x[0-9a-f]+$/) data = strtonum(data)
+              if (!mdm) value[name] = data
+              # The device management also stores where each value comes from
+              else if (name !~ /_(ProviderSet|WinningProvider|LastWrite|ADMXInstanceData)$/) managed[name] = data
             }
             END {
               wsus = value["UseWUServer"] == 1 && value["WUServer"] != ""
@@ -2198,33 +2227,40 @@ tools:
               split("disabled;notify before the download;download, then notify;download and install on schedule;set on the host;;notify before the installation and the restart", options, ";")
               if (value["NoAutoUpdate"] == 1) automatic = "disabled"
               else if (value["AUOptions"] in options) automatic = options[value["AUOptions"]]
-              else automatic = "no policy"
+              else automatic = "no Group Policy"
               print "automatic updates", "", automatic, ""
               for (name in value) if (name !~ /^(UseWUServer|WUServer|NoAutoUpdate|AUOptions)$/) print "policy", "", "", name " = " value[name]
+              for (name in managed) print "policy", "", "", name " = " managed[name] " (MDM)"
             }
       # No WMI class gives what the Windows Update Agent knows. Its last searches and installations, the waiting updates,
       # the failures of the event log (25, a search, 31, a download), then the history. PowerShell 2.0
-      # runs it, and cuts the lines of 80 characters or more that it writes by itself, hence [Console].
+      # runs it, and cuts the lines of 80 characters or more that it writes by itself, hence [Console]. WinRM reads UTF-8,
+      # and WMI the ANSI code page, which is not the one of the console.
       agent:
         type: commandLine
         # An online search, or many updates
         timeout: 900
+        # The services and the policies are worth returning without it
+        continueOnFailure: true
         commandLine: >-
           PowerShell.exe -NoProfile -NonInteractive -Command "& { $ErrorActionPreference = 'Stop';
+          try { if ([Console]::OutputEncoding.CodePage -ne 65001) { [Console]::OutputEncoding = [Text.Encoding]::Default } } catch { };
           function Clean($t) { ($t -replace '\s+', ' ') -replace ';', ',' };
           try { $r = (New-Object -ComObject Microsoft.Update.AutoUpdate).Results;
           'last search;{0:s};;' -f $r.LastSearchSuccessDate;
           'last installation;{0:s};;' -f $r.LastInstallationSuccessDate }
           catch { 'last search;;no data;' + (Clean $_.Exception.Message) };
-          $s = (New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher();
-          try { $s.Online = '${param::searchOnline}' -eq 'true';
+          try { $s = (New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher();
+          $s.Online = '${param::searchOnline}' -eq 'true';
           $w = $s.Search('IsInstalled=0 and IsHidden=0').Updates; 'waiting;;' + $w.Count + ';';
           foreach ($u in $w) { $d = 'not downloaded'; if ($u.IsDownloaded) { $d = 'downloaded' };
           $t = $u.Title; if ($u.MsrcSeverity) { $t += ' (' + $u.MsrcSeverity + ')' };
           'waiting update;{0:s};{1};{2}' -f $u.LastDeploymentChangeTime, $d, (Clean $t) } }
           catch { 'waiting;;failed;' + (Clean $_.Exception.Message) };
           try { Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-WindowsUpdateClient/Operational'; Id = 25, 31 } -MaxEvents ${param::count} |
-          ForEach-Object { 'failure;{0:s};;{1}' -f $_.TimeCreated.ToUniversalTime(), (Clean $_.Message) } }
+          ForEach-Object { $m = $_.Message; if ($_.Id -eq 31) { foreach ($p in $_.Properties) {
+          if ($p.Value -is [string]) { $m += ' ' + $p.Value } elseif ($p.Value -isnot [guid] -and $p.Value -gt 9999) { $m += ' 0x{0:X8}' -f $p.Value } } };
+          'failure;{0:s};;{1}' -f $_.TimeCreated.ToUniversalTime(), (Clean $m) } }
           catch { if ($_.FullyQualifiedErrorId -notlike 'NoMatchingEventsFound*') { 'failure;;no data;' + (Clean $_.Exception.Message) } };
           try { $n = $s.GetTotalHistoryCount(); if ($n -gt 0) { foreach ($h in $s.QueryHistory(0, [Math]::Min($n, 2000))) {
           'history{0};{1:s};{2} 0x{3:X8};{4}' -f $h.Operation, $h.Date, $h.ResultCode, $h.HResult, (Clean $h.Title) } } }
@@ -2238,11 +2274,13 @@ tools:
             online: ${param::searchOnline}
           script: |
             BEGIN { split("not started;in progress;succeeded;succeeded with errors;failed;aborted", results, ";") }
+            # An error of PowerShell itself
+            $1 !~ /^(last (search|installation)|waiting( update)?|failure|history[0-9])$/ { error = error " " $0; next }
             # The agent gives 1601 or 1899, or nothing, to what never happened
             $2 != "" { $2 = $2 ~ /^(1[0-9]{3}|0001)/ ? "" : $2 "Z" }
-            $1 == "last search" { searched = $2 }
+            $1 == "last search" { searched = $2 $3 }
             $1 ~ /^last / { print $1, $2, ($3 != "" ? $3 : ($2 == "" ? "not recorded" : "succeeded")), $4; next }
-            $1 == "waiting" { print $1, "", ($3 == "failed" ? $3 : $3 " updates"), ($3 == "failed" ? $4 : (online == "true" ? "searched now" : (searched == "" ? "but the host recorded no search: look online" : "as of the last search of the host"))); next }
+            $1 == "waiting" { print $1, "", ($3 == "failed" ? $3 : $3 " updates"), ($3 == "failed" ? $4 : (tolower(online) == "true" ? "searched now" : (searched == "" ? "but the host recorded no search: look online" : "as of the last search of the host"))); next }
             $1 !~ /^history/ { print; next }
             $3 == "no data" { print "installation", $2, $3, $4; next }
             {
@@ -2255,6 +2293,7 @@ tools:
             }
             END {
               for (i = 1; i <= n; i++) print operation[i], date[i], outcome[i] (times[updates[i]] > 1 ? ", " times[updates[i]] " times" : ""), name[i]
+              if (error != "") print "update agent", "", "no data", substr(error, 2)
             }
       all:
         type: tableUnion
@@ -2262,6 +2301,12 @@ tools:
         - ${source::services}
         - ${source::policies}
         - ${source::agent}
+        computes:
+        - type: awk
+          output: table
+          script: |
+            { print $1, $2, $3, $4 }
+            END { if (length(agent) == 0) print "update agent", "", "no data", "the command that reads the updates and the history failed or took more than 15 minutes" }
     result:
       source: ${source::all}
       columns: [ kind, date, result, detail ]

@@ -1,0 +1,8 @@
+---
+image:
+- command: 'reg query HKLM\SOFTWARE\Policies\Microsoft\WindowsFirewall /s 2>NUL & reg query HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm /s 2>NUL'
+  result: firewall-policies.txt
+- command: 'reg query HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy /s 2>NUL'
+  result: firewall-settings.txt
+- command: 'reg query HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate /s 2>NUL & reg query HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\Update 2>NUL'
+  result: update-policies.txt

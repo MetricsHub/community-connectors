@@ -67,6 +67,8 @@ class WindowsToolsIT {
 			"server, drivers, drivers, ",
 			"server, installedFeatures, installedFeatures, ",
 			"server, antivirus, antivirus, ",
+			"server, firewall, firewall, ",
+			"server, windowsUpdate, windowsUpdate, ",
 			"older, installedSoftware, installedSoftware, ",
 			"older, antivirus, antivirus, ",
 			"older, firewall, firewall, "
