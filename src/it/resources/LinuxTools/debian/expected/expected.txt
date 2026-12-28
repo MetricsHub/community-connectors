@@ -1,0 +1,129 @@
+#### installedPackages
+org.gtk.Gtk3theme.Breeze | 3.22 | x86_64 | 2025-06-03T11:28:20Z | flathub | flatpak
+org.freedesktop.Platform.GL.default | 25.0.7 | x86_64 | 2025-06-03T11:26:40Z | flathub | flatpak
+hello-world | 6.4 |  | 2025-06-03T10:47:30Z | canonical | snap
+core22 | 20250528 |  | 2025-06-03T10:46:40Z | canonical | snap
+libssl3 | 3.0.2-0ubuntu1.7 | amd64 | 2022-11-03T13:53:37Z | Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com> | dpkg
+snapd | 2.57.5+22.04 | amd64 | 2022-10-25T21:35:41Z | Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com> | dpkg
+libldap-2.5-0 | 2.5.13+dfsg-0ubuntu0.22.04.1 | amd64 | 2022-10-25T21:35:40Z | Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com> | dpkg
+openssl | 3.0.2-0ubuntu1.6 | amd64 | 2022-10-25T21:35:29Z | Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com> | dpkg
+
+#### installedPackages name=^(snapd|core22|OPENSSL)$
+core22 | 20250528 |  | 2025-06-03T10:46:40Z | canonical | snap
+snapd | 2.57.5+22.04 | amd64 | 2022-10-25T21:35:41Z | Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com> | dpkg
+openssl | 3.0.2-0ubuntu1.6 | amd64 | 2022-10-25T21:35:29Z | Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com> | dpkg
+
+#### installedPackages count=2
+org.gtk.Gtk3theme.Breeze | 3.22 | x86_64 | 2025-06-03T11:28:20Z | flathub | flatpak
+org.freedesktop.Platform.GL.default | 25.0.7 | x86_64 | 2025-06-03T11:26:40Z | flathub | flatpak
+
+#### installedPackages name=nosuch
+
+#### availableUpdates
+(metadata) dated 2026-11-02T10:10:26Z |  |  |  |  |
+(message) W: Unable to read /etc/apt/sources.list.d/vendor.list - open (13: Permission denied) |  |  |  |  |
+libldap-2.5-0 | amd64 | 2.5.13+dfsg-0ubuntu0.22.04.1 | 2.5.20+dfsg-0ubuntu0.22.04.1 | jammy-updates | yes
+openssl | amd64 | 3.0.2-0ubuntu1.6 | 3.0.2-0ubuntu1.30 | jammy-updates,jammy-security | yes
+tmux | amd64 | 3.2a-4build1 | 3.2a-4ubuntu0.3 | jammy-updates | yes
+base-files | amd64 | 12ubuntu4.2 | 12ubuntu4.7 | jammy-updates |
+
+#### availableUpdates name=^openssl$
+(metadata) dated 2026-11-02T10:10:26Z |  |  |  |  |
+(message) W: Unable to read /etc/apt/sources.list.d/vendor.list - open (13: Permission denied) |  |  |  |  |
+openssl | amd64 | 3.0.2-0ubuntu1.6 | 3.0.2-0ubuntu1.30 | jammy-updates,jammy-security | yes
+
+#### kernelModules
+(kernel) | 6.1.0-49-amd64 |  |  |  |  | #1 SMP PREEMPT_DYNAMIC Debian 6.1.174-1 (2026-06-04) |
+ahci | 3.0 | 3.0 | 49152 |  |  | AHCI SATA low-level driver | /lib/modules/6.1.0-49-amd64/kernel/drivers/ata/ahci.ko
+nvidia | 550.90.07 | 550.163.01 | 111591424 | nvidia_uvm | POE |  | /lib/modules/6.1.0-49-amd64/updates/dkms/nvidia.ko
+nvidia_uvm |  | 550.163.01 | 4956160 |  | POE |  | /lib/modules/6.1.0-49-amd64/updates/dkms/nvidia-uvm.ko
+
+#### kernelModules name=ahci
+(kernel) | 6.1.0-49-amd64 |  |  |  |  | #1 SMP PREEMPT_DYNAMIC Debian 6.1.174-1 (2026-06-04) |
+ahci | 3.0 | 3.0 | 49152 |  |  | AHCI SATA low-level driver | /lib/modules/6.1.0-49-amd64/kernel/drivers/ata/ahci.ko
+
+#### packageDetails path=/usr/lib/x86_64-linux-gnu/libc.so.6
+/lib/x86_64-linux-gnu/libc.so.6 belongs to libc6:amd64
+
+Installed: 2025-08-25T10:03:03Z
+Package: libc6
+Status: install ok installed
+Priority: required
+Section: libs
+Installed-Size: 13598
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Multi-Arch: same
+Source: glibc
+Version: 2.35-0ubuntu3.10
+Depends: libgcc-s1, libcrypt1 (>= 1:4.4.10-10ubuntu4)
+Conffiles:
+ /etc/ld.so.conf.d/x86_64-linux-gnu.conf d4e7a7b88a71b5ffd9e2644e71a0cfab
+Description: GNU C Library: Shared libraries
+ Contains the standard libraries that are used by nearly all programs on
+ the system. This package includes shared versions of the standard C library
+ and the standard math library, as well as many others.
+Homepage: https://www.gnu.org/software/libc/libc.html
+Libraries:
+/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+/lib/x86_64-linux-gnu/libc.so.6
+/usr/lib/x86_64-linux-gnu/gconv/UTF-16.so
+/lib64/ld-linux-x86-64.so.2
+
+#### packageDetails package=libc6:amd64 files=all
+Installed: 2025-08-25T10:03:03Z
+Package: libc6
+Status: install ok installed
+Priority: required
+Section: libs
+Installed-Size: 13598
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Multi-Arch: same
+Source: glibc
+Version: 2.35-0ubuntu3.10
+Depends: libgcc-s1, libcrypt1 (>= 1:4.4.10-10ubuntu4)
+Conffiles:
+ /etc/ld.so.conf.d/x86_64-linux-gnu.conf d4e7a7b88a71b5ffd9e2644e71a0cfab
+Description: GNU C Library: Shared libraries
+ Contains the standard libraries that are used by nearly all programs on
+ the system. This package includes shared versions of the standard C library
+ and the standard math library, as well as many others.
+Homepage: https://www.gnu.org/software/libc/libc.html
+Files:
+/etc/ld.so.conf.d
+/etc/ld.so.conf.d/x86_64-linux-gnu.conf
+/lib
+/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+/lib/x86_64-linux-gnu/libc.so.6
+/usr/lib/x86_64-linux-gnu/gconv/UTF-16.so
+/usr/share/doc/libc6/copyright
+/lib64/ld-linux-x86-64.so.2
+
+#### packageDetails package=libc6 files=none
+Installed: 2025-08-25T10:03:03Z
+Package: libc6
+Status: install ok installed
+Priority: required
+Section: libs
+Installed-Size: 13598
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Multi-Arch: same
+Source: glibc
+Version: 2.35-0ubuntu3.10
+Depends: libgcc-s1, libcrypt1 (>= 1:4.4.10-10ubuntu4)
+Conffiles:
+ /etc/ld.so.conf.d/x86_64-linux-gnu.conf d4e7a7b88a71b5ffd9e2644e71a0cfab
+Description: GNU C Library: Shared libraries
+ Contains the standard libraries that are used by nearly all programs on
+ the system. This package includes shared versions of the standard C library
+ and the standard math library, as well as many others.
+Homepage: https://www.gnu.org/software/libc/libc.html
+
+#### packageDetails path=/tmp/nosuch
+/tmp/nosuch belongs to no package
+
+#### packageDetails
+Error: Awk compute: Give the name of a package, or the path of a file (exit code 2)
+

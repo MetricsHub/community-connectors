@@ -20,9 +20,9 @@ The common distributions, such as Red Hat Enterprise Linux, SUSE, Debian and Ubu
 
 On older systems and on Alpine Linux, where `ip` or the recent options of `df` are missing, it falls back to `/proc/net/dev` and to the POSIX output of `df`.
 
-On Alpine Linux, the tools for an AI assistant that rely on `ps` or `df` may need the *procps* and *coreutils* packages, and those that rely on systemd do not work.
+On Alpine Linux, the tools for an AI assistant that rely on `ps` or `df` may need the *procps* and *coreutils* packages, and those that rely on systemd, or on the packages of `dpkg` or `rpm`, do not work.
 
-Synology DSM works too, with an account of the *administrators* group, the only ones that can log in with SSH. On old versions such as DSM 5, whose commands come from BusyBox, some of the tools for an AI assistant do not work.
+Synology DSM works too, with an account of the *administrators* group, the only ones that can log in with SSH. On old versions such as DSM 5, whose commands come from BusyBox, some of the tools for an AI assistant do not work. Those that show the installed packages and the available updates work on no version of DSM, which has neither `dpkg` nor `rpm` packages.
 
 ## Prepare the Linux host
 
