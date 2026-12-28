@@ -1,4 +1,4 @@
-# Extract disk error counters from smartctl output.
+# Extract disk error counters, and the remaining life of an NVMe drive, from smartctl output.
 BEGIN {
     in_error_log = 0
 
@@ -19,6 +19,8 @@ BEGIN {
     uncorrected_write = ""
 
     non_medium = ""
+
+    remaining_life = ""
 }
 
 # Start parsing once the error counter section appears.
@@ -55,7 +57,14 @@ in_error_log && /^write:/ {
     next
 }
 
+# NVMe drive: "Percentage Used: 1%", which goes past 100% on a drive that outlives its rated endurance.
+/^Percentage Used:/ {
+    used = $3 + 0
+    remaining_life = used < 100 ? (100 - used) / 100 : 0
+    next
+}
+
 # Emit one record for the caller.
 END {
-    print ecc_fast_read, ecc_delayed_read, rereads_rewrites_read, corrected_read, invocations_read, uncorrected_read, ecc_fast_write, ecc_delayed_write, rereads_rewrites_write, corrected_write, invocations_write, uncorrected_write, non_medium
+    print ecc_fast_read, ecc_delayed_read, rereads_rewrites_read, corrected_read, invocations_read, uncorrected_read, ecc_fast_write, ecc_delayed_write, rereads_rewrites_write, corrected_write, invocations_write, uncorrected_write, non_medium, remaining_life
 }

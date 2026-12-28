@@ -189,4 +189,13 @@ public class EmulationITBase extends AbstractITJob {
 		return this;
 	}
 
+	/**
+	 * Runs the collect alone, on the monitors of the last discovery, as the agent does between two discoveries
+	 */
+	protected void executeCollect() {
+		final var task = new MonitoringTask(monitoringTaskInfo);
+		task.setNumberOfCollects(1);
+		task.run();
+	}
+
 }

@@ -5,6 +5,7 @@ BEGIN {
 function reset_record() {
     current_device = ""
     current_extra = " "
+    path = ""
     vendor = ""
     serial = ""
     model = ""
@@ -42,6 +43,7 @@ function pick_vendor() {
     split($0, header, /;;/)
     current_device = header[2]
     current_extra = (header[3] == "" ? " " : header[3])
+    path = header[4]
     vendor = ""
     serial = ""
     model = ""
@@ -52,7 +54,7 @@ function pick_vendor() {
 /^###ENDDEVICE$/ {
     if (current_device != "") {
         # Emit one inventory row per completed device block.
-        print current_device, pick_vendor(), serial, current_extra
+        print current_device, pick_vendor(), serial, current_extra, path
     }
     reset_record()
     next

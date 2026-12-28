@@ -12,29 +12,47 @@ image:
   result: 618f20ae-54b0-4fa5-b15f-05992dc82cb0.txt
 - command: "${sudo::/usr/sbin/smartctl} -H /dev/sda  "
   result: f1c306ed-58ca-4690-843d-87909e313661.txt
-- command: "/bin/sh ${file::4} /dev/sda"
+- command: "/bin/sh ${file::4} /dev/sda  "
   result: 6fb94e3f-4696-4154-ace7-867af20b7f4e.txt
 - command: "${sudo::/usr/sbin/smartctl} -a /dev/sdd -d sat"
   result: 13004e34-cae1-4aba-ae44-f496b38c5c00.txt
 - command: "${sudo::/usr/sbin/smartctl} -H /dev/sdd -d sat"
   result: 1071a3b1-13c8-4d7e-980c-6b61f7e5fdaf.txt
-- command: "/bin/sh ${file::4} /dev/sdd"
+- command: "/bin/sh ${file::4} /dev/sdd -d sat"
   result: eb9c3f3f-9fc0-4587-bd5f-e828b7844762.txt
 - command: "${sudo::/usr/sbin/smartctl} -a /dev/sde -d sat"
   result: 49b782bf-7382-4c3b-93d5-0b48e101b4e7.txt
 - command: "${sudo::/usr/sbin/smartctl} -H /dev/sde -d sat"
   result: dcc65c10-9d2e-45ad-9fd3-3c26a17a8fd8.txt
-- command: "/bin/sh ${file::4} /dev/sde"
+- command: "/bin/sh ${file::4} /dev/sde -d sat"
   result: 3fffa41c-b8fd-44e7-aee3-5f8108c6c31a.txt
 - command: "${sudo::/usr/sbin/smartctl} -a /dev/sdb -d sat"
   result: 1dc6e26c-1546-4167-b10e-bfc7bd1765f0.txt
 - command: "${sudo::/usr/sbin/smartctl} -H /dev/sdb -d sat"
   result: 1df98858-dbf1-4850-be79-67bb7c8fa439.txt
-- command: "/bin/sh ${file::4} /dev/sdb"
+- command: "/bin/sh ${file::4} /dev/sdb -d sat"
   result: 8a6133a0-4a1d-45ad-84e9-b1406fbd2fe3.txt
 - command: "${sudo::/usr/sbin/smartctl} -a /dev/sdc -d sat"
   result: cbe18779-50a0-44fe-a418-d8fc08110285.txt
 - command: "${sudo::/usr/sbin/smartctl} -H /dev/sdc -d sat"
   result: 152e9924-76cb-45cf-a153-82d7a1ea9a57.txt
-- command: "/bin/sh ${file::4} /dev/sdc"
+- command: "/bin/sh ${file::4} /dev/sdc -d sat"
   result: ba5006eb-381d-4b47-beb8-444896819ea4.txt
+- command: "${sudo::/usr/sbin/smartctl} -a /dev/nvme0  "
+  result: nvme0-all.txt
+- command: "${sudo::/usr/sbin/smartctl} -H /dev/nvme0  "
+  result: nvme0-health.txt
+- command: "/bin/sh ${file::4} /dev/nvme0  "
+  result: nvme0-status.txt
+- command: "${sudo::/usr/sbin/smartctl} -a /dev/sdf -d megaraid,00"
+  result: sdf-megaraid-00-all.txt
+- command: "${sudo::/usr/sbin/smartctl} -H /dev/sdf -d megaraid,00"
+  result: sdf-megaraid-00-health.txt
+- command: "/bin/sh ${file::4} /dev/sdf -d megaraid,00"
+  result: sdf-megaraid-00-status.txt
+- command: "${sudo::/usr/sbin/smartctl} -a /dev/sdf -d megaraid,01"
+  result: sdf-megaraid-01-all.txt
+- command: "${sudo::/usr/sbin/smartctl} -H /dev/sdf -d megaraid,01"
+  result: sdf-megaraid-01-health.txt
+- command: "/bin/sh ${file::4} /dev/sdf -d megaraid,01"
+  result: sdf-megaraid-01-status.txt

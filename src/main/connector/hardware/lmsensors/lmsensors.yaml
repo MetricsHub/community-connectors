@@ -18,7 +18,9 @@ connector:
       commandLine: "${sudo::/usr/bin/sensors} -h"
       expectedResult: "Usage: sensors "
       errorMessage: lm_sensors is not installed on this server.
-    onLastResort: temperature
+    # A connector that reports any of the listed types disables this one. Not temperature: SmartMonLinux and NvidiaSmi report
+    # some, but not those of the server. The full hardware connectors (IPMI, management cards) report fans
+    onLastResort: fan
     tags: [ hardware, linux ]
 monitors:
   enclosure:
@@ -158,19 +160,19 @@ monitors:
   fan:
     keys:
     - id
-    discovery:
+    # One job for the discovery and the collect: they share the fans that fan.awk has seen spinning
+    simple:
       sources:
         fans:
-          # Discovery FAN
           type: commandLine
           commandLine: "${sudo::/usr/bin/sensors} -u -A"
           computes:
           - type: awk
             script: ${file::fan.awk}
             output: table
+            persistent: true
       mapping:
-        # FAN Instance Table
-        # "DName-FName";"Value";"Min";"Max";"Alarm"
+        # "DName-FName";"Value";"Min"
         forEachRowOf: ${source::fans}
         attributes:
           id: = $1
@@ -180,24 +182,6 @@ monitors:
           hw.parent.id: Computer
           name: = $1 " (Planar)"
         metrics:
-          # fanN_min is the speed below which lm-sensors raises its alarm (fanN_max is a speed, fanN_alarm a flag)
-          hw.fan.speed.limit{limit_type="low.critical"}: = $3
-    collect:
-      # Collection Type
-      type: multiInstance
-      sources:
-        fans:
-          type: commandLine
-          commandLine: "${sudo::/usr/bin/sensors} -u -A"
-          computes:
-          - type: awk
-            script: ${file::fan.awk}
-            output: table
-      mapping:
-        # FAN Value Table
-        # "DName-FName";"Value";"Min";"Max";"Alarm"
-        forEachRowOf: ${source::fans}
-        attributes:
-          id: = $1
-        metrics:
           hw.fan.speed: = $2
+          # fanN_min is the speed below which lm-sensors raises its alarm
+          hw.fan.speed.limit{limit_type="low.critical"}: = $3

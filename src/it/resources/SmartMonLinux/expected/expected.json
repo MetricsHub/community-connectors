@@ -1,5 +1,5 @@
 {
-  "total" : 48,
+  "total" : 56,
   "monitors" : [ {
     "metrics" : {
       "metricshub.connector.status" : {
@@ -212,7 +212,7 @@
         },
         "resetMetricTime" : false,
         "metricType" : "Gauge",
-        "value" : 61.11,
+        "value" : 97.78,
         "previousValue" : null,
         "rate" : null,
         "type" : "NumberMetric",
@@ -294,6 +294,110 @@
     "endpointHost" : true,
     "connector" : false,
     "is_endpoint" : true
+  }, {
+    "metrics" : {
+      "hw.status{hw.type=\"physical_disk\", state=\"predicted_failure\"}" : {
+        "name" : "hw.status{hw.type=\"physical_disk\", state=\"predicted_failure\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "state" : "predicted_failure",
+          "hw.type" : "physical_disk"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.power{hw.type=\"physical_disk\"}" : {
+        "name" : "hw.power{hw.type=\"physical_disk\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "physical_disk"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 11.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.status{hw.type=\"physical_disk\", state=\"present\"}" : {
+        "name" : "hw.status{hw.type=\"physical_disk\", state=\"present\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : 1798049500046,
+        "attributes" : {
+          "state" : "present",
+          "hw.type" : "physical_disk"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.status{hw.type=\"physical_disk\"}" : {
+        "name" : "hw.status{hw.type=\"physical_disk\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "physical_disk"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : "OK",
+        "previousValue" : null,
+        "stateSet" : [ "failed", "degraded", "ok" ],
+        "type" : "StateSetMetric",
+        "updated" : true
+      },
+      "hw.physical_disk.endurance_utilization{state=\"remaining\"}" : {
+        "name" : "hw.physical_disk.endurance_utilization{state=\"remaining\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "state" : "remaining"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 0.88,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "hw.parent.type" : "enclosure",
+      "__device_type_option" : " ",
+      "vendor" : "SAMSUNG",
+      "connector_id" : "SmartMonLinux",
+      "name" : "/dev/nvme0 (SAMSUNG)",
+      "serial_number" : "S0EXAMPLE00001",
+      "id" : "/dev/nvme0",
+      "__device" : "/dev/nvme0",
+      "__id_count" : "8"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : {
+      "StatusInformation" : "Working"
+    },
+    "alertRules" : { },
+    "discoveryTime" : 1798049500046,
+    "type" : "physical_disk",
+    "id" : "SmartMonLinux_physical_disk_/dev/nvme0",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "endpointHost" : false,
+    "connector" : false,
+    "is_endpoint" : false
   }, {
     "metrics" : {
       "hw.errors{hw.type=\"physical_disk\", error.type=\"uncorrected\", disk.io.direction=\"write\"}" : {
@@ -596,6 +700,7 @@
       }
     },
     "attributes" : {
+      "__device" : "/dev/sda",
       "__device_type_option" : " ",
       "hw.parent.type" : "enclosure",
       "vendor" : "TOSHIBA",
@@ -603,7 +708,7 @@
       "name" : "/dev/sda (TOSHIBA)",
       "serial_number" : "47S0A01RF8KC",
       "id" : "/dev/sda",
-      "__id_count" : "2"
+      "__id_count" : "5"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -684,6 +789,7 @@
       }
     },
     "attributes" : {
+      "__device" : "/dev/sdb",
       "__device_type_option" : "-d sat",
       "hw.parent.type" : "enclosure",
       "vendor" : "SAMSUNG",
@@ -691,7 +797,7 @@
       "name" : "/dev/sdb (SAMSUNG)",
       "serial_number" : "S3LHNX0J800021",
       "id" : "/dev/sdb",
-      "__id_count" : "3"
+      "__id_count" : "6"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -772,6 +878,7 @@
       }
     },
     "attributes" : {
+      "__device" : "/dev/sdc",
       "__device_type_option" : "-d sat",
       "hw.parent.type" : "enclosure",
       "vendor" : "SAMSUNG",
@@ -860,6 +967,7 @@
       }
     },
     "attributes" : {
+      "__device" : "/dev/sdd",
       "__device_type_option" : "-d sat",
       "hw.parent.type" : "enclosure",
       "vendor" : "SAMSUNG",
@@ -867,7 +975,7 @@
       "name" : "/dev/sdd (SAMSUNG)",
       "serial_number" : "S3LHNX0J800016",
       "id" : "/dev/sdd",
-      "__id_count" : "4"
+      "__id_count" : "7"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -948,6 +1056,7 @@
       }
     },
     "attributes" : {
+      "__device" : "/dev/sde",
       "__device_type_option" : "-d sat",
       "hw.parent.type" : "enclosure",
       "vendor" : "SAMSUNG",
@@ -955,7 +1064,7 @@
       "name" : "/dev/sde (SAMSUNG)",
       "serial_number" : "S3LHNX0J800026",
       "id" : "/dev/sde",
-      "__id_count" : "5"
+      "__id_count" : "3"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -966,6 +1075,724 @@
     "type" : "physical_disk",
     "id" : "SmartMonLinux_physical_disk_/dev/sde",
     "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "endpointHost" : false,
+    "connector" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.errors{hw.type=\"physical_disk\", error.type=\"uncorrected\", disk.io.direction=\"write\"}" : {
+        "name" : "hw.errors{hw.type=\"physical_disk\", error.type=\"uncorrected\", disk.io.direction=\"write\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "error.type" : "uncorrected",
+          "hw.type" : "physical_disk",
+          "disk.io.direction" : "write"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"physical_disk\", error.type=\"ecc_delayed\", disk.io.direction=\"read\"}" : {
+        "name" : "hw.errors{hw.type=\"physical_disk\", error.type=\"ecc_delayed\", disk.io.direction=\"read\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "error.type" : "ecc_delayed",
+          "hw.type" : "physical_disk",
+          "disk.io.direction" : "read"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 3.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"physical_disk\", error.type=\"ecc_fast\", disk.io.direction=\"write\"}" : {
+        "name" : "hw.errors{hw.type=\"physical_disk\", error.type=\"ecc_fast\", disk.io.direction=\"write\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "error.type" : "ecc_fast",
+          "hw.type" : "physical_disk",
+          "disk.io.direction" : "write"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"physical_disk\", error.type=\"rereads_rewrites\", disk.io.direction=\"write\"}" : {
+        "name" : "hw.errors{hw.type=\"physical_disk\", error.type=\"rereads_rewrites\", disk.io.direction=\"write\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "error.type" : "rereads_rewrites",
+          "hw.type" : "physical_disk",
+          "disk.io.direction" : "write"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.status{hw.type=\"physical_disk\", state=\"predicted_failure\"}" : {
+        "name" : "hw.status{hw.type=\"physical_disk\", state=\"predicted_failure\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "state" : "predicted_failure",
+          "hw.type" : "physical_disk"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.power{hw.type=\"physical_disk\"}" : {
+        "name" : "hw.power{hw.type=\"physical_disk\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "physical_disk"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 11.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors.limit{limit_type=\"critical\", hw.type=\"physical_disk\"}" : {
+        "name" : "hw.errors.limit{limit_type=\"critical\", hw.type=\"physical_disk\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "limit_type" : "critical",
+          "hw.type" : "physical_disk"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 1.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.status{hw.type=\"physical_disk\"}" : {
+        "name" : "hw.status{hw.type=\"physical_disk\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "physical_disk"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : "UNKNOWN",
+        "previousValue" : null,
+        "stateSet" : [ "failed", "degraded", "ok" ],
+        "type" : "StateSetMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"physical_disk\", error.type=\"non_medium\"}" : {
+        "name" : "hw.errors{hw.type=\"physical_disk\", error.type=\"non_medium\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "error.type" : "non_medium",
+          "hw.type" : "physical_disk"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"physical_disk\", error.type=\"ecc_delayed\", disk.io.direction=\"write\"}" : {
+        "name" : "hw.errors{hw.type=\"physical_disk\", error.type=\"ecc_delayed\", disk.io.direction=\"write\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "error.type" : "ecc_delayed",
+          "hw.type" : "physical_disk",
+          "disk.io.direction" : "write"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"physical_disk\", error.type=\"rereads_rewrites\", disk.io.direction=\"read\"}" : {
+        "name" : "hw.errors{hw.type=\"physical_disk\", error.type=\"rereads_rewrites\", disk.io.direction=\"read\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "error.type" : "rereads_rewrites",
+          "hw.type" : "physical_disk",
+          "disk.io.direction" : "read"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"physical_disk\", error.type=\"corrected\", disk.io.direction=\"read\"}" : {
+        "name" : "hw.errors{hw.type=\"physical_disk\", error.type=\"corrected\", disk.io.direction=\"read\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "error.type" : "corrected",
+          "hw.type" : "physical_disk",
+          "disk.io.direction" : "read"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 3.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.status{hw.type=\"physical_disk\", state=\"present\"}" : {
+        "name" : "hw.status{hw.type=\"physical_disk\", state=\"present\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : 1798049500046,
+        "attributes" : {
+          "state" : "present",
+          "hw.type" : "physical_disk"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"physical_disk\", error.type=\"uncorrected\", disk.io.direction=\"read\"}" : {
+        "name" : "hw.errors{hw.type=\"physical_disk\", error.type=\"uncorrected\", disk.io.direction=\"read\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "error.type" : "uncorrected",
+          "hw.type" : "physical_disk",
+          "disk.io.direction" : "read"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"physical_disk\", error.type=\"corrected\", disk.io.direction=\"write\"}" : {
+        "name" : "hw.errors{hw.type=\"physical_disk\", error.type=\"corrected\", disk.io.direction=\"write\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "error.type" : "corrected",
+          "hw.type" : "physical_disk",
+          "disk.io.direction" : "write"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"physical_disk\", error.type=\"ecc_fast\", disk.io.direction=\"read\"}" : {
+        "name" : "hw.errors{hw.type=\"physical_disk\", error.type=\"ecc_fast\", disk.io.direction=\"read\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "error.type" : "ecc_fast",
+          "hw.type" : "physical_disk",
+          "disk.io.direction" : "read"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"physical_disk\", error.type=\"invocations\", disk.io.direction=\"write\"}" : {
+        "name" : "hw.errors{hw.type=\"physical_disk\", error.type=\"invocations\", disk.io.direction=\"write\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "error.type" : "invocations",
+          "hw.type" : "physical_disk",
+          "disk.io.direction" : "write"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"physical_disk\", error.type=\"invocations\", disk.io.direction=\"read\"}" : {
+        "name" : "hw.errors{hw.type=\"physical_disk\", error.type=\"invocations\", disk.io.direction=\"read\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "error.type" : "invocations",
+          "hw.type" : "physical_disk",
+          "disk.io.direction" : "read"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "hw.parent.type" : "enclosure",
+      "__device_type_option" : "-d megaraid,00",
+      "vendor" : "SEAGATE",
+      "connector_id" : "SmartMonLinux",
+      "name" : "/dev/sdf megaraid00 (SEAGATE)",
+      "serial_number" : "W0EXAMPLE1",
+      "id" : "/dev/sdf megaraid,00",
+      "__device" : "/dev/sdf",
+      "__id_count" : "4"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : {
+      "StatusInformation" : "Unknown Status"
+    },
+    "alertRules" : { },
+    "discoveryTime" : 1798049500046,
+    "type" : "physical_disk",
+    "id" : "SmartMonLinux_physical_disk_/dev/sdfmegaraid,00",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "endpointHost" : false,
+    "connector" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.errors{hw.type=\"physical_disk\", error.type=\"uncorrected\", disk.io.direction=\"write\"}" : {
+        "name" : "hw.errors{hw.type=\"physical_disk\", error.type=\"uncorrected\", disk.io.direction=\"write\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "error.type" : "uncorrected",
+          "hw.type" : "physical_disk",
+          "disk.io.direction" : "write"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"physical_disk\", error.type=\"ecc_delayed\", disk.io.direction=\"read\"}" : {
+        "name" : "hw.errors{hw.type=\"physical_disk\", error.type=\"ecc_delayed\", disk.io.direction=\"read\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "error.type" : "ecc_delayed",
+          "hw.type" : "physical_disk",
+          "disk.io.direction" : "read"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 57.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"physical_disk\", error.type=\"ecc_fast\", disk.io.direction=\"write\"}" : {
+        "name" : "hw.errors{hw.type=\"physical_disk\", error.type=\"ecc_fast\", disk.io.direction=\"write\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "error.type" : "ecc_fast",
+          "hw.type" : "physical_disk",
+          "disk.io.direction" : "write"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"physical_disk\", error.type=\"rereads_rewrites\", disk.io.direction=\"write\"}" : {
+        "name" : "hw.errors{hw.type=\"physical_disk\", error.type=\"rereads_rewrites\", disk.io.direction=\"write\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "error.type" : "rereads_rewrites",
+          "hw.type" : "physical_disk",
+          "disk.io.direction" : "write"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.status{hw.type=\"physical_disk\", state=\"predicted_failure\"}" : {
+        "name" : "hw.status{hw.type=\"physical_disk\", state=\"predicted_failure\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "state" : "predicted_failure",
+          "hw.type" : "physical_disk"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.power{hw.type=\"physical_disk\"}" : {
+        "name" : "hw.power{hw.type=\"physical_disk\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "physical_disk"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 11.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors.limit{limit_type=\"critical\", hw.type=\"physical_disk\"}" : {
+        "name" : "hw.errors.limit{limit_type=\"critical\", hw.type=\"physical_disk\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "limit_type" : "critical",
+          "hw.type" : "physical_disk"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 1.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.status{hw.type=\"physical_disk\"}" : {
+        "name" : "hw.status{hw.type=\"physical_disk\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "physical_disk"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : "UNKNOWN",
+        "previousValue" : null,
+        "stateSet" : [ "failed", "degraded", "ok" ],
+        "type" : "StateSetMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"physical_disk\", error.type=\"non_medium\"}" : {
+        "name" : "hw.errors{hw.type=\"physical_disk\", error.type=\"non_medium\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "error.type" : "non_medium",
+          "hw.type" : "physical_disk"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"physical_disk\", error.type=\"ecc_delayed\", disk.io.direction=\"write\"}" : {
+        "name" : "hw.errors{hw.type=\"physical_disk\", error.type=\"ecc_delayed\", disk.io.direction=\"write\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "error.type" : "ecc_delayed",
+          "hw.type" : "physical_disk",
+          "disk.io.direction" : "write"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"physical_disk\", error.type=\"rereads_rewrites\", disk.io.direction=\"read\"}" : {
+        "name" : "hw.errors{hw.type=\"physical_disk\", error.type=\"rereads_rewrites\", disk.io.direction=\"read\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "error.type" : "rereads_rewrites",
+          "hw.type" : "physical_disk",
+          "disk.io.direction" : "read"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"physical_disk\", error.type=\"corrected\", disk.io.direction=\"read\"}" : {
+        "name" : "hw.errors{hw.type=\"physical_disk\", error.type=\"corrected\", disk.io.direction=\"read\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "error.type" : "corrected",
+          "hw.type" : "physical_disk",
+          "disk.io.direction" : "read"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 57.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.status{hw.type=\"physical_disk\", state=\"present\"}" : {
+        "name" : "hw.status{hw.type=\"physical_disk\", state=\"present\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : 1798049500046,
+        "attributes" : {
+          "state" : "present",
+          "hw.type" : "physical_disk"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : 1.0,
+        "previousValue" : 1.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"physical_disk\", error.type=\"uncorrected\", disk.io.direction=\"read\"}" : {
+        "name" : "hw.errors{hw.type=\"physical_disk\", error.type=\"uncorrected\", disk.io.direction=\"read\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "error.type" : "uncorrected",
+          "hw.type" : "physical_disk",
+          "disk.io.direction" : "read"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"physical_disk\", error.type=\"corrected\", disk.io.direction=\"write\"}" : {
+        "name" : "hw.errors{hw.type=\"physical_disk\", error.type=\"corrected\", disk.io.direction=\"write\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "error.type" : "corrected",
+          "hw.type" : "physical_disk",
+          "disk.io.direction" : "write"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"physical_disk\", error.type=\"ecc_fast\", disk.io.direction=\"read\"}" : {
+        "name" : "hw.errors{hw.type=\"physical_disk\", error.type=\"ecc_fast\", disk.io.direction=\"read\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "error.type" : "ecc_fast",
+          "hw.type" : "physical_disk",
+          "disk.io.direction" : "read"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"physical_disk\", error.type=\"invocations\", disk.io.direction=\"write\"}" : {
+        "name" : "hw.errors{hw.type=\"physical_disk\", error.type=\"invocations\", disk.io.direction=\"write\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "error.type" : "invocations",
+          "hw.type" : "physical_disk",
+          "disk.io.direction" : "write"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.errors{hw.type=\"physical_disk\", error.type=\"invocations\", disk.io.direction=\"read\"}" : {
+        "name" : "hw.errors{hw.type=\"physical_disk\", error.type=\"invocations\", disk.io.direction=\"read\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "error.type" : "invocations",
+          "hw.type" : "physical_disk",
+          "disk.io.direction" : "read"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Counter",
+        "value" : 0.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "hw.parent.type" : "enclosure",
+      "__device_type_option" : "-d megaraid,01",
+      "vendor" : "SEAGATE",
+      "connector_id" : "SmartMonLinux",
+      "name" : "/dev/sdf megaraid01 (SEAGATE)",
+      "serial_number" : "W0EXAMPLE2",
+      "id" : "/dev/sdf megaraid,01",
+      "__device" : "/dev/sdf",
+      "__id_count" : "2"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : {
+      "StatusInformation" : "Unknown Status"
+    },
+    "alertRules" : { },
+    "discoveryTime" : 1798049500046,
+    "type" : "physical_disk",
+    "id" : "SmartMonLinux_physical_disk_/dev/sdfmegaraid,01",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "endpointHost" : false,
+    "connector" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.physical_disk.smart" : {
+        "name" : "hw.physical_disk.smart",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : 1798049500046,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 97.0,
+        "previousValue" : 97.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "connector_id" : "SmartMonLinux",
+      "name" : "smart",
+      "hw.id" : "/dev/nvme0",
+      "hw.physical_disk.smart_attribute" : "Available Spare",
+      "__id_count" : "28"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1798049502116,
+    "type" : "smart",
+    "id" : "SmartMonLinux_smart_/dev/nvme0_AvailableSpare",
+    "identifyingAttributeKeys" : [ "hw.id", "hw.physical_disk.smart_attribute" ],
+    "endpoint" : false,
+    "endpointHost" : false,
+    "connector" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.physical_disk.smart" : {
+        "name" : "hw.physical_disk.smart",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : 1798049500046,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 1024.0,
+        "previousValue" : 1024.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "connector_id" : "SmartMonLinux",
+      "name" : "smart",
+      "hw.id" : "/dev/nvme0",
+      "hw.physical_disk.smart_attribute" : "Media and Data Integrity Errors",
+      "__id_count" : "24"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1798049502116,
+    "type" : "smart",
+    "id" : "SmartMonLinux_smart_/dev/nvme0_MediaandDataIntegrityErrors",
+    "identifyingAttributeKeys" : [ "hw.id", "hw.physical_disk.smart_attribute" ],
     "endpoint" : false,
     "endpointHost" : false,
     "connector" : false,
@@ -1127,7 +1954,7 @@
       "connector_id" : "SmartMonLinux",
       "name" : "smart",
       "hw.id" : "/dev/sdb",
-      "__id_count" : "25"
+      "__id_count" : "26"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : { },
@@ -1229,7 +2056,7 @@
       "connector_id" : "SmartMonLinux",
       "name" : "smart",
       "hw.id" : "/dev/sdb",
-      "__id_count" : "32"
+      "__id_count" : "34"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : { },
@@ -1297,7 +2124,7 @@
       "connector_id" : "SmartMonLinux",
       "name" : "smart",
       "hw.id" : "/dev/sdc",
-      "__id_count" : "28"
+      "__id_count" : "30"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : { },
@@ -1433,7 +2260,7 @@
       "connector_id" : "SmartMonLinux",
       "name" : "smart",
       "hw.id" : "/dev/sdc",
-      "__id_count" : "31"
+      "__id_count" : "33"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : { },
@@ -1501,7 +2328,7 @@
       "connector_id" : "SmartMonLinux",
       "name" : "smart",
       "hw.id" : "/dev/sdc",
-      "__id_count" : "34"
+      "__id_count" : "36"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : { },
@@ -1569,7 +2396,7 @@
       "connector_id" : "SmartMonLinux",
       "name" : "smart",
       "hw.id" : "/dev/sdc",
-      "__id_count" : "27"
+      "__id_count" : "29"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : { },
@@ -1671,7 +2498,7 @@
       "connector_id" : "SmartMonLinux",
       "name" : "smart",
       "hw.id" : "/dev/sdd",
-      "__id_count" : "33"
+      "__id_count" : "35"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : { },
@@ -1705,7 +2532,7 @@
       "connector_id" : "SmartMonLinux",
       "name" : "smart",
       "hw.id" : "/dev/sdd",
-      "__id_count" : "26"
+      "__id_count" : "27"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : { },
@@ -1841,7 +2668,7 @@
       "connector_id" : "SmartMonLinux",
       "name" : "smart",
       "hw.id" : "/dev/sdd",
-      "__id_count" : "29"
+      "__id_count" : "31"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : { },
@@ -1977,7 +2804,7 @@
       "connector_id" : "SmartMonLinux",
       "name" : "smart",
       "hw.id" : "/dev/sde",
-      "__id_count" : "24"
+      "__id_count" : "25"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : { },
@@ -2011,7 +2838,7 @@
       "connector_id" : "SmartMonLinux",
       "name" : "smart",
       "hw.id" : "/dev/sde",
-      "__id_count" : "36"
+      "__id_count" : "38"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : { },
@@ -2045,7 +2872,7 @@
       "connector_id" : "SmartMonLinux",
       "name" : "smart",
       "hw.id" : "/dev/sde",
-      "__id_count" : "30"
+      "__id_count" : "32"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : { },
@@ -2113,7 +2940,7 @@
       "connector_id" : "SmartMonLinux",
       "name" : "smart",
       "hw.id" : "/dev/sde",
-      "__id_count" : "35"
+      "__id_count" : "37"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : { },
@@ -2198,6 +3025,74 @@
     "metrics" : {
       "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
         "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : 1798049500046,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 81.0,
+        "previousValue" : 81.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : 1798049500046,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 85.0,
+        "previousValue" : 85.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature" : {
+        "name" : "hw.temperature",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 38.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "hw.parent.type" : "enclosure",
+      "__device_type_option" : " ",
+      "__is_cpu_sensor" : "false",
+      "sensor_location" : "Harddisk",
+      "name" : "/dev/nvme0 (Harddisk)",
+      "connector_id" : "SmartMonLinux",
+      "id" : "/dev/nvme0",
+      "__device" : "/dev/nvme0",
+      "__id_count" : "3"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1798049500046,
+    "type" : "temperature",
+    "id" : "SmartMonLinux_temperature_/dev/nvme0",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "endpointHost" : false,
+    "connector" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
         "collectTime" : 1776272798000,
         "previousCollectTime" : 1776272795011,
         "attributes" : {
@@ -2241,6 +3136,7 @@
       }
     },
     "attributes" : {
+      "__device" : "/dev/sda",
       "__device_type_option" : " ",
       "hw.parent.type" : "enclosure",
       "__is_cpu_sensor" : "false",
@@ -2248,7 +3144,7 @@
       "name" : "/dev/sda (Harddisk)",
       "connector_id" : "SmartMonLinux",
       "id" : "/dev/sda",
-      "__id_count" : "4"
+      "__id_count" : "8"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : { },
@@ -2308,6 +3204,7 @@
       }
     },
     "attributes" : {
+      "__device" : "/dev/sdb",
       "__device_type_option" : "-d sat",
       "hw.parent.type" : "enclosure",
       "__is_cpu_sensor" : "false",
@@ -2315,7 +3212,7 @@
       "name" : "/dev/sdb (Harddisk)",
       "connector_id" : "SmartMonLinux",
       "id" : "/dev/sdb",
-      "__id_count" : "2"
+      "__id_count" : "5"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : { },
@@ -2375,6 +3272,7 @@
       }
     },
     "attributes" : {
+      "__device" : "/dev/sdc",
       "__device_type_option" : "-d sat",
       "hw.parent.type" : "enclosure",
       "__is_cpu_sensor" : "false",
@@ -2382,7 +3280,7 @@
       "name" : "/dev/sdc (Harddisk)",
       "connector_id" : "SmartMonLinux",
       "id" : "/dev/sdc",
-      "__id_count" : "5"
+      "__id_count" : "6"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : { },
@@ -2442,6 +3340,7 @@
       }
     },
     "attributes" : {
+      "__device" : "/dev/sdd",
       "__device_type_option" : "-d sat",
       "hw.parent.type" : "enclosure",
       "__is_cpu_sensor" : "false",
@@ -2449,7 +3348,7 @@
       "name" : "/dev/sdd (Harddisk)",
       "connector_id" : "SmartMonLinux",
       "id" : "/dev/sdd",
-      "__id_count" : "1"
+      "__id_count" : "2"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : { },
@@ -2509,6 +3408,7 @@
       }
     },
     "attributes" : {
+      "__device" : "/dev/sde",
       "__device_type_option" : "-d sat",
       "hw.parent.type" : "enclosure",
       "__is_cpu_sensor" : "false",
@@ -2516,7 +3416,7 @@
       "name" : "/dev/sde (Harddisk)",
       "connector_id" : "SmartMonLinux",
       "id" : "/dev/sde",
-      "__id_count" : "3"
+      "__id_count" : "4"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : { },
@@ -2524,6 +3424,142 @@
     "discoveryTime" : 1776272795011,
     "type" : "temperature",
     "id" : "SmartMonLinux_temperature_/dev/sde",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "endpointHost" : false,
+    "connector" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : 1798049500046,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 60.0,
+        "previousValue" : 60.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 66.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature" : {
+        "name" : "hw.temperature",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 31.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "hw.parent.type" : "enclosure",
+      "__device_type_option" : "-d megaraid,00",
+      "__is_cpu_sensor" : "false",
+      "sensor_location" : "Harddisk",
+      "name" : "/dev/sdf megaraid,00 (Harddisk)",
+      "connector_id" : "SmartMonLinux",
+      "id" : "/dev/sdf megaraid,00",
+      "__device" : "/dev/sdf",
+      "__id_count" : "7"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1798049500046,
+    "type" : "temperature",
+    "id" : "SmartMonLinux_temperature_/dev/sdfmegaraid,00",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "endpointHost" : false,
+    "connector" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : 1798049500046,
+        "attributes" : {
+          "limit_type" : "high.degraded"
+        },
+        "resetMetricTime" : true,
+        "metricType" : "Gauge",
+        "value" : 60.0,
+        "previousValue" : 60.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
+        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "limit_type" : "high.critical"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 66.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      },
+      "hw.temperature" : {
+        "name" : "hw.temperature",
+        "collectTime" : 1798049502116,
+        "previousCollectTime" : null,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 35.0,
+        "previousValue" : null,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "hw.parent.type" : "enclosure",
+      "__device_type_option" : "-d megaraid,01",
+      "__is_cpu_sensor" : "false",
+      "sensor_location" : "Harddisk",
+      "name" : "/dev/sdf megaraid,01 (Harddisk)",
+      "connector_id" : "SmartMonLinux",
+      "id" : "/dev/sdf megaraid,01",
+      "__device" : "/dev/sdf",
+      "__id_count" : "1"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1798049500046,
+    "type" : "temperature",
+    "id" : "SmartMonLinux_temperature_/dev/sdfmegaraid,01",
     "identifyingAttributeKeys" : [ "id" ],
     "endpoint" : false,
     "endpointHost" : false,

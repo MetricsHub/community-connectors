@@ -7,6 +7,14 @@
         exit;
     }
 
+    # NVMe drive.
+    if ($0 ~ /^Temperature: *-?[0-9]+ Celsius/)
+    {
+        print $2
+        done = 1
+        exit;
+    }
+
     # SMART attribute 194 raw value fallback.
     if ($1 == "194" && $10 ~ /[0-9]+/)
     {

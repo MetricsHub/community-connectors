@@ -5,23 +5,28 @@ BEGIN {
 function reset_record() {
     current_device = ""
     current_extra = " "
+    path = ""
     in_smart_table = 0
     found_temperature = 0
+    is_nvme = 0
     warning_threshold = ""
+    critical_threshold = ""
 }
 
-function start_record(device, extra) {
+function start_record(device, extra, device_path) {
     reset_record()
+    path = device_path
     current_device = device
     current_extra = (extra == "" ? " " : extra)
 }
 
 function emit_record() {
     if (current_device != "" && found_temperature) {
-        if (warning_threshold == "") {
+        # An NVMe drive runs hotter than a disk: without thresholds of its own, it gets no default
+        if (warning_threshold == "" && !is_nvme) {
             warning_threshold = 53
         }
-        print current_device,warning_threshold, current_extra
+        print current_device, warning_threshold, current_extra, critical_threshold, path
     }
 }
 
@@ -52,7 +57,7 @@ function first_token(text, parts, cleaned) {
     # Flush previous device before starting the next one.
     emit_record()
     split($0, header, /;;/)
-    start_record(header[2], header[3])
+    start_record(header[2], header[3], header[4])
     next
 }
 
@@ -69,6 +74,24 @@ current_device == "" {
 $0 ~ /^Current Drive Temperature:[ \t]*[0-9]+[ \t]+C$/ {
     # Device reports a direct current temperature line.
     found_temperature = 1
+    next
+}
+
+$0 ~ /^Temperature:[ \t]*-?[0-9]+[ \t]+Celsius/ {
+    # NVMe drive
+    found_temperature = 1
+    is_nvme = 1
+    next
+}
+
+$0 ~ /^Warning +Comp\. Temp\. Threshold:/ {
+    # NVMe drive, only when it declares the threshold
+    warning_threshold = extract_last_integer($0)
+    next
+}
+
+$0 ~ /^Critical +Comp\. Temp\. Threshold:/ {
+    critical_threshold = extract_last_integer($0)
     next
 }
 

@@ -5,7 +5,7 @@ connector:
   displayName: SmartMon Tools
   platforms: Linux
   reliesOn: SmartMon Tools
-  information: "Monitor disk health on Linux with smartmontools (smartctl, smartd): S.M.A.R.T. failure prediction, reallocated and pending sectors, errors and temperature."
+  information: "Monitor disk health on Linux with smartmontools (smartctl, smartd): S.M.A.R.T. failure prediction, reallocated and pending sectors, errors, NVMe wear and temperature."
   version: 1.1
   detection:
     appliesTo:
@@ -45,7 +45,7 @@ monitors:
           from: "${source::beforeAll.smartctlAll}"
           computes:
           - type: awk
-            # Output: deviceID; vendor; serialNumber; extraOptions
+            # Output: deviceID; vendor; serialNumber; extraOptions; device
             script: "${file::smartctl_inventory.awk}"
             output: table
           - type: excludeMatchingLines
@@ -59,6 +59,8 @@ monitors:
           vendor: = $2
           hw.parent.type: enclosure
           __device_type_option: = $4
+          # The device of the commands: the disks behind a controller share it, and their ID adds the -d option
+          __device: = $5
     collect:
       # Collect type is "one instance per instance
       type: monoInstance
@@ -66,7 +68,7 @@ monitors:
         health:
           # Output of smartctl -H
           type: commandLine
-          commandLine: "${sudo::/usr/sbin/smartctl} -H ${attribute::id} ${attribute::__device_type_option}"
+          commandLine: "${sudo::/usr/sbin/smartctl} -H ${attribute::__device} ${attribute::__device_type_option}"
           computes:
           # Process smartctl's output through awk physical_disk_smart_health.awk
           # SMARTstatus
@@ -82,7 +84,7 @@ monitors:
           # Output of the shell script based on dd
           # Status;StatusInformation
           type: commandLine
-          commandLine: "/bin/sh ${file::physicalDiskStatusInformation.sh} ${attribute::id}"
+          commandLine: "/bin/sh ${file::physicalDiskStatusInformation.sh} ${attribute::__device} ${attribute::__device_type_option}"
           keep: ^MSHW;
           separators: ;
           selectColumns: [ 2, 3 ]
@@ -90,10 +92,10 @@ monitors:
           - type: toTable
         errors:
           type: commandLine
-          commandLine: "${sudo::/usr/sbin/smartctl} -a ${attribute::id} ${attribute::__device_type_option}"
+          commandLine: "${sudo::/usr/sbin/smartctl} -a ${attribute::__device} ${attribute::__device_type_option}"
           computes:
             - type: awk
-              # Output: ecc_fast_read; ecc_delayed_read; rereads_rewrites_read; corrected_read; invocations_read; uncorrected_read; ecc_fast_write; ecc_delayed_write; rereads_rewrites_write; corrected_write; invocations_write; uncorrected_write; non_medium
+              # Output: ecc_fast_read; ecc_delayed_read; rereads_rewrites_read; corrected_read; invocations_read; uncorrected_read; ecc_fast_write; ecc_delayed_write; rereads_rewrites_write; corrected_write; invocations_write; uncorrected_write; non_medium; remaining_life
               script: "${file::physical_disk_error_counters.awk}"
               output: table
 
@@ -118,6 +120,7 @@ monitors:
           hw.errors{hw.type="physical_disk", error.type="uncorrected", disk.io.direction="write"}: = errors[0][11]
 
           hw.errors{hw.type="physical_disk", error.type="non_medium"}: = errors[0][12]
+          hw.physical_disk.endurance_utilization{state="remaining"}: = errors[0][13]
         legacyTextParameters:
           StatusInformation: = status[0][1]
   temperature:
@@ -128,7 +131,7 @@ monitors:
           from: "${source::beforeAll.smartctlAll}"
           computes:
           - type: awk
-            # Output: DeviceID;WarningThreshold; ExtraOptions
+            # Output: DeviceID; WarningThreshold; ExtraOptions; CriticalThreshold; Device
             script: "${file::smartctl_temperature_discovery.awk}"
             output: table
       mapping:
@@ -139,8 +142,10 @@ monitors:
           hw.parent.type: enclosure
           name: = $1 " (Harddisk)"
           __device_type_option: = $3
+          __device: = $5
         metrics:
           hw.temperature.limit{limit_type="high.degraded"}: = $2
+          hw.temperature.limit{limit_type="high.critical"}: = $4
     collect:
       # Collect type is mono-instance (one instance per collect)
       type: monoInstance
@@ -148,7 +153,7 @@ monitors:
         diskTemperature:
           # diskTemperature = output of smartctl
           type: commandLine
-          commandLine: "${sudo::/usr/sbin/smartctl} -a ${attribute::id} ${attribute::__device_type_option}"
+          commandLine: "${sudo::/usr/sbin/smartctl} -a ${attribute::__device} ${attribute::__device_type_option}"
           computes:
           # Process smartctl's output through awk smartctl_temperature_collect.awk
           # Temperature

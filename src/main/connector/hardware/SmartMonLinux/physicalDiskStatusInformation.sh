@@ -2,6 +2,14 @@
 
 # smartd names an NVMe disk after its controller (/dev/nvme0), which cannot be read: read its first namespace.
 DISK=$1
+
+# A disk behind a controller ("-d megaraid,00"): the device is the controller or one of its volumes, not the disk
+case "$3" in
+    *,*)
+        printf '%s\n' "MSHW;UNKNOWN;Unknown Status"
+        exit 0
+        ;;
+esac
 case "$DISK" in
     /dev/nvme*n[0-9]*) ;;
     /dev/nvme*) DISK=${DISK}n1 ;;

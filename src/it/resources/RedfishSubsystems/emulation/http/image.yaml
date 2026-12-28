@@ -1,0 +1,735 @@
+---
+image:
+- request:
+    method: GET
+    path: /redfish/v1/
+  response:
+    file: ServiceRoot.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Systems
+    headers:
+      Authorization: Basic dXNlcm5hbWU6cGFzc3dvcmQ=
+  response:
+    file: Systems.json
+    resultContent: body
+- request:
+    method: POST
+    path: /redfish/v1/SessionService/Sessions
+    body: |
+      {
+      "UserName":"username",
+      "Password":"password"
+      }
+    headers:
+      Authorization: Basic dXNlcm5hbWU6cGFzc3dvcmQ=
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Session-login.txt
+    resultContent: all
+- request:
+    method: DELETE
+    path: /redfish/v1/SessionService/Sessions/1
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Session-logout.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Systems
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Systems.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Systems/437XR1138R2
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Systems-437XR1138R2.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Systems/437XR1138R2/Processors
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Systems-437XR1138R2-Processors.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Systems/437XR1138R2/Processors/CPU1
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Systems-437XR1138R2-Processors-CPU1.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Systems/437XR1138R2/Memory
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Systems-437XR1138R2-Memory.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Systems/437XR1138R2/Memory/DIMM1
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Systems-437XR1138R2-Memory-DIMM1.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Systems/437XR1138R3
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Systems-437XR1138R3.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Systems/437XR1138R3/Processors
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Systems-437XR1138R3-Processors.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Systems/437XR1138R3/Processors/CPU1
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Systems-437XR1138R3-Processors-CPU1.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Systems/437XR1138R3/Memory
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Systems-437XR1138R3-Memory.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Systems/437XR1138R3/Memory/DIMM1
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Systems-437XR1138R3-Memory-DIMM1.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Systems/437XR1138R2/EthernetInterfaces
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Systems-437XR1138R2-EthernetInterfaces.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Systems/437XR1138R2/EthernetInterfaces/1
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Systems-437XR1138R2-EthernetInterfaces-1.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Systems/437XR1138R3/EthernetInterfaces
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Systems-437XR1138R3-EthernetInterfaces.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Systems/437XR1138R2/Storage
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Systems-437XR1138R2-Storage.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Systems/437XR1138R2/Storage/1
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Systems-437XR1138R2-Storage-1.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Systems/437XR1138R2/Storage/1/Drives/D1
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Systems-437XR1138R2-Storage-1-Drives-D1.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U/Drives/D1
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-Drives-D1.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U/Drives/D2
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-Drives-D2.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U/Drives/D3
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-Drives-D3.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Systems/437XR1138R2/Storage/1/Drives/D4
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Systems-437XR1138R2-Storage-1-Drives-D4.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Systems/437XR1138R2/SimpleStorage
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Systems-437XR1138R2-SimpleStorage.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Systems/437XR1138R2/SimpleStorage/1
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Systems-437XR1138R2-SimpleStorage-1.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Systems/437XR1138R2/SimpleStorage/2
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Systems-437XR1138R2-SimpleStorage-2.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Systems/437XR1138R3/SimpleStorage
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Systems-437XR1138R3-SimpleStorage.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Systems/437XR1138R3/SimpleStorage/1
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Systems-437XR1138R3-SimpleStorage-1.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Systems/437XR1138R3/Storage
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Systems-437XR1138R3-Storage.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U/ThermalSubsystem/Fans
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-ThermalSubsystem-Fans.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U/ThermalSubsystem/Fans/Bay1
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-ThermalSubsystem-Fans-Bay1.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U/ThermalSubsystem/Fans/Bay2
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-ThermalSubsystem-Fans-Bay2.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U/ThermalSubsystem/Fans/Bay3
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-ThermalSubsystem-Fans-Bay3.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U/ThermalSubsystem/Fans/CPU1
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-ThermalSubsystem-Fans-CPU1.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U/Sensors/FanBay1
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-Sensors-FanBay1.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U/Sensors/FanBay1Rotor2
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-Sensors-FanBay1Rotor2.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U/Sensors/FanBay2
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-Sensors-FanBay2.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U/Sensors/FanBay3
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-Sensors-FanBay3.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U/Sensors/CPUFan1
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-Sensors-CPUFan1.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U/Sensors/CPU1Temp
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-Sensors-CPU1Temp.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U/Sensors/AmbientTemp
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-Sensors-AmbientTemp.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U/Sensors/BusyTemp
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-Sensors-BusyTemp.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U/Sensors/IntakeTemp
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-Sensors-IntakeTemp.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U/Sensors/PS1Out12V
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-Sensors-PS1Out12V.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U/Sensors/PS1InputPower
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-Sensors-PS1InputPower.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U/Sensors
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-Sensors.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U/ThermalSubsystem/ThermalMetrics
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-ThermalSubsystem-ThermalMetrics.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U/PowerSubsystem/PowerSupplies
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-PowerSubsystem-PowerSupplies.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U/PowerSubsystem/PowerSupplies/Bay1
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-PowerSubsystem-PowerSupplies-Bay1.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U/PowerSubsystem/PowerSupplies/Bay2
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-PowerSubsystem-PowerSupplies-Bay2.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/2U
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-2U.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/2U/Thermal
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-2U-Thermal.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/2U/Power
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-2U-Power.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/BMC_Board
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-BMC_Board.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/BMC_Board/ThermalSubsystem/Fans
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-BMC_Board-ThermalSubsystem-Fans.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/BMC_Board/PowerSubsystem/PowerSupplies
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-BMC_Board-PowerSubsystem-PowerSupplies.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/BMC_Board/PowerSubsystem/PowerSupplies/psu0
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-BMC_Board-PowerSubsystem-PowerSupplies-psu0.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/BMC_Board/ThermalSubsystem/ThermalMetrics
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-BMC_Board-ThermalSubsystem-ThermalMetrics.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/BMC_Board/Sensors/fantach_fan0
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-BMC_Board-Sensors-fantach_fan0.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/BMC_Board/Sensors/fantach_fan1
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-BMC_Board-Sensors-fantach_fan1.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/BMC_Board/Sensors/fantach_fan2
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-BMC_Board-Sensors-fantach_fan2.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/BMC_Board/Sensors
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-BMC_Board-Sensors.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/Backplane
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-Backplane.json
+    resultContent: body

@@ -47,6 +47,18 @@ function first_two_tokens(text, tokens, cleaned) {
     next
 }
 
+# NVMe drives have no attributes table, but a health log: "Media and Data Integrity Errors:    1,234"
+current_device != "" && /^(Available Spare|Media and Data Integrity Errors):/ {
+    attribute_name = $0
+    sub(/:.*/, "", attribute_name)
+    raw_value = $0
+    sub(/^[^:]*:/, "", raw_value)
+    # No percent sign, nor thousands separators, which depend on the locale
+    gsub(/[^0-9]/, "", raw_value)
+    print current_device, attribute_name, raw_value
+    next
+}
+
 current_device != "" {
     # SMART attributes table starts after this header row.
     if ($0 ~ /ID#[ \t]+ATTRIBUTE_NAME/) {

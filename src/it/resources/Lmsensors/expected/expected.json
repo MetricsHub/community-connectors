@@ -1,5 +1,5 @@
 {
-  "total": 18,
+  "total": 22,
   "monitors": [
     {
       "metrics": {
@@ -77,6 +77,337 @@
       "discoveryTime": 1757939688266,
       "type": "enclosure",
       "id": "lmsensors_enclosure_Computer",
+      "identifyingAttributeKeys": [
+        "id"
+      ],
+      "endpoint": false,
+      "endpointHost": false,
+      "connector": false,
+      "is_endpoint": false
+    },
+    {
+      "metrics": {
+        "hw.fan.speed": {
+          "name": "hw.fan.speed",
+          "collectTime": 1798049236994,
+          "previousCollectTime": 1798049236994,
+          "attributes": {},
+          "resetMetricTime": false,
+          "metricType": "Gauge",
+          "value": 1000.0,
+          "previousValue": 1000.0,
+          "rate": null,
+          "type": "NumberMetric",
+          "updated": false
+        },
+        "hw.status{hw.type=\"fan\", state=\"present\"}": {
+          "name": "hw.status{hw.type=\"fan\", state=\"present\"}",
+          "collectTime": 1798049238567,
+          "previousCollectTime": 1798049236994,
+          "attributes": {
+            "state": "present",
+            "hw.type": "fan"
+          },
+          "resetMetricTime": false,
+          "metricType": "UpDownCounter",
+          "value": 1.0,
+          "previousValue": 1.0,
+          "rate": null,
+          "type": "NumberMetric",
+          "updated": true
+        },
+        "hw.power{hw.type=\"fan\"}": {
+          "name": "hw.power{hw.type=\"fan\"}",
+          "collectTime": 1798049238567,
+          "previousCollectTime": null,
+          "attributes": {
+            "hw.type": "fan"
+          },
+          "resetMetricTime": false,
+          "metricType": "Gauge",
+          "value": 1.0,
+          "previousValue": null,
+          "rate": null,
+          "type": "NumberMetric",
+          "updated": true
+        }
+      },
+      "attributes": {
+        "__display_id": "amdgpu-pci-0300-fan1",
+        "hw.parent.type": "enclosure",
+        "hw.parent.id": "Computer",
+        "sensor_location": "Planar",
+        "name": "amdgpu-pci-0300-fan1 (Planar)",
+        "connector_id": "lmsensors",
+        "id": "amdgpu-pci-0300-fan1",
+        "__id_count": "2"
+      },
+      "conditionalCollection": {},
+      "legacyTextParameters": {},
+      "alertRules": {},
+      "discoveryTime": 1798049238567,
+      "type": "fan",
+      "id": "lmsensors_fan_amdgpu-pci-0300-fan1",
+      "identifyingAttributeKeys": [
+        "id"
+      ],
+      "endpoint": false,
+      "endpointHost": false,
+      "connector": false,
+      "is_endpoint": false
+    },
+    {
+      "metrics": {
+        "hw.fan.speed": {
+          "name": "hw.fan.speed",
+          "collectTime": 1798049238567,
+          "previousCollectTime": 1798049236994,
+          "attributes": {},
+          "resetMetricTime": false,
+          "metricType": "Gauge",
+          "value": 0.0,
+          "previousValue": 1250.0,
+          "rate": null,
+          "type": "NumberMetric",
+          "updated": true
+        },
+        "hw.fan.speed.limit{limit_type=\"low.degraded\"}": {
+          "name": "hw.fan.speed.limit{limit_type=\"low.degraded\"}",
+          "collectTime": 1798049238567,
+          "previousCollectTime": null,
+          "attributes": {
+            "limit_type": "low.degraded"
+          },
+          "resetMetricTime": false,
+          "metricType": "Gauge",
+          "value": 330.0,
+          "previousValue": null,
+          "rate": null,
+          "type": "NumberMetric",
+          "updated": true
+        },
+        "hw.status{hw.type=\"fan\", state=\"present\"}": {
+          "name": "hw.status{hw.type=\"fan\", state=\"present\"}",
+          "collectTime": 1798049238567,
+          "previousCollectTime": 1798049236994,
+          "attributes": {
+            "state": "present",
+            "hw.type": "fan"
+          },
+          "resetMetricTime": false,
+          "metricType": "UpDownCounter",
+          "value": 1.0,
+          "previousValue": 1.0,
+          "rate": null,
+          "type": "NumberMetric",
+          "updated": true
+        },
+        "hw.power{hw.type=\"fan\"}": {
+          "name": "hw.power{hw.type=\"fan\"}",
+          "collectTime": 1798049238567,
+          "previousCollectTime": null,
+          "attributes": {
+            "hw.type": "fan"
+          },
+          "resetMetricTime": false,
+          "metricType": "Gauge",
+          "value": 0.0,
+          "previousValue": null,
+          "rate": null,
+          "type": "NumberMetric",
+          "updated": true
+        },
+        "hw.fan.speed.limit{limit_type=\"low.critical\"}": {
+          "name": "hw.fan.speed.limit{limit_type=\"low.critical\"}",
+          "collectTime": 1798049238567,
+          "previousCollectTime": 1798049236994,
+          "attributes": {
+            "limit_type": "low.critical"
+          },
+          "resetMetricTime": false,
+          "metricType": "Gauge",
+          "value": 300.0,
+          "previousValue": 300.0,
+          "rate": null,
+          "type": "NumberMetric",
+          "updated": true
+        }
+      },
+      "attributes": {
+        "__display_id": "nct6776-isa-0290-fan1",
+        "hw.parent.type": "enclosure",
+        "hw.parent.id": "Computer",
+        "sensor_location": "Planar",
+        "name": "nct6776-isa-0290-fan1 (Planar)",
+        "connector_id": "lmsensors",
+        "id": "nct6776-isa-0290-fan1",
+        "__id_count": "3"
+      },
+      "conditionalCollection": {},
+      "legacyTextParameters": {},
+      "alertRules": {},
+      "discoveryTime": 1798049238567,
+      "type": "fan",
+      "id": "lmsensors_fan_nct6776-isa-0290-fan1",
+      "identifyingAttributeKeys": [
+        "id"
+      ],
+      "endpoint": false,
+      "endpointHost": false,
+      "connector": false,
+      "is_endpoint": false
+    },
+    {
+      "metrics": {
+        "hw.fan.speed": {
+          "name": "hw.fan.speed",
+          "collectTime": 1798049238567,
+          "previousCollectTime": 1798049236994,
+          "attributes": {},
+          "resetMetricTime": false,
+          "metricType": "Gauge",
+          "value": 1130.0,
+          "previousValue": 1130.0,
+          "rate": null,
+          "type": "NumberMetric",
+          "updated": true
+        },
+        "hw.fan.speed.limit{limit_type=\"low.degraded\"}": {
+          "name": "hw.fan.speed.limit{limit_type=\"low.degraded\"}",
+          "collectTime": 1798049238567,
+          "previousCollectTime": null,
+          "attributes": {
+            "limit_type": "low.degraded"
+          },
+          "resetMetricTime": false,
+          "metricType": "Gauge",
+          "value": 500.0,
+          "previousValue": null,
+          "rate": null,
+          "type": "NumberMetric",
+          "updated": true
+        },
+        "hw.status{hw.type=\"fan\", state=\"present\"}": {
+          "name": "hw.status{hw.type=\"fan\", state=\"present\"}",
+          "collectTime": 1798049238567,
+          "previousCollectTime": 1798049236994,
+          "attributes": {
+            "state": "present",
+            "hw.type": "fan"
+          },
+          "resetMetricTime": false,
+          "metricType": "UpDownCounter",
+          "value": 1.0,
+          "previousValue": 1.0,
+          "rate": null,
+          "type": "NumberMetric",
+          "updated": true
+        },
+        "hw.power{hw.type=\"fan\"}": {
+          "name": "hw.power{hw.type=\"fan\"}",
+          "collectTime": 1798049238567,
+          "previousCollectTime": null,
+          "attributes": {
+            "hw.type": "fan"
+          },
+          "resetMetricTime": false,
+          "metricType": "Gauge",
+          "value": 1.13,
+          "previousValue": null,
+          "rate": null,
+          "type": "NumberMetric",
+          "updated": true
+        },
+        "hw.fan.speed.limit{limit_type=\"low.critical\"}": {
+          "name": "hw.fan.speed.limit{limit_type=\"low.critical\"}",
+          "collectTime": 1798049238567,
+          "previousCollectTime": null,
+          "attributes": {
+            "limit_type": "low.critical"
+          },
+          "resetMetricTime": false,
+          "metricType": "Gauge",
+          "value": 0.0,
+          "previousValue": null,
+          "rate": null,
+          "type": "NumberMetric",
+          "updated": true
+        }
+      },
+      "attributes": {
+        "__display_id": "nct6776-isa-0290-fan2",
+        "hw.parent.type": "enclosure",
+        "hw.parent.id": "Computer",
+        "sensor_location": "Planar",
+        "name": "nct6776-isa-0290-fan2 (Planar)",
+        "connector_id": "lmsensors",
+        "id": "nct6776-isa-0290-fan2",
+        "__id_count": "4"
+      },
+      "conditionalCollection": {},
+      "legacyTextParameters": {},
+      "alertRules": {},
+      "discoveryTime": 1798049238567,
+      "type": "fan",
+      "id": "lmsensors_fan_nct6776-isa-0290-fan2",
+      "identifyingAttributeKeys": [
+        "id"
+      ],
+      "endpoint": false,
+      "endpointHost": false,
+      "connector": false,
+      "is_endpoint": false
+    },
+    {
+      "metrics": {
+        "hw.status{hw.type=\"fan\", state=\"present\"}": {
+          "name": "hw.status{hw.type=\"fan\", state=\"present\"}",
+          "collectTime": 1798049238567,
+          "previousCollectTime": 1798049236994,
+          "attributes": {
+            "state": "present",
+            "hw.type": "fan"
+          },
+          "resetMetricTime": false,
+          "metricType": "UpDownCounter",
+          "value": 1.0,
+          "previousValue": 1.0,
+          "rate": null,
+          "type": "NumberMetric",
+          "updated": true
+        },
+        "hw.power{hw.type=\"fan\"}": {
+          "name": "hw.power{hw.type=\"fan\"}",
+          "collectTime": 1798049238567,
+          "previousCollectTime": null,
+          "attributes": {
+            "hw.type": "fan"
+          },
+          "resetMetricTime": false,
+          "metricType": "Gauge",
+          "value": 5.0,
+          "previousValue": null,
+          "rate": null,
+          "type": "NumberMetric",
+          "updated": true
+        }
+      },
+      "attributes": {
+        "__display_id": "nct6776-isa-0290-fan3",
+        "hw.parent.type": "enclosure",
+        "hw.parent.id": "Computer",
+        "sensor_location": "Planar",
+        "name": "nct6776-isa-0290-fan3 (Planar)",
+        "connector_id": "lmsensors",
+        "id": "nct6776-isa-0290-fan3",
+        "__id_count": "1"
+      },
+      "conditionalCollection": {},
+      "legacyTextParameters": {},
+      "alertRules": {},
+      "discoveryTime": 1798049238567,
+      "type": "fan",
+      "id": "lmsensors_fan_nct6776-isa-0290-fan3",
       "identifyingAttributeKeys": [
         "id"
       ],
