@@ -9,11 +9,11 @@ image:
     namespace: root\CIMv2
   response: processors.csv
 - request:
-    wql: SELECT Name,PercentProcessorPerformance,PercentProcessorPerformance_Base FROM Win32_PerfRawData_Counters_ProcessorInformation
+    wql: SELECT Name,PercentProcessorPerformance,PercentProcessorPerformance_Base,Timestamp_Sys100NS FROM Win32_PerfRawData_Counters_ProcessorInformation
     namespace: root\CIMv2
   response: frequency.csv
 - request:
-    wql: SELECT Name,PercentProcessorPerformance,PercentProcessorPerformance_Base FROM Win32_PerfRawData_Counters_ProcessorInformation
+    wql: SELECT Name,PercentProcessorPerformance,PercentProcessorPerformance_Base,Timestamp_Sys100NS FROM Win32_PerfRawData_Counters_ProcessorInformation
     namespace: root\CIMv2
   response: frequency-2.csv
 - request:

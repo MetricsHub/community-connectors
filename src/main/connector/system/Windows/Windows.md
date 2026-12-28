@@ -16,7 +16,7 @@ The connector reports figures, not failures. For the health of the hardware, see
 
 ## Which Windows versions are supported?
 
-The CPU figures come from the *Processor Information* performance counters, introduced with Windows Server 2008 R2. Any later version of Windows Server, or Windows 7 and later, provides what the connector reads, except that Windows 7 and Windows Server 2008 R2 do not measure the frequency of the processors.
+The CPU figures come from the *Processor Information* performance counters, introduced with Windows Server 2008 R2. Any later version of Windows Server, or Windows 7 and later, provides what the connector reads, except that Windows 7 and Windows Server 2008 R2 do not measure the frequency of the processors. In a virtual machine, Windows usually cannot measure it either, and gives the nominal frequency.
 
 ## WMI or WinRM: which protocol to configure?
 
