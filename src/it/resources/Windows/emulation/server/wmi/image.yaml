@@ -1,0 +1,22 @@
+---
+image:
+- request:
+    wql: 'SELECT BuildNumber, ProductType FROM Win32_OperatingSystem'
+    namespace: 'root\CIMv2'
+  response: os.csv
+- request:
+    wql: 'SELECT ProductType FROM Win32_OperatingSystem WHERE ProductType <> 1'
+    namespace: 'root\CIMv2'
+  response: server.csv
+- request:
+    wql: 'SELECT ProductType FROM Win32_OperatingSystem WHERE ProductType = 1'
+    namespace: 'root\CIMv2'
+  response: client.csv
+- request:
+    wql: 'SELECT ID, Name, ParentID FROM Win32_ServerFeature'
+    namespace: 'root\CIMv2'
+  response: server-features.csv
+- request:
+    wql: 'SELECT State, StartMode FROM Win32_Service WHERE Name = ''WinDefend'''
+    namespace: 'root\CIMv2'
+  response: defender-service.csv

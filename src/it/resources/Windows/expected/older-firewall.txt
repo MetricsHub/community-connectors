@@ -1,0 +1,5 @@
+profile | Domain | on; inbound blocked, even with a rule; outbound allowed; nothing logged | Domain |  |  |  |  | local
+profile | Private | off; inbound blocked; outbound blocked; nothing logged | Private |  |  |  |  | Group Policy, local
+profile | Public | off; inbound blocked; outbound allowed; nothing logged | Public |  |  |  |  | Group Policy
+rule | CoreNet-DHCP-In | allow | Any | UDP | 68 | Any | %SystemRoot%\system32\svchost.exe (service dhcp) | local
+rule | CoreNet-ICMP6-LD-In | allow | Any | ICMPv6 | Any | LocalSubnet | System | local

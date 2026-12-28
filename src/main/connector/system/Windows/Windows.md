@@ -35,6 +35,8 @@ A member of the local **Administrators** group works with both protocols. For an
 2. Add the account to the **Performance Monitor Users** group, because most figures are performance counters.
 3. Add it to **Remote Management Users** for WinRM (Windows Server 2012 and later), or to **Distributed COM Users** for WMI.
 
+These rights are enough to monitor the host, not for the tools that AI agents run on it: the ones that read the software, the antivirus, the firewall or Windows Update need a member of the **Administrators** group.
+
 Check the result with that account, over WinRM:
 
 ```powershell
