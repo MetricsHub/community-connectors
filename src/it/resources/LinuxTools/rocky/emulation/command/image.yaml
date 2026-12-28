@@ -16,7 +16,7 @@ image:
     fi
     if command -v flatpak >/dev/null 2>&1; then
       echo '##DATES##'; stat -c '%Y %n' /var/lib/flatpak/app/*/*/*/active /var/lib/flatpak/runtime/*/*/*/active 2>/dev/null
-      echo '##FLATPAK##'; flatpak list --system --columns=application,version,arch,branch,origin 2>/dev/null
+      echo '##FLATPAK##'; flatpak list --system --columns=application,version,arch,branch,origin 2>&1
     fi
   result: installed-packages.txt
 - command: |
@@ -41,7 +41,7 @@ image:
     elif command -v dnf >/dev/null 2>&1; then
       dnf="dnf -C -q"
       # Without root, dnf5 would copy the metadata to the home directory of the user (100 MB), and read that copy.
-      # Here, it reads those of the host, and writes nothing.
+      # Here, it reads those of the host, and only writes its log in the home directory, as dnf 4 does in /var/tmp.
       case "$(readlink -f "$(command -v dnf)")" in
       */dnf5) dnf="$dnf --setopt=cachedir=/var/cache/libdnf5 --setopt=build_cache=0" ;;
       esac
@@ -59,7 +59,8 @@ image:
     fi
   result: available-updates.txt
 - command: |
-    export LC_ALL=C
+    # rpm writes the install date in the time zone of the host
+    export LC_ALL=C TZ=UTC0
     [ -n "$ZSH_VERSION" ] && emulate sh
     package=''
     requested='/lib64/libc.so.6'
@@ -75,8 +76,8 @@ image:
       # /usr of the path, or have one more, since /bin and /lib became links to /usr/bin and /usr/lib
       for file in "$requested" "$target" "${requested#/usr}" "/usr$requested" "${target#/usr}" "/usr$target"; do
         # Not a wildcard, that dpkg would expand, and that the target of a link may hold
-        case "$file" in *[*?[\]*) continue ;; /?*) ;; *) continue ;; esac
-        [ -n "$dpkg" ] && package=$(dpkg-query -S "$file" 2>/dev/null | sed -n '/^diversion by /!s/: \/.*//p')
+        case "$file" in *\**|*\?*|*\[*|*\\*) continue ;; /?*) ;; *) continue ;; esac
+        [ -n "$dpkg" ] && package=$(dpkg-query -S "$file" 2>/dev/null | sed -n '/^diversion by /d;/^local diversion /d;s/: \/.*//p')
         # rpm says that a file belongs to no package on its standard output, with an exit code
         [ -z "$package" ] && [ -n "$rpm" ] && { package=$(rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' "$file" 2>/dev/null) || package=""; }
         [ -n "$package" ] && break
@@ -88,7 +89,9 @@ image:
       [ -d "$file" ] && exit
     fi
 
-    for name in $(echo "$package" | tr -d ,); do
+    # dpkg refuses the name alone of a package installed for several architectures: libc6 is libc6:amd64 and libc6:i386
+    package=$(echo "$package" | tr -d ,)
+    for name in $([ -n "$dpkg" ] && dpkg-query -W -f='${binary:Package} ' $package 2>/dev/null || echo "$package"); do
       # dpkg also knows the packages that were removed, and those that others only mention
       case "$([ -n "$dpkg" ] && dpkg-query -W -f='${Status} ' "$name" 2>/dev/null)" in
       *" installed "*|*unpacked*|*half-*|*triggers-*) debian=1 ;;
@@ -110,7 +113,8 @@ image:
     done
   result: details-libc.txt
 - command: |
-    export LC_ALL=C
+    # rpm writes the install date in the time zone of the host
+    export LC_ALL=C TZ=UTC0
     [ -n "$ZSH_VERSION" ] && emulate sh
     package='nosuch'
     requested=''
@@ -126,8 +130,8 @@ image:
       # /usr of the path, or have one more, since /bin and /lib became links to /usr/bin and /usr/lib
       for file in "$requested" "$target" "${requested#/usr}" "/usr$requested" "${target#/usr}" "/usr$target"; do
         # Not a wildcard, that dpkg would expand, and that the target of a link may hold
-        case "$file" in *[*?[\]*) continue ;; /?*) ;; *) continue ;; esac
-        [ -n "$dpkg" ] && package=$(dpkg-query -S "$file" 2>/dev/null | sed -n '/^diversion by /!s/: \/.*//p')
+        case "$file" in *\**|*\?*|*\[*|*\\*) continue ;; /?*) ;; *) continue ;; esac
+        [ -n "$dpkg" ] && package=$(dpkg-query -S "$file" 2>/dev/null | sed -n '/^diversion by /d;/^local diversion /d;s/: \/.*//p')
         # rpm says that a file belongs to no package on its standard output, with an exit code
         [ -z "$package" ] && [ -n "$rpm" ] && { package=$(rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' "$file" 2>/dev/null) || package=""; }
         [ -n "$package" ] && break
@@ -139,7 +143,9 @@ image:
       [ -d "$file" ] && exit
     fi
 
-    for name in $(echo "$package" | tr -d ,); do
+    # dpkg refuses the name alone of a package installed for several architectures: libc6 is libc6:amd64 and libc6:i386
+    package=$(echo "$package" | tr -d ,)
+    for name in $([ -n "$dpkg" ] && dpkg-query -W -f='${binary:Package} ' $package 2>/dev/null || echo "$package"); do
       # dpkg also knows the packages that were removed, and those that others only mention
       case "$([ -n "$dpkg" ] && dpkg-query -W -f='${Status} ' "$name" 2>/dev/null)" in
       *" installed "*|*unpacked*|*half-*|*triggers-*) debian=1 ;;

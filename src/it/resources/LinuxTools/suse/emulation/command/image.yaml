@@ -16,7 +16,7 @@ image:
     fi
     if command -v flatpak >/dev/null 2>&1; then
       echo '##DATES##'; stat -c '%Y %n' /var/lib/flatpak/app/*/*/*/active /var/lib/flatpak/runtime/*/*/*/active 2>/dev/null
-      echo '##FLATPAK##'; flatpak list --system --columns=application,version,arch,branch,origin 2>/dev/null
+      echo '##FLATPAK##'; flatpak list --system --columns=application,version,arch,branch,origin 2>&1
     fi
   result: installed-packages.txt
 - command: |
@@ -41,7 +41,7 @@ image:
     elif command -v dnf >/dev/null 2>&1; then
       dnf="dnf -C -q"
       # Without root, dnf5 would copy the metadata to the home directory of the user (100 MB), and read that copy.
-      # Here, it reads those of the host, and writes nothing.
+      # Here, it reads those of the host, and only writes its log in the home directory, as dnf 4 does in /var/tmp.
       case "$(readlink -f "$(command -v dnf)")" in
       */dnf5) dnf="$dnf --setopt=cachedir=/var/cache/libdnf5 --setopt=build_cache=0" ;;
       esac

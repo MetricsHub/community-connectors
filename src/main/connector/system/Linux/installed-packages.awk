@@ -52,6 +52,10 @@ section == "FLATPAK" && NF == 5 {
   next
 }
 
-section ~ /^(DPKG|RPM)$/ && $0 != "" { print "(message) " $0, "", "", "", "", "", ""; found = 1 }
+# The errors come first, or the limit of the number of packages would remove them
+section ~ /^(DPKG|RPM)$/ && $0 != "" || section == "FLATPAK" && /^error: / {
+  print "(message) " $0, "", "", "", "", "", 9999999999
+  found = 1
+}
 
 END { if (!found) exit 2 }

@@ -957,7 +957,7 @@ tools:
           fi
           if command -v flatpak >/dev/null 2>&1; then
             echo '##DATES##'; stat -c '%Y %n' /var/lib/flatpak/app/*/*/*/active /var/lib/flatpak/runtime/*/*/*/active 2>/dev/null
-            echo '##FLATPAK##'; flatpak list --system --columns=application,version,arch,branch,origin 2>/dev/null
+            echo '##FLATPAK##'; flatpak list --system --columns=application,version,arch,branch,origin 2>&1
           fi
         computes:
         # name;version;architecture;installed;vendor;source;installTime
@@ -982,7 +982,7 @@ tools:
       columns: [ name, version, architecture, installed, vendor, source ]
 
   packageDetails:
-    description: Shows one installed package in detail, with its version, architecture, install date, vendor, dependencies (Debian and Ubuntu) and description, then the libraries or all the files it installed. Give either the name of the package, from Linux_installedPackages, or the path of a file, such as a library or a program, to find which package it belongs to. Only the packages of dpkg and rpm are supported, not those of snap or flatpak.
+    description: Shows one installed package in detail, with its version, architecture, install date (UTC), vendor, dependencies (Debian and Ubuntu) and description, then the libraries or all the files it installed. Give either the name of the package, from Linux_installedPackages, or the path of a file, such as a library or a program, to find which package it belongs to. Only the packages of dpkg and rpm are supported, not those of snap or flatpak.
     parameters:
       package:
         description: The name of an installed package, e.g. openssl, libssl3:amd64 or kernel-core-5.14.0-503.11.1.el9_5.x86_64 (empty when a path is given)
@@ -990,7 +990,7 @@ tools:
         # The names and versions of dpkg and rpm, never starting with a -
         pattern: '[A-Za-z0-9_][A-Za-z0-9_.+:~^-]{0,254}|'
       path:
-        description: Absolute path of a file whose package to find, e.g. /usr/lib64/libssl.so.3 (used instead of the package name when both are given)
+        description: Absolute path of a file whose package to find, e.g. /usr/lib64/libssl.so.3 (used instead of the package name when both are given). For a directory, only the names of its packages are returned
         default: ''
         # Only looked up in the database of the package manager, the file is not read. No wildcard, which dpkg would expand
         pattern: '/[A-Za-z0-9_.+:~@=,/-]{1,1023}|'
@@ -1002,7 +1002,8 @@ tools:
       details:
         type: commandLine
         commandLine: |
-          export LC_ALL=C
+          # rpm writes the install date in the time zone of the host
+          export LC_ALL=C TZ=UTC0
           [ -n "$ZSH_VERSION" ] && emulate sh
           package='${esc(bash)::param::package}'
           requested='${esc(bash)::param::path}'
@@ -1018,8 +1019,8 @@ tools:
             # /usr of the path, or have one more, since /bin and /lib became links to /usr/bin and /usr/lib
             for file in "$requested" "$target" "${requested#/usr}" "/usr$requested" "${target#/usr}" "/usr$target"; do
               # Not a wildcard, that dpkg would expand, and that the target of a link may hold
-              case "$file" in *[*?[\]*) continue ;; /?*) ;; *) continue ;; esac
-              [ -n "$dpkg" ] && package=$(dpkg-query -S "$file" 2>/dev/null | sed -n '/^diversion by /!s/: \/.*//p')
+              case "$file" in *\**|*\?*|*\[*|*\\*) continue ;; /?*) ;; *) continue ;; esac
+              [ -n "$dpkg" ] && package=$(dpkg-query -S "$file" 2>/dev/null | sed -n '/^diversion by /d;/^local diversion /d;s/: \/.*//p')
               # rpm says that a file belongs to no package on its standard output, with an exit code
               [ -z "$package" ] && [ -n "$rpm" ] && { package=$(rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' "$file" 2>/dev/null) || package=""; }
               [ -n "$package" ] && break
@@ -1031,7 +1032,9 @@ tools:
             [ -d "$file" ] && exit
           fi
 
-          for name in $(echo "$package" | tr -d ,); do
+          # dpkg refuses the name alone of a package installed for several architectures: libc6 is libc6:amd64 and libc6:i386
+          package=$(echo "$package" | tr -d ,)
+          for name in $([ -n "$dpkg" ] && dpkg-query -W -f='${binary:Package} ' $package 2>/dev/null || echo "$package"); do
             # dpkg also knows the packages that were removed, and those that others only mention
             case "$([ -n "$dpkg" ] && dpkg-query -W -f='${Status} ' "$name" 2>/dev/null)" in
             *" installed "*|*unpacked*|*half-*|*triggers-*) debian=1 ;;
@@ -1063,7 +1066,7 @@ tools:
       source: ${source::details}
 
   availableUpdates:
-    description: Lists the updates that the package repositories of the host offer for its installed packages (apt, zypper, dnf or yum), the security updates first, with the installed and the available versions, the repository, and security, which is the severity of the vulnerabilities that the update fixes (critical, important, moderate or low), or yes when the distribution gives no severity (Debian, Ubuntu). It never refreshes the metadata of the repositories, so the result is only as fresh as this metadata, and the updates published since are missing. The first row, (metadata), gives its date, the one of the most recently refreshed repository (for apt, the date when the repository published it). The next rows whose name starts with (message), if any, are warnings and errors of the package manager, such as a repository that cannot be read. An empty security column proves nothing where the repositories do not tell the security updates apart (CentOS, Debian 10 and older). Amazon Linux 2023 only offers the updates of the release that the host is locked to, not those of the next releases. Use it to check whether a host waits for updates, before a maintenance or when a vulnerability is announced. It fails when the metadata was never downloaded, and on a host without any of these package managers, such as Synology DSM or Alpine Linux.
+    description: Lists the updates that the package repositories of the host offer for its installed packages (apt, zypper, dnf or yum), the security updates first, with the installed version (or the package that the update replaces), the available version, the repository, and security, which is the severity of the vulnerabilities that the update fixes (critical, important, moderate or low), or yes when the distribution gives no severity (Debian, Ubuntu). It never refreshes the metadata of the repositories, so the result is only as fresh as this metadata, and the updates published since are missing. The first row, (metadata), gives its date, the one of the most recently refreshed repository (for apt, the date when the repository published it). The next rows whose name starts with (message), if any, are warnings and errors of the package manager, such as a repository that cannot be read. An empty security column proves nothing where the repositories do not tell the security updates apart (CentOS, Debian 10 and older). Amazon Linux 2023 only offers the updates of the release that the host is locked to, not those of the next releases. Use it to check whether a host waits for updates, before a maintenance or when a vulnerability is announced. It fails when the metadata was never downloaded, and on a host without any of these package managers, such as Synology DSM or Alpine Linux.
     parameters:
       name:
         description: Java regular expression, case-insensitive, that the name of the returned packages must contain, e.g. ^kernel or openssl (empty for all packages)
@@ -1098,7 +1101,7 @@ tools:
           elif command -v dnf >/dev/null 2>&1; then
             dnf="dnf -C -q"
             # Without root, dnf5 would copy the metadata to the home directory of the user (100 MB), and read that copy.
-            # Here, it reads those of the host, and writes nothing.
+            # Here, it reads those of the host, and only writes its log in the home directory, as dnf 4 does in /var/tmp.
             case "$(readlink -f "$(command -v dnf)")" in
             */dnf5) dnf="$dnf --setopt=cachedir=/var/cache/libdnf5 --setopt=build_cache=0" ;;
             esac

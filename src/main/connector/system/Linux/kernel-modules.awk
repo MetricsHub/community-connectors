@@ -35,7 +35,8 @@ section == "MODINFO" && $1 == "description:" && !(name in description) {
 
 # nvidia 111591424 109 nvidia_modeset,nvidia_uvm, Live 0x0000000000000000 (POE)
 section == "MODULES" && NF >= 6 {
-  usedBy = $4 == "-" ? "" : $4; sub(/,$/, "", usedBy)
+  # [permanent] is not a module, but says that this one cannot be unloaded
+  usedBy = $4 == "-" ? "" : $4; gsub(/\[[a-z]+\]/, "", usedBy); sub(/,+$/, "", usedBy)
   taint = NF > 6 ? $7 : ""; gsub(/[()]/, "", taint)
   print $1, version[$1], fileVersion[$1], $2, usedBy, taint, description[$1], files[$1]
 }

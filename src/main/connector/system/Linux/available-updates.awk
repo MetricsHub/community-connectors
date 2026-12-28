@@ -72,6 +72,9 @@ section == "INSTALLED" {
   version = $2; sub(/^0:/, "", version)
   # The kernel may be installed in several versions
   installed[$1] = ($1 in installed) ? installed[$1] ", " version : version
+  # An update may change the architecture, from noarch to x86_64
+  name = $1; sub(/\.[^.]*$/, "", name)
+  if (!(name in installed)) installed[name] = version
   next
 }
 
@@ -79,13 +82,21 @@ section == "INSTALLED" {
 section == "DNF" {
   if (/^Upgrades$/) next
   if (/^Obsoleting [Pp]ackages/) { obsoleting = 1; next }
-  if (obsoleting) next
+  # newpkg.x86_64 2-1 baseos, then after spaces the packages that it replaces: oldpkg.x86_64 1-1 @baseos
+  if (obsoleting) {
+    if (/^[^ ]/) { line = $0; next }
+    if (split(line, cell, " ") != 3 || cell[1] in newVersion) next
+    dot = match(cell[1], /\.[^.]*$/)
+    update(substr(cell[1], 1, dot - 1), substr(cell[1], dot + 1), $1 " " $2, cell[2], cell[3])
+    next
+  }
   if (/^[^ ]+\.[a-z0-9_]+( |$)/ && NF <= 3) line = $0
   else if (/^ / && line != "") line = line " " $0
   else { message($0); next }
   if (split(line, cell, " ") == 3) {
     dot = match(cell[1], /\.[^.]*$/)
-    update(substr(cell[1], 1, dot - 1), substr(cell[1], dot + 1), installed[cell[1]], cell[2], cell[3])
+    name = substr(cell[1], 1, dot - 1)
+    update(name, substr(cell[1], dot + 1), (cell[1] in installed) ? installed[cell[1]] : installed[name], cell[2], cell[3])
     line = ""
   }
   next
