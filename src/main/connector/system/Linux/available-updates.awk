@@ -85,17 +85,21 @@ section == "DNF" {
   # newpkg.x86_64 2-1 baseos, then the installed packages that it replaces: oldpkg.x86_64 1-1 @anaconda (or installed).
   # Read by groups of 3 words, as a long name or version continues on the next line.
   if (obsoleting) {
+    if (!words && /^[^ ]/ && (NF > 3 || $1 !~ /\.[a-z0-9_]+$/)) { message($0); next }
     for (i = 1; i <= NF; i++) {
       word[++words] = $i
       if (words < 3) continue
       words = 0
       if (word[3] !~ /^(@|installed$)/) {
         newKey = word[1]; newPackage = word[1] " " word[2]; newRepository = word[3]
-      } else if (!(word[1] in newVersion)) {
+        continue
+      }
+      if (!(word[1] in newVersion)) {
         dot = match(word[1], /\.[^.]*$/)
         update(substr(word[1], 1, dot - 1), substr(word[1], dot + 1), word[2], newPackage, newRepository)
-        if (security[newKey] != "") security[word[1]] = security[newKey]
-      }
+        replaced[word[1]] = 1
+      } else if (word[1] in replaced) newVersion[word[1]] = newVersion[word[1]] ", " newPackage
+      if (word[1] in replaced && security[newKey] != "") secure(word[1], security[newKey])
     }
     next
   }
