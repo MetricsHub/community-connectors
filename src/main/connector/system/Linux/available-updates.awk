@@ -82,12 +82,21 @@ section == "INSTALLED" {
 section == "DNF" {
   if (/^Upgrades$/) next
   if (/^Obsoleting [Pp]ackages/) { obsoleting = 1; next }
-  # newpkg.x86_64 2-1 baseos, then after spaces the packages that it replaces: oldpkg.x86_64 1-1 @baseos
+  # newpkg.x86_64 2-1 baseos, then the installed packages that it replaces: oldpkg.x86_64 1-1 @anaconda (or installed).
+  # Read by groups of 3 words, as a long name or version continues on the next line.
   if (obsoleting) {
-    if (/^[^ ]/) { line = $0; next }
-    if (split(line, cell, " ") != 3 || cell[1] in newVersion) next
-    dot = match(cell[1], /\.[^.]*$/)
-    update(substr(cell[1], 1, dot - 1), substr(cell[1], dot + 1), $1 " " $2, cell[2], cell[3])
+    for (i = 1; i <= NF; i++) {
+      word[++words] = $i
+      if (words < 3) continue
+      words = 0
+      if (word[3] !~ /^(@|installed$)/) {
+        newKey = word[1]; newPackage = word[1] " " word[2]; newRepository = word[3]
+      } else if (!(word[1] in newVersion)) {
+        dot = match(word[1], /\.[^.]*$/)
+        update(substr(word[1], 1, dot - 1), substr(word[1], dot + 1), word[2], newPackage, newRepository)
+        if (security[newKey] != "") security[word[1]] = security[newKey]
+      }
+    }
     next
   }
   if (/^[^ ]+\.[a-z0-9_]+( |$)/ && NF <= 3) line = $0
