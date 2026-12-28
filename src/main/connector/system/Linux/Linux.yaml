@@ -129,7 +129,7 @@ monitors:
       type: multiInstance
       sources:
         cpuInfo:
-          # cpuId;user;nice;system;idle;iowait;total;frequency (Hz, empty when the host reports none)
+          # cpuId;user;nice;system;idle;iowait;total;frequency (kHz, empty when the host reports none)
           type: copy
           from: "${source::beforeAll.systemSnapshot}"
           computes:
@@ -138,12 +138,12 @@ monitors:
               /^##CPUFREQ##$/ { infreq = 1; next }
               # processor : 0, then cpu MHz : 2095.076, or Unknown. Not the "cpu MHz dynamic" and "cpu MHz static" of s390x.
               infreq && /^processor[ \t]*:/ { cpu = $NF }
-              infreq && /^cpu MHz[ \t]*:/ && $NF + 0 > 0 { frequency[cpu] = sprintf("%.0f", $NF * 1000000) }
+              infreq && /^cpu MHz[ \t]*:/ && $NF + 0 > 0 { frequency[cpu] = sprintf("%.0f", $NF * 1000) }
               # /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq:1800000, in kHz
               infreq && /scaling_cur_freq:[0-9]+$/ {
                 split($0, part, ":")
                 cpu = part[1]; sub(/\/cpufreq.*/, "", cpu); sub(/.*cpu/, "", cpu)
-                if (part[2] > 0) frequency[cpu] = sprintf("%.0f", part[2] * 1000)
+                if (part[2] > 0) frequency[cpu] = part[2]
               }
               /^##CPU##$/ { infreq = 0; insec = 1; next }
               /^##[A-Z_]+##$/ { if (insec) exit; next }
@@ -174,7 +174,8 @@ monitors:
           system.cpu.time{system.cpu.state="system"}: = $4
           system.cpu.time{system.cpu.state="idle"}: = $5
           system.cpu.time{system.cpu.state="io_wait"}: = $6
-          system.cpu.frequency: = $8
+          # No value, and no warning, when the host reports none
+          system.cpu.frequency: = $8 * 1000
 
   # Memory
   memory:
