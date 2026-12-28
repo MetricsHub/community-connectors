@@ -6,7 +6,7 @@ The **Linux System** connector monitors the operating system of Linux servers an
 - **Memory**: used, free, buffers and cache. The cache is counted apart, so a server that caches files does not look short of memory.
 - **Swap**: used and free space of each swap device or file, pages swapped in and out, minor and major page faults
 - **File systems**: used, free and reserved space of each mounted device
-- **Disks**: throughput, operations and busy time of each whole disk (`sd*`, `hd*`, `vd*`, `xvd*`, `nvme*`, `mmcblk*`)
+- **Disks**: throughput, operations and busy time of each whole disk (`sd*`, `hd*`, `vd*`, `xvd*`, `nvme*`, `mmcblk*`, and `sata*` and `sas*` on Synology DSM)
 - **Network**: traffic, errors, dropped packets and speed of each network card
 - **System**: uptime, distribution and kernel version. An uptime that restarts from zero reveals a reboot.
 
@@ -21,6 +21,8 @@ The common distributions, such as Red Hat Enterprise Linux, SUSE, Debian and Ubu
 On older systems and on Alpine Linux, where `ip` or the recent options of `df` are missing, it falls back to `/proc/net/dev` and to the POSIX output of `df`.
 
 On Alpine Linux, the tools for an AI assistant that rely on `ps` or `df` may need the *procps* and *coreutils* packages, and those that rely on systemd do not work.
+
+Synology DSM works too, with an account of the *administrators* group, the only ones that can log in with SSH. On old versions such as DSM 5, whose commands come from BusyBox, some of the tools for an AI assistant do not work.
 
 ## Prepare the Linux host
 

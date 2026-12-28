@@ -102,6 +102,10 @@ beforeAll:
         . /etc/os-release
         n="$NAME"
         v="$VERSION"
+      elif [ -r /etc.defaults/VERSION ]; then
+        . /etc.defaults/VERSION
+        n="Synology DSM"
+        v="${productversion:-$majorversion.$minorversion}-$buildnumber"
       fi
       [ -z "$n" ] && n=`head -n1 /etc/redhat-release 2>/dev/null`
       k=`/usr/bin/uname -r 2>/dev/null || /bin/uname -r 2>/dev/null || uname -r`
@@ -314,7 +318,7 @@ monitors:
             script: |
               /^##DISK##$/ { insec = 1; next }
               /^##[A-Z_]+##$/ { if (insec) exit; next }
-              insec && $3 ~ /^([shv]d[a-z]+|xvd[a-z]+|nvme[0-9]+n[0-9]+|mmcblk[0-9]+)$/ {
+              insec && $3 ~ /^([shv]d[a-z]+|xvd[a-z]+|nvme[0-9]+n[0-9]+|mmcblk[0-9]+|sata[0-9]+|sas[0-9]+)$/ {
                 print $3, $6*512, $10*512, $4, $8, $5, $9, $7/1000, $11/1000, $13/1000
               }
             output: table
@@ -436,7 +440,8 @@ tools:
           script: |
             BEGIN { hz = 100 }
             $0 == "---" { phase++; next }
-            phase == 0 { hz = $1; next }
+            # Without getconf, or after a message of the SSH login, the default
+            phase == 0 { if (NF == 1 && $1 ~ /^[1-9][0-9]*$/) hz = $1; next }
             phase < 3 && NF == 2 { uptime[phase] = $1; next }
             phase < 3 {
               pid = $1; sub(/^.*\) /, "")
@@ -575,7 +580,8 @@ tools:
         type: commandLine
         # Both: the ring buffer may have wrapped, and the journal may have rotated the messages away, or never read them.
         # Where dmesg is restricted to root, the journal, which the adm or systemd-journal group may read.
-        commandLine: "${sudo::dmesg} -T -l emerg,alert,crit,err,warn 2>&1; ${sudo::journalctl} -k -p warning --no-pager 2>&1"
+        # The dmesg of BusyBox cannot filter the levels, nor always show the time: the whole ring buffer.
+        commandLine: "${sudo::dmesg} -T -l emerg,alert,crit,err,warn 2>/dev/null || ${sudo::dmesg} -T 2>/dev/null || ${sudo::dmesg} 2>&1; ${sudo::journalctl} -k -p warning --no-pager 2>&1"
     result:
       source: ${source::kernel}
 
@@ -634,19 +640,29 @@ tools:
     sources:
       sockets:
         type: commandLine
+        # netstat where ss is missing, such as Synology DSM
         commandLine: |
-          ${sudo::ss} -tulpn 2>&1
-          ss -s 2>&1
+          PATH=$PATH:/usr/sbin:/sbin
+          if ss -s >/dev/null 2>&1; then
+            ${sudo::ss} -tulpn 2>&1
+            ss -s 2>&1
+          else
+            ${sudo::netstat} -tulpn 2>&1
+          fi
         computes:
         - type: toTable
       states:
         type: commandLine
-        commandLine: ss -tan 2>/dev/null
+        commandLine: |
+          PATH=$PATH:/usr/sbin:/sbin
+          ss -tan 2>/dev/null || netstat -tan 2>/dev/null
         computes:
         # The TCP connections counted in each state, the most frequent first
         - type: awk
           script: |
-            NR > 1 { count[$1]++ }
+            # The state comes first in ss, sixth in netstat. The headers are not in upper case.
+            { state = /^tcp/ ? $6 : $1 }
+            $2 ~ /^[0-9]+$/ && state ~ /^[A-Z][A-Z0-9_-]+$/ { count[state]++ }
             END { for (state in count) print state, count[state] }
           output: table
         - type: sort
@@ -660,7 +676,7 @@ tools:
         - ${source::states}
     result:
       source: ${source::all}
-      # A line of ss, or a TCP state and the number of connections in it
+      # A line of ss or netstat, or a TCP state and the number of connections in it
       columns: [ lineOrState, count ]
 
   timeSync:
