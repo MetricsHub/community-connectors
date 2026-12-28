@@ -11,7 +11,7 @@ image:
       cat /proc/net/dev
     fi
 
-    # The frequency, before the times: /proc/cpuinfo has it on x86, most of the other architectures only in cpufreq, if at all
+    # The frequency, before the times: /proc/cpuinfo has it on x86, cpufreq on some of the other architectures
     cpuFrequency=$(grep -E '^(processor|cpu MHz)' /proc/cpuinfo)
     echo '##CPUFREQ##'
     case "$cpuFrequency" in
@@ -94,7 +94,7 @@ image:
       cat /proc/net/dev
     fi
 
-    # The frequency, before the times: /proc/cpuinfo has it on x86, most of the other architectures only in cpufreq, if at all
+    # The frequency, before the times: /proc/cpuinfo has it on x86, cpufreq on some of the other architectures
     cpuFrequency=$(grep -E '^(processor|cpu MHz)' /proc/cpuinfo)
     echo '##CPUFREQ##'
     case "$cpuFrequency" in
