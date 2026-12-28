@@ -2,7 +2,7 @@ The **Windows System** connector monitors the operating system of Windows server
 
 ## What is monitored on the Windows host
 
-- **CPU**: time and usage of each logical processor, split between user, privileged and idle time
+- **CPU**: time and usage of each logical processor, split between user, privileged and idle time, and its measured frequency, averaged between two collects
 - **Memory**: used, free and cached physical memory
 - **Page files**: used and free space of each page file, pages read from and written to disk, page faults
 - **Disk space**: used and free space of each local volume that has a drive letter
@@ -16,7 +16,7 @@ The connector reports figures, not failures. For the health of the hardware, see
 
 ## Which Windows versions are supported?
 
-The CPU figures come from the *Processor Information* performance counters, introduced with Windows Server 2008 R2. Any later version of Windows Server, or Windows 7 and later, provides what the connector reads.
+The CPU figures come from the *Processor Information* performance counters, introduced with Windows Server 2008 R2. Any later version of Windows Server, or Windows 7 and later, provides what the connector reads, except that Windows 7 and Windows Server 2008 R2 do not measure the frequency of the processors.
 
 ## WMI or WinRM: which protocol to configure?
 
