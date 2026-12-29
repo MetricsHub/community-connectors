@@ -187,6 +187,16 @@ function chassisLed(name, color, onStatus, state) {
 		print $1, $2, $3, $4
 		next
 	}
+	# A thermal margin, or a CPU sensor (DTS) that counts up to 0, is not a temperature: it gets no reading and no threshold.
+	# A DTS with a positive critical threshold is a temperature.
+	# Column 8 is the degrees left, with the sign changed: these sensors go from a negative value up to 0, when it is too hot
+	if (deviceType == "Temperature") {
+		lcaseSensorName = tolower($3)
+		if (lcaseSensorName ~ /margin|mrgn|mgn([^a-z]|$)/ || ($5 <= 0 && !($7 > 0) && lcaseSensorName ~ /(^|[^a-z])dts([^a-z]|$)/)) {
+			print $1, $2, $3, $4, "", "", "", 0 - $5
+			next
+		}
+	}
 	if (deviceType == "Voltage" || deviceType == "Temperature" || deviceType == "Fan" || deviceType == "Current" || deviceType == "PowerConsumption" || deviceType == "EnergyUsage") {
 		print $1, $2, $3, $4, $5, $6, $7, $8, $9
 		next

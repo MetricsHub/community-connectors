@@ -2,7 +2,7 @@ The **Windows IPMI (WMI)** connector monitors the hardware of physical Windows s
 
 ## Which hardware problems are detected?
 
-- **Overheating and cooling**: temperatures and fan speeds, compared to the thresholds of the BMC
+- **Overheating and cooling**: temperatures and fan speeds, compared to the thresholds of the BMC, and thermal margins
 - **Voltages** out of range
 - **Power supplies**: failure, predicted failure, lost input
 - **Processors and memory**: internal errors, thermal trip, ECC and parity errors
@@ -34,7 +34,7 @@ Get-CimInstance -Namespace root\hardware -ClassName NumericSensor | Select-Objec
 ## Limits of the Microsoft IPMI provider
 
 - Virtual machines usually have no BMC, and the connector is not activated on them.
-- A numeric sensor that reads 0 is taken for a sensor without a reading, and ignored. A fan that stops therefore has no speed anymore, instead of a speed of 0: also alert on missing data.
+- A numeric sensor that reads 0 is taken for a sensor without a reading, and ignored. A fan that stops therefore has no speed anymore, instead of a speed of 0: also alert on missing data. In the same way, a thermal margin of exactly 0 is not reported.
 - Nothing is collected when Windows is down. To be independent of the operating system, query the BMC over the network with [Redfish (REST)](../../Redfish/Redfish.md) or [IPMI Over-Lan](../IpmiOverLan/IpmiTool.md). If the same resource has both WMI and IPMI credentials, Windows IPMI (WMI) is used and IPMI Over-Lan is not.
 
 For a workstation without a BMC, see [Libre Hardware Monitor](../../LibreHardwareMonitor/LibreHardwareMonitor.md).
