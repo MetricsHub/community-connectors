@@ -28,8 +28,10 @@ connector:
       errorMessage: Unable to run the smartd/smartctl utility (not enough privilege?)
     - type: commandLine
       commandLine: "${sudo::/usr/sbin/smartd} -q onecheck"
-      expectedResult: "Device: .* is SMART capable"
-      errorMessage: No S.M.A.R.T-capable disk found.
+      # Not the devices that smartctlAll.sh skips (/dev/bus/N behind a RAID controller, jmb39x_disk_N): a host where
+      # smartd finds only those has no disk to monitor
+      expectedResult: "^Device: /dev/(?!bus/)(?!.*jmb39x_disk_).* is SMART capable"
+      errorMessage: No S.M.A.R.T-capable disk found, other than the disks behind a RAID controller (/dev/bus/N), which are not monitored
     tags: [ hardware, storage, linux ]
 beforeAll:
   smartctlAll:
