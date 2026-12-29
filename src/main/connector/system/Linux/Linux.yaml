@@ -610,10 +610,10 @@ tools:
         # -r and awk, not -n: up to systemd 253, --since with -n prints the oldest entries of the window, and -r with -n
         # skips the newest ones up to 243. -r alone walks back from the tail and stops at --since on every version.
         # awk counts entries, not lines: the next lines of a multi-line message are indented, and the "-- Logs begin"
-        # or "-- Reboot --" lines are not entries.
+        # or "-- Reboot --" lines and the hint of an account that cannot read the system journal are not entries.
         commandLine: |
           if ls /var/log/journal/*/*.journal >/dev/null 2>&1 || ls /run/log/journal/*/*.journal >/dev/null 2>&1; then
-            ${sudo::journalctl} -r -p ${param::priority} --since=-${param::minutes}min --no-pager 2>&1 | awk -v n=${param::lines} '!/^[[:space:]]/ && !/^-- / && ++c > n { exit } { print }'
+            ${sudo::journalctl} -r -p ${param::priority} --since=-${param::minutes}min --no-pager 2>&1 | awk -v n=${param::lines} '!/^[[:space:]]/ && !/^-- / && !/^Hint: / && ++c > n { exit } { print }'
           else
             ${sudo::tail} -n ${param::lines} /var/log/messages 2>&1 || ${sudo::tail} -n ${param::lines} /var/log/syslog 2>&1
           fi
