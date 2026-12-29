@@ -185,7 +185,7 @@ metrics:
   hw.temperature.limit{limit_type="high.critical"}: = $3
 ```
 
-A thermal margin (`P1 Therm Margin`, for example) is not a temperature: never map it to `hw.temperature`, and do not give it a `hw.temperature.limit`. When the device also reports the temperature, the limit is the temperature plus the margin. Otherwise, map the margin to `hw.heating_margin` on the `temperature` monitor, as the number of degrees left: change the sign of a sensor that counts from a negative value up to 0. When the device gives no status for the sensor, report `hw.status{hw.type="temperature"}` as `failed` when no margin is left, so that the failure is detected without a temperature. MetricsHub computes `hw.host.heating_margin` from both kinds of sensors.
+A thermal margin (`P1 Therm Margin`, for example) is not a temperature: never map it to `hw.temperature`, and do not give it a `hw.temperature.limit`. When the device also reports the temperature, the limit is the temperature plus the margin. Otherwise, map the margin to `hw.heating_margin` on the `temperature` monitor, as the number of degrees left: change the sign of a sensor that counts from a negative value up to 0. Do not compute a status from the margin: as for a temperature, alert rules detect that no margin is left. MetricsHub computes `hw.host.heating_margin` from both kinds of sensors.
 
 Put sensor location and parent information in resource attributes; established signatures that carry `sensor_location` as a metric attribute, such as the Enterprise GPU temperatures, are kept unchanged. Use vendor attributes only when they identify a real vendor-specific dimension, and do not encode a vendor name in an `hw.*` metric name.
 
