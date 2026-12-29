@@ -255,8 +255,10 @@ monitors:
           hw.parent.type: enclosure
           hw.parent.id: IPMI
         metrics:
-          hw.cpu.speed.limit{limit_type="max"}: = megaHertz2Hertz($12)
+          hw.cpu.speed.limit{limit_type="max"}: '= $12 > 0 ? megaHertz2Hertz($12) : ""'
           hw.status{hw.type="cpu"}: = $7
+        conditionalCollection:
+          hw.status{hw.type="cpu"}: '= $2 ~ /^(package-|cpu:|dimm:)/ ? "" : $7'
         legacyTextParameters:
           StatusInformation: = $8
 
@@ -321,6 +323,8 @@ monitors:
         metrics:
           hw.memory.limit: = mebiByte2Byte($6)
           hw.status{hw.type="memory"}: = $8
+        conditionalCollection:
+          hw.status{hw.type="memory"}: '= $2 ~ /^(package-|cpu:|dimm:)/ ? "" : $8'
         legacyTextParameters:
           StatusInformation: = $9
 
@@ -358,6 +362,7 @@ monitors:
           hw.parent.type: enclosure
           hw.parent.id: IPMI
         metrics:
+          hw.physical_disk.size: = $10
           hw.status{hw.type="physical_disk"}: = $7
         legacyTextParameters:
           StatusInformation: = $8

@@ -8,7 +8,7 @@ connector:
   platforms: IPMI
   reliesOn: IPMI over LAN or Linux ipmitool
   information: Monitor server hardware using local ipmitool, SSH or direct IPMI over LAN, with Linux sensor and capacity fallbacks over SSH.
-  version: 3.0
+  version: 3.1
   detection:
     appliesTo:
     - Linux
@@ -203,10 +203,59 @@ monitors:
                 divisor = ($1 == "Temperature" ? 1000 : 1)
                 print $1, $2, $3, $4, $5 / divisor, number($6, divisor), number($7, divisor), number($8, divisor), number($9, divisor)
               }
+        missingInventory:
+          type: awk
+          input: ${source::ipmiSensors}
+          output: table
+          variables:
+            access: ${source::linuxAccess}
+          script: |
+            $1 == "Processor" {
+              cpus++
+              if ($12 + 0 <= 0 || $4 == "" || $5 == "" || $6 == "" || $13 == "") cpu = 1
+            }
+            tolower($1) ~ /^memory (module|device)$/ {
+              dimms++
+              if ($10 + 0 <= 0 || $4 == "" || $5 == "" || $6 == "" || $11 == "") memory = 1
+            }
+            $1 == "Enclosure" { enclosure = 1 }
+            tolower($1) ~ /^disk (or disk bay|drive bay)$/ && $6 != "" { disk = 1 }
+            END {
+              if (length(access) && access[0][0] == "ssh") {
+                if (!cpus || cpu) flags = flags "C"
+                if (!dimms || memory) flags = flags "M"
+                if (enclosure) flags = flags "E"
+                if (disk) flags = flags "D"
+                if (flags != "") print flags
+              }
+            }
+        linuxInventory:
+          type: commandLine
+          continueOnFailure: true
+          executeForEachEntryOf:
+            source: ${source::missingInventory}
+          commandLine: /bin/sh ${file::./linux_inventory.sh} "$1"
+          computes:
+          - type: awk
+            output: table
+            script: |
+              BEGIN { FS = "\t" }
+              $1 ~ /^(core|identity|system|disk|cpu|dimm)$/ {
+                print $1, $2, $3, $4, $5, $6, $7, $8
+              }
+        hardwareInventory:
+          type: tableUnion
+          tables:
+            - ${source::linuxInventory}
+            - ${source::ipmiSensors}
+          computes:
+          - type: awk
+            output: table
+            script: ${file::./merge_inventory.awk}
         interpretedSensors:
           type: tableUnion
           tables:
-            - ${source::ipmiSensors}
+            - ${source::hardwareInventory}
             - ${source::sysfsSensors}
 
         dcmiWatts:

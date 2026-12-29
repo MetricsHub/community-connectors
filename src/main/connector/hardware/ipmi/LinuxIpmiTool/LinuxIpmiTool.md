@@ -41,6 +41,14 @@ For in-band access, use `host.type: linux` and configure SSH or local commands. 
 
 Over SSH, the connector reads system memory from `MemTotal` in `/proc/meminfo`. It uses `lsblk` when the FRU inventory lacks complete disk sizes. For each sensor family without a numeric IPMI reading, it checks `/sys/class/hwmon` for temperatures, fan speeds or voltages. If hwmon supplies no temperature, it checks `/sys/class/thermal`. A fan speed of zero is a valid reading.
 
+### Additional hardware inventory over SSH
+
+The connector groups logical CPUs by `physical_package_id` and reads the highest `cpuinfo_max_freq` per socket. If no usable maximum is available, it can read the firmware's **Max Speed** from SMBIOS. The connector keeps IPMI readings and health states. When socket numbering differs, it uses an unambiguous match or a common maximum across sockets. An ambiguous maximum stays unset.
+
+For processor and DIMM details, the optional command is `/usr/sbin/dmidecode -t 4,17`. Include `dmidecode` in `useSudoCommands` if the account requires elevation and is authorized for this command. Without DMI access, readable data from `/proc/cpuinfo` and `/sys` still contributes to inventory. The connector uses DMI system and board attributes and matches disk metadata by unique serial number. Inventory found only in Linux carries no IPMI health verdict.
+
+### Direct management access
+
 For direct access, set `host.name` to the BMC address, use `host.type: oob` and configure the `ipmi` protocol with the BMC credentials. This mode uses only the native IPMI source. The command-line tools for SEL and chassis identification require Linux access.
 
 Choose one IPMI connector per resource to avoid duplicate measurements. [IPMI Over-Lan](../IpmiOverLan/IpmiTool.md) also supports direct access.
