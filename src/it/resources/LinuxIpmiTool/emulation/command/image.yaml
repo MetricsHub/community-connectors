@@ -3,7 +3,7 @@ image:
 - command: |-
     export PATH=$PATH:/usr/local/bin:/usr/sfw/bin LC_ALL=C
     frus=$(${sudo::ipmitool} -I open fru) || frus=""
-    printf '%s\n' "$frus" | awk -v access="local" '
+    printf '%s\n' "$frus" | awk -v access="ssh" '
     function bytes(value,    unit) {
       if (value !~ /^[0-9]+([.][0-9]+)?[ ]*([kmgt]i?b|bytes|b)$/) return 0
       unit = value
