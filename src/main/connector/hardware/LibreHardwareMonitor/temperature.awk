@@ -27,6 +27,15 @@
 
 # Now process what we got in our arrays and join with the thresholds
 END {
+	# The highest TjMax of the cores of each CPU
+	for (sensorId in sensorName) {
+		parent = sensorParent[sensorId]
+		distanceToTjMax = distanceToThreshold[parent, sensorName[sensorId]]
+		if (distanceToTjMax != "" && sensorValue[sensorId] + distanceToTjMax > tjMax[parent] + 0) {
+			tjMax[parent] = sensorValue[sensorId] + distanceToTjMax
+		}
+	}
+
 	for (sensorId in sensorName) {
 		# Retrieve the sensor properties from the arrays
 		name = sensorName[sensorId]
@@ -47,6 +56,11 @@ END {
 		if (distanceToTjMax != "") {
 			wThres = ""
 			aThres = value + distanceToTjMax
+		} else if (deviceType == "CPU" && tjMax[parent] != "") {
+			# CPU Package has no distance: it is as hot as its hottest core.
+			# MetricsHub needs both limits to estimate the heat of the CPU from this sensor.
+			aThres = tjMax[parent]
+			wThres = aThres * 0.9
 		} else {
 			# If no threshold from TjMax, try to figure something out
 			if (deviceType == "CPU") {
