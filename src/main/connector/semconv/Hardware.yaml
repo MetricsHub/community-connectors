@@ -299,6 +299,11 @@ metrics:
     type: Counter
     unit: "{operations}"
 
+  hw.heating_margin:
+    description: Number of degrees Celsius (°C) remaining before the component is too hot, as reported by the sensor. 0 or less when no margin is left.
+    type: Gauge
+    unit: Cel
+
   hw.temperature:
     description: Temperature of the component.
     type: Gauge
