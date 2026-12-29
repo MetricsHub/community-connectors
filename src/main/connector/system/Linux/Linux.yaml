@@ -586,7 +586,7 @@ tools:
       source: ${source::kernel}
 
   systemLog:
-    description: Returns the last entries of the system journal at or above a priority, all services included, over the last minutes. Without the journal, the last lines of /var/log/messages or /var/log/syslog, whatever their priority and time. Use it to find what failed around an incident. Linux_serviceLogs reads the journal of one service.
+    description: Returns the newest entries of the system journal at or above a priority, all services included, over the last minutes, newest first. Without the journal, the last lines of /var/log/messages or /var/log/syslog, oldest first, whatever their priority and time. Use it to find what failed around an incident. Linux_serviceLogs reads the journal of one service.
     parameters:
       priority:
         description: The lowest priority to return
@@ -599,17 +599,19 @@ tools:
         pattern: '[1-9][0-9]{0,3}|100[0-7][0-9]|10080'
       lines:
         type: integer
-        description: How many of the last entries to return, 1 to 100000
+        description: How many of the newest entries to return (newest first), 1 to 100000
         default: 1000
         pattern: '[1-9][0-9]{0,4}|100000'
     sources:
       log:
         type: commandLine
         # Without journal files (no journald, or Storage=none, where journalctl finds nothing and still succeeds), the
-        # end of the syslog file, whatever the priority and the time
+        # end of the syslog file, whatever the priority and the time.
+        # -r | head, not -n: up to systemd 253, --since with -n prints the oldest entries of the window, and -r with -n
+        # skips the newest ones up to 243. -r alone walks back from the tail and stops at --since on every version.
         commandLine: |
           if ls /var/log/journal/*/*.journal >/dev/null 2>&1 || ls /run/log/journal/*/*.journal >/dev/null 2>&1; then
-            ${sudo::journalctl} -p ${param::priority} --since=-${param::minutes}min -n ${param::lines} --no-pager 2>&1
+            ${sudo::journalctl} -r -p ${param::priority} --since=-${param::minutes}min --no-pager 2>&1 | head -n ${param::lines}
           else
             ${sudo::tail} -n ${param::lines} /var/log/messages 2>&1 || ${sudo::tail} -n ${param::lines} /var/log/syslog 2>&1
           fi
