@@ -1,10 +1,73 @@
 ---
 image:
-- command: 'PATH=$PATH:/usr/local/bin:/usr/sfw/bin;export PATH;${sudo::ipmitool} -I open fru'
+- command: |-
+    export PATH=$PATH:/usr/local/bin:/usr/sfw/bin LC_ALL=C
+    frus=$(${sudo::ipmitool} -I open fru) || frus=""
+    printf '%s\n' "$frus" | awk -v access="local" '
+    function bytes(value,    unit) {
+      if (value !~ /^[0-9]+([.][0-9]+)?[ ]*([kmgt]i?b|bytes|b)$/) return 0
+      unit = value
+      sub(/^[0-9. ]+/, "", unit)
+      if (unit == "b" || unit == "bytes") return value + 0
+      return value * ((unit ~ /i/) ? 1024 : 1000) ^ index("kmgt", substr(unit,1,1))
+    }
+    {
+      print
+      line = tolower($0)
+      sub(/^[ \t]+/, "", line)
+      sub(/[ \t\r]+$/, "", line)
+      if (line ~ /^fru device description *:/) {
+        id = ""
+        if (line ~ /disk|hdd|ssd|nvme|drive bay/ && line ~ /\(id [0-9]+\)$/) {
+          id = line
+          sub(/^.*\(id /, "", id)
+          sub(/\)$/, "", id)
+          seen[id] = 1
+        }
+      }
+      if (id == "") next
+      if (line ~ /^(device )?not present([ (]|$)/) {
+        delete seen[id]
+        delete disks[id]
+        id = ""
+        next
+      }
+      if (line ~ /^(disk |drive |product )?(size|capacity) *:/) {
+        sub(/^[^:]+: */, "", line)
+        size = bytes(line)
+        if (size > 0) disks[id] = size
+      }
+    }
+    END {
+      for (id in seen) {
+        if (disks[id] > 0) haveDisk = 1
+        else incomplete = 1
+      }
+      # Use the OS-visible memory total, independently of physical DIMM inventory.
+      if (access == "ssh") {
+        while ((getline line < "/proc/meminfo") > 0) {
+          split(line, fields)
+          if (fields[1] == "MemTotal:" && fields[2] ~ /^[0-9]+$/ && fields[2] > 0 && fields[3] == "kB") {
+            printf "@RAM %.0f\n", fields[2] * 1024
+            break
+          }
+        }
+        close("/proc/meminfo")
+      }
+      if (haveDisk && !incomplete) {
+        for (id in disks) printf "@DISK fru-%s %.0f\n", id, disks[id]
+      } else if (access == "ssh") {
+        cmd = "lsblk -bdnro KNAME,TYPE,SIZE"
+        while ((cmd | getline) > 0)
+          if ($2 == "disk" && $1 ~ /^(sd[a-z]+|nvme[0-9]+n[0-9]+|vd[a-z]+|xvd[a-z]+|hd[a-z]+|mmcblk[0-9]+)$/ && $3 ~ /^[0-9]+$/ && $3 > 0 && !done[$1]++)
+            print "@DISK", $1, $3
+        close(cmd)
+      }
+    }'
   result: 942f2f94-eec9-42cb-a4d5-328b7b196404.txt
 - command: 'PATH=$PATH:/usr/local/bin:/usr/sfw/bin;export PATH;${sudo::ipmitool} -I open -v sdr elist all'
   result: 23dd11c6-7005-49f6-b371-8870d6b624c1.txt
-- command: 'PATH=$PATH:/usr/local/bin:/usr/sfw/bin;export PATH;${sudo::ipmitool} -I open bmc info'
-  result: cb8b78c3-cf8f-4734-8d2c-efc3b00e82a0.txt
+- command: 'PATH=$PATH:/usr/local/bin:/usr/sfw/bin;export PATH;export LC_ALL=C;${sudo::ipmitool} -I open dcmi power reading'
+  result: dcmi-unavailable.txt
 - command: 'PATH=$PATH:/usr/local/bin:/usr/sfw/bin;export PATH;${sudo::ipmitool} -I open chassis status'
   result: 5e2c9b47-0d61-4a8e-9f3a-7c1b2d6e8a90.txt

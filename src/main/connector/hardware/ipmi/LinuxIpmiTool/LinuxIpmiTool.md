@@ -1,6 +1,6 @@
-The **Linux IPMI (ipmitool)** connector monitors the hardware of a physical Linux server with the `ipmitool` command, run over SSH or locally. The command asks the management card of the server (BMC) for its sensors through the IPMI driver of the Linux kernel. The network interface of the BMC is not used: no address, no IPMI password, no access to the management network.
+The **Linux IPMI (ipmitool)** connector reads the server's management controller (BMC) through the Linux IPMI driver or directly over the management network. Select it explicitly with `connectors: [ +LinuxIpmiTool ]` on the monitored resource.
 
-## What ipmitool reports about the server
+## What the connector reports
 
 - **Cooling**: temperatures and fan speeds, with the warning and critical thresholds stored in the BMC
 - **Voltages**, with their lower and upper warning and critical limits
@@ -24,7 +24,7 @@ The list depends on the server model: `ipmitool` only shows what the vendor has 
 
 3. Let the monitoring account run `ipmitool` with `sudo`, as only `root` can normally open `/dev/ipmi0`.
 
-This is the command that activates the connector. It must print a line with *IPMI Version*:
+To check the Linux IPMI driver and permissions, run this command and look for *IPMI Version*:
 
 ```bash
 sudo ipmitool -I open bmc info
@@ -35,6 +35,12 @@ sudo ipmitool -I open bmc info
 - **Could not open device at /dev/ipmi0**: the modules are not loaded, or the machine has no BMC. Virtual machines and most desktop PCs have none. On such a PC, [lm_sensors](../../lmsensors/lmsensors.md) reads the temperatures instead.
 - **Dell PowerEdge**: a security setting of the BIOS, *In-Band Manageability Interface*, hides the BMC from the operating system. See the [Dell article](https://www.dell.com/support/kbdoc/en-us/000247770/ipmi-ipmi-failures-due-to-bios-in-band-manageability-security-setting).
 
-## In-band or out-of-band?
+## Choose the access method
 
-This connector stops working with the operating system. To see the hardware of a server that is down or does not boot, monitor its BMC directly, with [Redfish (REST)](../../Redfish/Redfish.md) or [IPMI Over-Lan](../IpmiOverLan/IpmiTool.md). On a resource where both `ssh` and `ipmi` are configured, this connector takes precedence over IPMI Over-Lan.
+For in-band access, use `host.type: linux` and configure SSH or local commands. If SSH requires privilege elevation, enable `useSudo` and include `ipmitool` in `useSudoCommands` when you restrict the list. The connector prefers instantaneous DCMI power and uses the SDR reading when DCMI is unavailable.
+
+Over SSH, the connector reads system memory from `MemTotal` in `/proc/meminfo`. It uses `lsblk` when the FRU inventory lacks complete disk sizes. For each sensor family without a numeric IPMI reading, it checks `/sys/class/hwmon` for temperatures, fan speeds or voltages. If hwmon supplies no temperature, it checks `/sys/class/thermal`. A fan speed of zero is a valid reading.
+
+For direct access, set `host.name` to the BMC address, use `host.type: oob` and configure the `ipmi` protocol with the BMC credentials. This mode uses only the native IPMI source. The command-line tools for SEL and chassis identification require Linux access.
+
+Choose one IPMI connector per resource to avoid duplicate measurements. [IPMI Over-Lan](../IpmiOverLan/IpmiTool.md) also supports direct access.
