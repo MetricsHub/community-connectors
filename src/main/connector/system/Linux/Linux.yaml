@@ -606,7 +606,8 @@ tools:
       log:
         type: commandLine
         # Without journal files (no journald, or Storage=none, where journalctl finds nothing and still succeeds), the
-        # end of the syslog file, whatever the priority and the time.
+        # end of the syslog file, whatever the priority and the time. Only the error of the last file tried, which the
+        # compute would count as a line.
         # -r, and the compute keeps the first entries, not -n: up to systemd 253, --since with -n prints the oldest entries
         # of the window, and -r with -n skips the newest ones up to 244. -r alone walks back from the tail and stops at
         # --since on every version.
@@ -616,7 +617,7 @@ tools:
           if ls /var/log/journal/*/*.journal >/dev/null 2>&1 || ls /run/log/journal/*/*.journal >/dev/null 2>&1; then
             ${sudo::journalctl} -r -p ${param::priority} --since=-${param::minutes}min --no-pager 2>&1
           else
-            ${sudo::tail} -n ${param::lines} /var/log/messages 2>&1 || ${sudo::tail} -n ${param::lines} /var/log/syslog 2>&1
+            ${sudo::tail} -n ${param::lines} /var/log/messages 2>/dev/null || ${sudo::tail} -n ${param::lines} /var/log/syslog 2>&1
           fi
         computes:
         # The first entries, not lines: the next lines of a multi-line message are indented, and the "-- Logs begin" or
