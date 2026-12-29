@@ -8,39 +8,53 @@ connector:
   platforms: IPMI
   reliesOn: IPMI over LAN or Linux ipmitool
   information: Monitor server hardware using local ipmitool, SSH or direct IPMI over LAN, with Linux sensor and capacity fallbacks over SSH.
-  version: 3.2
+  version: 3.3
+  variables:
+    transport:
+      description: Use commandLine for in-band Linux access or ipmi for a direct BMC connection.
+      defaultValue: commandLine
   detection:
     appliesTo:
     - Linux
     - OOB
-    # Select explicitly because Linux and OOB use different IPMI transports.
-    disableAutoDetection: true
+    supersedes: [ IpmiTool ]
+    # The engine requires every criterion to succeed. Pick one transport at load time.
     criteria:
-    - type: deviceType
-      keep: [ Linux, OOB ]
+    - type: ${var::transport}
+      commandLine: PATH=$PATH:/usr/local/bin:/usr/sfw/bin;export PATH;${sudo::ipmitool} -I open bmc info
+      expectedResult: IPMI Version
+      errorMessage: The local IPMI driver did not return a BMC version. Check ipmitool and its permissions.
     tags: [ hardware, linux ]
 
 monitors:
   enclosure:
     simple:
       sources:
-        linuxAccess:
+        linuxTarget:
           type: awk
           output: table
           variables:
+            transport: ${var::transport}
             hostType: ${resource.attribute::host.type}
+          script: |
+            BEGIN { if (transport == "commandLine" && tolower(hostType) != "oob") print "linux" }
+        linuxAccess:
+          # Resolve the optional SSH port only on the Linux path.
+          type: awk
+          output: table
+          executeForEachEntryOf:
+            source: ${source::linuxTarget}
+          variables:
             sshPort: ${protocol::ssh.port}
           script: |
-            BEGIN {
-              if (tolower(hostType) == "linux") print (sshPort ~ /^[0-9]+$/ ? "ssh" : "local")
-            }
+            BEGIN { print (sshPort ~ /^[0-9]+$/ ? "ssh" : "local") }
         directAccess:
           type: awk
           output: table
           variables:
-            hostType: ${resource.attribute::host.type}
+            transport: ${var::transport}
           script: |
-            BEGIN { if (tolower(hostType) == "oob") print "ipmi" }
+            BEGIN { if (transport == "ipmi") print "ipmi" }
         bmcSensors:
           type: ipmi
           forceSerialization: true
@@ -173,12 +187,11 @@ monitors:
           input: ${source::ipmiSensors}
           output: table
           variables:
-            hostType: ${resource.attribute::host.type}
-            sshPort: ${protocol::ssh.port}
+            access: ${source::linuxAccess}
           script: |
             $5 ~ /^[-+]?[0-9]+([.][0-9]+)?$/ { present[$1] = 1 }
             END {
-              if (tolower(hostType) == "linux" && sshPort ~ /^[0-9]+$/) {
+              if (length(access) && access[0][0] == "ssh") {
                 if (!present["Temperature"]) missing = missing "T"
                 if (!present["Fan"]) missing = missing "F"
                 if (!present["Voltage"]) missing = missing "V"
@@ -347,11 +360,11 @@ tools:
         type: awk
         output: table
         variables:
+          transport: ${var::transport}
           hostType: ${resource.attribute::host.type}
-          sshPort: ${protocol::ssh.port}
         script: |
           BEGIN {
-            if (tolower(hostType) == "linux") print (sshPort ~ /^[0-9]+$/ ? "ssh" : "local")
+            if (transport == "commandLine" && tolower(hostType) == "linux") print "linux"
           }
       sel:
         type: commandLine
@@ -378,11 +391,11 @@ tools:
         type: awk
         output: table
         variables:
+          transport: ${var::transport}
           hostType: ${resource.attribute::host.type}
-          sshPort: ${protocol::ssh.port}
         script: |
           BEGIN {
-            if (tolower(hostType) == "linux") print (sshPort ~ /^[0-9]+$/ ? "ssh" : "local")
+            if (transport == "commandLine" && tolower(hostType) == "linux") print "linux"
           }
       identify:
         type: commandLine
@@ -400,11 +413,11 @@ tools:
         type: awk
         output: table
         variables:
+          transport: ${var::transport}
           hostType: ${resource.attribute::host.type}
-          sshPort: ${protocol::ssh.port}
         script: |
           BEGIN {
-            if (tolower(hostType) == "linux") print (sshPort ~ /^[0-9]+$/ ? "ssh" : "local")
+            if (transport == "commandLine" && tolower(hostType) == "linux") print "linux"
           }
       clear:
         type: commandLine

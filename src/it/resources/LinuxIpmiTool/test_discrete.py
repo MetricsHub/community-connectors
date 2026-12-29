@@ -1,15 +1,16 @@
-"""Run with python3 test_discrete.py and awk. Exercises the parser, not the Java engine."""
+"""Run with python3 test_discrete.py. Set AWK to the path of jawk to use the Java interpreter."""
+from os import environ
 from pathlib import Path
 from subprocess import check_output
 
 
-def run_tests(scripts):
+def run_tests(scripts, cases):
     # Standalone awk represents the engine's table cells using SUBSEP.
     sep = "\034"
 
     def awk(name, data, fs=sep):
         return check_output(
-            ["awk", "-F", fs, "-v", "OFS=" + sep, scripts[name]], input=data, text=True
+            [environ.get("AWK", "awk"), "-F", fs, "-v", "OFS=" + sep, scripts[name]], input=data, text=True
         )
 
     def translate(records):
@@ -90,10 +91,34 @@ Assertions Enabled : Power Supply
     for states in ("CPU=IERR|CPU=Processor Disabled", "CPU=Processor Disabled|CPU=IERR"):
         assert "failed|" in row(interpret("Processor;1;CPU1;;;;" + states + "\n"), "Processor")[6]
     assert "Processor" not in interpret("Processor;1;CPU1;;;;CPU=Processor Disabled\n")
+    # Real SDR excerpts contain healthy sensors with the same numeric
+    # reading as a faulty peer. Only their present states distinguish them.
+    def replay(case):
+        current = interpret(translate(cases[case]))
+        return awk("merge_inventory", current)
+
+    cooling = row(replay("cooling"), "Enclosure")
+    assert set(cooling[4].rstrip("|").split("|")) == {"ok", "degraded"}
+    assert "Fan 7: Degraded" in cooling[5] and "Fans: redundancy lost" in cooling[5]
+    assert "Fan 8: Degraded" not in cooling[5]
+
+    power = replay("power")
+    assert "PS Redundancy: redundancy lost" in row(power, "Enclosure")[5]
+    assert set(row(power, "Power Supply" + sep + "1")[6].rstrip("|").split("|")) == {"ok"}
+    failure = row(power, "Power Supply" + sep + "2")
+    assert "failed|" in failure[6] and failure[7].count("Status: Failed") == 1
+
+    cleared = replay("cleared")
+    for kind in ("Battery", "Power Supply"):
+        assert set(row(cleared, kind)[6].rstrip("|").split("|")) == {"ok"}
     print("Discrete IPMI checks passed")
 
 
 if __name__ == "__main__":
     directory = Path(__file__).resolve().parents[3] / "main/connector/hardware/ipmi/LinuxIpmiTool"
     names = ("sdr_formatter", "translateIpmi", "interpret_sensors", "merge_inventory")
-    run_tests({name: (directory / (name + ".awk")).read_text(encoding="utf-8") for name in names})
+    fixtures = Path(__file__).resolve().parent / "discrete"
+    run_tests(
+        {name: (directory / (name + ".awk")).read_text(encoding="utf-8") for name in names},
+        {path.stem: path.read_text(encoding="utf-8") for path in fixtures.glob("*.txt")},
+    )

@@ -1,5 +1,7 @@
 ---
 image:
+- command: 'PATH=$PATH:/usr/local/bin:/usr/sfw/bin;export PATH;${sudo::ipmitool} -I open bmc info'
+  result: cb8b78c3-cf8f-4734-8d2c-efc3b00e82a0.txt
 - command: |-
     export PATH=$PATH:/usr/local/bin:/usr/sfw/bin LC_ALL=C
     frus=$(${sudo::ipmitool} -I open fru) || frus=""

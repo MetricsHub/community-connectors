@@ -625,13 +625,13 @@ function chassisLed(name, color, onStatus, state) {
 				skipInactive = 1
 				continue
 			}
-			########### Power supply states
+			########### Power supply and shared failure states (also used by power units and drives)
 			if (lcaseSensorReading == "presence detected") {
 				status = status "ok|"
 			} else if (lcaseSensorReading == "power supply failure detected" || lcaseSensorReading == "failure detected") {
 				status = status "failed|"
 				statusInformation = statusInformation sensorName ": Failed - "
-			} else if (lcaseSensorReading == "predictive failure" || lcaseSensorReading == "predictive failure") {
+			} else if (lcaseSensorReading == "predictive failure") {
 				status = status "degraded|"
 				statusInformation = statusInformation sensorName ": Predicted Failure - "
 			} else if (lcaseSensorReading == "power supply input lost (ac/dc)" || lcaseSensorReading == "power supply ac lost") {
@@ -651,12 +651,6 @@ function chassisLed(name, color, onStatus, state) {
 			if (lcaseSensorReading == "power off/down" || lcaseSensorReading == "power cycle" || lcaseSensorReading == "240va power down" || lcaseSensorReading == "interlock power down" || lcaseSensorReading == "ac lost" || lcaseSensorReading == "soft-power control failure") {
 				status = status "failed|"
 				statusInformation = statusInformation sensorName ": " lcaseSensorReading " - "
-			} else if (lcaseSensorReading == "failure detected") {
-				status = status "failed|"
-				statusInformation = statusInformation sensorName ": Failed - "
-			} else if (lcaseSensorReading == "predictive failure") {
-				status = status "degraded|"
-				statusInformation = statusInformation sensorName ": Predicted Failure - "
 			}
 			########## Memory states
 			if (lcaseSensorReading == "correctable ecc" || lcaseSensorReading == "correctable ecc/other correctable memory error") {
@@ -699,9 +693,6 @@ function chassisLed(name, color, onStatus, state) {
 			} else if (lcaseSensorReading == "drive fault") {
 				status = status "failed|"
 				statusInformation = statusInformation sensorName ": Faulty - "
-			} else if (lcaseSensorReading == "predictive failure") {
-				status = status "degraded|"
-				statusInformation = statusInformation sensorName ": Predicted Failure - "
 			} else if (lcaseSensorReading == "hot spare" || lcaseSensorReading == "in critical array" || lcaseSensorReading == "in failed array") {
 				status = status "ok|"
 				statusInformation = statusInformation sensorName ": " lcaseSensorReading " - "
