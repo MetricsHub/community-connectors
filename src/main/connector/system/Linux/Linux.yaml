@@ -607,16 +607,26 @@ tools:
         type: commandLine
         # Without journal files (no journald, or Storage=none, where journalctl finds nothing and still succeeds), the
         # end of the syslog file, whatever the priority and the time.
-        # -r and awk, not -n: up to systemd 253, --since with -n prints the oldest entries of the window, and -r with -n
-        # skips the newest ones up to 243. -r alone walks back from the tail and stops at --since on every version.
-        # awk counts entries, not lines: the next lines of a multi-line message are indented, and the "-- Logs begin"
-        # or "-- Reboot --" lines and the hint of an account that cannot read the system journal are not entries.
+        # -r, and the compute keeps the first entries, not -n: up to systemd 253, --since with -n prints the oldest entries
+        # of the window, and -r with -n skips the newest ones up to 244. -r alone walks back from the tail and stops at
+        # --since on every version.
+        # ponytail: the whole window (priority, minutes) crosses SSH before the compute keeps the first entries; a
+        # journalctl -n once systemd 245 is the oldest one supported.
         commandLine: |
           if ls /var/log/journal/*/*.journal >/dev/null 2>&1 || ls /run/log/journal/*/*.journal >/dev/null 2>&1; then
-            ${sudo::journalctl} -r -p ${param::priority} --since=-${param::minutes}min --no-pager 2>&1 | awk -v n=${param::lines} '!/^[[:space:]]/ && !/^-- / && !/^Hint: / && ++c > n { exit } { print }'
+            ${sudo::journalctl} -r -p ${param::priority} --since=-${param::minutes}min --no-pager 2>&1
           else
             ${sudo::tail} -n ${param::lines} /var/log/messages 2>&1 || ${sudo::tail} -n ${param::lines} /var/log/syslog 2>&1
           fi
+        computes:
+        # The first entries, not lines: the next lines of a multi-line message are indented, and the "-- Logs begin" or
+        # "-- Reboot --" lines and the hint of an account that cannot read the system journal are not entries
+        - type: awk
+          variables:
+            lines: ${param::lines}
+          script: |
+            !/^[ \t]/ && !/^-- / && !/^Hint: / && ++count > lines + 0 { exit }
+            { print }
     result:
       source: ${source::log}
 
