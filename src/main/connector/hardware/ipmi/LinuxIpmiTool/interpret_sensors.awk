@@ -226,6 +226,7 @@ function chassisLed(name, color, onStatus, state) {
 	# Split that list into an array for further processing and interpretation
 	sensorCount = split(sensorList, sensorArray, "\\|")
 	status = ""
+	skipInactive = 0
 	statusInformation = ""
 	sensorNameList = ""
 	for (i = 1; i <= sensorCount; i++) {
@@ -620,8 +621,9 @@ function chassisLed(name, color, onStatus, state) {
 				status = status "ok|"
 				statusInformation = statusInformation sensorName ": Throttled - "
 			} else if (lcaseSensorReading == "disabled" || lcaseSensorReading == "terminator presence detected" || lcaseSensorReading == "terminator presence detected" || lcaseSensorReading == "processor disabled") {
-				# Skip a disabled processor, or a terminator
-				next
+				# Ignore inactive slots unless another state reports a fault.
+				skipInactive = 1
+				continue
 			}
 			########### Power supply states
 			if (lcaseSensorReading == "presence detected") {
@@ -673,8 +675,9 @@ function chassisLed(name, color, onStatus, state) {
 				status = status "failed|"
 				statusInformation = statusInformation sensorName ": Memory Scrub Failed - "
 			} else if (lcaseSensorReading == "memory device disabled") {
-				# Skip this memory module
-				next
+				# Ignore inactive slots unless another state reports a fault.
+				skipInactive = 1
+				continue
 			} else if (lcaseSensorReading == "correctable ecc logging limit reached" || lcaseSensorReading == "correctable ecc/other correctable memory error logging limit reached") {
 				status = status "degraded|"
 				statusInformation = statusInformation sensorName ": Too Many Errors - "
@@ -732,8 +735,9 @@ function chassisLed(name, color, onStatus, state) {
 			if (lcaseSensorReading == "present" || lcaseSensorReading == "entity present") {
 				status = status "ok|"
 			} else if (lcaseSensorReading == "absent" || lcaseSensorReading == "disabled" || lcaseSensorReading == "entity absent" || lcaseSensorReading == "entity disabled") {
-				# Skip
-				next
+				# Ignore inactive slots unless another state reports a fault.
+				skipInactive = 1
+				continue
 			}
 			########## LAN states
 			if (lcaseSensorReading == "heartbeat lost") {
@@ -849,12 +853,12 @@ function chassisLed(name, color, onStatus, state) {
 	}
 	# Last phase of processing
 	# Make sure we at least got something, otherwise it means we are not able to intepret anything anyway
-	if (status == "") {
+	if (status == "" || (skipInactive && status !~ /(^|[|])(failed|degraded)[|]/)) {
 		next
 	}
-	# Last question before we go, is this a system board, or BIOS, or stuff like that?
+	# Last question before we go, is this a system board, chassis or BIOS sensor?
 	# In which case, we''re going to attach that to the main enclosure
-	if (tolower(deviceType) == "bios" || tolower(deviceType) == "system board") {
+	if (tolower(deviceType) == "bios" || tolower(deviceType) == "system board" || tolower(deviceType) == "system chassis") {
 		systemStatus = systemStatus status
 		systemStatusInformation = systemStatusInformation statusInformation
 		systemSensorNameList = systemSensorNameList sensorNameList

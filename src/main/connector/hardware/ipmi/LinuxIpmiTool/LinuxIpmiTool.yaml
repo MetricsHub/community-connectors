@@ -8,7 +8,7 @@ connector:
   platforms: IPMI
   reliesOn: IPMI over LAN or Linux ipmitool
   information: Monitor server hardware using local ipmitool, SSH or direct IPMI over LAN, with Linux sensor and capacity fallbacks over SSH.
-  version: 3.1
+  version: 3.2
   detection:
     appliesTo:
     - Linux
@@ -187,6 +187,7 @@ monitors:
             }
         sysfsSensors:
           type: commandLine
+          continueOnFailure: true
           executeForEachEntryOf:
             source: ${source::missingSensors}
           commandLine: /bin/sh ${file::./sysfs_sensors.sh} "$1"
@@ -203,6 +204,13 @@ monitors:
                 divisor = ($1 == "Temperature" ? 1000 : 1)
                 print $1, $2, $3, $4, $5 / divisor, number($6, divisor), number($7, divisor), number($8, divisor), number($9, divisor)
               }
+        # Direct path for sensors that need no Linux inventory enrichment.
+        interpretedSensors:
+          type: tableUnion
+          tables:
+            - ${source::ipmiSensors}
+            - ${source::sysfsSensors}
+
         missingInventory:
           type: awk
           input: ${source::ipmiSensors}
@@ -252,11 +260,6 @@ monitors:
           - type: awk
             output: table
             script: ${file::./merge_inventory.awk}
-        interpretedSensors:
-          type: tableUnion
-          tables:
-            - ${source::hardwareInventory}
-            - ${source::sysfsSensors}
 
         dcmiWatts:
           # DCMI is optional. No text is returned for unsupported or invalid readings.

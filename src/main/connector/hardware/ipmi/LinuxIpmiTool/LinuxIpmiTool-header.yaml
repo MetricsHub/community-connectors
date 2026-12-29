@@ -1,7 +1,8 @@
 ---
 # Sensor mappings for both IPMI transports and SSH sensor fallbacks.
 # Not a connector by itself: each connector extends it and provides
-# monitors.enclosure.simple.sources.interpretedSensors, the device table printed by interpret_sensors.awk
+# interpretedSensors for readings and discrete states, and hardwareInventory for
+# enclosures, processors, memory and disks with optional Linux inventory fields.
 # (DeviceType;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation
 # for devices, SensorType;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold for numeric sensors,
 # Voltage;SensorID;SensorName;Location;Value;LowDegraded;LowCritical;HighDegraded;HighCritical for voltages).
@@ -10,9 +11,9 @@ monitors:
     simple:
       sources:
         enclosures:
-          # enclosures = copy of interpretedSensors
+          # enclosures = copy of hardwareInventory
           type: copy
-          from: ${source::interpretedSensors}
+          from: ${source::hardwareInventory}
           computes:
             # Keep only the enclosure line
             # Enclosure;Vendor;Model;SerialNumber;Status;StatusInformation;PowerConsumption;AdditionalInformation
@@ -229,9 +230,9 @@ monitors:
       - id
       sources:
         processors:
-          # processors = copy of Enclosure.Simple.interpretedSensors
+          # processors = copy of Enclosure.Simple.hardwareInventory
           type: copy
-          from: ${source::monitors.enclosure.simple.sources.interpretedSensors}
+          from: ${source::monitors.enclosure.simple.sources.hardwareInventory}
           computes:
             # Keep only processor lines
             # Processor;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1
@@ -251,7 +252,10 @@ monitors:
           vendor: = $4
           model: = $5
           __display_id: = $3
-          info: '= join(" ", $9, ($6 == "" ? "" : "SerialNumber: " $6), $13)'
+          info: >-
+            = $9
+            ($6 == "" ? "" : ($9 == "" ? "" : " ") "SerialNumber: " $6)
+            ($13 == "" ? "" : ($9 == "" && $6 == "" ? "" : " ") $13)
           hw.parent.type: enclosure
           hw.parent.id: IPMI
         metrics:
@@ -270,9 +274,9 @@ monitors:
       - id
       sources:
         memories:
-          # memories = copy of Enclosure.Simple.interpretedSensors
+          # memories = copy of Enclosure.Simple.hardwareInventory
           type: copy
-          from: ${source::monitors.enclosure.simple.sources.interpretedSensors}
+          from: ${source::monitors.enclosure.simple.sources.hardwareInventory}
           computes:
             # Keep only memory lines
             # Memory module;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1
@@ -336,9 +340,9 @@ monitors:
       - id
       sources:
         physicalDisks:
-          # physicalDisks = copy of Enclosure.Simple.interpretedSensors
+          # physicalDisks = copy of Enclosure.Simple.hardwareInventory
           type: copy
-          from: ${source::monitors.enclosure.simple.sources.interpretedSensors}
+          from: ${source::monitors.enclosure.simple.sources.hardwareInventory}
           computes:
             # Keep only disk lines
             # Disk or disk bay;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;

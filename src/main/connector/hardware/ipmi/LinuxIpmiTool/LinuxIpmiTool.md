@@ -10,6 +10,8 @@ The **Linux IPMI (ipmitool)** connector reads the server's management controller
 - **Chassis**: power, cooling and drive faults, open cover, and vendor, model and serial number
 - **Power consumption**, if the BMC has a sensor in watts
 
+For discrete sensors, the connector reads the current `States Asserted` section of the verbose SDR output. A fault can be active even if the BMC omits `Sensor Reading` or `Assertions Enabled`. Event history and enabled event masks do not trigger alerts. A sensor explicitly marked unavailable provides no current reading. Linux inventory commands only supplement hardware details over SSH.
+
 The list depends on the server model: `ipmitool` only shows what the vendor has instrumented. Degraded RAID sets and network links are not visible. An AI assistant connected to MetricsHub can also read the hardware event log of the BMC, with the `eventLog` tool of the connector.
 
 ## Prepare ipmitool on Linux
