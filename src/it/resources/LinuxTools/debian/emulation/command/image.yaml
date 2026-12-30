@@ -177,3 +177,17 @@ image:
     echo
     rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/usr/bin/man.REAL' 2>&1
   result: diverted-rpm-owners.txt
+- command: |
+    export LC_ALL=C
+    type dpkg-query rpm 2>/dev/null
+    wc -c /var/lib/dpkg/status 2>/dev/null
+    readlink -f -- '/bin/man' 2>/dev/null
+  result: replaced-host.txt
+- command: export LC_ALL=C; dpkg-query -S  '/bin/man' '/usr/bin/man' 2>&1
+  result: replaced-dpkg-owners.txt
+- command: |
+    export LC_ALL=C
+    rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/bin/man' 2>&1
+    echo
+    rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/usr/bin/man' 2>&1
+  result: replaced-rpm-owners.txt

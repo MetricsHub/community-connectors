@@ -131,3 +131,35 @@ image:
   result: link-dpkg.txt
 - command: export LC_ALL=C TZ=UTC0; rpm -qil --qf '##FILES##\n'  'java-17-openjdk-headless-17.0.13.0.11-4.el9.x86_64' 2>&1
   result: link-rpm.txt
+- command: |
+    export LC_ALL=C
+    type dpkg-query rpm 2>/dev/null
+    wc -c /var/lib/dpkg/status 2>/dev/null
+    readlink -f -- '' 2>/dev/null
+  result: basesystem-host.txt
+- command: |
+    export LC_ALL=C
+    dpkg-query -W -f='##PACKAGE## ${Status}
+    Package: ${binary:Package}
+    Version: ${Version}
+    Architecture: ${Architecture}
+    Installed: ${db-fsys:Last-Modified}
+    Installed-Size: ${Installed-Size}
+    Maintainer: ${Maintainer}
+    Homepage: ${Homepage}
+    Section: ${Section}
+    Source: ${source:Package} ${source:Version}
+    Provides: ${Provides}
+    Pre-Depends: ${Pre-Depends}
+    Depends: ${Depends}
+    Recommends: ${Recommends}
+    Breaks: ${Breaks}
+    Conflicts: ${Conflicts}
+    Replaces: ${Replaces}
+    Description: ${Description}
+    ##FILES##
+    ${db-fsys:Files}
+    ' 'basesystem' 2>&1
+  result: basesystem-dpkg.txt
+- command: export LC_ALL=C TZ=UTC0; rpm -qil --qf '##FILES##\n' 'basesystem' 2>&1
+  result: basesystem-rpm.txt
