@@ -61,7 +61,7 @@ MetricsHub is not a raw metric exporter. It is a **semantic normalization layer*
    - `src/it/resources/<ConnectorId>/expected/expected.json`
    - `src/it/java/org/metricshub/connector/it/<ConnectorId>IT.java`, extending `AbstractConnectorReplayIT`
 
-   Generate `expected.json` only for a new connector with the documented `writeExpectedJson` workflow; review and rename `expected-gen.json`, then remove the temporary generation method. For an existing connector, edit `expected.json` by hand and limit the diff to the intended behavior.
+   Generate `expected.json` with `mvn verify -DwriteExpected -Dit.test=<ConnectorId>IT`, for a new connector as well as after a change to an existing one. Review its diff line by line: every changed line must be an intended behavior.
 8. Run `mvn verify -DfailIfNoTests=false -Dit.test=<ConnectorId>IT`, then the full `mvn verify` validation that CI runs, including `ConnectorLibraryIT` and `ConnectorToolsIT`.
 
 Name every source after what it holds, never `source(n)`: see Source Names in `src/site/markdown/develop/design-principles.md`. The build rejects a `source(n)` key.

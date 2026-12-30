@@ -104,42 +104,48 @@ For protocol-specific emulation directories, configure each protocol under the `
 
 ## 4. Generate the Expected Output
 
-The `AbstractConnectorReplayIT` base class provides a helper method `writeExpectedJson` to generate the expected JSON output for your connector. Follow these steps:
+Create your connector's test class as described in section 5 below, then run it with `-DwriteExpected`:
 
-* Create your connector's test class as described in section 5 below, and add a temporary test method to it that calls `writeExpectedJson` with your connector identifier:
+```bash
+mvn verify -DfailIfNoTests=false -DwriteExpected -Dit.test=MyConnectorIT
+```
 
-```java
-@Test
-void generateExpected() throws Exception {
-	writeExpectedJson("MyConnector");
+This writes `src/it/resources/<MyConnectorId>/expected/expected.json`, then checks the replay against it. The file holds only what the test compares, one line per attribute and per metric:
+
+```json
+{
+  "fan/MyConnector_fan_1": {
+    "attributes": {
+      "connector_id": "MyConnector",
+      "id": "1",
+      "name": "Fan 1"
+    },
+    "discoveryMetrics": {
+      "hw.fan.speed.limit": 500
+    },
+    "metrics": {
+      "hw.fan.speed": 5000,
+      "hw.status{hw.type=\"fan\"}": "ok"
+    }
+  }
 }
 ```
 
-* Run that test via Maven:
+- Each monitor is named `<type>/<id>`. The monitors, the attributes, and the metrics are sorted.
+- `discoveryMetrics` holds the metrics that the `discovery` job sets, `metrics` all the others.
+- `conditionalCollection`, `legacyTextParameters`, and `endpoint` are written only when they are set.
+- A number that depends on the time between the discovery and the collect, such as the result of `rate()` or `fakeCounter()`, is not written: the replay runs twice, and the numbers that differ are left out and listed in the output of the test. The counter of a rate that is always 0 stays 0, and is written. If anything else differs between the two runs, the file is not written and the test fails with the list of differences.
+- The detection report, the `__id_count` and `agent.host.name` attributes, and the `metricshub.job.duration`, `metricshub.host.response_time`, and `metricshub.host.requests` metrics are never written nor compared.
 
-```bash
-mvn clean verify -DfailIfNoTests=false -Dit.test=MyConnectorIT#generateExpected
-```
+Review the file to make sure that it holds the correct telemetry: it is written from what the connector does, right or wrong.
 
-This will generate `expected-gen.json` in `src/it/resources/<MyConnectorId>/expected/`.
-
-* Remove the temporary generation test method once `expected.json` has been updated.
-
-* Review the generated file to ensure it captures the correct telemetry data.
-
-* Rename the generated `expected-gen.json` to `expected.json`:
-
-```bash
-mv src/it/resources/<MyConnectorId>/expected/expected-gen.json src/it/resources/<MyConnectorId>/expected/expected.json
-```
-
-The helper already omits the `agent.host.name` attribute, which holds the generating machine's host name and would fail the test on any other machine (including CI).
-
-> [!IMPORTANT]
-> The generate-then-rename workflow above is for the **initial** creation of `expected.json`. When later modifying an existing connector, avoid regenerating the file with the `writeExpectedJson` helper. Instead, manually update the expected file to reflect the specific connector changes. This keeps the expected file stable and ensures it changes only for intentional connector behavior updates. It also allows reviewers to clearly identify and validate the exact expected changes, without noise introduced by the recording process.
+When you modify a connector, run the same command again and review the diff of `expected.json`: each changed line must be a change that you intended. You can also edit the file by hand.
 
 > [!NOTE]
-> The replay runs one discovery cycle: the `discovery` jobs once, and the `simple` jobs twice (at discovery, then at collect). The second `simple` run removes the instances that the first run created and the second run no longer returns (see [When Instances Are Removed](monitors-and-jobs.html#when-instances-are-removed)). A recording that answers the two runs with different rows therefore removes instances from the expected output: update `expected.json` surgically.
+> The test fails when a monitor is missing or unexpected. On a monitor, it ignores an attribute or a metric that `expected.json` does not hold: to check that a metric is absent, add a test method to the class of your connector.
+
+> [!NOTE]
+> The replay runs one discovery cycle: the `discovery` jobs once, and the `simple` jobs twice (at discovery, then at collect). The second `simple` run removes the instances that the first run created and the second run no longer returns (see [When Instances Are Removed](monitors-and-jobs.html#when-instances-are-removed)). A recording that answers the two runs with different rows therefore removes instances from the expected output.
 
 ## 5. Add the Connector to the IT Tests
 

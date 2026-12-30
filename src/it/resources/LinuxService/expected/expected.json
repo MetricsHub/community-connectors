@@ -1,457 +1,83 @@
 {
-  "total" : 7,
-  "monitors" : [ {
-    "metrics" : {
-      "metricshub.connector.status" : {
-        "name" : "metricshub.connector.status",
-        "collectTime" : 1790931549434,
-        "previousCollectTime" : 1790931541433,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : null,
-        "value" : "ok",
-        "previousValue" : "ok",
-        "stateSet" : [ "ok", "failed" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      }
+  "connector/connector_LinuxService": {
+    "attributes": {
+      "applies_to_os": "linux",
+      "connector_id": "LinuxService",
+      "filename": "LinuxService.yaml",
+      "id": "LinuxService",
+      "name": "Linux - Service (systemctl)",
+      "parent.id": "anyHost"
     },
-    "attributes" : {
-      "filename" : "LinuxService.yaml",
-      "name" : "Linux - Service (systemctl)",
-      "connector_id" : "LinuxService",
-      "applies_to_os" : "linux",
-      "parent.id" : "anyHost",
-      "id" : "LinuxService"
+    "metrics": {
+      "metricshub.connector.status": "ok"
+    }
+  },
+  "host/endpoint_host_anyHost": {
+    "endpoint": true,
+    "attributes": {
+      "host.name": "anyHost",
+      "host.type": "compute",
+      "os.type": "linux"
     },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "Executed CommandLineCriterion Criterion:\n- CommandLine: /usr/bin/systemctl\n- ExecuteLocally: false\n- ExpectedResult: UNIT\n\nResult:\nUNIT LOAD ACTIVE SUB DESCRIPTION\n\n\nMessage:\n====================================\nCommandLineCriterion test succeeded:\n- CommandLine: /usr/bin/systemctl\n- ExecuteLocally: false\n- ExpectedResult: UNIT\n\nResult: UNIT LOAD ACTIVE SUB DESCRIPTION\n\n====================================\n\nConclusion:\nTest on anyHost SUCCEEDED"
+    "metrics": {
+      "metricshub.host.configured": 1,
+      "metricshub.host.observed": 1,
+      "metricshub.host.up{protocol=\"emulation\", check=\"connectivity\"}": 1
+    }
+  },
+  "service/LinuxService_service_dead": {
+    "attributes": {
+      "connector_id": "LinuxService",
+      "id": "dead"
     },
-    "alertRules" : { },
-    "discoveryTime" : 1790931541433,
-    "type" : "connector",
-    "id" : "connector_LinuxService",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "connector" : true,
-    "endpoint" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "metricshub.job.duration{job.type=\"simple\", monitor.type=\"service\", connector_id=\"LinuxService\"}" : {
-        "name" : "metricshub.job.duration{job.type=\"simple\", monitor.type=\"service\", connector_id=\"LinuxService\"}",
-        "collectTime" : 1790931549434,
-        "previousCollectTime" : 1790931541433,
-        "attributes" : {
-          "job.type" : "simple",
-          "connector_id" : "LinuxService",
-          "monitor.type" : "service"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.003,
-        "previousValue" : 0.106,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "metricshub.job.duration{job.type=\"simple\", monitor.type=\"connector\", connector_id=\"LinuxService\"}" : {
-        "name" : "metricshub.job.duration{job.type=\"simple\", monitor.type=\"connector\", connector_id=\"LinuxService\"}",
-        "collectTime" : 1790931549434,
-        "previousCollectTime" : 1790931541433,
-        "attributes" : {
-          "job.type" : "simple",
-          "connector_id" : "LinuxService",
-          "monitor.type" : "connector"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.0,
-        "previousValue" : 0.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "metricshub.host.up{protocol=\"emulation\", check=\"connectivity\"}" : {
-        "name" : "metricshub.host.up{protocol=\"emulation\", check=\"connectivity\"}",
-        "collectTime" : 1790931549434,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "protocol" : "emulation",
-          "check" : "connectivity"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "metricshub.host.configured" : {
-        "name" : "metricshub.host.configured",
-        "collectTime" : 1790931549434,
-        "previousCollectTime" : 1790931541433,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "metricshub.host.response_time{protocol=\"emulation\", check=\"connectivity\"}" : {
-        "name" : "metricshub.host.response_time{protocol=\"emulation\", check=\"connectivity\"}",
-        "collectTime" : 1790931549434,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "protocol" : "emulation",
-          "check" : "connectivity"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.001,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "metricshub.host.observed" : {
-        "name" : "metricshub.host.observed",
-        "collectTime" : 1790931549434,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
+    "metrics": {
+      "system.service.status": "dead",
+      "system.service.status{state=\"active\"}": 0,
+      "system.service.status{state=\"loaded\"}": 1
+    }
+  },
+  "service/LinuxService_service_exited": {
+    "attributes": {
+      "connector_id": "LinuxService",
+      "id": "exited"
     },
-    "attributes" : {
-      "host.name" : "anyHost",
-      "os.type" : "linux",
-      "host.type" : "compute"
+    "metrics": {
+      "system.service.status": "exited",
+      "system.service.status{state=\"active\"}": 1,
+      "system.service.status{state=\"loaded\"}": 1
+    }
+  },
+  "service/LinuxService_service_failed": {
+    "attributes": {
+      "connector_id": "LinuxService",
+      "id": "failed"
     },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : { },
-    "alertRules" : { },
-    "discoveryTime" : 1790931549434,
-    "type" : "host",
-    "id" : "endpoint_host_anyHost",
-    "identifyingAttributeKeys" : [ "host.name" ],
-    "endpointHost" : true,
-    "connector" : false,
-    "endpoint" : true,
-    "is_endpoint" : true
-  }, {
-    "metrics" : {
-      "system.service.status" : {
-        "name" : "system.service.status",
-        "collectTime" : 1790931549434,
-        "previousCollectTime" : 1790931541433,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "dead",
-        "previousValue" : "dead",
-        "stateSet" : [ "running", "stopped", "paused", "start_pending", "continue_pending", "pause_pending", "exited", "dead", "failed", "stop_pending", "unknown" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "system.service.status{state=\"loaded\"}" : {
-        "name" : "system.service.status{state=\"loaded\"}",
-        "collectTime" : 1790931549434,
-        "previousCollectTime" : 1790931541433,
-        "attributes" : {
-          "state" : "loaded"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "system.service.status{state=\"active\"}" : {
-        "name" : "system.service.status{state=\"active\"}",
-        "collectTime" : 1790931549434,
-        "previousCollectTime" : 1790931541433,
-        "attributes" : {
-          "state" : "active"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 0.0,
-        "previousValue" : 0.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
+    "metrics": {
+      "system.service.status": "failed",
+      "system.service.status{state=\"active\"}": 0,
+      "system.service.status{state=\"loaded\"}": 1
+    }
+  },
+  "service/LinuxService_service_running": {
+    "attributes": {
+      "connector_id": "LinuxService",
+      "id": "running"
     },
-    "attributes" : {
-      "connector_id" : "LinuxService",
-      "id" : "dead"
+    "metrics": {
+      "system.service.status": "running",
+      "system.service.status{state=\"active\"}": 1,
+      "system.service.status{state=\"loaded\"}": 1
+    }
+  },
+  "service/LinuxService_service_stopped": {
+    "attributes": {
+      "connector_id": "LinuxService",
+      "id": "stopped"
     },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : { },
-    "alertRules" : { },
-    "discoveryTime" : 1790931549434,
-    "type" : "service",
-    "id" : "LinuxService_service_dead",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "connector" : false,
-    "endpoint" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "system.service.status" : {
-        "name" : "system.service.status",
-        "collectTime" : 1790931549434,
-        "previousCollectTime" : 1790931541433,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "exited",
-        "previousValue" : "exited",
-        "stateSet" : [ "running", "stopped", "paused", "start_pending", "continue_pending", "pause_pending", "exited", "dead", "failed", "stop_pending", "unknown" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "system.service.status{state=\"loaded\"}" : {
-        "name" : "system.service.status{state=\"loaded\"}",
-        "collectTime" : 1790931549434,
-        "previousCollectTime" : 1790931541433,
-        "attributes" : {
-          "state" : "loaded"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "system.service.status{state=\"active\"}" : {
-        "name" : "system.service.status{state=\"active\"}",
-        "collectTime" : 1790931549434,
-        "previousCollectTime" : 1790931541433,
-        "attributes" : {
-          "state" : "active"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "connector_id" : "LinuxService",
-      "id" : "exited"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : { },
-    "alertRules" : { },
-    "discoveryTime" : 1790931549434,
-    "type" : "service",
-    "id" : "LinuxService_service_exited",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "connector" : false,
-    "endpoint" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "system.service.status" : {
-        "name" : "system.service.status",
-        "collectTime" : 1790931549434,
-        "previousCollectTime" : 1790931541433,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "failed",
-        "previousValue" : "failed",
-        "stateSet" : [ "running", "stopped", "paused", "start_pending", "continue_pending", "pause_pending", "exited", "dead", "failed", "stop_pending", "unknown" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "system.service.status{state=\"loaded\"}" : {
-        "name" : "system.service.status{state=\"loaded\"}",
-        "collectTime" : 1790931549434,
-        "previousCollectTime" : 1790931541433,
-        "attributes" : {
-          "state" : "loaded"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "system.service.status{state=\"active\"}" : {
-        "name" : "system.service.status{state=\"active\"}",
-        "collectTime" : 1790931549434,
-        "previousCollectTime" : 1790931541433,
-        "attributes" : {
-          "state" : "active"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 0.0,
-        "previousValue" : 0.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "connector_id" : "LinuxService",
-      "id" : "failed"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : { },
-    "alertRules" : { },
-    "discoveryTime" : 1790931549434,
-    "type" : "service",
-    "id" : "LinuxService_service_failed",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "connector" : false,
-    "endpoint" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "system.service.status" : {
-        "name" : "system.service.status",
-        "collectTime" : 1790931549434,
-        "previousCollectTime" : 1790931541433,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "running",
-        "previousValue" : "running",
-        "stateSet" : [ "running", "stopped", "paused", "start_pending", "continue_pending", "pause_pending", "exited", "dead", "failed", "stop_pending", "unknown" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "system.service.status{state=\"loaded\"}" : {
-        "name" : "system.service.status{state=\"loaded\"}",
-        "collectTime" : 1790931549434,
-        "previousCollectTime" : 1790931541433,
-        "attributes" : {
-          "state" : "loaded"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "system.service.status{state=\"active\"}" : {
-        "name" : "system.service.status{state=\"active\"}",
-        "collectTime" : 1790931549434,
-        "previousCollectTime" : 1790931541433,
-        "attributes" : {
-          "state" : "active"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "connector_id" : "LinuxService",
-      "id" : "running"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : { },
-    "alertRules" : { },
-    "discoveryTime" : 1790931549434,
-    "type" : "service",
-    "id" : "LinuxService_service_running",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "connector" : false,
-    "endpoint" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "system.service.status" : {
-        "name" : "system.service.status",
-        "collectTime" : 1790931549434,
-        "previousCollectTime" : 1790931541433,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "dead",
-        "previousValue" : "dead",
-        "stateSet" : [ "running", "stopped", "paused", "start_pending", "continue_pending", "pause_pending", "exited", "dead", "failed", "stop_pending", "unknown" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "system.service.status{state=\"loaded\"}" : {
-        "name" : "system.service.status{state=\"loaded\"}",
-        "collectTime" : 1790931549434,
-        "previousCollectTime" : 1790931541433,
-        "attributes" : {
-          "state" : "loaded"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "system.service.status{state=\"active\"}" : {
-        "name" : "system.service.status{state=\"active\"}",
-        "collectTime" : 1790931549434,
-        "previousCollectTime" : 1790931541433,
-        "attributes" : {
-          "state" : "active"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 0.0,
-        "previousValue" : 0.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "connector_id" : "LinuxService",
-      "id" : "stopped"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : { },
-    "alertRules" : { },
-    "discoveryTime" : 1790931549434,
-    "type" : "service",
-    "id" : "LinuxService_service_stopped",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "connector" : false,
-    "endpoint" : false,
-    "is_endpoint" : false
-  } ]
+    "metrics": {
+      "system.service.status": "dead",
+      "system.service.status{state=\"active\"}": 0,
+      "system.service.status{state=\"loaded\"}": 1
+    }
+  }
 }

@@ -1,561 +1,88 @@
 {
-  "total": 5,
-  "monitors": [
-    {
-      "metrics": {
-        "metricshub.connector.status": {
-          "name": "metricshub.connector.status",
-          "collectTime": 1798477780679,
-          "previousCollectTime": 1798477780469,
-          "attributes": {},
-          "resetMetricTime": false,
-          "metricType": null,
-          "value": "ok",
-          "previousValue": "ok",
-          "stateSet": [
-            "ok",
-            "failed"
-          ],
-          "type": "StateSetMetric",
-          "updated": true
-        }
-      },
-      "attributes": {
-        "filename": "Windows.yaml",
-        "name": "Windows System",
-        "connector_id": "Windows",
-        "applies_to_os": "windows",
-        "parent.id": "localhost",
-        "id": "Windows"
-      },
-      "conditionalCollection": {},
-      "legacyTextParameters": {
-        "StatusInformation": "Executed WmiCriterion Criterion:\n- WQL Query: SELECT * FROM Win32_OperatingSystem\n- Namespace: root\\CIMv2\n\nResult:\nMicrosoft Windows Server 2022 Standard;10.0.20348;\n\nMessage:\n====================================\nWmiCriterion test succeeded:\n- WQL Query: SELECT * FROM Win32_OperatingSystem\n- Namespace: root\\CIMv2\n\nResult: Microsoft Windows Server 2022 Standard;10.0.20348;\n====================================\n\nConclusion:\nTest on localhost SUCCEEDED"
-      },
-      "alertRules": {},
-      "discoveryTime": 1798477780469,
-      "type": "connector",
-      "id": "connector_Windows",
-      "identifyingAttributeKeys": [
-        "id"
-      ],
-      "endpoint": false,
-      "endpointHost": false,
-      "connector": true,
-      "is_endpoint": false
+  "connector/connector_Windows": {
+    "attributes": {
+      "applies_to_os": "windows",
+      "connector_id": "Windows",
+      "filename": "Windows.yaml",
+      "id": "Windows",
+      "name": "Windows System",
+      "parent.id": "localhost"
     },
-    {
-      "metrics": {
-        "__system.cpu.utilization{system.cpu.state=\"system\"}.rate_from": {
-          "name": "__system.cpu.utilization{system.cpu.state=\"system\"}.rate_from",
-          "collectTime": 1798477780679,
-          "previousCollectTime": 1798477780469,
-          "attributes": {
-            "system.cpu.state": "system"
-          },
-          "resetMetricTime": false,
-          "metricType": null,
-          "value": 500.0,
-          "previousValue": 500.0,
-          "rate": null,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "system.cpu.time{system.cpu.state=\"user\"}": {
-          "name": "system.cpu.time{system.cpu.state=\"user\"}",
-          "collectTime": 1798477780679,
-          "previousCollectTime": 1798477780469,
-          "attributes": {
-            "system.cpu.state": "user"
-          },
-          "resetMetricTime": false,
-          "metricType": "Counter",
-          "value": 1000.0,
-          "previousValue": 1000.0,
-          "rate": 0.0,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "system.cpu.time{system.cpu.state=\"system\"}": {
-          "name": "system.cpu.time{system.cpu.state=\"system\"}",
-          "collectTime": 1798477780679,
-          "previousCollectTime": 1798477780469,
-          "attributes": {
-            "system.cpu.state": "system"
-          },
-          "resetMetricTime": false,
-          "metricType": "Counter",
-          "value": 500.0,
-          "previousValue": 500.0,
-          "rate": 0.0,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "system.cpu.utilization{system.cpu.state=\"user\"}": {
-          "name": "system.cpu.utilization{system.cpu.state=\"user\"}",
-          "collectTime": 1798477780679,
-          "previousCollectTime": null,
-          "attributes": {
-            "system.cpu.state": "user"
-          },
-          "resetMetricTime": false,
-          "metricType": "Gauge",
-          "value": 0.0,
-          "previousValue": null,
-          "rate": null,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "system.cpu.frequency": {
-          "name": "system.cpu.frequency",
-          "collectTime": 1798477780679,
-          "previousCollectTime": null,
-          "attributes": {},
-          "resetMetricTime": false,
-          "metricType": "Gauge",
-          "value": 1890000000.0,
-          "previousValue": null,
-          "rate": null,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "system.cpu.utilization{system.cpu.state=\"idle\"}": {
-          "name": "system.cpu.utilization{system.cpu.state=\"idle\"}",
-          "collectTime": 1798477780679,
-          "previousCollectTime": null,
-          "attributes": {
-            "system.cpu.state": "idle"
-          },
-          "resetMetricTime": false,
-          "metricType": "Gauge",
-          "value": 0.0,
-          "previousValue": null,
-          "rate": null,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "__system.cpu.utilization{system.cpu.state=\"idle\"}.rate_from": {
-          "name": "__system.cpu.utilization{system.cpu.state=\"idle\"}.rate_from",
-          "collectTime": 1798477780679,
-          "previousCollectTime": 1798477780469,
-          "attributes": {
-            "system.cpu.state": "idle"
-          },
-          "resetMetricTime": false,
-          "metricType": null,
-          "value": 8500.0,
-          "previousValue": 8500.0,
-          "rate": null,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "__system.cpu.utilization{system.cpu.state=\"user\"}.rate_from": {
-          "name": "__system.cpu.utilization{system.cpu.state=\"user\"}.rate_from",
-          "collectTime": 1798477780679,
-          "previousCollectTime": 1798477780469,
-          "attributes": {
-            "system.cpu.state": "user"
-          },
-          "resetMetricTime": false,
-          "metricType": null,
-          "value": 1000.0,
-          "previousValue": 1000.0,
-          "rate": null,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "system.cpu.utilization{system.cpu.state=\"system\"}": {
-          "name": "system.cpu.utilization{system.cpu.state=\"system\"}",
-          "collectTime": 1798477780679,
-          "previousCollectTime": null,
-          "attributes": {
-            "system.cpu.state": "system"
-          },
-          "resetMetricTime": false,
-          "metricType": "Gauge",
-          "value": 0.0,
-          "previousValue": null,
-          "rate": null,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "system.cpu.time{system.cpu.state=\"idle\"}": {
-          "name": "system.cpu.time{system.cpu.state=\"idle\"}",
-          "collectTime": 1798477780679,
-          "previousCollectTime": 1798477780469,
-          "attributes": {
-            "system.cpu.state": "idle"
-          },
-          "resetMetricTime": false,
-          "metricType": "Counter",
-          "value": 8500.0,
-          "previousValue": 8500.0,
-          "rate": 0.0,
-          "type": "NumberMetric",
-          "updated": true
-        }
-      },
-      "attributes": {
-        "name": "cpu 0",
-        "connector_id": "Windows",
-        "system.cpu.logical_number": "0",
-        "id": "0"
-      },
-      "conditionalCollection": {},
-      "legacyTextParameters": {},
-      "alertRules": {},
-      "discoveryTime": 1798477780679,
-      "type": "cpu",
-      "id": "Windows_cpu_0",
-      "identifyingAttributeKeys": [
-        "id"
-      ],
-      "endpoint": false,
-      "endpointHost": false,
-      "connector": false,
-      "is_endpoint": false
-    },
-    {
-      "metrics": {
-        "__system.cpu.utilization{system.cpu.state=\"system\"}.rate_from": {
-          "name": "__system.cpu.utilization{system.cpu.state=\"system\"}.rate_from",
-          "collectTime": 1798477780679,
-          "previousCollectTime": 1798477780469,
-          "attributes": {
-            "system.cpu.state": "system"
-          },
-          "resetMetricTime": false,
-          "metricType": null,
-          "value": 600.0,
-          "previousValue": 600.0,
-          "rate": null,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "system.cpu.time{system.cpu.state=\"user\"}": {
-          "name": "system.cpu.time{system.cpu.state=\"user\"}",
-          "collectTime": 1798477780679,
-          "previousCollectTime": 1798477780469,
-          "attributes": {
-            "system.cpu.state": "user"
-          },
-          "resetMetricTime": false,
-          "metricType": "Counter",
-          "value": 2000.0,
-          "previousValue": 2000.0,
-          "rate": 0.0,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "system.cpu.time{system.cpu.state=\"system\"}": {
-          "name": "system.cpu.time{system.cpu.state=\"system\"}",
-          "collectTime": 1798477780679,
-          "previousCollectTime": 1798477780469,
-          "attributes": {
-            "system.cpu.state": "system"
-          },
-          "resetMetricTime": false,
-          "metricType": "Counter",
-          "value": 600.0,
-          "previousValue": 600.0,
-          "rate": 0.0,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "system.cpu.utilization{system.cpu.state=\"user\"}": {
-          "name": "system.cpu.utilization{system.cpu.state=\"user\"}",
-          "collectTime": 1798477780679,
-          "previousCollectTime": null,
-          "attributes": {
-            "system.cpu.state": "user"
-          },
-          "resetMetricTime": false,
-          "metricType": "Gauge",
-          "value": 0.0,
-          "previousValue": null,
-          "rate": null,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "system.cpu.frequency": {
-          "name": "system.cpu.frequency",
-          "collectTime": 1798477780679,
-          "previousCollectTime": null,
-          "attributes": {},
-          "resetMetricTime": false,
-          "metricType": "Gauge",
-          "value": 2625000000.0,
-          "previousValue": null,
-          "rate": null,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "system.cpu.utilization{system.cpu.state=\"idle\"}": {
-          "name": "system.cpu.utilization{system.cpu.state=\"idle\"}",
-          "collectTime": 1798477780679,
-          "previousCollectTime": null,
-          "attributes": {
-            "system.cpu.state": "idle"
-          },
-          "resetMetricTime": false,
-          "metricType": "Gauge",
-          "value": 0.0,
-          "previousValue": null,
-          "rate": null,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "__system.cpu.utilization{system.cpu.state=\"idle\"}.rate_from": {
-          "name": "__system.cpu.utilization{system.cpu.state=\"idle\"}.rate_from",
-          "collectTime": 1798477780679,
-          "previousCollectTime": 1798477780469,
-          "attributes": {
-            "system.cpu.state": "idle"
-          },
-          "resetMetricTime": false,
-          "metricType": null,
-          "value": 7400.0,
-          "previousValue": 7400.0,
-          "rate": null,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "__system.cpu.utilization{system.cpu.state=\"user\"}.rate_from": {
-          "name": "__system.cpu.utilization{system.cpu.state=\"user\"}.rate_from",
-          "collectTime": 1798477780679,
-          "previousCollectTime": 1798477780469,
-          "attributes": {
-            "system.cpu.state": "user"
-          },
-          "resetMetricTime": false,
-          "metricType": null,
-          "value": 2000.0,
-          "previousValue": 2000.0,
-          "rate": null,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "system.cpu.utilization{system.cpu.state=\"system\"}": {
-          "name": "system.cpu.utilization{system.cpu.state=\"system\"}",
-          "collectTime": 1798477780679,
-          "previousCollectTime": null,
-          "attributes": {
-            "system.cpu.state": "system"
-          },
-          "resetMetricTime": false,
-          "metricType": "Gauge",
-          "value": 0.0,
-          "previousValue": null,
-          "rate": null,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "system.cpu.time{system.cpu.state=\"idle\"}": {
-          "name": "system.cpu.time{system.cpu.state=\"idle\"}",
-          "collectTime": 1798477780679,
-          "previousCollectTime": 1798477780469,
-          "attributes": {
-            "system.cpu.state": "idle"
-          },
-          "resetMetricTime": false,
-          "metricType": "Counter",
-          "value": 7400.0,
-          "previousValue": 7400.0,
-          "rate": 0.0,
-          "type": "NumberMetric",
-          "updated": true
-        }
-      },
-      "attributes": {
-        "name": "cpu 1",
-        "connector_id": "Windows",
-        "system.cpu.logical_number": "1",
-        "id": "1"
-      },
-      "conditionalCollection": {},
-      "legacyTextParameters": {},
-      "alertRules": {},
-      "discoveryTime": 1798477780679,
-      "type": "cpu",
-      "id": "Windows_cpu_1",
-      "identifyingAttributeKeys": [
-        "id"
-      ],
-      "endpoint": false,
-      "endpointHost": false,
-      "connector": false,
-      "is_endpoint": false
-    },
-    {
-      "metrics": {
-        "__system.cpu.utilization{system.cpu.state=\"system\"}.rate_from": {
-          "name": "__system.cpu.utilization{system.cpu.state=\"system\"}.rate_from",
-          "collectTime": 1798477780679,
-          "previousCollectTime": 1798477780469,
-          "attributes": {
-            "system.cpu.state": "system"
-          },
-          "resetMetricTime": false,
-          "metricType": null,
-          "value": 700.0,
-          "previousValue": 700.0,
-          "rate": null,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "system.cpu.time{system.cpu.state=\"user\"}": {
-          "name": "system.cpu.time{system.cpu.state=\"user\"}",
-          "collectTime": 1798477780679,
-          "previousCollectTime": 1798477780469,
-          "attributes": {
-            "system.cpu.state": "user"
-          },
-          "resetMetricTime": false,
-          "metricType": "Counter",
-          "value": 3000.0,
-          "previousValue": 3000.0,
-          "rate": 0.0,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "system.cpu.time{system.cpu.state=\"system\"}": {
-          "name": "system.cpu.time{system.cpu.state=\"system\"}",
-          "collectTime": 1798477780679,
-          "previousCollectTime": 1798477780469,
-          "attributes": {
-            "system.cpu.state": "system"
-          },
-          "resetMetricTime": false,
-          "metricType": "Counter",
-          "value": 700.0,
-          "previousValue": 700.0,
-          "rate": 0.0,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "system.cpu.utilization{system.cpu.state=\"user\"}": {
-          "name": "system.cpu.utilization{system.cpu.state=\"user\"}",
-          "collectTime": 1798477780679,
-          "previousCollectTime": null,
-          "attributes": {
-            "system.cpu.state": "user"
-          },
-          "resetMetricTime": false,
-          "metricType": "Gauge",
-          "value": 0.0,
-          "previousValue": null,
-          "rate": null,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "system.cpu.frequency": {
-          "name": "system.cpu.frequency",
-          "collectTime": 1798477780679,
-          "previousCollectTime": null,
-          "attributes": {},
-          "resetMetricTime": false,
-          "metricType": "Gauge",
-          "value": 840000000.0,
-          "previousValue": null,
-          "rate": null,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "system.cpu.utilization{system.cpu.state=\"idle\"}": {
-          "name": "system.cpu.utilization{system.cpu.state=\"idle\"}",
-          "collectTime": 1798477780679,
-          "previousCollectTime": null,
-          "attributes": {
-            "system.cpu.state": "idle"
-          },
-          "resetMetricTime": false,
-          "metricType": "Gauge",
-          "value": 0.0,
-          "previousValue": null,
-          "rate": null,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "__system.cpu.utilization{system.cpu.state=\"idle\"}.rate_from": {
-          "name": "__system.cpu.utilization{system.cpu.state=\"idle\"}.rate_from",
-          "collectTime": 1798477780679,
-          "previousCollectTime": 1798477780469,
-          "attributes": {
-            "system.cpu.state": "idle"
-          },
-          "resetMetricTime": false,
-          "metricType": null,
-          "value": 6300.0,
-          "previousValue": 6300.0,
-          "rate": null,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "__system.cpu.utilization{system.cpu.state=\"user\"}.rate_from": {
-          "name": "__system.cpu.utilization{system.cpu.state=\"user\"}.rate_from",
-          "collectTime": 1798477780679,
-          "previousCollectTime": 1798477780469,
-          "attributes": {
-            "system.cpu.state": "user"
-          },
-          "resetMetricTime": false,
-          "metricType": null,
-          "value": 3000.0,
-          "previousValue": 3000.0,
-          "rate": null,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "system.cpu.utilization{system.cpu.state=\"system\"}": {
-          "name": "system.cpu.utilization{system.cpu.state=\"system\"}",
-          "collectTime": 1798477780679,
-          "previousCollectTime": null,
-          "attributes": {
-            "system.cpu.state": "system"
-          },
-          "resetMetricTime": false,
-          "metricType": "Gauge",
-          "value": 0.0,
-          "previousValue": null,
-          "rate": null,
-          "type": "NumberMetric",
-          "updated": true
-        },
-        "system.cpu.time{system.cpu.state=\"idle\"}": {
-          "name": "system.cpu.time{system.cpu.state=\"idle\"}",
-          "collectTime": 1798477780679,
-          "previousCollectTime": 1798477780469,
-          "attributes": {
-            "system.cpu.state": "idle"
-          },
-          "resetMetricTime": false,
-          "metricType": "Counter",
-          "value": 6300.0,
-          "previousValue": 6300.0,
-          "rate": 0.0,
-          "type": "NumberMetric",
-          "updated": true
-        }
-      },
-      "attributes": {
-        "name": "cpu 2",
-        "connector_id": "Windows",
-        "system.cpu.logical_number": "2",
-        "id": "2"
-      },
-      "conditionalCollection": {},
-      "legacyTextParameters": {},
-      "alertRules": {},
-      "discoveryTime": 1798477780679,
-      "type": "cpu",
-      "id": "Windows_cpu_2",
-      "identifyingAttributeKeys": [
-        "id"
-      ],
-      "endpoint": false,
-      "endpointHost": false,
-      "connector": false,
-      "is_endpoint": false
+    "metrics": {
+      "metricshub.connector.status": "ok"
     }
-  ]
+  },
+  "cpu/Windows_cpu_0": {
+    "attributes": {
+      "connector_id": "Windows",
+      "id": "0",
+      "name": "cpu 0",
+      "system.cpu.logical_number": "0"
+    },
+    "metrics": {
+      "__system.cpu.utilization{system.cpu.state=\"idle\"}.rate_from": 8500,
+      "__system.cpu.utilization{system.cpu.state=\"system\"}.rate_from": 500,
+      "__system.cpu.utilization{system.cpu.state=\"user\"}.rate_from": 1000,
+      "system.cpu.frequency": 1890000000,
+      "system.cpu.time{system.cpu.state=\"idle\"}": 8500,
+      "system.cpu.time{system.cpu.state=\"system\"}": 500,
+      "system.cpu.time{system.cpu.state=\"user\"}": 1000,
+      "system.cpu.utilization{system.cpu.state=\"idle\"}": 0,
+      "system.cpu.utilization{system.cpu.state=\"system\"}": 0,
+      "system.cpu.utilization{system.cpu.state=\"user\"}": 0
+    }
+  },
+  "cpu/Windows_cpu_1": {
+    "attributes": {
+      "connector_id": "Windows",
+      "id": "1",
+      "name": "cpu 1",
+      "system.cpu.logical_number": "1"
+    },
+    "metrics": {
+      "__system.cpu.utilization{system.cpu.state=\"idle\"}.rate_from": 7400,
+      "__system.cpu.utilization{system.cpu.state=\"system\"}.rate_from": 600,
+      "__system.cpu.utilization{system.cpu.state=\"user\"}.rate_from": 2000,
+      "system.cpu.frequency": 2625000000,
+      "system.cpu.time{system.cpu.state=\"idle\"}": 7400,
+      "system.cpu.time{system.cpu.state=\"system\"}": 600,
+      "system.cpu.time{system.cpu.state=\"user\"}": 2000,
+      "system.cpu.utilization{system.cpu.state=\"idle\"}": 0,
+      "system.cpu.utilization{system.cpu.state=\"system\"}": 0,
+      "system.cpu.utilization{system.cpu.state=\"user\"}": 0
+    }
+  },
+  "cpu/Windows_cpu_2": {
+    "attributes": {
+      "connector_id": "Windows",
+      "id": "2",
+      "name": "cpu 2",
+      "system.cpu.logical_number": "2"
+    },
+    "metrics": {
+      "__system.cpu.utilization{system.cpu.state=\"idle\"}.rate_from": 6300,
+      "__system.cpu.utilization{system.cpu.state=\"system\"}.rate_from": 700,
+      "__system.cpu.utilization{system.cpu.state=\"user\"}.rate_from": 3000,
+      "system.cpu.frequency": 840000000,
+      "system.cpu.time{system.cpu.state=\"idle\"}": 6300,
+      "system.cpu.time{system.cpu.state=\"system\"}": 700,
+      "system.cpu.time{system.cpu.state=\"user\"}": 3000,
+      "system.cpu.utilization{system.cpu.state=\"idle\"}": 0,
+      "system.cpu.utilization{system.cpu.state=\"system\"}": 0,
+      "system.cpu.utilization{system.cpu.state=\"user\"}": 0
+    }
+  },
+  "host/endpoint_host_localhost": {
+    "endpoint": true,
+    "attributes": {
+      "host.name": "localhost",
+      "host.type": "compute",
+      "os.type": "windows"
+    },
+    "metrics": {
+      "metricshub.host.configured": 1,
+      "metricshub.host.observed": 1,
+      "metricshub.host.up{protocol=\"emulation\", check=\"connectivity\"}": 1
+    }
+  }
 }

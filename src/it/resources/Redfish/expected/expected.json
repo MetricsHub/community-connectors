@@ -1,4371 +1,936 @@
 {
-  "total" : 41,
-  "monitors" : [ {
-    "metrics" : {
-      "metricshub.connector.status" : {
-        "name" : "metricshub.connector.status",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : "ok",
-        "stateSet" : [ "ok", "failed" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "filename" : "Redfish.yaml",
-      "name" : "RedFish (REST)",
-      "connector_id" : "Redfish",
-      "applies_to_os" : "oob",
-      "parent.id" : "anyhost",
-      "id" : "Redfish"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "Executed HttpCriterion Criterion:\n- Method: GET\n- Path: /redfish/v1/\n- ExpectedResult: \"RedfishVersion\"\n- ErrorMessage: Not a Redfish service\n- ResultContent: BODY\n\nResult:\n{\"@odata.context\":\"/redfish/v1/$metadata#ServiceRoot.ServiceRoot\",\"@odata.type\":\"#ServiceRoot.v1_1_0.ServiceRoot\",\"@odata.id\":\"/redfish/v1\",\"Id\":\"ServiceRoot\",\"Name\":\"Root Service\",\"RedfishVersion\":\"1.0.1\",\"UUID\":\"00000000-0000-0000-0000-0CC47ADBBDAC\",\"Systems\":{\"@odata.id\":\"/redfish/v1/Systems\"},\"Chassis\":{\"@odata.id\":\"/redfish/v1/Chassis\"},\"Managers\":{\"@odata.id\":\"/redfish/v1/Managers\"},\"SessionService\":{\"@odata.id\":\"/redfish/v1/SessionService\"},\"Links\":{\"Sessions\":{\"@odata.id\":\"/redfish/v1/SessionService/Sessions\"}}}\n\nMessage:\n====================================\nHostname anyhost - HTTP test succeeded. Returned result: {\"@odata.context\":\"/redfish/v1/$metadata#ServiceRoot.ServiceRoot\",\"@odata.type\":\"#ServiceRoot.v1_1_0.ServiceRoot\",\"@odata.id\":\"/redfish/v1\",\"Id\":\"ServiceRoot\",\"Name\":\"Root Service\",\"RedfishVersion\":\"1.0.1\",\"UUID\":\"00000000-0000-0000-0000-0CC47ADBBDAC\",\"Systems\":{\"@odata.id\":\"/redfish/v1/Systems\"},\"Chassis\":{\"@odata.id\":\"/redfish/v1/Chassis\"},\"Managers\":{\"@odata.id\":\"/redfish/v1/Managers\"},\"SessionService\":{\"@odata.id\":\"/redfish/v1/SessionService\"},\"Links\":{\"Sessions\":{\"@odata.id\":\"/redfish/v1/SessionService/Sessions\"}}}.\n====================================\n\n\nExecuted HttpCriterion Criterion:\n- Method: GET\n- Path: /redfish/v1/Systems\n- Header: Authorization: Basic %{BASIC_AUTH_BASE64}\n- ExpectedResult: redfish\n- ErrorMessage: Invalid credentials / not a redfish system\n- ResultContent: BODY\n- AuthenticationCheck: true\n\nResult:\nAnswer hidden: it may contain a session token\n\nMessage:\n====================================\nThe authentication check succeeded.\n====================================\n\nConclusion:\nTest on anyhost SUCCEEDED"
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "connector",
-    "id" : "connector_Redfish",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : true,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.status{hw.type=\"cpu\", state=\"present\"}" : {
-        "name" : "hw.status{hw.type=\"cpu\", state=\"present\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "state" : "present",
-          "hw.type" : "cpu"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"cpu\"}" : {
-        "name" : "hw.status{hw.type=\"cpu\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "cpu"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "hw.cpu.speed.limit{limit_type=\"max\"}" : {
-        "name" : "hw.cpu.speed.limit{limit_type=\"max\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "max"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 4.0E9,
-        "previousValue" : 4.0E9,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.power{hw.type=\"cpu\"}" : {
-        "name" : "hw.power{hw.type=\"cpu\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "cpu"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 19.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "CPU1",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "vendor" : "Intel",
-      "name" : "CPU1 (Intel - Intel(R) Xeon(R) CPU E5-2603 v4 @ 1.70GHz - 4.00 GHz)",
-      "connector_id" : "Redfish",
-      "model" : "Intel(R) Xeon(R) CPU E5-2603 v4 @ 1.70GHz",
-      "id" : "/redfish/v1/Systems/1/Processors/1",
-      "__id_count" : "1"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "cpu",
-    "id" : "Redfish_cpu_/redfish/v1/Systems/1/Processors/1",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.status{hw.type=\"enclosure\", state=\"present\"}" : {
-        "name" : "hw.status{hw.type=\"enclosure\", state=\"present\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "state" : "present",
-          "hw.type" : "enclosure"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"enclosure\"}" : {
-        "name" : "hw.status{hw.type=\"enclosure\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "enclosure"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "System",
-      "vendor" : "Supermicro",
-      "name" : "Enclosure: System (Supermicro SYS-5018R-MR)",
-      "connector_id" : "Redfish",
-      "model" : "SYS-5018R-MR",
-      "serial_number" : "E16232127101810",
-      "id" : "/redfish/v1/Systems/1",
-      "type" : "enclosure",
-      "__id_count" : "1"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "enclosure",
-    "id" : "Redfish_enclosure_/redfish/v1/Systems/1",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.status{hw.type=\"fan\"}" : {
-        "name" : "hw.status{hw.type=\"fan\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "fan"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "hw.fan.speed_ratio.limit{limit_type=\"low.degraded\"}" : {
-        "name" : "hw.fan.speed_ratio.limit{limit_type=\"low.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "limit_type" : "low.degraded"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.05,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.fan.speed" : {
-        "name" : "hw.fan.speed",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 5600.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.fan.speed.limit{limit_type=\"low.degraded\"}" : {
-        "name" : "hw.fan.speed.limit{limit_type=\"low.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 700.0,
-        "previousValue" : 700.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"fan\", state=\"present\"}" : {
-        "name" : "hw.status{hw.type=\"fan\", state=\"present\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "state" : "present",
-          "hw.type" : "fan"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.fan.speed_ratio" : {
-        "name" : "hw.fan.speed_ratio",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.21875,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.power{hw.type=\"fan\"}" : {
-        "name" : "hw.power{hw.type=\"fan\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "fan"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 5.6,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.fan.speed_ratio.limit{limit_type=\"low.critical\"}" : {
-        "name" : "hw.fan.speed_ratio.limit{limit_type=\"low.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "limit_type" : "low.critical"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.fan.speed.limit{limit_type=\"low.critical\"}" : {
-        "name" : "hw.fan.speed.limit{limit_type=\"low.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 500.0,
-        "previousValue" : 500.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "FAN1",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "name" : "FAN1",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Thermal#/Fans/0",
-      "__id_count" : "1"
-    },
-    "conditionalCollection" : {
-      "hw.fan.speed_ratio" : "25600"
-    },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "fan",
-    "id" : "Redfish_fan_/redfish/v1/Chassis/1/Thermal#/Fans/0",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.status{hw.type=\"fan\"}" : {
-        "name" : "hw.status{hw.type=\"fan\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "fan"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "hw.fan.speed_ratio.limit{limit_type=\"low.degraded\"}" : {
-        "name" : "hw.fan.speed_ratio.limit{limit_type=\"low.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "limit_type" : "low.degraded"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.05,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.fan.speed" : {
-        "name" : "hw.fan.speed",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 5300.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.fan.speed.limit{limit_type=\"low.degraded\"}" : {
-        "name" : "hw.fan.speed.limit{limit_type=\"low.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 700.0,
-        "previousValue" : 700.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"fan\", state=\"present\"}" : {
-        "name" : "hw.status{hw.type=\"fan\", state=\"present\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "state" : "present",
-          "hw.type" : "fan"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.fan.speed_ratio" : {
-        "name" : "hw.fan.speed_ratio",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.20703125,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.power{hw.type=\"fan\"}" : {
-        "name" : "hw.power{hw.type=\"fan\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "fan"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 5.3,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.fan.speed_ratio.limit{limit_type=\"low.critical\"}" : {
-        "name" : "hw.fan.speed_ratio.limit{limit_type=\"low.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "limit_type" : "low.critical"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.fan.speed.limit{limit_type=\"low.critical\"}" : {
-        "name" : "hw.fan.speed.limit{limit_type=\"low.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 500.0,
-        "previousValue" : 500.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "FAN2",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "name" : "FAN2",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Thermal#/Fans/1",
-      "__id_count" : "2"
-    },
-    "conditionalCollection" : {
-      "hw.fan.speed_ratio" : "25600"
-    },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "fan",
-    "id" : "Redfish_fan_/redfish/v1/Chassis/1/Thermal#/Fans/1",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.status{hw.type=\"fan\"}" : {
-        "name" : "hw.status{hw.type=\"fan\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "fan"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "hw.fan.speed_ratio.limit{limit_type=\"low.degraded\"}" : {
-        "name" : "hw.fan.speed_ratio.limit{limit_type=\"low.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "limit_type" : "low.degraded"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.05,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.fan.speed" : {
-        "name" : "hw.fan.speed",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 5600.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.fan.speed.limit{limit_type=\"low.degraded\"}" : {
-        "name" : "hw.fan.speed.limit{limit_type=\"low.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 700.0,
-        "previousValue" : 700.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"fan\", state=\"present\"}" : {
-        "name" : "hw.status{hw.type=\"fan\", state=\"present\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "state" : "present",
-          "hw.type" : "fan"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.fan.speed_ratio" : {
-        "name" : "hw.fan.speed_ratio",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.21875,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.power{hw.type=\"fan\"}" : {
-        "name" : "hw.power{hw.type=\"fan\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "fan"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 5.6,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.fan.speed_ratio.limit{limit_type=\"low.critical\"}" : {
-        "name" : "hw.fan.speed_ratio.limit{limit_type=\"low.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "limit_type" : "low.critical"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.fan.speed.limit{limit_type=\"low.critical\"}" : {
-        "name" : "hw.fan.speed.limit{limit_type=\"low.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 500.0,
-        "previousValue" : 500.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "FAN3",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "name" : "FAN3",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Thermal#/Fans/2",
-      "__id_count" : "4"
-    },
-    "conditionalCollection" : {
-      "hw.fan.speed_ratio" : "25600"
-    },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "fan",
-    "id" : "Redfish_fan_/redfish/v1/Chassis/1/Thermal#/Fans/2",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.status{hw.type=\"fan\"}" : {
-        "name" : "hw.status{hw.type=\"fan\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "fan"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "hw.fan.speed_ratio.limit{limit_type=\"low.degraded\"}" : {
-        "name" : "hw.fan.speed_ratio.limit{limit_type=\"low.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "limit_type" : "low.degraded"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.05,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.fan.speed" : {
-        "name" : "hw.fan.speed",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 5500.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.fan.speed.limit{limit_type=\"low.degraded\"}" : {
-        "name" : "hw.fan.speed.limit{limit_type=\"low.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 700.0,
-        "previousValue" : 700.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"fan\", state=\"present\"}" : {
-        "name" : "hw.status{hw.type=\"fan\", state=\"present\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "state" : "present",
-          "hw.type" : "fan"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.fan.speed_ratio" : {
-        "name" : "hw.fan.speed_ratio",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.21484375,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.power{hw.type=\"fan\"}" : {
-        "name" : "hw.power{hw.type=\"fan\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "fan"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 5.5,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.fan.speed_ratio.limit{limit_type=\"low.critical\"}" : {
-        "name" : "hw.fan.speed_ratio.limit{limit_type=\"low.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "limit_type" : "low.critical"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.fan.speed.limit{limit_type=\"low.critical\"}" : {
-        "name" : "hw.fan.speed.limit{limit_type=\"low.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 500.0,
-        "previousValue" : 500.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "FAN4",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "name" : "FAN4",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Thermal#/Fans/3",
-      "__id_count" : "3"
-    },
-    "conditionalCollection" : {
-      "hw.fan.speed_ratio" : "25600"
-    },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "fan",
-    "id" : "Redfish_fan_/redfish/v1/Chassis/1/Thermal#/Fans/3",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"cpu\", connector_id=\"Redfish\"}" : {
-        "name" : "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"cpu\", connector_id=\"Redfish\"}",
-        "collectTime" : 1775757864259,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "job.type" : "discovery",
-          "connector_id" : "Redfish",
-          "monitor.type" : "cpu"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.011,
-        "previousValue" : 0.011,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : false
-      },
-      "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"physical_disk\", connector_id=\"Redfish\"}" : {
-        "name" : "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"physical_disk\", connector_id=\"Redfish\"}",
-        "collectTime" : 1775757864259,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "job.type" : "discovery",
-          "connector_id" : "Redfish",
-          "monitor.type" : "physical_disk"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.038,
-        "previousValue" : 0.038,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : false
-      },
-      "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"temperature\", connector_id=\"Redfish\"}" : {
-        "name" : "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"temperature\", connector_id=\"Redfish\"}",
-        "collectTime" : 1775757864259,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "job.type" : "discovery",
-          "connector_id" : "Redfish",
-          "monitor.type" : "temperature"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.021,
-        "previousValue" : 0.021,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : false
-      },
-      "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"voltage\", connector_id=\"Redfish\"}" : {
-        "name" : "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"voltage\", connector_id=\"Redfish\"}",
-        "collectTime" : 1775757864259,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "job.type" : "discovery",
-          "connector_id" : "Redfish",
-          "monitor.type" : "voltage"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.021,
-        "previousValue" : 0.021,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : false
-      },
-      "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"fan\", connector_id=\"Redfish\"}" : {
-        "name" : "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"fan\", connector_id=\"Redfish\"}",
-        "collectTime" : 1775757864259,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "job.type" : "discovery",
-          "connector_id" : "Redfish",
-          "monitor.type" : "fan"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.021,
-        "previousValue" : 0.021,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : false
-      },
-      "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"network\", connector_id=\"Redfish\"}" : {
-        "name" : "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"network\", connector_id=\"Redfish\"}",
-        "collectTime" : 1775757864259,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "job.type" : "discovery",
-          "connector_id" : "Redfish",
-          "monitor.type" : "network"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.022,
-        "previousValue" : 0.022,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : false
-      },
-      "metricshub.job.duration{job.type=\"collect\", monitor.type=\"connector\", connector_id=\"Redfish\"}" : {
-        "name" : "metricshub.job.duration{job.type=\"collect\", monitor.type=\"connector\", connector_id=\"Redfish\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "job.type" : "collect",
-          "connector_id" : "Redfish",
-          "monitor.type" : "connector"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.002,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "metricshub.job.duration{job.type=\"collect\", monitor.type=\"network\", connector_id=\"Redfish\"}" : {
-        "name" : "metricshub.job.duration{job.type=\"collect\", monitor.type=\"network\", connector_id=\"Redfish\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "job.type" : "collect",
-          "connector_id" : "Redfish",
-          "monitor.type" : "network"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.017,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "metricshub.job.duration{job.type=\"collect\", monitor.type=\"voltage\", connector_id=\"Redfish\"}" : {
-        "name" : "metricshub.job.duration{job.type=\"collect\", monitor.type=\"voltage\", connector_id=\"Redfish\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "job.type" : "collect",
-          "connector_id" : "Redfish",
-          "monitor.type" : "voltage"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.015,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "__hw.host.cpu.thermal_dissipation_rate" : {
-        "name" : "__hw.host.cpu.thermal_dissipation_rate",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : null,
-        "value" : 0.29,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.host.ambient_temperature" : {
-        "name" : "hw.host.ambient_temperature",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 25.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "metricshub.job.duration{job.type=\"collect\", monitor.type=\"power_supply\", connector_id=\"Redfish\"}" : {
-        "name" : "metricshub.job.duration{job.type=\"collect\", monitor.type=\"power_supply\", connector_id=\"Redfish\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "job.type" : "collect",
-          "connector_id" : "Redfish",
-          "monitor.type" : "power_supply"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.01,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "__hw.host.average_warning_threshold" : {
-        "name" : "__hw.host.average_warning_threshold",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : null,
-        "value" : 85.45,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "metricshub.job.duration{job.type=\"collect\", monitor.type=\"fan\", connector_id=\"Redfish\"}" : {
-        "name" : "metricshub.job.duration{job.type=\"collect\", monitor.type=\"fan\", connector_id=\"Redfish\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "job.type" : "collect",
-          "connector_id" : "Redfish",
-          "monitor.type" : "fan"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.015,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "metricshub.job.duration{job.type=\"collect\", monitor.type=\"memory\", connector_id=\"Redfish\"}" : {
-        "name" : "metricshub.job.duration{job.type=\"collect\", monitor.type=\"memory\", connector_id=\"Redfish\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "job.type" : "collect",
-          "connector_id" : "Redfish",
-          "monitor.type" : "memory"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.02,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.host.heating_margin" : {
-        "name" : "hw.host.heating_margin",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 46.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "metricshub.host.up{protocol=\"emulation\", check=\"connectivity\"}" : {
-        "name" : "metricshub.host.up{protocol=\"emulation\", check=\"connectivity\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "protocol" : "emulation",
-          "check" : "connectivity"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"connector\", connector_id=\"Redfish\"}" : {
-        "name" : "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"connector\", connector_id=\"Redfish\"}",
-        "collectTime" : 1775757864259,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "job.type" : "discovery",
-          "connector_id" : "Redfish",
-          "monitor.type" : "connector"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.003,
-        "previousValue" : 0.003,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : false
-      },
-      "metricshub.job.duration{job.type=\"collect\", monitor.type=\"enclosure\", connector_id=\"Redfish\"}" : {
-        "name" : "metricshub.job.duration{job.type=\"collect\", monitor.type=\"enclosure\", connector_id=\"Redfish\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "job.type" : "collect",
-          "connector_id" : "Redfish",
-          "monitor.type" : "enclosure"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.026,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "metricshub.job.duration{job.type=\"collect\", monitor.type=\"temperature\", connector_id=\"Redfish\"}" : {
-        "name" : "metricshub.job.duration{job.type=\"collect\", monitor.type=\"temperature\", connector_id=\"Redfish\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "job.type" : "collect",
-          "connector_id" : "Redfish",
-          "monitor.type" : "temperature"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.009,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"power_supply\", connector_id=\"Redfish\"}" : {
-        "name" : "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"power_supply\", connector_id=\"Redfish\"}",
-        "collectTime" : 1775757864259,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "job.type" : "discovery",
-          "connector_id" : "Redfish",
-          "monitor.type" : "power_supply"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.026,
-        "previousValue" : 0.026,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : false
-      },
-      "metricshub.job.duration{job.type=\"collect\", monitor.type=\"cpu\", connector_id=\"Redfish\"}" : {
-        "name" : "metricshub.job.duration{job.type=\"collect\", monitor.type=\"cpu\", connector_id=\"Redfish\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "job.type" : "collect",
-          "connector_id" : "Redfish",
-          "monitor.type" : "cpu"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.01,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "__hw.host.average_cpu_temperature" : {
-        "name" : "__hw.host.average_cpu_temperature",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : null,
-        "value" : 42.5,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"enclosure\", connector_id=\"Redfish\"}" : {
-        "name" : "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"enclosure\", connector_id=\"Redfish\"}",
-        "collectTime" : 1775757864259,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "job.type" : "discovery",
-          "connector_id" : "Redfish",
-          "monitor.type" : "enclosure"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.127,
-        "previousValue" : 0.127,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : false
-      },
-      "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"memory\", connector_id=\"Redfish\"}" : {
-        "name" : "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"memory\", connector_id=\"Redfish\"}",
-        "collectTime" : 1775757864259,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "job.type" : "discovery",
-          "connector_id" : "Redfish",
-          "monitor.type" : "memory"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.028,
-        "previousValue" : 0.028,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : false
-      },
-      "hw.host.power{quality=\"estimated\"}" : {
-        "name" : "hw.host.power{quality=\"estimated\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "quality" : "estimated"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 65.56,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "metricshub.host.configured" : {
-        "name" : "metricshub.host.configured",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "metricshub.host.up{protocol=\"http\", check=\"authentication\", connector_id=\"Redfish\"}" : {
-        "name" : "metricshub.host.up{protocol=\"http\", check=\"authentication\", connector_id=\"Redfish\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "protocol" : "http",
-          "connector_id" : "Redfish",
-          "check" : "authentication"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "metricshub.host.response_time{protocol=\"emulation\", check=\"connectivity\"}" : {
-        "name" : "metricshub.host.response_time{protocol=\"emulation\", check=\"connectivity\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "protocol" : "emulation",
-          "check" : "connectivity"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "os.type" : "management",
-      "host.name" : "anyhost",
-      "host.type" : "compute"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : { },
-    "alertRules" : { },
-    "discoveryTime" : 1775757867404,
-    "type" : "host",
-    "id" : "endpoint_host_anyhost",
-    "identifyingAttributeKeys" : [ "host.name" ],
-    "endpointHost" : true,
-    "endpoint" : true,
-    "connector" : false,
-    "is_endpoint" : true
-  }, {
-    "metrics" : {
-      "hw.status{hw.type=\"memory\", state=\"present\"}" : {
-        "name" : "hw.status{hw.type=\"memory\", state=\"present\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "state" : "present",
-          "hw.type" : "memory"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.memory.limit" : {
-        "name" : "hw.memory.limit",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : { },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 1.7179869184E10,
-        "previousValue" : 1.7179869184E10,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"memory\"}" : {
-        "name" : "hw.status{hw.type=\"memory\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "memory"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "hw.power{hw.type=\"memory\"}" : {
-        "name" : "hw.power{hw.type=\"memory\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "memory"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 4.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "DIMMA1",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "vendor" : "Samsung",
-      "name" : "DIMMA1 (Samsung - DDR4 - 16384 MB)",
-      "connector_id" : "Redfish",
-      "model" : "M393A2G40DB0-CPB",
-      "serial_number" : "39EBBAA9",
-      "id" : "/redfish/v1/Systems/1/Memory/1",
-      "type" : "DDR4",
-      "__id_count" : "1"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "memory",
-    "id" : "Redfish_memory_/redfish/v1/Systems/1/Memory/1",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.status{hw.type=\"memory\", state=\"present\"}" : {
-        "name" : "hw.status{hw.type=\"memory\", state=\"present\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "state" : "present",
-          "hw.type" : "memory"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.memory.limit" : {
-        "name" : "hw.memory.limit",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : { },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 1.7179869184E10,
-        "previousValue" : 1.7179869184E10,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"memory\"}" : {
-        "name" : "hw.status{hw.type=\"memory\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "memory"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "hw.power{hw.type=\"memory\"}" : {
-        "name" : "hw.power{hw.type=\"memory\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "memory"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 4.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "DIMMB1",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "vendor" : "Samsung",
-      "name" : "DIMMB1 (Samsung - DDR4 - 16384 MB)",
-      "connector_id" : "Redfish",
-      "model" : "M393A2G40DB0-CPB",
-      "serial_number" : "39EBBCF8",
-      "id" : "/redfish/v1/Systems/1/Memory/2",
-      "type" : "DDR4",
-      "__id_count" : "3"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "memory",
-    "id" : "Redfish_memory_/redfish/v1/Systems/1/Memory/2",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.status{hw.type=\"memory\", state=\"present\"}" : {
-        "name" : "hw.status{hw.type=\"memory\", state=\"present\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "state" : "present",
-          "hw.type" : "memory"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.memory.limit" : {
-        "name" : "hw.memory.limit",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : { },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 1.7179869184E10,
-        "previousValue" : 1.7179869184E10,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"memory\"}" : {
-        "name" : "hw.status{hw.type=\"memory\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "memory"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "hw.power{hw.type=\"memory\"}" : {
-        "name" : "hw.power{hw.type=\"memory\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "memory"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 4.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "DIMMC1",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "vendor" : "Kingston",
-      "name" : "DIMMC1 (Kingston - DDR4 - 16384 MB)",
-      "connector_id" : "Redfish",
-      "model" : "9965604-052.D00G",
-      "serial_number" : "73785A05",
-      "id" : "/redfish/v1/Systems/1/Memory/3",
-      "type" : "DDR4",
-      "__id_count" : "2"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "memory",
-    "id" : "Redfish_memory_/redfish/v1/Systems/1/Memory/3",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.status{hw.type=\"memory\", state=\"present\"}" : {
-        "name" : "hw.status{hw.type=\"memory\", state=\"present\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "state" : "present",
-          "hw.type" : "memory"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.memory.limit" : {
-        "name" : "hw.memory.limit",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : { },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 1.7179869184E10,
-        "previousValue" : 1.7179869184E10,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"memory\"}" : {
-        "name" : "hw.status{hw.type=\"memory\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "memory"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "hw.power{hw.type=\"memory\"}" : {
-        "name" : "hw.power{hw.type=\"memory\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "memory"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 4.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "DIMMD1",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "vendor" : "Kingston",
-      "name" : "DIMMD1 (Kingston - DDR4 - 16384 MB)",
-      "connector_id" : "Redfish",
-      "model" : "9965604-052.D00G",
-      "serial_number" : "73785A26",
-      "id" : "/redfish/v1/Systems/1/Memory/4",
-      "type" : "DDR4",
-      "__id_count" : "4"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "memory",
-    "id" : "Redfish_memory_/redfish/v1/Systems/1/Memory/4",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.status{hw.type=\"network\", state=\"present\"}" : {
-        "name" : "hw.status{hw.type=\"network\", state=\"present\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "state" : "present",
-          "hw.type" : "network"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.network.up" : {
-        "name" : "hw.network.up",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 0.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.power{hw.type=\"network\"}" : {
-        "name" : "hw.power{hw.type=\"network\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "network"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 1.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "OnBoard LAN 1",
-      "physical_address" : "0c:c4:7a:db:bd:ac",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "name" : "OnBoard LAN 1",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Systems/1/EthernetInterfaces/1",
-      "__id_count" : "1"
-    },
-    "conditionalCollection" : {
-      "hw.status{hw.type=\"network\"}" : "",
-      "hw.network.bandwidth.limit" : ""
-    },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "network",
-    "id" : "Redfish_network_/redfish/v1/Systems/1/EthernetInterfaces/1",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.status{hw.type=\"network\", state=\"present\"}" : {
-        "name" : "hw.status{hw.type=\"network\", state=\"present\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "state" : "present",
-          "hw.type" : "network"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.network.up" : {
-        "name" : "hw.network.up",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 0.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.power{hw.type=\"network\"}" : {
-        "name" : "hw.power{hw.type=\"network\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "network"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 1.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "OnBoard LAN 2",
-      "physical_address" : "0c:c4:7a:db:bd:ad",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "name" : "OnBoard LAN 2",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Systems/1/EthernetInterfaces/2",
-      "__id_count" : "2"
-    },
-    "conditionalCollection" : {
-      "hw.status{hw.type=\"network\"}" : "",
-      "hw.network.bandwidth.limit" : ""
-    },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "network",
-    "id" : "Redfish_network_/redfish/v1/Systems/1/EthernetInterfaces/2",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.status{hw.type=\"power_supply\"}" : {
-        "name" : "hw.status{hw.type=\"power_supply\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "power_supply"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"power_supply\", state=\"present\"}" : {
-        "name" : "hw.status{hw.type=\"power_supply\", state=\"present\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "state" : "present",
-          "hw.type" : "power_supply"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "Power Supply Bay 1",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "power_supply_type" : "AC",
-      "name" : "Power Supply Bay 1 (AC)",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Power#/PowerSupplies/0",
-      "info" : "Model: PWS-406P-1R Firmware Version: 1.3 Serial Number: P406PCG25LT1342",
-      "__id_count" : "2"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "power_supply",
-    "id" : "Redfish_power_supply_/redfish/v1/Chassis/1/Power#/PowerSupplies/0",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.status{hw.type=\"power_supply\"}" : {
-        "name" : "hw.status{hw.type=\"power_supply\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "power_supply"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"power_supply\", state=\"present\"}" : {
-        "name" : "hw.status{hw.type=\"power_supply\", state=\"present\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "state" : "present",
-          "hw.type" : "power_supply"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "Power Supply Bay 2",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "power_supply_type" : "AC",
-      "name" : "Power Supply Bay 2 (AC)",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Power#/PowerSupplies/1",
-      "info" : "Model: PWS-406P-1R Firmware Version: 1.3 Serial Number: P406PCG25LT1346",
-      "__id_count" : "1"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "power_supply",
-    "id" : "Redfish_power_supply_/redfish/v1/Chassis/1/Power#/PowerSupplies/1",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
-        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 85.0,
-        "previousValue" : 85.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"temperature\"}" : {
-        "name" : "hw.status{hw.type=\"temperature\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "temperature"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
-        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 90.0,
-        "previousValue" : 90.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.temperature" : {
-        "name" : "hw.temperature",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 38.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "CPU Temp",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "__is_cpu_sensor" : "true",
-      "name" : "CPU Temp",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Thermal#/Temperatures/0",
-      "__id_count" : "5"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "temperature",
-    "id" : "Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/0",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
-        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 90.0,
-        "previousValue" : 90.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"temperature\"}" : {
-        "name" : "hw.status{hw.type=\"temperature\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "temperature"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
-        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 95.0,
-        "previousValue" : 95.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.temperature" : {
-        "name" : "hw.temperature",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 32.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "PCH Temp",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "__is_cpu_sensor" : "false",
-      "name" : "PCH Temp",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Thermal#/Temperatures/1",
-      "__id_count" : "9"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "temperature",
-    "id" : "Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/1",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
-        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 80.0,
-        "previousValue" : 80.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"temperature\"}" : {
-        "name" : "hw.status{hw.type=\"temperature\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "temperature"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
-        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 85.0,
-        "previousValue" : 85.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.temperature" : {
-        "name" : "hw.temperature",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 33.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "DIMMC1 Temp",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "__is_cpu_sensor" : "false",
-      "name" : "DIMMC1 Temp",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Thermal#/Temperatures/11",
-      "__id_count" : "7"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "temperature",
-    "id" : "Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/11",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
-        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 80.0,
-        "previousValue" : 80.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"temperature\"}" : {
-        "name" : "hw.status{hw.type=\"temperature\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "temperature"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
-        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 85.0,
-        "previousValue" : 85.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.temperature" : {
-        "name" : "hw.temperature",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 34.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "DIMMD1 Temp",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "__is_cpu_sensor" : "false",
-      "name" : "DIMMD1 Temp",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Thermal#/Temperatures/13",
-      "__id_count" : "6"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "temperature",
-    "id" : "Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/13",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
-        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 80.0,
-        "previousValue" : 80.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"temperature\"}" : {
-        "name" : "hw.status{hw.type=\"temperature\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "temperature"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
-        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 85.0,
-        "previousValue" : 85.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.temperature" : {
-        "name" : "hw.temperature",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 25.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "System Temp",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "__is_cpu_sensor" : "false",
-      "name" : "System Temp",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Thermal#/Temperatures/2",
-      "__id_count" : "11"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "temperature",
-    "id" : "Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/2",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
-        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 80.0,
-        "previousValue" : 80.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"temperature\"}" : {
-        "name" : "hw.status{hw.type=\"temperature\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "temperature"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
-        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 85.0,
-        "previousValue" : 85.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.temperature" : {
-        "name" : "hw.temperature",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 32.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "Peripheral Temp",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "__is_cpu_sensor" : "false",
-      "name" : "Peripheral Temp",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Thermal#/Temperatures/3",
-      "__id_count" : "3"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "temperature",
-    "id" : "Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/3",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
-        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 95.0,
-        "previousValue" : 95.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"temperature\"}" : {
-        "name" : "hw.status{hw.type=\"temperature\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "temperature"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
-        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 100.0,
-        "previousValue" : 100.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.temperature" : {
-        "name" : "hw.temperature",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 47.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "VcpuVRM Temp",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "__is_cpu_sensor" : "true",
-      "name" : "VcpuVRM Temp",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Thermal#/Temperatures/4",
-      "__id_count" : "8"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "temperature",
-    "id" : "Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/4",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
-        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 95.0,
-        "previousValue" : 95.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"temperature\"}" : {
-        "name" : "hw.status{hw.type=\"temperature\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "temperature"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
-        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 100.0,
-        "previousValue" : 100.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.temperature" : {
-        "name" : "hw.temperature",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 35.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "VmemABVRM Temp",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "__is_cpu_sensor" : "false",
-      "name" : "VmemABVRM Temp",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Thermal#/Temperatures/5",
-      "__id_count" : "10"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "temperature",
-    "id" : "Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/5",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
-        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 95.0,
-        "previousValue" : 95.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"temperature\"}" : {
-        "name" : "hw.status{hw.type=\"temperature\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "temperature"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
-        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 100.0,
-        "previousValue" : 100.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.temperature" : {
-        "name" : "hw.temperature",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 31.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "VmemCDVRM Temp",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "__is_cpu_sensor" : "false",
-      "name" : "VmemCDVRM Temp",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Thermal#/Temperatures/6",
-      "__id_count" : "12"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "temperature",
-    "id" : "Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/6",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
-        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 80.0,
-        "previousValue" : 80.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"temperature\"}" : {
-        "name" : "hw.status{hw.type=\"temperature\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "temperature"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
-        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 85.0,
-        "previousValue" : 85.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.temperature" : {
-        "name" : "hw.temperature",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 31.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "DIMMA1 Temp",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "__is_cpu_sensor" : "false",
-      "name" : "DIMMA1 Temp",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Thermal#/Temperatures/7",
-      "__id_count" : "2"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "temperature",
-    "id" : "Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/7",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
-        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 80.0,
-        "previousValue" : 80.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"temperature\"}" : {
-        "name" : "hw.status{hw.type=\"temperature\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "temperature"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
-        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 85.0,
-        "previousValue" : 85.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.temperature" : {
-        "name" : "hw.temperature",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 31.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "DIMMB1 Temp",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "__is_cpu_sensor" : "false",
-      "name" : "DIMMB1 Temp",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Thermal#/Temperatures/9",
-      "__id_count" : "4"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "temperature",
-    "id" : "Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/9",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 12.945,
-        "previousValue" : 12.945,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 13.26,
-        "previousValue" : 13.26,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"low.degraded\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"low.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 10.74,
-        "previousValue" : 10.74,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"low.critical\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"low.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 10.299,
-        "previousValue" : 10.299,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage" : {
-        "name" : "hw.voltage",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 12.126,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"voltage\"}" : {
-        "name" : "hw.status{hw.type=\"voltage\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "voltage"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "12V",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "name" : "12V",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Power#/Voltages/0",
-      "__id_count" : "8"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "voltage",
-    "id" : "Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/0",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 5.39,
-        "previousValue" : 5.39,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 5.546,
-        "previousValue" : 5.546,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"low.degraded\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"low.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 4.48,
-        "previousValue" : 4.48,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"low.critical\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"low.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 4.298,
-        "previousValue" : 4.298,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage" : {
-        "name" : "hw.voltage",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 4.974,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"voltage\"}" : {
-        "name" : "hw.status{hw.type=\"voltage\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "voltage"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "5VCC",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "name" : "5VCC",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Power#/Voltages/1",
-      "__id_count" : "10"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "voltage",
-    "id" : "Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/1",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 1.344,
-        "previousValue" : 1.344,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 1.371,
-        "previousValue" : 1.371,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"low.degraded\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"low.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 1.092,
-        "previousValue" : 1.092,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"low.critical\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"low.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 1.047,
-        "previousValue" : 1.047,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage" : {
-        "name" : "hw.voltage",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 1.209,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"voltage\"}" : {
-        "name" : "hw.status{hw.type=\"voltage\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "voltage"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "1.2V BMC",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "name" : "1.2V BMC",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Power#/Voltages/10",
-      "__id_count" : "2"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "voltage",
-    "id" : "Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/10",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 1.194,
-        "previousValue" : 1.194,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 1.221,
-        "previousValue" : 1.221,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"low.degraded\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"low.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 0.942,
-        "previousValue" : 0.942,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"low.critical\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"low.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 0.897,
-        "previousValue" : 0.897,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage" : {
-        "name" : "hw.voltage",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 1.05,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"voltage\"}" : {
-        "name" : "hw.status{hw.type=\"voltage\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "voltage"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "1.05V PCH",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "name" : "1.05V PCH",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Power#/Voltages/11",
-      "__id_count" : "12"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "voltage",
-    "id" : "Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/11",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 3.554,
-        "previousValue" : 3.554,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 3.656,
-        "previousValue" : 3.656,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"low.degraded\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"low.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 2.959,
-        "previousValue" : 2.959,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"low.critical\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"low.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 2.823,
-        "previousValue" : 2.823,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage" : {
-        "name" : "hw.voltage",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 3.367,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"voltage\"}" : {
-        "name" : "hw.status{hw.type=\"voltage\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "voltage"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "3.3VCC",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "name" : "3.3VCC",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Power#/Voltages/2",
-      "__id_count" : "6"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "voltage",
-    "id" : "Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/2",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 3.775,
-        "previousValue" : 3.775,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 3.887,
-        "previousValue" : 3.887,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"low.degraded\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"low.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 2.599,
-        "previousValue" : 2.599,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"low.critical\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"low.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 2.487,
-        "previousValue" : 2.487,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage" : {
-        "name" : "hw.voltage",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 3.159,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"voltage\"}" : {
-        "name" : "hw.status{hw.type=\"voltage\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "voltage"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "VBAT",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "name" : "VBAT",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Power#/Voltages/3",
-      "__id_count" : "11"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "voltage",
-    "id" : "Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/3",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 1.899,
-        "previousValue" : 1.899,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 2.088,
-        "previousValue" : 2.088,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"low.degraded\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"low.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 1.395,
-        "previousValue" : 1.395,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"low.critical\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"low.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 1.26,
-        "previousValue" : 1.26,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage" : {
-        "name" : "hw.voltage",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 1.809,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"voltage\"}" : {
-        "name" : "hw.status{hw.type=\"voltage\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "voltage"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "Vcpu",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "name" : "Vcpu",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Power#/Voltages/4",
-      "__id_count" : "9"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "voltage",
-    "id" : "Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/4",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 1.344,
-        "previousValue" : 1.344,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 1.425,
-        "previousValue" : 1.425,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"low.degraded\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"low.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 1.047,
-        "previousValue" : 1.047,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"low.critical\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"low.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 0.975,
-        "previousValue" : 0.975,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage" : {
-        "name" : "hw.voltage",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 1.2,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"voltage\"}" : {
-        "name" : "hw.status{hw.type=\"voltage\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "voltage"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "VDIMMAB",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "name" : "VDIMMAB",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Power#/Voltages/5",
-      "__id_count" : "1"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "voltage",
-    "id" : "Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/5",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 1.344,
-        "previousValue" : 1.344,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 1.425,
-        "previousValue" : 1.425,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"low.degraded\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"low.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 1.047,
-        "previousValue" : 1.047,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"low.critical\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"low.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 0.975,
-        "previousValue" : 0.975,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage" : {
-        "name" : "hw.voltage",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 1.2,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"voltage\"}" : {
-        "name" : "hw.status{hw.type=\"voltage\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "voltage"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "VDIMMCD",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "name" : "VDIMMCD",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Power#/Voltages/6",
-      "__id_count" : "5"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "voltage",
-    "id" : "Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/6",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 5.39,
-        "previousValue" : 5.39,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 5.546,
-        "previousValue" : 5.546,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"low.degraded\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"low.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 4.48,
-        "previousValue" : 4.48,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"low.critical\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"low.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 4.298,
-        "previousValue" : 4.298,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage" : {
-        "name" : "hw.voltage",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 4.974,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"voltage\"}" : {
-        "name" : "hw.status{hw.type=\"voltage\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "voltage"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "5VSB",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "name" : "5VSB",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Power#/Voltages/7",
-      "__id_count" : "3"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "voltage",
-    "id" : "Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/7",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 3.554,
-        "previousValue" : 3.554,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 3.656,
-        "previousValue" : 3.656,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"low.degraded\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"low.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 2.959,
-        "previousValue" : 2.959,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"low.critical\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"low.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 2.823,
-        "previousValue" : 2.823,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage" : {
-        "name" : "hw.voltage",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 3.282,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"voltage\"}" : {
-        "name" : "hw.status{hw.type=\"voltage\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "voltage"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "3.3VSB",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "name" : "3.3VSB",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Power#/Voltages/8",
-      "__id_count" : "7"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "voltage",
-    "id" : "Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/8",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 1.644,
-        "previousValue" : 1.644,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 1.671,
-        "previousValue" : 1.671,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"low.degraded\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"low.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 1.401,
-        "previousValue" : 1.401,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"low.critical\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"low.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 1.347,
-        "previousValue" : 1.347,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage" : {
-        "name" : "hw.voltage",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 1.509,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"voltage\"}" : {
-        "name" : "hw.status{hw.type=\"voltage\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "voltage"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "1.5V PCH",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "name" : "1.5V PCH",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Power#/Voltages/9",
-      "__id_count" : "4"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "The device is running normal."
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "voltage",
-    "id" : "Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/9",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.temperature.limit{limit_type=\"high.degraded\"}" : {
-        "name" : "hw.temperature.limit{limit_type=\"high.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 88.0,
-        "previousValue" : 88.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"temperature\"}" : {
-        "name" : "hw.status{hw.type=\"temperature\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "temperature"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "unknown",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      },
-      "hw.temperature.limit{limit_type=\"high.critical\"}" : {
-        "name" : "hw.temperature.limit{limit_type=\"high.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 93.0,
-        "previousValue" : 93.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "GPU1 Temp",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "name" : "GPU1 Temp",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Thermal#/Temperatures/15",
-      "__id_count" : "1"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "State: StandbyOffline"
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "temperature",
-    "id" : "Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/15",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.voltage.limit{limit_type=\"high.degraded\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"high.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 12.948,
-        "previousValue" : 12.948,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"high.critical\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"high.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "high.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 13.26,
-        "previousValue" : 13.26,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"low.degraded\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"low.degraded\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.degraded"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 11.076,
-        "previousValue" : 11.076,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.voltage.limit{limit_type=\"low.critical\"}" : {
-        "name" : "hw.voltage.limit{limit_type=\"low.critical\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : 1775757864259,
-        "attributes" : {
-          "limit_type" : "low.critical"
-        },
-        "resetMetricTime" : true,
-        "metricType" : "Gauge",
-        "value" : 10.764,
-        "previousValue" : 10.764,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.status{hw.type=\"voltage\"}" : {
-        "name" : "hw.status{hw.type=\"voltage\"}",
-        "collectTime" : 1775757867404,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "voltage"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "unknown",
-        "previousValue" : null,
-        "stateSet" : [ "failed", "degraded", "ok" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "__display_id" : "12V GPU1",
-      "hw.parent.type" : "enclosure",
-      "hw.parent.id" : "/redfish/v1/Systems/1",
-      "name" : "12V GPU1",
-      "connector_id" : "Redfish",
-      "id" : "/redfish/v1/Chassis/1/Power#/Voltages/12",
-      "__id_count" : "13"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "State: StandbyOffline"
-    },
-    "alertRules" : { },
-    "discoveryTime" : 1775757864259,
-    "type" : "voltage",
-    "id" : "Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/12",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  } ]
+  "connector/connector_Redfish": {
+    "attributes": {
+      "applies_to_os": "oob",
+      "connector_id": "Redfish",
+      "filename": "Redfish.yaml",
+      "id": "Redfish",
+      "name": "RedFish (REST)",
+      "parent.id": "anyhost"
+    },
+    "metrics": {
+      "metricshub.connector.status": "ok"
+    }
+  },
+  "cpu/Redfish_cpu_/redfish/v1/Systems/1/Processors/1": {
+    "attributes": {
+      "__display_id": "CPU1",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Systems/1/Processors/1",
+      "model": "Intel(R) Xeon(R) CPU E5-2603 v4 @ 1.70GHz",
+      "name": "CPU1 (Intel - Intel(R) Xeon(R) CPU E5-2603 v4 @ 1.70GHz - 4.00 GHz)",
+      "vendor": "Intel"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.cpu.speed.limit{limit_type=\"max\"}": 4000000000
+    },
+    "metrics": {
+      "hw.power{hw.type=\"cpu\"}": 19,
+      "hw.status{hw.type=\"cpu\", state=\"present\"}": 1,
+      "hw.status{hw.type=\"cpu\"}": "ok"
+    }
+  },
+  "enclosure/Redfish_enclosure_/redfish/v1/Systems/1": {
+    "attributes": {
+      "__display_id": "System",
+      "connector_id": "Redfish",
+      "id": "/redfish/v1/Systems/1",
+      "model": "SYS-5018R-MR",
+      "name": "Enclosure: System (Supermicro SYS-5018R-MR)",
+      "serial_number": "E16232127101810",
+      "type": "enclosure",
+      "vendor": "Supermicro"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "metrics": {
+      "hw.status{hw.type=\"enclosure\", state=\"present\"}": 1,
+      "hw.status{hw.type=\"enclosure\"}": "ok"
+    }
+  },
+  "fan/Redfish_fan_/redfish/v1/Chassis/1/Thermal#/Fans/0": {
+    "attributes": {
+      "__display_id": "FAN1",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Thermal#/Fans/0",
+      "name": "FAN1"
+    },
+    "conditionalCollection": {
+      "hw.fan.speed_ratio": "25600"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.fan.speed.limit{limit_type=\"low.critical\"}": 500,
+      "hw.fan.speed.limit{limit_type=\"low.degraded\"}": 700
+    },
+    "metrics": {
+      "hw.fan.speed": 5600,
+      "hw.fan.speed_ratio": 0.21875,
+      "hw.fan.speed_ratio.limit{limit_type=\"low.critical\"}": 0,
+      "hw.fan.speed_ratio.limit{limit_type=\"low.degraded\"}": 0.05,
+      "hw.power{hw.type=\"fan\"}": 5.6,
+      "hw.status{hw.type=\"fan\", state=\"present\"}": 1,
+      "hw.status{hw.type=\"fan\"}": "ok"
+    }
+  },
+  "fan/Redfish_fan_/redfish/v1/Chassis/1/Thermal#/Fans/1": {
+    "attributes": {
+      "__display_id": "FAN2",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Thermal#/Fans/1",
+      "name": "FAN2"
+    },
+    "conditionalCollection": {
+      "hw.fan.speed_ratio": "25600"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.fan.speed.limit{limit_type=\"low.critical\"}": 500,
+      "hw.fan.speed.limit{limit_type=\"low.degraded\"}": 700
+    },
+    "metrics": {
+      "hw.fan.speed": 5300,
+      "hw.fan.speed_ratio": 0.20703125,
+      "hw.fan.speed_ratio.limit{limit_type=\"low.critical\"}": 0,
+      "hw.fan.speed_ratio.limit{limit_type=\"low.degraded\"}": 0.05,
+      "hw.power{hw.type=\"fan\"}": 5.3,
+      "hw.status{hw.type=\"fan\", state=\"present\"}": 1,
+      "hw.status{hw.type=\"fan\"}": "ok"
+    }
+  },
+  "fan/Redfish_fan_/redfish/v1/Chassis/1/Thermal#/Fans/2": {
+    "attributes": {
+      "__display_id": "FAN3",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Thermal#/Fans/2",
+      "name": "FAN3"
+    },
+    "conditionalCollection": {
+      "hw.fan.speed_ratio": "25600"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.fan.speed.limit{limit_type=\"low.critical\"}": 500,
+      "hw.fan.speed.limit{limit_type=\"low.degraded\"}": 700
+    },
+    "metrics": {
+      "hw.fan.speed": 5600,
+      "hw.fan.speed_ratio": 0.21875,
+      "hw.fan.speed_ratio.limit{limit_type=\"low.critical\"}": 0,
+      "hw.fan.speed_ratio.limit{limit_type=\"low.degraded\"}": 0.05,
+      "hw.power{hw.type=\"fan\"}": 5.6,
+      "hw.status{hw.type=\"fan\", state=\"present\"}": 1,
+      "hw.status{hw.type=\"fan\"}": "ok"
+    }
+  },
+  "fan/Redfish_fan_/redfish/v1/Chassis/1/Thermal#/Fans/3": {
+    "attributes": {
+      "__display_id": "FAN4",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Thermal#/Fans/3",
+      "name": "FAN4"
+    },
+    "conditionalCollection": {
+      "hw.fan.speed_ratio": "25600"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.fan.speed.limit{limit_type=\"low.critical\"}": 500,
+      "hw.fan.speed.limit{limit_type=\"low.degraded\"}": 700
+    },
+    "metrics": {
+      "hw.fan.speed": 5500,
+      "hw.fan.speed_ratio": 0.21484375,
+      "hw.fan.speed_ratio.limit{limit_type=\"low.critical\"}": 0,
+      "hw.fan.speed_ratio.limit{limit_type=\"low.degraded\"}": 0.05,
+      "hw.power{hw.type=\"fan\"}": 5.5,
+      "hw.status{hw.type=\"fan\", state=\"present\"}": 1,
+      "hw.status{hw.type=\"fan\"}": "ok"
+    }
+  },
+  "host/endpoint_host_anyhost": {
+    "endpoint": true,
+    "attributes": {
+      "host.name": "anyhost",
+      "host.type": "compute",
+      "os.type": "management"
+    },
+    "metrics": {
+      "__hw.host.average_cpu_temperature": 42.5,
+      "__hw.host.average_warning_threshold": 85.45,
+      "__hw.host.cpu.thermal_dissipation_rate": 0.29,
+      "hw.host.ambient_temperature": 25,
+      "hw.host.heating_margin": 46,
+      "hw.host.power{quality=\"estimated\"}": 65.56,
+      "metricshub.host.configured": 1,
+      "metricshub.host.up{protocol=\"emulation\", check=\"connectivity\"}": 1,
+      "metricshub.host.up{protocol=\"http\", check=\"authentication\", connector_id=\"Redfish\"}": 1
+    }
+  },
+  "memory/Redfish_memory_/redfish/v1/Systems/1/Memory/1": {
+    "attributes": {
+      "__display_id": "DIMMA1",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Systems/1/Memory/1",
+      "model": "M393A2G40DB0-CPB",
+      "name": "DIMMA1 (Samsung - DDR4 - 16384 MB)",
+      "serial_number": "39EBBAA9",
+      "type": "DDR4",
+      "vendor": "Samsung"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.memory.limit": 17179869184
+    },
+    "metrics": {
+      "hw.power{hw.type=\"memory\"}": 4,
+      "hw.status{hw.type=\"memory\", state=\"present\"}": 1,
+      "hw.status{hw.type=\"memory\"}": "ok"
+    }
+  },
+  "memory/Redfish_memory_/redfish/v1/Systems/1/Memory/2": {
+    "attributes": {
+      "__display_id": "DIMMB1",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Systems/1/Memory/2",
+      "model": "M393A2G40DB0-CPB",
+      "name": "DIMMB1 (Samsung - DDR4 - 16384 MB)",
+      "serial_number": "39EBBCF8",
+      "type": "DDR4",
+      "vendor": "Samsung"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.memory.limit": 17179869184
+    },
+    "metrics": {
+      "hw.power{hw.type=\"memory\"}": 4,
+      "hw.status{hw.type=\"memory\", state=\"present\"}": 1,
+      "hw.status{hw.type=\"memory\"}": "ok"
+    }
+  },
+  "memory/Redfish_memory_/redfish/v1/Systems/1/Memory/3": {
+    "attributes": {
+      "__display_id": "DIMMC1",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Systems/1/Memory/3",
+      "model": "9965604-052.D00G",
+      "name": "DIMMC1 (Kingston - DDR4 - 16384 MB)",
+      "serial_number": "73785A05",
+      "type": "DDR4",
+      "vendor": "Kingston"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.memory.limit": 17179869184
+    },
+    "metrics": {
+      "hw.power{hw.type=\"memory\"}": 4,
+      "hw.status{hw.type=\"memory\", state=\"present\"}": 1,
+      "hw.status{hw.type=\"memory\"}": "ok"
+    }
+  },
+  "memory/Redfish_memory_/redfish/v1/Systems/1/Memory/4": {
+    "attributes": {
+      "__display_id": "DIMMD1",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Systems/1/Memory/4",
+      "model": "9965604-052.D00G",
+      "name": "DIMMD1 (Kingston - DDR4 - 16384 MB)",
+      "serial_number": "73785A26",
+      "type": "DDR4",
+      "vendor": "Kingston"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.memory.limit": 17179869184
+    },
+    "metrics": {
+      "hw.power{hw.type=\"memory\"}": 4,
+      "hw.status{hw.type=\"memory\", state=\"present\"}": 1,
+      "hw.status{hw.type=\"memory\"}": "ok"
+    }
+  },
+  "network/Redfish_network_/redfish/v1/Systems/1/EthernetInterfaces/1": {
+    "attributes": {
+      "__display_id": "OnBoard LAN 1",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Systems/1/EthernetInterfaces/1",
+      "name": "OnBoard LAN 1",
+      "physical_address": "0c:c4:7a:db:bd:ac"
+    },
+    "conditionalCollection": {
+      "hw.network.bandwidth.limit": "",
+      "hw.status{hw.type=\"network\"}": ""
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "metrics": {
+      "hw.network.up": 0,
+      "hw.power{hw.type=\"network\"}": 1,
+      "hw.status{hw.type=\"network\", state=\"present\"}": 1
+    }
+  },
+  "network/Redfish_network_/redfish/v1/Systems/1/EthernetInterfaces/2": {
+    "attributes": {
+      "__display_id": "OnBoard LAN 2",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Systems/1/EthernetInterfaces/2",
+      "name": "OnBoard LAN 2",
+      "physical_address": "0c:c4:7a:db:bd:ad"
+    },
+    "conditionalCollection": {
+      "hw.network.bandwidth.limit": "",
+      "hw.status{hw.type=\"network\"}": ""
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "metrics": {
+      "hw.network.up": 0,
+      "hw.power{hw.type=\"network\"}": 1,
+      "hw.status{hw.type=\"network\", state=\"present\"}": 1
+    }
+  },
+  "power_supply/Redfish_power_supply_/redfish/v1/Chassis/1/Power#/PowerSupplies/0": {
+    "attributes": {
+      "__display_id": "Power Supply Bay 1",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Power#/PowerSupplies/0",
+      "info": "Model: PWS-406P-1R Firmware Version: 1.3 Serial Number: P406PCG25LT1342",
+      "name": "Power Supply Bay 1 (AC)",
+      "power_supply_type": "AC"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "metrics": {
+      "hw.status{hw.type=\"power_supply\", state=\"present\"}": 1,
+      "hw.status{hw.type=\"power_supply\"}": "ok"
+    }
+  },
+  "power_supply/Redfish_power_supply_/redfish/v1/Chassis/1/Power#/PowerSupplies/1": {
+    "attributes": {
+      "__display_id": "Power Supply Bay 2",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Power#/PowerSupplies/1",
+      "info": "Model: PWS-406P-1R Firmware Version: 1.3 Serial Number: P406PCG25LT1346",
+      "name": "Power Supply Bay 2 (AC)",
+      "power_supply_type": "AC"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "metrics": {
+      "hw.status{hw.type=\"power_supply\", state=\"present\"}": 1,
+      "hw.status{hw.type=\"power_supply\"}": "ok"
+    }
+  },
+  "temperature/Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/0": {
+    "attributes": {
+      "__display_id": "CPU Temp",
+      "__is_cpu_sensor": "true",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/0",
+      "name": "CPU Temp"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.temperature.limit{limit_type=\"high.critical\"}": 90,
+      "hw.temperature.limit{limit_type=\"high.degraded\"}": 85
+    },
+    "metrics": {
+      "hw.status{hw.type=\"temperature\"}": "ok",
+      "hw.temperature": 38
+    }
+  },
+  "temperature/Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/1": {
+    "attributes": {
+      "__display_id": "PCH Temp",
+      "__is_cpu_sensor": "false",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/1",
+      "name": "PCH Temp"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.temperature.limit{limit_type=\"high.critical\"}": 95,
+      "hw.temperature.limit{limit_type=\"high.degraded\"}": 90
+    },
+    "metrics": {
+      "hw.status{hw.type=\"temperature\"}": "ok",
+      "hw.temperature": 32
+    }
+  },
+  "temperature/Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/11": {
+    "attributes": {
+      "__display_id": "DIMMC1 Temp",
+      "__is_cpu_sensor": "false",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/11",
+      "name": "DIMMC1 Temp"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.temperature.limit{limit_type=\"high.critical\"}": 85,
+      "hw.temperature.limit{limit_type=\"high.degraded\"}": 80
+    },
+    "metrics": {
+      "hw.status{hw.type=\"temperature\"}": "ok",
+      "hw.temperature": 33
+    }
+  },
+  "temperature/Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/13": {
+    "attributes": {
+      "__display_id": "DIMMD1 Temp",
+      "__is_cpu_sensor": "false",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/13",
+      "name": "DIMMD1 Temp"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.temperature.limit{limit_type=\"high.critical\"}": 85,
+      "hw.temperature.limit{limit_type=\"high.degraded\"}": 80
+    },
+    "metrics": {
+      "hw.status{hw.type=\"temperature\"}": "ok",
+      "hw.temperature": 34
+    }
+  },
+  "temperature/Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/15": {
+    "attributes": {
+      "__display_id": "GPU1 Temp",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/15",
+      "name": "GPU1 Temp"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "State: StandbyOffline"
+    },
+    "discoveryMetrics": {
+      "hw.temperature.limit{limit_type=\"high.critical\"}": 93,
+      "hw.temperature.limit{limit_type=\"high.degraded\"}": 88
+    },
+    "metrics": {
+      "hw.status{hw.type=\"temperature\"}": "unknown"
+    }
+  },
+  "temperature/Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/2": {
+    "attributes": {
+      "__display_id": "System Temp",
+      "__is_cpu_sensor": "false",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/2",
+      "name": "System Temp"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.temperature.limit{limit_type=\"high.critical\"}": 85,
+      "hw.temperature.limit{limit_type=\"high.degraded\"}": 80
+    },
+    "metrics": {
+      "hw.status{hw.type=\"temperature\"}": "ok",
+      "hw.temperature": 25
+    }
+  },
+  "temperature/Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/3": {
+    "attributes": {
+      "__display_id": "Peripheral Temp",
+      "__is_cpu_sensor": "false",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/3",
+      "name": "Peripheral Temp"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.temperature.limit{limit_type=\"high.critical\"}": 85,
+      "hw.temperature.limit{limit_type=\"high.degraded\"}": 80
+    },
+    "metrics": {
+      "hw.status{hw.type=\"temperature\"}": "ok",
+      "hw.temperature": 32
+    }
+  },
+  "temperature/Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/4": {
+    "attributes": {
+      "__display_id": "VcpuVRM Temp",
+      "__is_cpu_sensor": "true",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/4",
+      "name": "VcpuVRM Temp"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.temperature.limit{limit_type=\"high.critical\"}": 100,
+      "hw.temperature.limit{limit_type=\"high.degraded\"}": 95
+    },
+    "metrics": {
+      "hw.status{hw.type=\"temperature\"}": "ok",
+      "hw.temperature": 47
+    }
+  },
+  "temperature/Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/5": {
+    "attributes": {
+      "__display_id": "VmemABVRM Temp",
+      "__is_cpu_sensor": "false",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/5",
+      "name": "VmemABVRM Temp"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.temperature.limit{limit_type=\"high.critical\"}": 100,
+      "hw.temperature.limit{limit_type=\"high.degraded\"}": 95
+    },
+    "metrics": {
+      "hw.status{hw.type=\"temperature\"}": "ok",
+      "hw.temperature": 35
+    }
+  },
+  "temperature/Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/6": {
+    "attributes": {
+      "__display_id": "VmemCDVRM Temp",
+      "__is_cpu_sensor": "false",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/6",
+      "name": "VmemCDVRM Temp"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.temperature.limit{limit_type=\"high.critical\"}": 100,
+      "hw.temperature.limit{limit_type=\"high.degraded\"}": 95
+    },
+    "metrics": {
+      "hw.status{hw.type=\"temperature\"}": "ok",
+      "hw.temperature": 31
+    }
+  },
+  "temperature/Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/7": {
+    "attributes": {
+      "__display_id": "DIMMA1 Temp",
+      "__is_cpu_sensor": "false",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/7",
+      "name": "DIMMA1 Temp"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.temperature.limit{limit_type=\"high.critical\"}": 85,
+      "hw.temperature.limit{limit_type=\"high.degraded\"}": 80
+    },
+    "metrics": {
+      "hw.status{hw.type=\"temperature\"}": "ok",
+      "hw.temperature": 31
+    }
+  },
+  "temperature/Redfish_temperature_/redfish/v1/Chassis/1/Thermal#/Temperatures/9": {
+    "attributes": {
+      "__display_id": "DIMMB1 Temp",
+      "__is_cpu_sensor": "false",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/9",
+      "name": "DIMMB1 Temp"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.temperature.limit{limit_type=\"high.critical\"}": 85,
+      "hw.temperature.limit{limit_type=\"high.degraded\"}": 80
+    },
+    "metrics": {
+      "hw.status{hw.type=\"temperature\"}": "ok",
+      "hw.temperature": 31
+    }
+  },
+  "voltage/Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/0": {
+    "attributes": {
+      "__display_id": "12V",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Power#/Voltages/0",
+      "name": "12V"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.voltage.limit{limit_type=\"high.critical\"}": 13.26,
+      "hw.voltage.limit{limit_type=\"high.degraded\"}": 12.945,
+      "hw.voltage.limit{limit_type=\"low.critical\"}": 10.299,
+      "hw.voltage.limit{limit_type=\"low.degraded\"}": 10.74
+    },
+    "metrics": {
+      "hw.status{hw.type=\"voltage\"}": "ok",
+      "hw.voltage": 12.126
+    }
+  },
+  "voltage/Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/1": {
+    "attributes": {
+      "__display_id": "5VCC",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Power#/Voltages/1",
+      "name": "5VCC"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.voltage.limit{limit_type=\"high.critical\"}": 5.546,
+      "hw.voltage.limit{limit_type=\"high.degraded\"}": 5.39,
+      "hw.voltage.limit{limit_type=\"low.critical\"}": 4.298,
+      "hw.voltage.limit{limit_type=\"low.degraded\"}": 4.48
+    },
+    "metrics": {
+      "hw.status{hw.type=\"voltage\"}": "ok",
+      "hw.voltage": 4.974
+    }
+  },
+  "voltage/Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/10": {
+    "attributes": {
+      "__display_id": "1.2V BMC",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Power#/Voltages/10",
+      "name": "1.2V BMC"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.voltage.limit{limit_type=\"high.critical\"}": 1.371,
+      "hw.voltage.limit{limit_type=\"high.degraded\"}": 1.344,
+      "hw.voltage.limit{limit_type=\"low.critical\"}": 1.047,
+      "hw.voltage.limit{limit_type=\"low.degraded\"}": 1.092
+    },
+    "metrics": {
+      "hw.status{hw.type=\"voltage\"}": "ok",
+      "hw.voltage": 1.209
+    }
+  },
+  "voltage/Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/11": {
+    "attributes": {
+      "__display_id": "1.05V PCH",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Power#/Voltages/11",
+      "name": "1.05V PCH"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.voltage.limit{limit_type=\"high.critical\"}": 1.221,
+      "hw.voltage.limit{limit_type=\"high.degraded\"}": 1.194,
+      "hw.voltage.limit{limit_type=\"low.critical\"}": 0.897,
+      "hw.voltage.limit{limit_type=\"low.degraded\"}": 0.942
+    },
+    "metrics": {
+      "hw.status{hw.type=\"voltage\"}": "ok",
+      "hw.voltage": 1.05
+    }
+  },
+  "voltage/Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/12": {
+    "attributes": {
+      "__display_id": "12V GPU1",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Power#/Voltages/12",
+      "name": "12V GPU1"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "State: StandbyOffline"
+    },
+    "discoveryMetrics": {
+      "hw.voltage.limit{limit_type=\"high.critical\"}": 13.26,
+      "hw.voltage.limit{limit_type=\"high.degraded\"}": 12.948,
+      "hw.voltage.limit{limit_type=\"low.critical\"}": 10.764,
+      "hw.voltage.limit{limit_type=\"low.degraded\"}": 11.076
+    },
+    "metrics": {
+      "hw.status{hw.type=\"voltage\"}": "unknown"
+    }
+  },
+  "voltage/Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/2": {
+    "attributes": {
+      "__display_id": "3.3VCC",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Power#/Voltages/2",
+      "name": "3.3VCC"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.voltage.limit{limit_type=\"high.critical\"}": 3.656,
+      "hw.voltage.limit{limit_type=\"high.degraded\"}": 3.554,
+      "hw.voltage.limit{limit_type=\"low.critical\"}": 2.823,
+      "hw.voltage.limit{limit_type=\"low.degraded\"}": 2.959
+    },
+    "metrics": {
+      "hw.status{hw.type=\"voltage\"}": "ok",
+      "hw.voltage": 3.367
+    }
+  },
+  "voltage/Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/3": {
+    "attributes": {
+      "__display_id": "VBAT",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Power#/Voltages/3",
+      "name": "VBAT"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.voltage.limit{limit_type=\"high.critical\"}": 3.887,
+      "hw.voltage.limit{limit_type=\"high.degraded\"}": 3.775,
+      "hw.voltage.limit{limit_type=\"low.critical\"}": 2.487,
+      "hw.voltage.limit{limit_type=\"low.degraded\"}": 2.599
+    },
+    "metrics": {
+      "hw.status{hw.type=\"voltage\"}": "ok",
+      "hw.voltage": 3.159
+    }
+  },
+  "voltage/Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/4": {
+    "attributes": {
+      "__display_id": "Vcpu",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Power#/Voltages/4",
+      "name": "Vcpu"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.voltage.limit{limit_type=\"high.critical\"}": 2.088,
+      "hw.voltage.limit{limit_type=\"high.degraded\"}": 1.899,
+      "hw.voltage.limit{limit_type=\"low.critical\"}": 1.26,
+      "hw.voltage.limit{limit_type=\"low.degraded\"}": 1.395
+    },
+    "metrics": {
+      "hw.status{hw.type=\"voltage\"}": "ok",
+      "hw.voltage": 1.809
+    }
+  },
+  "voltage/Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/5": {
+    "attributes": {
+      "__display_id": "VDIMMAB",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Power#/Voltages/5",
+      "name": "VDIMMAB"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.voltage.limit{limit_type=\"high.critical\"}": 1.425,
+      "hw.voltage.limit{limit_type=\"high.degraded\"}": 1.344,
+      "hw.voltage.limit{limit_type=\"low.critical\"}": 0.975,
+      "hw.voltage.limit{limit_type=\"low.degraded\"}": 1.047
+    },
+    "metrics": {
+      "hw.status{hw.type=\"voltage\"}": "ok",
+      "hw.voltage": 1.2
+    }
+  },
+  "voltage/Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/6": {
+    "attributes": {
+      "__display_id": "VDIMMCD",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Power#/Voltages/6",
+      "name": "VDIMMCD"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.voltage.limit{limit_type=\"high.critical\"}": 1.425,
+      "hw.voltage.limit{limit_type=\"high.degraded\"}": 1.344,
+      "hw.voltage.limit{limit_type=\"low.critical\"}": 0.975,
+      "hw.voltage.limit{limit_type=\"low.degraded\"}": 1.047
+    },
+    "metrics": {
+      "hw.status{hw.type=\"voltage\"}": "ok",
+      "hw.voltage": 1.2
+    }
+  },
+  "voltage/Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/7": {
+    "attributes": {
+      "__display_id": "5VSB",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Power#/Voltages/7",
+      "name": "5VSB"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.voltage.limit{limit_type=\"high.critical\"}": 5.546,
+      "hw.voltage.limit{limit_type=\"high.degraded\"}": 5.39,
+      "hw.voltage.limit{limit_type=\"low.critical\"}": 4.298,
+      "hw.voltage.limit{limit_type=\"low.degraded\"}": 4.48
+    },
+    "metrics": {
+      "hw.status{hw.type=\"voltage\"}": "ok",
+      "hw.voltage": 4.974
+    }
+  },
+  "voltage/Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/8": {
+    "attributes": {
+      "__display_id": "3.3VSB",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Power#/Voltages/8",
+      "name": "3.3VSB"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.voltage.limit{limit_type=\"high.critical\"}": 3.656,
+      "hw.voltage.limit{limit_type=\"high.degraded\"}": 3.554,
+      "hw.voltage.limit{limit_type=\"low.critical\"}": 2.823,
+      "hw.voltage.limit{limit_type=\"low.degraded\"}": 2.959
+    },
+    "metrics": {
+      "hw.status{hw.type=\"voltage\"}": "ok",
+      "hw.voltage": 3.282
+    }
+  },
+  "voltage/Redfish_voltage_/redfish/v1/Chassis/1/Power#/Voltages/9": {
+    "attributes": {
+      "__display_id": "1.5V PCH",
+      "connector_id": "Redfish",
+      "hw.parent.id": "/redfish/v1/Systems/1",
+      "hw.parent.type": "enclosure",
+      "id": "/redfish/v1/Chassis/1/Power#/Voltages/9",
+      "name": "1.5V PCH"
+    },
+    "legacyTextParameters": {
+      "StatusInformation": "The device is running normal."
+    },
+    "discoveryMetrics": {
+      "hw.voltage.limit{limit_type=\"high.critical\"}": 1.671,
+      "hw.voltage.limit{limit_type=\"high.degraded\"}": 1.644,
+      "hw.voltage.limit{limit_type=\"low.critical\"}": 1.347,
+      "hw.voltage.limit{limit_type=\"low.degraded\"}": 1.401
+    },
+    "metrics": {
+      "hw.status{hw.type=\"voltage\"}": "ok",
+      "hw.voltage": 1.509
+    }
+  }
 }

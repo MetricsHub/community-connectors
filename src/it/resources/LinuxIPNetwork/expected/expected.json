@@ -1,816 +1,120 @@
 {
-  "total" : 6,
-  "monitors" : [ {
-    "metrics" : {
-      "metricshub.connector.status" : {
-        "name" : "metricshub.connector.status",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : 1776265985764,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : "ok",
-        "previousValue" : "ok",
-        "stateSet" : [ "ok", "failed" ],
-        "type" : "StateSetMetric",
-        "updated" : true
-      }
+  "connector/connector_LinuxIPNetwork": {
+    "attributes": {
+      "applies_to_os": "linux",
+      "connector_id": "LinuxIPNetwork",
+      "filename": "LinuxIPNetwork.yaml",
+      "id": "LinuxIPNetwork",
+      "name": "Linux - Network (ip)",
+      "parent.id": "anyHost"
     },
-    "attributes" : {
-      "filename" : "LinuxIPNetwork.yaml",
-      "name" : "Linux - Network (ip)",
-      "connector_id" : "LinuxIPNetwork",
-      "applies_to_os" : "linux",
-      "parent.id" : "anyHost",
-      "id" : "LinuxIPNetwork"
+    "metrics": {
+      "metricshub.connector.status": "ok"
+    }
+  },
+  "host/endpoint_host_anyHost": {
+    "endpoint": true,
+    "attributes": {
+      "host.name": "anyHost",
+      "host.type": "compute",
+      "os.type": "linux"
     },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : {
-      "StatusInformation" : "Executed DeviceTypeCriterion Criterion:\n- Keep: [LINUX]\n- Exclude: []\n\nResult:\nConfigured OS type : LINUX\n\nMessage:\n====================================\nSuccessful OS detection operation\n====================================\n\n\nExecuted CommandLineCriterion Criterion:\n- CommandLine: /sbin/ip a\n- ExecuteLocally: false\n- ExpectedResult: LOOPBACK\n\nResult:\n1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000\n    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00\n    inet 127.0.0.1/8 scope host lo\n       valid_lft forever preferred_lft forever\n2: eno1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000\n    link/ether 00:19:99:c5:7b:dd brd ff:ff:ff:ff:ff:ff\n    inet 10.0.10.31/16 brd 10.0.255.255 scope global noprefixroute dynamic eno1\n       valid_lft 582sec preferred_lft 582sec\n    inet6 fe80::cbbe:3c19:c9b8:13e9/64 scope link noprefixroute \n       valid_lft forever preferred_lft forever\n3: eno2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000\n    link/ether 00:19:99:c5:7b:de brd ff:ff:ff:ff:ff:ff\n    inet 10.1.1.31/24 brd 10.1.1.255 scope global noprefixroute eno2\n       valid_lft forever preferred_lft forever\n4: virbr0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc noqueue state DOWN group default qlen 1000\n    link/ether 52:54:00:38:1e:f3 brd ff:ff:ff:ff:ff:ff\n    inet 192.168.122.1/24 brd 192.168.122.255 scope global virbr0\n       valid_lft forever preferred_lft forever\n5: virbr0-nic: <BROADCAST,MULTICAST> mtu 1500 qdisc pfifo_fast master virbr0 state DOWN group default qlen 1000\n    link/ether 52:54:00:38:1e:f3 brd ff:ff:ff:ff:ff:ff\n6: docker0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc noqueue state DOWN group default \n    link/ether 02:42:d2:66:06:b2 brd ff:ff:ff:ff:ff:ff\n    inet 172.17.0.1/16 brd 172.17.255.255 scope global docker0\n       valid_lft forever preferred_lft forever\n7: ipsec1@eno1: <NOARP,UP,LOWER_UP> mtu 1500 qdisc noqueue state UNKNOWN group default qlen 1000\n    link/none \n    inet 10.5.142.100/32 scope global ipsec1\n       valid_lft forever preferred_lft forever\n8: swg0: <POINTOPOINT,NOARP,UP,LOWER_UP> mtu 1420 qdisc noqueue state UNKNOWN group default qlen 1000\n    link/none \n    inet 192.168.25.10/24 scope global swg0\n       valid_lft forever preferred_lft forever\n\n\nMessage:\n====================================\nCommandLineCriterion test succeeded:\n- CommandLine: /sbin/ip a\n- ExecuteLocally: false\n- ExpectedResult: LOOPBACK\n\nResult: 1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000\n    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00\n    inet 127.0.0.1/8 scope host lo\n       valid_lft forever preferred_lft forever\n2: eno1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000\n    link/ether 00:19:99:c5:7b:dd brd ff:ff:ff:ff:ff:ff\n    inet 10.0.10.31/16 brd 10.0.255.255 scope global noprefixroute dynamic eno1\n       valid_lft 582sec preferred_lft 582sec\n    inet6 fe80::cbbe:3c19:c9b8:13e9/64 scope link noprefixroute \n       valid_lft forever preferred_lft forever\n3: eno2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000\n    link/ether 00:19:99:c5:7b:de brd ff:ff:ff:ff:ff:ff\n    inet 10.1.1.31/24 brd 10.1.1.255 scope global noprefixroute eno2\n       valid_lft forever preferred_lft forever\n4: virbr0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc noqueue state DOWN group default qlen 1000\n    link/ether 52:54:00:38:1e:f3 brd ff:ff:ff:ff:ff:ff\n    inet 192.168.122.1/24 brd 192.168.122.255 scope global virbr0\n       valid_lft forever preferred_lft forever\n5: virbr0-nic: <BROADCAST,MULTICAST> mtu 1500 qdisc pfifo_fast master virbr0 state DOWN group default qlen 1000\n    link/ether 52:54:00:38:1e:f3 brd ff:ff:ff:ff:ff:ff\n6: docker0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc noqueue state DOWN group default \n    link/ether 02:42:d2:66:06:b2 brd ff:ff:ff:ff:ff:ff\n    inet 172.17.0.1/16 brd 172.17.255.255 scope global docker0\n       valid_lft forever preferred_lft forever\n7: ipsec1@eno1: <NOARP,UP,LOWER_UP> mtu 1500 qdisc noqueue state UNKNOWN group default qlen 1000\n    link/none \n    inet 10.5.142.100/32 scope global ipsec1\n       valid_lft forever preferred_lft forever\n8: swg0: <POINTOPOINT,NOARP,UP,LOWER_UP> mtu 1420 qdisc noqueue state UNKNOWN group default qlen 1000\n    link/none \n    inet 192.168.25.10/24 scope global swg0\n       valid_lft forever preferred_lft forever\n\n====================================\n\nConclusion:\nTest on anyHost SUCCEEDED"
+    "metrics": {
+      "hw.host.power{quality=\"estimated\"}": 25,
+      "metricshub.host.configured": 1,
+      "metricshub.host.up{protocol=\"emulation\", check=\"connectivity\"}": 1
+    }
+  },
+  "network/LinuxIPNetwork_network_eno1": {
+    "attributes": {
+      "connector_id": "LinuxIPNetwork",
+      "hw.parent.type": "enclosure",
+      "id": "eno1",
+      "logical_address": "10.0.10.31",
+      "logical_address_type": "IP",
+      "name": "eno1",
+      "physical_address": "00:19:99:c5:7b:dd",
+      "physical_address_type": "MAC"
     },
-    "alertRules" : { },
-    "discoveryTime" : 1776265985764,
-    "type" : "connector",
-    "id" : "connector_LinuxIPNetwork",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : true,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "metricshub.job.duration{job.type=\"collect\", monitor.type=\"network\", connector_id=\"LinuxIPNetwork\"}" : {
-        "name" : "metricshub.job.duration{job.type=\"collect\", monitor.type=\"network\", connector_id=\"LinuxIPNetwork\"}",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "job.type" : "collect",
-          "connector_id" : "LinuxIPNetwork",
-          "monitor.type" : "network"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.038,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "metricshub.host.up{protocol=\"emulation\", check=\"connectivity\"}" : {
-        "name" : "metricshub.host.up{protocol=\"emulation\", check=\"connectivity\"}",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "protocol" : "emulation",
-          "check" : "connectivity"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.host.power{quality=\"estimated\"}" : {
-        "name" : "hw.host.power{quality=\"estimated\"}",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "quality" : "estimated"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 25.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"network\", connector_id=\"LinuxIPNetwork\"}" : {
-        "name" : "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"network\", connector_id=\"LinuxIPNetwork\"}",
-        "collectTime" : 1776265985764,
-        "previousCollectTime" : 1776265985764,
-        "attributes" : {
-          "job.type" : "discovery",
-          "connector_id" : "LinuxIPNetwork",
-          "monitor.type" : "network"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.11,
-        "previousValue" : 0.11,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : false
-      },
-      "metricshub.host.configured" : {
-        "name" : "metricshub.host.configured",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : 1776265985764,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "metricshub.host.response_time{protocol=\"emulation\", check=\"connectivity\"}" : {
-        "name" : "metricshub.host.response_time{protocol=\"emulation\", check=\"connectivity\"}",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "protocol" : "emulation",
-          "check" : "connectivity"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.001,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"connector\", connector_id=\"LinuxIPNetwork\"}" : {
-        "name" : "metricshub.job.duration{job.type=\"discovery\", monitor.type=\"connector\", connector_id=\"LinuxIPNetwork\"}",
-        "collectTime" : 1776265985764,
-        "previousCollectTime" : 1776265985764,
-        "attributes" : {
-          "job.type" : "discovery",
-          "connector_id" : "LinuxIPNetwork",
-          "monitor.type" : "connector"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.005,
-        "previousValue" : 0.005,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : false
-      },
-      "metricshub.job.duration{job.type=\"collect\", monitor.type=\"connector\", connector_id=\"LinuxIPNetwork\"}" : {
-        "name" : "metricshub.job.duration{job.type=\"collect\", monitor.type=\"connector\", connector_id=\"LinuxIPNetwork\"}",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "job.type" : "collect",
-          "connector_id" : "LinuxIPNetwork",
-          "monitor.type" : "connector"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.001,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
+    "metrics": {
+      "hw.errors{hw.type=\"network\"}": 0,
+      "hw.network.bandwidth.limit": 125000000,
+      "hw.network.full_duplex": 1,
+      "hw.network.io{direction=\"receive\"}": 893457329811,
+      "hw.network.io{direction=\"transmit\"}": 947282002862,
+      "hw.network.packets{direction=\"receive\"}": 6281134244,
+      "hw.network.packets{direction=\"transmit\"}": 5438973106,
+      "hw.network.up": 1,
+      "hw.power{hw.type=\"network\"}": 11.25,
+      "hw.status{hw.type=\"network\", state=\"present\"}": 1
+    }
+  },
+  "network/LinuxIPNetwork_network_eno2": {
+    "attributes": {
+      "connector_id": "LinuxIPNetwork",
+      "hw.parent.type": "enclosure",
+      "id": "eno2",
+      "logical_address": "10.1.1.31",
+      "logical_address_type": "IP",
+      "name": "eno2",
+      "physical_address": "00:19:99:c5:7b:de",
+      "physical_address_type": "MAC"
     },
-    "attributes" : {
-      "os.type" : "linux",
-      "host.name" : "anyHost",
-      "host.type" : "compute"
+    "metrics": {
+      "hw.errors{hw.type=\"network\"}": 0,
+      "hw.network.bandwidth.limit": 125000000,
+      "hw.network.full_duplex": 1,
+      "hw.network.io{direction=\"receive\"}": 67182358993,
+      "hw.network.io{direction=\"transmit\"}": 11886,
+      "hw.network.packets{direction=\"receive\"}": 988817378,
+      "hw.network.packets{direction=\"transmit\"}": 283,
+      "hw.network.up": 1,
+      "hw.power{hw.type=\"network\"}": 11.25,
+      "hw.status{hw.type=\"network\", state=\"present\"}": 1
+    }
+  },
+  "network/LinuxIPNetwork_network_ipsec1": {
+    "attributes": {
+      "connector_id": "LinuxIPNetwork",
+      "hw.parent.type": "enclosure",
+      "id": "ipsec1",
+      "logical_address": "10.5.142.100",
+      "logical_address_type": "IP",
+      "name": "ipsec1 (virtual)",
+      "physical_address": "",
+      "physical_address_type": "MAC"
     },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : { },
-    "alertRules" : { },
-    "discoveryTime" : 1776265988754,
-    "type" : "host",
-    "id" : "endpoint_host_anyHost",
-    "identifyingAttributeKeys" : [ "host.name" ],
-    "endpointHost" : true,
-    "endpoint" : true,
-    "connector" : false,
-    "is_endpoint" : true
-  }, {
-    "metrics" : {
-      "hw.status{hw.type=\"network\", state=\"present\"}" : {
-        "name" : "hw.status{hw.type=\"network\", state=\"present\"}",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : 1776265985764,
-        "attributes" : {
-          "state" : "present",
-          "hw.type" : "network"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.network.io{direction=\"transmit\"}" : {
-        "name" : "hw.network.io{direction=\"transmit\"}",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "direction" : "transmit"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 9.47282002862E11,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.network.packets{direction=\"receive\"}" : {
-        "name" : "hw.network.packets{direction=\"receive\"}",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "direction" : "receive"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 6.281134244E9,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.network.full_duplex" : {
-        "name" : "hw.network.full_duplex",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.network.bandwidth.limit" : {
-        "name" : "hw.network.bandwidth.limit",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.25E8,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.network.packets{direction=\"transmit\"}" : {
-        "name" : "hw.network.packets{direction=\"transmit\"}",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "direction" : "transmit"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 5.438973106E9,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.network.io{direction=\"receive\"}" : {
-        "name" : "hw.network.io{direction=\"receive\"}",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "direction" : "receive"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 8.93457329811E11,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.network.up" : {
-        "name" : "hw.network.up",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.errors{hw.type=\"network\"}" : {
-        "name" : "hw.errors{hw.type=\"network\"}",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "network"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 0.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.power{hw.type=\"network\"}" : {
-        "name" : "hw.power{hw.type=\"network\"}",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "network"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 11.25,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
+    "metrics": {
+      "hw.errors{hw.type=\"network\"}": 2,
+      "hw.network.io{direction=\"receive\"}": 48213376,
+      "hw.network.io{direction=\"transmit\"}": 12940852,
+      "hw.network.packets{direction=\"receive\"}": 61204,
+      "hw.network.packets{direction=\"transmit\"}": 43117,
+      "hw.network.up": 1,
+      "hw.power{hw.type=\"network\"}": 0,
+      "hw.status{hw.type=\"network\", state=\"present\"}": 1
+    }
+  },
+  "network/LinuxIPNetwork_network_swg0": {
+    "attributes": {
+      "connector_id": "LinuxIPNetwork",
+      "hw.parent.type": "enclosure",
+      "id": "swg0",
+      "logical_address": "192.168.25.10",
+      "logical_address_type": "IP",
+      "name": "swg0 (virtual)",
+      "physical_address": "",
+      "physical_address_type": "MAC"
     },
-    "attributes" : {
-      "physical_address" : "00:19:99:c5:7b:dd",
-      "hw.parent.type" : "enclosure",
-      "logical_address" : "10.0.10.31",
-      "name" : "eno1",
-      "connector_id" : "LinuxIPNetwork",
-      "logical_address_type" : "IP",
-      "physical_address_type" : "MAC",
-      "id" : "eno1",
-      "__id_count" : "1"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : { },
-    "alertRules" : { },
-    "discoveryTime" : 1776265985764,
-    "type" : "network",
-    "id" : "LinuxIPNetwork_network_eno1",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.status{hw.type=\"network\", state=\"present\"}" : {
-        "name" : "hw.status{hw.type=\"network\", state=\"present\"}",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : 1776265985764,
-        "attributes" : {
-          "state" : "present",
-          "hw.type" : "network"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.network.io{direction=\"transmit\"}" : {
-        "name" : "hw.network.io{direction=\"transmit\"}",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "direction" : "transmit"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 11886.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.network.packets{direction=\"receive\"}" : {
-        "name" : "hw.network.packets{direction=\"receive\"}",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "direction" : "receive"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 9.88817378E8,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.network.full_duplex" : {
-        "name" : "hw.network.full_duplex",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.network.bandwidth.limit" : {
-        "name" : "hw.network.bandwidth.limit",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.25E8,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.network.packets{direction=\"transmit\"}" : {
-        "name" : "hw.network.packets{direction=\"transmit\"}",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "direction" : "transmit"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 283.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.network.io{direction=\"receive\"}" : {
-        "name" : "hw.network.io{direction=\"receive\"}",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "direction" : "receive"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 6.7182358993E10,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.network.up" : {
-        "name" : "hw.network.up",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.errors{hw.type=\"network\"}" : {
-        "name" : "hw.errors{hw.type=\"network\"}",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "network"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 0.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.power{hw.type=\"network\"}" : {
-        "name" : "hw.power{hw.type=\"network\"}",
-        "collectTime" : 1776265988754,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "network"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 11.25,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "physical_address" : "00:19:99:c5:7b:de",
-      "hw.parent.type" : "enclosure",
-      "logical_address" : "10.1.1.31",
-      "name" : "eno2",
-      "connector_id" : "LinuxIPNetwork",
-      "logical_address_type" : "IP",
-      "physical_address_type" : "MAC",
-      "id" : "eno2",
-      "__id_count" : "2"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : { },
-    "alertRules" : { },
-    "discoveryTime" : 1776265985764,
-    "type" : "network",
-    "id" : "LinuxIPNetwork_network_eno2",
-    "identifyingAttributeKeys" : [ "id" ],
-    "endpointHost" : false,
-    "endpoint" : false,
-    "connector" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.status{hw.type=\"network\", state=\"present\"}" : {
-        "name" : "hw.status{hw.type=\"network\", state=\"present\"}",
-        "collectTime" : 1796746233624,
-        "previousCollectTime" : 1796746233592,
-        "attributes" : {
-          "state" : "present",
-          "hw.type" : "network"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.network.io{direction=\"transmit\"}" : {
-        "name" : "hw.network.io{direction=\"transmit\"}",
-        "collectTime" : 1796746233624,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "direction" : "transmit"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 1.2940852E7,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.network.packets{direction=\"receive\"}" : {
-        "name" : "hw.network.packets{direction=\"receive\"}",
-        "collectTime" : 1796746233624,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "direction" : "receive"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 61204.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.network.packets{direction=\"transmit\"}" : {
-        "name" : "hw.network.packets{direction=\"transmit\"}",
-        "collectTime" : 1796746233624,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "direction" : "transmit"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 43117.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.network.io{direction=\"receive\"}" : {
-        "name" : "hw.network.io{direction=\"receive\"}",
-        "collectTime" : 1796746233624,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "direction" : "receive"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 4.8213376E7,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.network.up" : {
-        "name" : "hw.network.up",
-        "collectTime" : 1796746233624,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.errors{hw.type=\"network\"}" : {
-        "name" : "hw.errors{hw.type=\"network\"}",
-        "collectTime" : 1796746233624,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "network"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 2.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.power{hw.type=\"network\"}" : {
-        "name" : "hw.power{hw.type=\"network\"}",
-        "collectTime" : 1796746233624,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "network"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "physical_address" : "",
-      "hw.parent.type" : "enclosure",
-      "logical_address" : "10.5.142.100",
-      "name" : "ipsec1 (virtual)",
-      "connector_id" : "LinuxIPNetwork",
-      "logical_address_type" : "IP",
-      "physical_address_type" : "MAC",
-      "id" : "ipsec1",
-      "__id_count" : "4"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : { },
-    "alertRules" : { },
-    "discoveryTime" : 1796746233592,
-    "type" : "network",
-    "id" : "LinuxIPNetwork_network_ipsec1",
-    "identifyingAttributeKeys" : [ "id" ],
-    "connector" : false,
-    "endpoint" : false,
-    "endpointHost" : false,
-    "is_endpoint" : false
-  }, {
-    "metrics" : {
-      "hw.status{hw.type=\"network\", state=\"present\"}" : {
-        "name" : "hw.status{hw.type=\"network\", state=\"present\"}",
-        "collectTime" : 1796746233624,
-        "previousCollectTime" : 1796746233592,
-        "attributes" : {
-          "state" : "present",
-          "hw.type" : "network"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : 1.0,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.network.io{direction=\"transmit\"}" : {
-        "name" : "hw.network.io{direction=\"transmit\"}",
-        "collectTime" : 1796746233624,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "direction" : "transmit"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 3.1045712E7,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.network.packets{direction=\"receive\"}" : {
-        "name" : "hw.network.packets{direction=\"receive\"}",
-        "collectTime" : 1796746233624,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "direction" : "receive"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 20871.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.network.packets{direction=\"transmit\"}" : {
-        "name" : "hw.network.packets{direction=\"transmit\"}",
-        "collectTime" : 1796746233624,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "direction" : "transmit"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 35562.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.network.io{direction=\"receive\"}" : {
-        "name" : "hw.network.io{direction=\"receive\"}",
-        "collectTime" : 1796746233624,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "direction" : "receive"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 9184530.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.network.up" : {
-        "name" : "hw.network.up",
-        "collectTime" : 1796746233624,
-        "previousCollectTime" : null,
-        "attributes" : { },
-        "resetMetricTime" : false,
-        "metricType" : "UpDownCounter",
-        "value" : 1.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.errors{hw.type=\"network\"}" : {
-        "name" : "hw.errors{hw.type=\"network\"}",
-        "collectTime" : 1796746233624,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "network"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Counter",
-        "value" : 0.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      },
-      "hw.power{hw.type=\"network\"}" : {
-        "name" : "hw.power{hw.type=\"network\"}",
-        "collectTime" : 1796746233624,
-        "previousCollectTime" : null,
-        "attributes" : {
-          "hw.type" : "network"
-        },
-        "resetMetricTime" : false,
-        "metricType" : "Gauge",
-        "value" : 0.0,
-        "previousValue" : null,
-        "rate" : null,
-        "type" : "NumberMetric",
-        "updated" : true
-      }
-    },
-    "attributes" : {
-      "physical_address" : "",
-      "hw.parent.type" : "enclosure",
-      "logical_address" : "192.168.25.10",
-      "name" : "swg0 (virtual)",
-      "connector_id" : "LinuxIPNetwork",
-      "logical_address_type" : "IP",
-      "physical_address_type" : "MAC",
-      "id" : "swg0",
-      "__id_count" : "3"
-    },
-    "conditionalCollection" : { },
-    "legacyTextParameters" : { },
-    "alertRules" : { },
-    "discoveryTime" : 1796746233592,
-    "type" : "network",
-    "id" : "LinuxIPNetwork_network_swg0",
-    "identifyingAttributeKeys" : [ "id" ],
-    "connector" : false,
-    "endpoint" : false,
-    "endpointHost" : false,
-    "is_endpoint" : false
-  } ]
+    "metrics": {
+      "hw.errors{hw.type=\"network\"}": 0,
+      "hw.network.io{direction=\"receive\"}": 9184530,
+      "hw.network.io{direction=\"transmit\"}": 31045712,
+      "hw.network.packets{direction=\"receive\"}": 20871,
+      "hw.network.packets{direction=\"transmit\"}": 35562,
+      "hw.network.up": 1,
+      "hw.power{hw.type=\"network\"}": 0,
+      "hw.status{hw.type=\"network\", state=\"present\"}": 1
+    }
+  }
 }
