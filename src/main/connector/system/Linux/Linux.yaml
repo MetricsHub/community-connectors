@@ -938,7 +938,7 @@ tools:
 
   # Installed software and kernel modules
   installedPackages:
-    description: Lists the installed packages, the most recently installed or updated first, with their version, architecture, install date (UTC), vendor or maintainer, and the package manager they come from (dpkg, rpm, snap or flatpak). Use it to check which version of a product or library the host runs, or what was installed just before a problem started. To look for a package, give its name; then Linux_packageDetails shows it in detail. A row whose name starts with (message) is an error of the package manager. It fails on a host without any of these package managers, such as Synology DSM 7 or Alpine Linux.
+    description: Lists the installed packages, the most recently installed or updated first, with their version, architecture, install date (UTC), vendor or maintainer, and the package manager they come from (dpkg, rpm, snap or flatpak). Use it to check which version of a product or library the host runs, or what was installed just before a problem started. To look for a package, give its name; then Linux_packageDetails shows it in detail. The packages of dpkg have no install date on Debian 9, Ubuntu 18.04 and older, and come last there, in alphabetical order. A row whose name starts with (message) is an error of the package manager. It fails on a host without any of these package managers, such as Synology DSM 7 or Alpine Linux.
     parameters:
       name:
         description: Java regular expression, case-insensitive, that the name of the returned packages must contain, e.g. ^openssl or java|jdk (empty for all packages)
@@ -952,21 +952,22 @@ tools:
         pattern: '[1-9][0-9]{0,4}'
     sources:
       # The tags of rpm are in lower case: MetricsHub takes %{NAME} for a macro of its own, and removes it.
-      # A command that the host does not have only gives an error of the shell, which the script skips.
+      # A command that the host does not have only gives an error of the shell, which the script skips: export, so that
+      # the shell too writes in English.
       dpkg:
         type: commandLine
         # db-fsys:Last-Modified, the install date, is empty before dpkg 1.19.3 (Debian 9, Ubuntu 18.04)
-        commandLine: LC_ALL=C dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\t${Status}\t${db-fsys:Last-Modified}\t${Maintainer}\n' 2>&1
+        commandLine: export LC_ALL=C; dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\t${Status}\t${db-fsys:Last-Modified}\t${Maintainer}\n' 2>&1
       rpm:
         type: commandLine
-        commandLine: LC_ALL=C rpm -qa --qf '%{name}\t%|EPOCH?{%{epoch}:}|%{version}-%{release}\t%{arch}\t%{installtime}\t%{vendor}\n' 2>&1
+        commandLine: export LC_ALL=C; rpm -qa --qf '%{name}\t%|EPOCH?{%{epoch}:}|%{version}-%{release}\t%{arch}\t%{installtime}\t%{vendor}\n' 2>&1
       snap:
         type: commandLine
         # Without snapd running, snap list waits forever
         commandLine: LC_ALL=C timeout 10 snap list 2>/dev/null
       flatpak:
         type: commandLine
-        commandLine: LC_ALL=C flatpak list --system --columns=application,version,arch,branch,origin 2>&1
+        commandLine: export LC_ALL=C; flatpak list --system --columns=application,version,arch,branch,origin 2>&1
       # The files that snap and flatpak write when they install a package, for its date
       installFiles:
         type: listFiles
@@ -1033,6 +1034,7 @@ tools:
       host:
         type: commandLine
         commandLine: |
+          export LC_ALL=C
           type dpkg-query rpm 2>/dev/null
           wc -c /var/lib/dpkg/status 2>/dev/null
           readlink -f -- '${esc(bash)::param::path}' 2>/dev/null
@@ -1050,16 +1052,17 @@ tools:
           3: This host has neither dpkg nor rpm packages
       dpkgOwners:
         type: commandLine
-        commandLine: LC_ALL=C dpkg-query -S $1 2>&1
+        commandLine: export LC_ALL=C; dpkg-query -S $1 2>&1
         executeForEachEntryOf:
           source: ${source::paths}
       rpmOwners:
         type: commandLine
         # The empty line tells the packages of the path from those of the file it links to
         commandLine: |
-          LC_ALL=C rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' $2 2>&1
+          export LC_ALL=C
+          rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' $2 2>&1
           echo
-          LC_ALL=C rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' $3 2>&1
+          rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' $3 2>&1
         executeForEachEntryOf:
           source: ${source::paths}
       # path;package, one row per package that the path belongs to
@@ -1095,7 +1098,8 @@ tools:
         # -W rather than -s, which refuses the name alone of a package installed for several architectures.
         # The fields of db-fsys are empty before dpkg 1.19.3 (Debian 9, Ubuntu 18.04).
         commandLine: |
-          LC_ALL=C dpkg-query -W -f='##PACKAGE## ${Status}
+          export LC_ALL=C
+          dpkg-query -W -f='##PACKAGE## ${Status}
           Package: ${binary:Package}
           Version: ${Version}
           Architecture: ${Architecture}
@@ -1120,13 +1124,15 @@ tools:
           source: ${source::packages}
       rpmDetails:
         type: commandLine
-        # rpm writes the install date in the time zone of the host
-        commandLine: LC_ALL=C TZ=UTC0 rpm -qil $1 2>&1
+        # rpm writes the install date in the time zone of the host. The format comes after the details, before the files.
+        commandLine: export LC_ALL=C TZ=UTC0; rpm -qil --qf '##FILES##\n' $1 2>&1
         executeForEachEntryOf:
           source: ${source::packages}
       details:
         type: awk
         input: |
+          ##OWNERS##
+          ${source::dpkgOwners}
           ##DPKG##
           ${source::dpkgDetails}
           ##RPM##
@@ -1155,6 +1161,7 @@ tools:
         # Synology DSM has a dpkg whose status file is empty, and SUSE may have an apt that runs zypper
         commandLine: |
           type apt zypper dnf-3 dnf5 dnf yum 2>/dev/null
+          readlink -f /usr/bin/dnf 2>/dev/null
           wc -c /var/lib/dpkg/status 2>/dev/null
         computes:
         - type: awk

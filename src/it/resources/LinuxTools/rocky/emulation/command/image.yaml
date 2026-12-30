@@ -1,15 +1,16 @@
 ---
 image:
-- command: LC_ALL=C dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\t${Status}\t${db-fsys:Last-Modified}\t${Maintainer}\n' 2>&1
+- command: export LC_ALL=C; dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\t${Status}\t${db-fsys:Last-Modified}\t${Maintainer}\n' 2>&1
   result: installed-dpkg.txt
-- command: LC_ALL=C rpm -qa --qf '%{name}\t%|EPOCH?{%{epoch}:}|%{version}-%{release}\t%{arch}\t%{installtime}\t%{vendor}\n' 2>&1
+- command: export LC_ALL=C; rpm -qa --qf '%{name}\t%|EPOCH?{%{epoch}:}|%{version}-%{release}\t%{arch}\t%{installtime}\t%{vendor}\n' 2>&1
   result: installed-rpm.txt
 - command: LC_ALL=C timeout 10 snap list 2>/dev/null
   result: installed-snap.txt
-- command: LC_ALL=C flatpak list --system --columns=application,version,arch,branch,origin 2>&1
+- command: export LC_ALL=C; flatpak list --system --columns=application,version,arch,branch,origin 2>&1
   result: installed-flatpak.txt
 - command: |
     type apt zypper dnf-3 dnf5 dnf yum 2>/dev/null
+    readlink -f /usr/bin/dnf 2>/dev/null
     wc -c /var/lib/dpkg/status 2>/dev/null
   result: updates-manager.txt
 - command: LC_ALL=C rpm -qa --qf '%{name}.%{arch}\t%|EPOCH?{%{epoch}:}|%{version}-%{release}\n' 2>/dev/null
@@ -19,19 +20,22 @@ image:
 - command: LC_ALL=C dnf -C -q check-update 2>&1
   result: updates-check.txt
 - command: |
+    export LC_ALL=C
     type dpkg-query rpm 2>/dev/null
     wc -c /var/lib/dpkg/status 2>/dev/null
     readlink -f -- '/lib64/libc.so.6' 2>/dev/null
   result: libc-path-host.txt
-- command: LC_ALL=C dpkg-query -S  '/lib64/libc.so.6' '/usr/lib64/libc.so.6' 2>&1
+- command: export LC_ALL=C; dpkg-query -S  '/lib64/libc.so.6' '/usr/lib64/libc.so.6' 2>&1
   result: libc-path-dpkg-owners.txt
 - command: |
-    LC_ALL=C rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/lib64/libc.so.6' 2>&1
+    export LC_ALL=C
+    rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/lib64/libc.so.6' 2>&1
     echo
-    LC_ALL=C rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/usr/lib64/libc.so.6' 2>&1
+    rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/usr/lib64/libc.so.6' 2>&1
   result: libc-path-rpm-owners.txt
 - command: |
-    LC_ALL=C dpkg-query -W -f='##PACKAGE## ${Status}
+    export LC_ALL=C
+    dpkg-query -W -f='##PACKAGE## ${Status}
     Package: ${binary:Package}
     Version: ${Version}
     Architecture: ${Architecture}
@@ -53,15 +57,17 @@ image:
     ${db-fsys:Files}
     '  'glibc-2.34-290.el9_9.x86_64' 2>&1
   result: libc-path-dpkg.txt
-- command: LC_ALL=C TZ=UTC0 rpm -qil  'glibc-2.34-290.el9_9.x86_64' 2>&1
+- command: export LC_ALL=C TZ=UTC0; rpm -qil --qf '##FILES##\n'  'glibc-2.34-290.el9_9.x86_64' 2>&1
   result: libc-path-rpm.txt
 - command: |
+    export LC_ALL=C
     type dpkg-query rpm 2>/dev/null
     wc -c /var/lib/dpkg/status 2>/dev/null
     readlink -f -- '' 2>/dev/null
   result: nosuch-name-host.txt
 - command: |
-    LC_ALL=C dpkg-query -W -f='##PACKAGE## ${Status}
+    export LC_ALL=C
+    dpkg-query -W -f='##PACKAGE## ${Status}
     Package: ${binary:Package}
     Version: ${Version}
     Architecture: ${Architecture}
@@ -83,22 +89,25 @@ image:
     ${db-fsys:Files}
     ' 'nosuch' 2>&1
   result: nosuch-name-dpkg.txt
-- command: LC_ALL=C TZ=UTC0 rpm -qil 'nosuch' 2>&1
+- command: export LC_ALL=C TZ=UTC0; rpm -qil --qf '##FILES##\n' 'nosuch' 2>&1
   result: nosuch-name-rpm.txt
 - command: |
+    export LC_ALL=C
     type dpkg-query rpm 2>/dev/null
     wc -c /var/lib/dpkg/status 2>/dev/null
     readlink -f -- '/usr/bin/java' 2>/dev/null
   result: link-host.txt
-- command: LC_ALL=C dpkg-query -S  '/usr/bin/java' '/usr/lib/jvm/java-17/bin/java' '/bin/java' '/lib/jvm/java-17/bin/java' 2>&1
+- command: export LC_ALL=C; dpkg-query -S  '/usr/bin/java' '/usr/lib/jvm/java-17/bin/java' '/bin/java' '/lib/jvm/java-17/bin/java' 2>&1
   result: link-dpkg-owners.txt
 - command: |
-    LC_ALL=C rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/usr/bin/java' 2>&1
+    export LC_ALL=C
+    rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/usr/bin/java' 2>&1
     echo
-    LC_ALL=C rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/usr/lib/jvm/java-17/bin/java' 2>&1
+    rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/usr/lib/jvm/java-17/bin/java' 2>&1
   result: link-rpm-owners.txt
 - command: |
-    LC_ALL=C dpkg-query -W -f='##PACKAGE## ${Status}
+    export LC_ALL=C
+    dpkg-query -W -f='##PACKAGE## ${Status}
     Package: ${binary:Package}
     Version: ${Version}
     Architecture: ${Architecture}
@@ -120,5 +129,5 @@ image:
     ${db-fsys:Files}
     '  'java-17-openjdk-headless-17.0.13.0.11-4.el9.x86_64' 2>&1
   result: link-dpkg.txt
-- command: LC_ALL=C TZ=UTC0 rpm -qil  'java-17-openjdk-headless-17.0.13.0.11-4.el9.x86_64' 2>&1
+- command: export LC_ALL=C TZ=UTC0; rpm -qil --qf '##FILES##\n'  'java-17-openjdk-headless-17.0.13.0.11-4.el9.x86_64' 2>&1
   result: link-rpm.txt

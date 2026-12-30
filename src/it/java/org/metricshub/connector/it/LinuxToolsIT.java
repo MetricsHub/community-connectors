@@ -47,7 +47,7 @@ class LinuxToolsIT {
 	private static final String CALL = "#### ";
 
 	@ParameterizedTest
-	@ValueSource(strings = { "debian", "rocky", "suse", "dsm" })
+	@ValueSource(strings = { "debian", "rocky", "fedora", "suse", "dsm" })
 	void testTools(final String distribution) throws Exception {
 		final String resource = "LinuxTools/" + distribution;
 		final TelemetryManager telemetryManager = new EmulationITBase(resource).getTelemetryManager();

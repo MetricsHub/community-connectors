@@ -122,7 +122,8 @@ section == "ADVISORIES" && ($2 ~ /\/Sec\.$/ || $2 == "security") {
   severity = $2 != "security" ? $2 : (NF == 6 ? $3 : "yes"); sub(/\/.*/, "", severity)
   file = NF >= 5 ? $(NF - 2) : $3
   architecture = file; sub(/^.*\./, "", architecture)
-  sub(/\.[^.]*$/, "", file); sub(/-[^-]*-[^-]*$/, "", file)
+  # yum may write the epoch first: 12:dhclient-4.2.5-68.el7_5.1.x86_64
+  sub(/^[0-9]+:/, "", file); sub(/\.[^.]*$/, "", file); sub(/-[^-]*-[^-]*$/, "", file)
   secure(file "." architecture, severity)
 }
 

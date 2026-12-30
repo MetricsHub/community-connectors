@@ -1,15 +1,16 @@
 ---
 image:
-- command: LC_ALL=C dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\t${Status}\t${db-fsys:Last-Modified}\t${Maintainer}\n' 2>&1
+- command: export LC_ALL=C; dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\t${Status}\t${db-fsys:Last-Modified}\t${Maintainer}\n' 2>&1
   result: installed-dpkg.txt
-- command: LC_ALL=C rpm -qa --qf '%{name}\t%|EPOCH?{%{epoch}:}|%{version}-%{release}\t%{arch}\t%{installtime}\t%{vendor}\n' 2>&1
+- command: export LC_ALL=C; rpm -qa --qf '%{name}\t%|EPOCH?{%{epoch}:}|%{version}-%{release}\t%{arch}\t%{installtime}\t%{vendor}\n' 2>&1
   result: installed-rpm.txt
 - command: LC_ALL=C timeout 10 snap list 2>/dev/null
   result: installed-snap.txt
-- command: LC_ALL=C flatpak list --system --columns=application,version,arch,branch,origin 2>&1
+- command: export LC_ALL=C; flatpak list --system --columns=application,version,arch,branch,origin 2>&1
   result: installed-flatpak.txt
 - command: |
     type apt zypper dnf-3 dnf5 dnf yum 2>/dev/null
+    readlink -f /usr/bin/dnf 2>/dev/null
     wc -c /var/lib/dpkg/status 2>/dev/null
   result: updates-manager.txt
 - command: uname -srv
@@ -21,6 +22,7 @@ image:
 - command: /sbin/modinfo  e1000e btrfs 2>/dev/null
   result: modules-files.txt
 - command: |
+    export LC_ALL=C
     type dpkg-query rpm 2>/dev/null
     wc -c /var/lib/dpkg/status 2>/dev/null
     readlink -f -- '' 2>/dev/null

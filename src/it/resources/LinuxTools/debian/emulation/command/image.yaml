@@ -1,15 +1,16 @@
 ---
 image:
-- command: LC_ALL=C dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\t${Status}\t${db-fsys:Last-Modified}\t${Maintainer}\n' 2>&1
+- command: export LC_ALL=C; dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\t${Status}\t${db-fsys:Last-Modified}\t${Maintainer}\n' 2>&1
   result: installed-dpkg.txt
-- command: LC_ALL=C rpm -qa --qf '%{name}\t%|EPOCH?{%{epoch}:}|%{version}-%{release}\t%{arch}\t%{installtime}\t%{vendor}\n' 2>&1
+- command: export LC_ALL=C; rpm -qa --qf '%{name}\t%|EPOCH?{%{epoch}:}|%{version}-%{release}\t%{arch}\t%{installtime}\t%{vendor}\n' 2>&1
   result: installed-rpm.txt
 - command: LC_ALL=C timeout 10 snap list 2>/dev/null
   result: installed-snap.txt
-- command: LC_ALL=C flatpak list --system --columns=application,version,arch,branch,origin 2>&1
+- command: export LC_ALL=C; flatpak list --system --columns=application,version,arch,branch,origin 2>&1
   result: installed-flatpak.txt
 - command: |
     type apt zypper dnf-3 dnf5 dnf yum 2>/dev/null
+    readlink -f /usr/bin/dnf 2>/dev/null
     wc -c /var/lib/dpkg/status 2>/dev/null
   result: updates-manager.txt
 - command: LC_ALL=C apt list --upgradable --all-versions 2>&1
@@ -23,19 +24,22 @@ image:
 - command: /sbin/modinfo  nvidia_uvm nvidia mei tls ahci 2>/dev/null
   result: modules-files.txt
 - command: |
+    export LC_ALL=C
     type dpkg-query rpm 2>/dev/null
     wc -c /var/lib/dpkg/status 2>/dev/null
     readlink -f -- '/usr/lib/x86_64-linux-gnu/libc.so.6' 2>/dev/null
   result: libc-path-host.txt
-- command: LC_ALL=C dpkg-query -S  '/usr/lib/x86_64-linux-gnu/libc.so.6' '/lib/x86_64-linux-gnu/libc.so.6' 2>&1
+- command: export LC_ALL=C; dpkg-query -S  '/usr/lib/x86_64-linux-gnu/libc.so.6' '/lib/x86_64-linux-gnu/libc.so.6' 2>&1
   result: libc-path-dpkg-owners.txt
 - command: |
-    LC_ALL=C rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/usr/lib/x86_64-linux-gnu/libc.so.6' 2>&1
+    export LC_ALL=C
+    rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/usr/lib/x86_64-linux-gnu/libc.so.6' 2>&1
     echo
-    LC_ALL=C rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/usr/lib/x86_64-linux-gnu/libc.so.6' 2>&1
+    rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/usr/lib/x86_64-linux-gnu/libc.so.6' 2>&1
   result: libc-path-rpm-owners.txt
 - command: |
-    LC_ALL=C dpkg-query -W -f='##PACKAGE## ${Status}
+    export LC_ALL=C
+    dpkg-query -W -f='##PACKAGE## ${Status}
     Package: ${binary:Package}
     Version: ${Version}
     Architecture: ${Architecture}
@@ -57,15 +61,17 @@ image:
     ${db-fsys:Files}
     '  'libc6:amd64' 2>&1
   result: libc-path-dpkg.txt
-- command: LC_ALL=C TZ=UTC0 rpm -qil  'libc6:amd64' 2>&1
+- command: export LC_ALL=C TZ=UTC0; rpm -qil --qf '##FILES##\n'  'libc6:amd64' 2>&1
   result: libc-path-rpm.txt
 - command: |
+    export LC_ALL=C
     type dpkg-query rpm 2>/dev/null
     wc -c /var/lib/dpkg/status 2>/dev/null
     readlink -f -- '' 2>/dev/null
   result: libc-name-host.txt
 - command: |
-    LC_ALL=C dpkg-query -W -f='##PACKAGE## ${Status}
+    export LC_ALL=C
+    dpkg-query -W -f='##PACKAGE## ${Status}
     Package: ${binary:Package}
     Version: ${Version}
     Architecture: ${Architecture}
@@ -87,29 +93,87 @@ image:
     ${db-fsys:Files}
     ' 'libc6' 2>&1
   result: libc-name-dpkg.txt
-- command: LC_ALL=C TZ=UTC0 rpm -qil 'libc6' 2>&1
+- command: export LC_ALL=C TZ=UTC0; rpm -qil --qf '##FILES##\n' 'libc6' 2>&1
   result: libc-name-rpm.txt
 - command: |
+    export LC_ALL=C
     type dpkg-query rpm 2>/dev/null
     wc -c /var/lib/dpkg/status 2>/dev/null
     readlink -f -- '/tmp/nosuch' 2>/dev/null
   result: nosuch-path-host.txt
-- command: LC_ALL=C dpkg-query -S  '/tmp/nosuch' '/usr/tmp/nosuch' 2>&1
+- command: export LC_ALL=C; dpkg-query -S  '/tmp/nosuch' '/usr/tmp/nosuch' 2>&1
   result: nosuch-path-dpkg-owners.txt
 - command: |
-    LC_ALL=C rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/tmp/nosuch' 2>&1
+    export LC_ALL=C
+    rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/tmp/nosuch' 2>&1
     echo
-    LC_ALL=C rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/tmp/nosuch' 2>&1
+    rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/tmp/nosuch' 2>&1
   result: nosuch-path-rpm-owners.txt
 - command: |
+    export LC_ALL=C
     type dpkg-query rpm 2>/dev/null
     wc -c /var/lib/dpkg/status 2>/dev/null
     readlink -f -- '/usr/share/doc' 2>/dev/null
   result: directory-host.txt
-- command: LC_ALL=C dpkg-query -S  '/usr/share/doc' '/share/doc' 2>&1
+- command: export LC_ALL=C; dpkg-query -S  '/usr/share/doc' '/share/doc' 2>&1
   result: directory-dpkg-owners.txt
 - command: |
-    LC_ALL=C rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/usr/share/doc' 2>&1
+    export LC_ALL=C
+    rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/usr/share/doc' 2>&1
     echo
-    LC_ALL=C rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/usr/share/doc' 2>&1
+    rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/usr/share/doc' 2>&1
   result: directory-rpm-owners.txt
+- command: |
+    export LC_ALL=C
+    type dpkg-query rpm 2>/dev/null
+    wc -c /var/lib/dpkg/status 2>/dev/null
+    readlink -f -- '/etc/nginx/nginx.conf' 2>/dev/null
+  result: removed-host.txt
+- command: export LC_ALL=C; dpkg-query -S  '/etc/nginx/nginx.conf' '/usr/etc/nginx/nginx.conf' 2>&1
+  result: removed-dpkg-owners.txt
+- command: |
+    export LC_ALL=C
+    rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/etc/nginx/nginx.conf' 2>&1
+    echo
+    rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/etc/nginx/nginx.conf' 2>&1
+  result: removed-rpm-owners.txt
+- command: |
+    export LC_ALL=C
+    dpkg-query -W -f='##PACKAGE## ${Status}
+    Package: ${binary:Package}
+    Version: ${Version}
+    Architecture: ${Architecture}
+    Installed: ${db-fsys:Last-Modified}
+    Installed-Size: ${Installed-Size}
+    Maintainer: ${Maintainer}
+    Homepage: ${Homepage}
+    Section: ${Section}
+    Source: ${source:Package} ${source:Version}
+    Provides: ${Provides}
+    Pre-Depends: ${Pre-Depends}
+    Depends: ${Depends}
+    Recommends: ${Recommends}
+    Breaks: ${Breaks}
+    Conflicts: ${Conflicts}
+    Replaces: ${Replaces}
+    Description: ${Description}
+    ##FILES##
+    ${db-fsys:Files}
+    '  'nginx-core' 2>&1
+  result: removed-dpkg.txt
+- command: export LC_ALL=C TZ=UTC0; rpm -qil --qf '##FILES##\n'  'nginx-core' 2>&1
+  result: removed-rpm.txt
+- command: |
+    export LC_ALL=C
+    type dpkg-query rpm 2>/dev/null
+    wc -c /var/lib/dpkg/status 2>/dev/null
+    readlink -f -- '/usr/bin/man.REAL' 2>/dev/null
+  result: diverted-host.txt
+- command: export LC_ALL=C; dpkg-query -S  '/usr/bin/man.REAL' '/bin/man.REAL' 2>&1
+  result: diverted-dpkg-owners.txt
+- command: |
+    export LC_ALL=C
+    rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/usr/bin/man.REAL' 2>&1
+    echo
+    rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' '/usr/bin/man.REAL' 2>&1
+  result: diverted-rpm-owners.txt

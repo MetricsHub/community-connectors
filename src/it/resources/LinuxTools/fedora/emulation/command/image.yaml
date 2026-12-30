@@ -1,0 +1,13 @@
+---
+image:
+- command: |
+    type apt zypper dnf-3 dnf5 dnf yum 2>/dev/null
+    readlink -f /usr/bin/dnf 2>/dev/null
+    wc -c /var/lib/dpkg/status 2>/dev/null
+  result: updates-manager.txt
+- command: LC_ALL=C rpm -qa --qf '%{name}.%{arch}\t%|EPOCH?{%{epoch}:}|%{version}-%{release}\n' 2>/dev/null
+  result: updates-installed.txt
+- command: LC_ALL=C dnf5 -C -q --setopt=cachedir=/var/cache/libdnf5 --setopt=build_cache=0 updateinfo list --security 2>/dev/null
+  result: updates-advisories.txt
+- command: LC_ALL=C dnf5 -C -q --setopt=cachedir=/var/cache/libdnf5 --setopt=build_cache=0 check-update 2>&1
+  result: updates-check.txt

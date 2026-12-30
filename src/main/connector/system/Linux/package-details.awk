@@ -11,19 +11,20 @@ function endFiles() {
 
 BEGIN {
   title = files == "all" ? "Files:" : "Libraries:"
-  if (path != "") {
-    if (length(owners) == 0) print path " belongs to no package"
-    else {
-      for (i = 0; i < length(owners); i++) list = list " " owners[i][1]
-      print owners[0][0] " belongs to" list "\n"
-    }
+  if (length(owners)) {
+    for (i = 0; i < length(owners); i++) list = list " " owners[i][1]
+    print owners[0][0] " belongs to" list "\n"
   }
 }
 
 # The SSH server says so before the output of a command, for a user without a home directory
 /^Could not chdir to home directory / { next }
 
-/^##(DPKG|RPM)##$/ { endFiles(); section = $0; gsub(/#/, "", section); inPackage = inFiles = removed = 0; next }
+/^##(OWNERS|DPKG|RPM)##$/ { endFiles(); section = $0; gsub(/#/, "", section); inPackage = inFiles = removed = 0; next }
+
+# dpkg-query -S also gives the files that dpkg moved aside:
+# diversion by dash from: /bin/sh, then diversion by dash to: /bin/sh.distrib
+section == "OWNERS" { if (/^(local )?diversion .*from: /) { original = $0; sub(/^.* from: /, "", original) } next }
 
 # dpkg also knows the packages that were removed, and those that others only mention
 section == "DPKG" && /^##PACKAGE## / {
@@ -32,6 +33,7 @@ section == "DPKG" && /^##PACKAGE## / {
   if (inPackage) { if (shown++) show(""); fromDpkg = 1 }
   next
 }
+removed && path != "" && /^Package: / { show("Package " $2 " is not installed, only its configuration files remain") }
 removed { next }
 section == "DPKG" && /^##FILES##$/ { inFiles = noFiles = inPackage; next }
 section == "DPKG" && inPackage && !inFiles {
@@ -45,7 +47,7 @@ section == "DPKG" && inPackage && !inFiles {
 # A package found with dpkg is not looked for with rpm, which some Debian hosts have too
 section == "RPM" && fromDpkg { next }
 section == "RPM" && /^Name +: / { if (shown++) show(""); inPackage = 1; inFiles = 0; titled = 0 }
-section == "RPM" && inPackage && /^\// { inFiles = 1 }
+section == "RPM" && inPackage && /^##FILES##$/ { inFiles = 1; next }
 section == "RPM" && inPackage && !inFiles { show($0); next }
 
 # All the files, or the shared libraries: libssl.so.3, ld-linux-x86-64.so.2, _socket.cpython-39-x86_64-linux-gnu.so,
@@ -65,6 +67,10 @@ inFiles && /^ ?\// {
 
 END {
   endFiles()
+  if (path != "" && !length(owners)) {
+    if (original != "" && original != path) print path " is the file of " original ", moved aside: look for the package of that path"
+    else print path " belongs to no package"
+  }
   printf "%s%s", lines, errors
   if (path == "" && !shown && errors == "") print "Package " package " is not installed"
 }
