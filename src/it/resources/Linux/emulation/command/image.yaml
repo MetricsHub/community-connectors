@@ -11,15 +11,8 @@ image:
       cat /proc/net/dev
     fi
 
-    # The frequency, before the times: /proc/cpuinfo has it on x86, cpufreq on some of the other architectures
-    cpuFrequency=$(grep -E '^(processor|cpu MHz)' /proc/cpuinfo)
-    echo '##CPUFREQ##'
-    case "$cpuFrequency" in
-    *'cpu MHz'*) printf '%s\n' "$cpuFrequency" ;;
-    *) [ -d /sys/devices/system/cpu/cpu0/cpufreq ] && grep -H . /sys/devices/system/cpu/cpu[0-9]*/cpufreq/scaling_cur_freq 2>/dev/null ;;
-    esac
-
-    echo '##CPU##'; cat /proc/stat
+    # The frequency of the CPUs is in /proc/cpuinfo on x86
+    echo '##CPU##'; cat /proc/stat; grep -E '^(processor|cpu MHz)' /proc/cpuinfo
 
     echo '##MEM##'
     if lsmemOutput=$(/usr/bin/lsmem -b 2>/dev/null); then
@@ -84,6 +77,9 @@ image:
     k=`/usr/bin/uname -r 2>/dev/null || /bin/uname -r 2>/dev/null || uname -r`
     u=`cut -d. -f1 /proc/uptime`
     echo "$n;$v;$k;$u"
+
+    # On some of the other architectures, it is in cpufreq. Last: without such a file, zsh stops here.
+    echo '##CPUFREQ##'; grep -H . /sys/devices/system/cpu/cpu[0-9]*/cpufreq/scaling_cur_freq 2>/dev/null
   result: system-snapshot.txt
 - command: |
     export LC_ALL=C
@@ -94,15 +90,8 @@ image:
       cat /proc/net/dev
     fi
 
-    # The frequency, before the times: /proc/cpuinfo has it on x86, cpufreq on some of the other architectures
-    cpuFrequency=$(grep -E '^(processor|cpu MHz)' /proc/cpuinfo)
-    echo '##CPUFREQ##'
-    case "$cpuFrequency" in
-    *'cpu MHz'*) printf '%s\n' "$cpuFrequency" ;;
-    *) [ -d /sys/devices/system/cpu/cpu0/cpufreq ] && grep -H . /sys/devices/system/cpu/cpu[0-9]*/cpufreq/scaling_cur_freq 2>/dev/null ;;
-    esac
-
-    echo '##CPU##'; cat /proc/stat
+    # The frequency of the CPUs is in /proc/cpuinfo on x86
+    echo '##CPU##'; cat /proc/stat; grep -E '^(processor|cpu MHz)' /proc/cpuinfo
 
     echo '##MEM##'
     if lsmemOutput=$(/usr/bin/lsmem -b 2>/dev/null); then
@@ -167,6 +156,9 @@ image:
     k=`/usr/bin/uname -r 2>/dev/null || /bin/uname -r 2>/dev/null || uname -r`
     u=`cut -d. -f1 /proc/uptime`
     echo "$n;$v;$k;$u"
+
+    # On some of the other architectures, it is in cpufreq. Last: without such a file, zsh stops here.
+    echo '##CPUFREQ##'; grep -H . /sys/devices/system/cpu/cpu[0-9]*/cpufreq/scaling_cur_freq 2>/dev/null
   result: system-snapshot-2.txt
 - command: |
     export LC_ALL=C

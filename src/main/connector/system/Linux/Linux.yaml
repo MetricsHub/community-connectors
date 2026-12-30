@@ -46,15 +46,8 @@ beforeAll:
         cat /proc/net/dev
       fi
 
-      # The frequency, before the times: /proc/cpuinfo has it on x86, cpufreq on some of the other architectures
-      cpuFrequency=$(grep -E '^(processor|cpu MHz)' /proc/cpuinfo)
-      echo '##CPUFREQ##'
-      case "$cpuFrequency" in
-      *'cpu MHz'*) printf '%s\n' "$cpuFrequency" ;;
-      *) [ -d /sys/devices/system/cpu/cpu0/cpufreq ] && grep -H . /sys/devices/system/cpu/cpu[0-9]*/cpufreq/scaling_cur_freq 2>/dev/null ;;
-      esac
-
-      echo '##CPU##'; cat /proc/stat
+      # The frequency of the CPUs is in /proc/cpuinfo on x86
+      echo '##CPU##'; cat /proc/stat; grep -E '^(processor|cpu MHz)' /proc/cpuinfo
 
       echo '##MEM##'
       if lsmemOutput=$(/usr/bin/lsmem -b 2>/dev/null); then
@@ -120,6 +113,9 @@ beforeAll:
       u=`cut -d. -f1 /proc/uptime`
       echo "$n;$v;$k;$u"
 
+      # On some of the other architectures, it is in cpufreq. Last: without such a file, zsh stops here.
+      echo '##CPUFREQ##'; grep -H . /sys/devices/system/cpu/cpu[0-9]*/cpufreq/scaling_cur_freq 2>/dev/null
+
 # Linux monitors
 monitors:
 
@@ -135,22 +131,24 @@ monitors:
           computes:
           - type: awk
             script: |
-              /^##CPUFREQ##$/ { infreq = 1; next }
+              /^##[A-Z_]+##$/ { section = $0; next }
+              section == "##CPU##" && /^cpu[0-9]/ { times[++count] = $0 }
               # processor : 0, then cpu MHz : 2095.076, or Unknown. Not the "cpu MHz dynamic" and "cpu MHz static" of s390x.
-              infreq && /^processor[ \t]*:/ { cpu = $NF }
-              infreq && /^cpu MHz[ \t]*:/ && $NF + 0 > 0 { frequency[cpu] = sprintf("%.0f", $NF * 1000) }
+              section == "##CPU##" && /^processor[ \t]*:/ { cpu = $NF }
+              section == "##CPU##" && /^cpu MHz[ \t]*:/ && $NF + 0 > 0 { frequency[cpu] = sprintf("%.0f", $NF * 1000) }
               # /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq:1800000, in kHz
-              infreq && /scaling_cur_freq:[0-9]+$/ {
+              section == "##CPUFREQ##" && /scaling_cur_freq:[0-9]+$/ {
                 split($0, part, ":")
                 cpu = part[1]; sub(/\/cpufreq.*/, "", cpu); sub(/.*cpu/, "", cpu)
-                if (part[2] > 0) frequency[cpu] = part[2]
+                if (!(cpu in frequency) && part[2] > 0) frequency[cpu] = part[2]
               }
-              /^##CPU##$/ { infreq = 0; insec = 1; next }
-              /^##[A-Z_]+##$/ { if (insec) exit; next }
-              insec && /^cpu[0-9]/ {
-                sub("cpu","");
-                # total: user, nice, system, idle, iowait, irq, softirq and steal (guest is already in user and nice)
-                print $1, $2 / 100, $3 / 100, $4 / 100, $5 / 100, $6 / 100, ($2 + $3 + $4 + $5 + $6 + $7 + $8 + $9) / 100, frequency[$1]
+              END {
+                for (i = 1; i <= count; i++) {
+                  $0 = times[i]
+                  sub("cpu","");
+                  # total: user, nice, system, idle, iowait, irq, softirq and steal (guest is already in user and nice)
+                  print $1, $2 / 100, $3 / 100, $4 / 100, $5 / 100, $6 / 100, ($2 + $3 + $4 + $5 + $6 + $7 + $8 + $9) / 100, frequency[$1]
+                }
               }
             output: table
       mapping:
