@@ -21,6 +21,7 @@
     },
     "metrics": {
       "metricshub.host.configured": 1,
+      "metricshub.host.observed": 1,
       "metricshub.host.up{protocol=\"emulation\", check=\"connectivity\"}": 1
     }
   },
@@ -36,7 +37,8 @@
       "AvailablePathInformation": "Path: 1:0:0:1 sdb - Path: 2:0:0:1 sdc"
     },
     "metrics": {
-      "hw.lun.paths": 2
+      "hw.lun.paths": 2,
+      "hw.lun.paths.limit{limit_type=\"low.degraded\"}": 1
     }
   },
   "lun/LinuxMultipath_lun_mpathb": {
