@@ -2201,7 +2201,7 @@ tools:
       columns: [ kind, name, setting, profiles, protocol, localPorts, remoteAddresses, program, origin ]
 
   windowsUpdate:
-    description: Shows whether Windows Update works on the host, as rows of a kind, a date in UTC, a result and a detail - its services (service, with their state; wuauserv starts on demand, so it is normal to see it stopped), where the updates come from (source, Windows Update or a WSUS server), how they are installed (automatic updates) and the other policies (policy, of a Group Policy or of the device management, MDM), the last successful search and installation (last search, last installation), the updates waiting to be installed (waiting, then one waiting update per update, with its publication date), the latest failed searches and downloads (failure), then the latest installations (installation, uninstallation) with their result and error code. The versions of the same update with the same result, such as the daily signatures of Defender, are one row, the latest, with their number, among the latest 2000 entries of the history. Use it to know how far behind a host is, or why an update does not install. Windows_installedUpdates lists the installed updates, Windows_rebootHistory tells whether a reboot is pending. Nothing is downloaded or installed. Needs administrator rights.
+    description: Shows whether Windows Update works on the host, as rows of a kind, a date in UTC, a result and a detail - its services (service, with their state; wuauserv starts on demand, so it is normal to see it stopped), where the updates come from (source, Windows Update or a WSUS server), how they are installed (automatic updates) and the other policies (policy, of a Group Policy or of the device management, MDM), the last successful search and installation (last search, last installation), the updates waiting to be installed (waiting, then one waiting update per update, with its publication date), the latest failed searches and downloads with their error code (failure), then the latest installations (installation, uninstallation) with their result and error code. The versions of the same update with the same result, such as the daily signatures of Defender, are one row, the latest, with their number, among the latest 2000 entries of the history. Use it to know how far behind a host is, or why an update does not install. Windows_installedUpdates lists the installed updates, Windows_rebootHistory tells whether a reboot is pending. Nothing is downloaded or installed. Needs administrator rights.
     parameters:
       searchOnline:
         type: boolean
@@ -2249,81 +2249,122 @@ tools:
               for (name in value) if (name !~ /^(UseWUServer|WUServer|NoAutoUpdate|AUOptions)$/) print "policy", "", "", name " = " value[name]
               for (name in managed) print "policy", "", "", name " = " managed[name] " (MDM)"
             }
-      # No WMI class gives what the Windows Update Agent knows. Its last searches and installations, the waiting updates,
-      # the failures of the event log (25, a search, 31, a download), then the history. PowerShell 2.0
-      # runs it, and cuts the lines of 80 characters or more that it writes by itself, hence [Console]. WinRM reads UTF-8,
-      # and WMI the ANSI code page, which is not the one of the console.
-      agent:
+      # No WMI class gives what the Windows Update Agent knows: PowerShell only prints its raw properties, a number of rows
+      # then the rows, or an error. [Console] because PowerShell 2.0 cuts the lines of 80 characters that it writes itself.
+      last:
+        type: commandLine
+        continueOnFailure: true
+        commandLine: PowerShell.exe -NoProfile -NonInteractive -Command "$ErrorActionPreference = 'Stop'; $r = (New-Object -ComObject Microsoft.Update.AutoUpdate).Results; '{0:s};{1:s}' -f $r.LastSearchSuccessDate, $r.LastInstallationSuccessDate" 2>&1
+        computes:
+        - type: awk
+          output: table
+          script: |
+            # The agent gives 1601 or 1899, or nothing, to what never happened
+            function row(kind, date) {
+              if (date == "" || date ~ /^(1[0-9]{3}|0001)/) print kind, "", "not recorded", ""; else print kind, date "Z", "succeeded", ""
+            }
+            /^[0-9T:-]*;[0-9T:-]*$/ { split($0, date, ";"); row("last search", date[1]); row("last installation", date[2]); next }
+            /^\+/ { exit }
+            { error = error " " $0 }
+            END { if (error != "") { gsub(/\s+/, " ", error); print "last search", "", "no data", substr(error, 2) } }
+      waiting:
         type: commandLine
         # An online search, or many updates
         timeout: 900
-        # The services and the policies are worth returning without it
         continueOnFailure: true
-        commandLine: >-
-          PowerShell.exe -NoProfile -NonInteractive -Command "& { $ErrorActionPreference = 'Stop';
-          try { if ([Console]::OutputEncoding.CodePage -ne 65001) { [Console]::OutputEncoding = [Text.Encoding]::Default } } catch { };
-          function Clean($t) { ($t -replace '\s+', ' ') -replace ';', ',' };
-          try { $r = (New-Object -ComObject Microsoft.Update.AutoUpdate).Results;
-          'last search;{0:s};;' -f $r.LastSearchSuccessDate;
-          'last installation;{0:s};;' -f $r.LastInstallationSuccessDate }
-          catch { 'last search;;no data;' + (Clean $_.Exception.Message) };
-          try { $s = (New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher();
-          $s.Online = '${param::searchOnline}' -eq 'true';
-          $w = $s.Search('IsInstalled=0 and IsHidden=0').Updates; 'waiting;;' + $w.Count + ';';
-          foreach ($u in $w) { $d = 'not downloaded'; if ($u.IsDownloaded) { $d = 'downloaded' };
-          $t = $u.Title; if ($u.MsrcSeverity) { $t += ' (' + $u.MsrcSeverity + ')' };
-          'waiting update;{0:s};{1};{2}' -f $u.LastDeploymentChangeTime, $d, (Clean $t) } }
-          catch { 'waiting;;failed;' + (Clean $_.Exception.Message) };
-          try { Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-WindowsUpdateClient/Operational'; Id = 25, 31 } -MaxEvents ${param::count} |
-          ForEach-Object { $m = $_.Message; if ($_.Id -eq 31) { foreach ($p in $_.Properties) {
-          if ($p.Value -is [string]) { $m += ' ' + $p.Value } elseif ($p.Value -is [int]) { $m += ' 0x{0:X8}' -f $p.Value } } };
-          'failure;{0:s};;{1}' -f $_.TimeCreated.ToUniversalTime(), (Clean $m) } }
-          catch { if ($_.FullyQualifiedErrorId -notlike 'NoMatchingEventsFound*') { 'failure;;no data;' + (Clean $_.Exception.Message) } };
-          try { $n = $s.GetTotalHistoryCount(); if ($n -gt 0) { foreach ($h in $s.QueryHistory(0, [Math]::Min($n, 2000))) {
-          'history{0};{1:s};{2} 0x{3:X8};{4}' -f $h.Operation, $h.Date, $h.ResultCode, $h.HResult, (Clean $h.Title) } } }
-          catch { 'history1;;no data;' + (Clean $_.Exception.Message) } } | ForEach-Object { [Console]::WriteLine($_) }" 2>&1
+        commandLine: PowerShell.exe -NoProfile -NonInteractive -Command "$ErrorActionPreference = 'Stop'; $s = (New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher(); $s.Online = '${param::searchOnline}' -eq 'true'; $w = $s.Search('IsInstalled=0 and IsHidden=0').Updates; $w.Count; foreach ($u in $w) { [Console]::WriteLine(('{0:s};{1};{2};{3}' -f $u.LastDeploymentChangeTime, $u.IsDownloaded, $u.MsrcSeverity, $u.Title)) }" 2>&1
         computes:
-        - type: toTable
+        - type: awk
+          output: table
+          variables:
+            online: ${param::searchOnline}
+            lastSearch: ${source::last}
+          script: |
+            /^[0-9]+$/ {
+              if (tolower(online) == "true") from = "searched now"
+              else from = length(lastSearch) && lastSearch[0][2] == "not recorded" ? "but the host recorded no search: look online" : "as of the last search of the host"
+              print "waiting", "", $0 " updates", from; next
+            }
+            /^[0-9T:-]*;(True|False);/ {
+              split($0, u, ";")
+              title = substr($0, length(u[1] u[2] u[3]) + 4)
+              print "waiting update", u[1] "Z", (u[2] == "True" ? "downloaded" : "not downloaded"), title (u[3] == "" ? "" : " (" u[3] ")"); next
+            }
+            /^\+/ { exit }
+            { error = error " " $0 }
+            END { if (error != "") { gsub(/\s+/, " ", error); print "waiting", "", "failed", substr(error, 2) } }
+      # 25 is a failed search, 31 a failed download. All the events are on one line, the latest first.
+      failures:
+        type: commandLine
+        continueOnFailure: true
+        commandLine: wevtutil.exe qe Microsoft-Windows-WindowsUpdateClient/Operational /q:"*[System[(EventID=25 or EventID=31)]]" /c:${param::count} /rd:true /f:xml 2>&1
+        computes:
+        - type: awk
+          output: table
+          script: |
+            # <Data Name='errorCode'>0x8024402C, or <errorCode xmlns='...'>0x8024402C before Windows 8
+            function data(event, name,  value) {
+              if (!match(event, "[<']" name "[^>]*>[^<]*")) return ""
+              value = substr(event, RSTART, RLENGTH); sub(/.*>/, "", value); gsub(/&amp;/, "\\&", value)
+              return value
+            }
+            { n = split($0, events, "<Event ") }
+            n < 2 { error = error " " $0; next }
+            {
+              for (i = 2; i <= n; i++) {
+                match(events[i], /SystemTime='[^.Z']*/)
+                print "failure", substr(events[i], RSTART + 12, RLENGTH - 12) "Z", (events[i] ~ /<EventID[^>]*>25</ ? "search" : "download") " failed (0x" toupper(substr(data(events[i], "errorCode"), 3)) ")", data(events[i], "updateTitle")
+              }
+            }
+            END { gsub(/\s+/, " ", error); if (error ~ /[^ ]/) print "failure", "", "no data", substr(error, 2) }
+      history:
+        type: commandLine
+        continueOnFailure: true
+        commandLine: PowerShell.exe -NoProfile -NonInteractive -Command "$ErrorActionPreference = 'Stop'; $h = @((New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher().QueryHistory(0, 2000)); $h.Count; foreach ($u in $h) { [Console]::WriteLine(('{0};{1:s};{2};{3:X8};{4}' -f $u.Operation, $u.Date, $u.ResultCode, $u.HResult, $u.Title)) }" 2>&1
+        computes:
         - type: awk
           output: table
           variables:
             count: ${param::count}
-            online: ${param::searchOnline}
           script: |
             BEGIN { split("not started;in progress;succeeded;succeeded with errors;failed;aborted", results, ";") }
-            # An error of PowerShell itself
-            $1 !~ /^(last (search|installation)|waiting( update)?|failure|history[0-9])$/ { error = error " " $0; next }
-            # The agent gives 1601 or 1899, or nothing, to what never happened
-            $2 != "" { $2 = $2 ~ /^(1[0-9]{3}|0001)/ ? "" : $2 "Z" }
-            $1 == "last search" { searched = $2 $3 }
-            $1 ~ /^last / { print $1, $2, ($3 != "" ? $3 : ($2 == "" ? "not recorded" : "succeeded")), $4; next }
-            $1 == "waiting" { print $1, "", ($3 == "failed" ? $3 : $3 " updates"), ($3 == "failed" ? $4 : (tolower(online) == "true" ? "searched now" : (searched == "" ? "but the host recorded no search: look online" : "as of the last search of the host"))); next }
-            $1 !~ /^history/ { print; next }
-            $3 == "no data" { print "installation", $2, $3, $4; next }
-            {
-              title = $4; gsub(/[0-9]+(\.[0-9]+)+/, "", title)
-              update = title SUBSEP $1 SUBSEP $3
+            /^[0-9]+$/ { next }
+            /^[0-9];[0-9T:-]*;[0-9];[0-9A-F]{8};/ {
+              split($0, u, ";")
+              title = substr($0, length(u[1] u[2] u[3] u[4]) + 5)
+              # The versions of the same update, with the same result, are one row
+              product = title; gsub(/[0-9]+(\.[0-9]+)+/, "", product)
+              update = product SUBSEP u[1] SUBSEP u[3] SUBSEP u[4]
               if (times[update]++ || n >= count + 0) next
-              updates[++n] = update; date[n] = $2; operation[n] = $1 == "history2" ? "uninstallation" : "installation"; name[n] = $4
-              split($3, code, " ")
-              outcome[n] = ((code[1] + 1 in results) ? results[code[1] + 1] : code[1]) (code[2] == "0x00000000" ? "" : " (" code[2] ")")
+              updates[++n] = update; date[n] = u[2] "Z"; operation[n] = u[1] == 2 ? "uninstallation" : "installation"; name[n] = title
+              outcome[n] = ((u[3] + 1 in results) ? results[u[3] + 1] : u[3]) (u[4] == "00000000" ? "" : " (0x" u[4] ")")
+              next
             }
+            /^\+/ { exit }
+            { error = error " " $0 }
             END {
               for (i = 1; i <= n; i++) print operation[i], date[i], outcome[i] (times[updates[i]] > 1 ? ", " times[updates[i]] " times" : ""), name[i]
-              if (error != "") print "update agent", "", "no data", substr(error, 2)
+              if (error != "") { gsub(/\s+/, " ", error); print "installation", "", "no data", substr(error, 2) }
+              else if (n == 0) print "installation", "", "none recorded", ""
             }
       all:
         type: tableUnion
         tables:
         - ${source::services}
         - ${source::policies}
-        - ${source::agent}
+        - ${source::last}
+        - ${source::waiting}
+        - ${source::failures}
+        - ${source::history}
         computes:
         - type: awk
           output: table
           script: |
-            { print $1, $2, $3, $4 }
-            END { if (length(agent) == 0) print "update agent", "", "no data", "the command that reads the updates and the history failed or took more than 15 minutes" }
+            { print $1, $2, $3, $4; kinds[$1 == "uninstallation" ? "installation" : $1] = 1 }
+            END {
+              n = split("last search;waiting;installation", expected, ";")
+              for (i = 1; i <= n; i++) if (!(expected[i] in kinds)) print expected[i], "", "no data", "the command failed or took too long"
+            }
     result:
       source: ${source::all}
       columns: [ kind, date, result, detail ]
