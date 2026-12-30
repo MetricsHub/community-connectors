@@ -75,6 +75,7 @@ Before reusing a signature, apply [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md), 
 - `hw.gpu.utilization{task="decoder"}`
 - `hw.gpu.utilization{task="encoder"}`
 - `hw.gpu.utilization{task="general"}`
+- `hw.heating_margin`
 - `hw.logical_disk.limit`
 - `hw.logical_disk.usage`
 - `hw.logical_disk.usage{state="free"}`

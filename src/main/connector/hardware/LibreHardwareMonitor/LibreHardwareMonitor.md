@@ -31,7 +31,7 @@ Get-CimInstance -Namespace root\LibreHardwareMonitor -ClassName Sensor | Select-
 
 ## Temperature thresholds
 
-For Intel processors, Libre Hardware Monitor gives the distance to the maximum temperature: the connector deduces the critical threshold from it. For the other sensors, the connector sets default values:
+For Intel processors, Libre Hardware Monitor gives the distance to the maximum temperature: the connector deduces the critical threshold of the cores and of the package from it. For the other sensors, the connector sets default values:
 
 | Component | Warning | Critical |
 | --- | --- | --- |

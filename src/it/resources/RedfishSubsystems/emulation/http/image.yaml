@@ -493,6 +493,39 @@ image:
     resultContent: body
 - request:
     method: GET
+    path: /redfish/v1/Chassis/1U/Sensors/DIMM1Margin
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-Sensors-DIMM1Margin.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U/Sensors/GPU1Temp1
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-Sensors-GPU1Temp1.json
+    resultContent: body
+- request:
+    method: GET
+    path: /redfish/v1/Chassis/1U/Sensors/AirDelta
+    headers:
+      Accept: application/json
+      X-Auth-Token: redfish-test-token
+      OData-Version: 4.0
+      Content-Type: application/json
+  response:
+    file: Chassis-1U-Sensors-AirDelta.json
+    resultContent: body
+- request:
+    method: GET
     path: /redfish/v1/Chassis/1U/Sensors/BusyTemp
     headers:
       Accept: application/json
