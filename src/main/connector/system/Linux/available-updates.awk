@@ -24,16 +24,17 @@ function update(name, architecture, current, available, repository) {
   oldVersion[key] = current; newVersion[key] = available
 }
 
-BEGIN { rank["low"] = 1; rank["yes"] = 2; rank["moderate"] = 3; rank["important"] = 4; rank["critical"] = 5 }
+BEGIN {
+  rank["low"] = 1; rank["yes"] = 2; rank["moderate"] = 3; rank["important"] = 4; rank["critical"] = 5
+  # When the metadata of the repositories were refreshed or published: path;name;size;lastModified
+  for (i = 0; i < length(metadataFiles); i++)
+    if (metadataFiles[i][3] + 0 > refreshed) refreshed = metadataFiles[i][3] + 0
+}
 
 /^##[A-Z]+##$/ { section = $0; gsub(/#/, "", section); next }
 $0 ~ /^[ \t]*$/ { next }
-
-# When the metadata of the repositories were refreshed or published, in seconds since the epoch: one line per file
-section == "METADATA" {
-  if ($1 ~ /^[0-9]+$/ && $1 > refreshed) refreshed = $1
-  next
-}
+# The SSH server says so before the output of a command, for a user without a home directory
+/^Could not chdir to home directory / { next }
 
 # openssl/jammy-updates 3.0.2-0ubuntu1.20 amd64 [upgradable from: 3.0.2-0ubuntu1.6]
 # openssl/jammy-security 3.0.2-0ubuntu1.18 amd64
@@ -126,9 +127,9 @@ section == "ADVISORIES" && ($2 ~ /\/Sec\.$/ || $2 == "security") {
 }
 
 END {
-  if (section == "") exit 2
-  if (!refreshed) exit 3
-  print "(metadata) dated " strftime("%Y-%m-%dT%H:%M:%SZ", refreshed, 1), "", "", "", "", ""
+  # Without a date nor any update, it cannot tell a host that is up to date from one without metadata
+  if (!refreshed && !count) exit 3
+  print "(metadata) " (refreshed ? "dated " strftime("%Y-%m-%dT%H:%M:%SZ", refreshed, 1) : "of an unknown date, which takes SFTP to read"), "", "", "", "", ""
   for (i = 1; i <= messageCount; i++) print "(message) " messages[i], "", "", "", "", ""
   # The most severe first
   for (level = 5; level >= 0; level--)

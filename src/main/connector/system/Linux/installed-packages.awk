@@ -10,26 +10,33 @@ function package(name, version, architecture, time, vendor, source) {
   found = 1
 }
 
-BEGIN { FS = "\t" }
+BEGIN {
+  FS = "\t"
+  # The latest installation of each package, from the files that snap and flatpak write then: path;name;size;lastModified
+  for (i = 0; i < length(installFiles); i++) {
+    # /var/lib/snapd/snaps/hello-world_29.snap is hello-world_29, and
+    # /var/lib/flatpak/app/org.gnome.Maps/x86_64/stable/<commit>/deploy is org.gnome.Maps/x86_64/stable
+    name = installFiles[i][0]
+    if (sub(/^\/var\/lib\/flatpak\/[a-z]+\//, "", name)) sub(/\/[^\/]+\/deploy$/, "", name)
+    else { sub(/^.*\//, "", name); sub(/\.snap$/, "", name) }
+    if (installFiles[i][3] + 0 > installTime[name] + 0) installTime[name] = installFiles[i][3]
+  }
+}
 
 /^##[A-Z]+##$/ { section = $0; gsub(/#/, "", section); next }
 
-# When a package was installed: its time, in seconds since the epoch, and one of
-# /var/lib/dpkg/info/<name>.list, /var/lib/snapd/snaps/<name>_<revision>.snap, .../<name>/<architecture>/<branch>/active
-section == "DATES" && match($0, /^[0-9]+ /) {
-  name = substr($0, RLENGTH + 1)
-  if (sub(/\/active$/, "", name)) sub(/^\/var\/lib\/flatpak\/[a-z]+\//, "", name)
-  else { sub(/^.*\//, "", name); sub(/\.(list|snap)$/, "", name) }
-  installTime[name] = substr($0, 1, RLENGTH - 1)
-  next
-}
+# The SSH server says so before the output of a command, for a user without a home directory
+/^Could not chdir to home directory / { next }
+
+# The answer of the shell when the host does not have the command: sh: 1: rpm: not found, zsh:1: command not found: rpm
+/(dpkg-query|rpm|flatpak): (command )?not found|(command not found|Unknown command): / { next }
 
 # Not the packages that are removed, whose configuration files remain
-section == "DPKG" && NF == 5 {
+section == "DPKG" && NF == 6 {
   if ($4 ~ / (config-files|not-installed)$/) next
-  # libssl3:amd64: the architecture has its own column. The list of files may be named without it.
+  # libssl3:amd64: the architecture has its own column
   name = $1; sub(/:.*$/, "", name)
-  package(name, $2, $3, ($1 in installTime) ? installTime[$1] : installTime[name], $5, "dpkg")
+  package(name, $2, $3, $5, $6, "dpkg")
   next
 }
 
@@ -40,7 +47,7 @@ section == "RPM" && NF == 5 {
 }
 
 # hello-world  6.4  29  latest/stable  canonical**  -
-section == "SNAP" && split($0, cell, " ") >= 6 && cell[1] != "Name" {
+section == "SNAP" && split($0, cell, " ") >= 6 && cell[3] ~ /^x?[0-9]+$/ {
   sub(/\*+$/, "", cell[5])
   package(cell[1], cell[2], "", installTime[cell[1] "_" cell[3]], cell[5], "snap")
   next

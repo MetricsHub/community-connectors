@@ -20,7 +20,7 @@ org.freedesktop.Platform.GL.default | 25.0.7 | x86_64 | 2025-06-03T11:26:40Z | f
 #### installedPackages name=nosuch
 
 #### availableUpdates
-(metadata) dated 2026-11-02T10:10:26Z |  |  |  |  |
+(metadata) dated 2026-12-28T16:40:00Z |  |  |  |  |
 (message) W: Unable to read /etc/apt/sources.list.d/vendor.list - open (13: Permission denied) |  |  |  |  |
 libldap-2.5-0 | amd64 | 2.5.13+dfsg-0ubuntu0.22.04.1 | 2.5.20+dfsg-0ubuntu0.22.04.1 | jammy-updates | yes
 openssl | amd64 | 3.0.2-0ubuntu1.6 | 3.0.2-0ubuntu1.30 | jammy-updates,jammy-security | yes
@@ -28,7 +28,7 @@ tmux | amd64 | 3.2a-4build1 | 3.2a-4ubuntu0.3 | jammy-updates | yes
 base-files | amd64 | 12ubuntu4.2 | 12ubuntu4.7 | jammy-updates |
 
 #### availableUpdates name=^openssl$
-(metadata) dated 2026-11-02T10:10:26Z |  |  |  |  |
+(metadata) dated 2026-12-28T16:40:00Z |  |  |  |  |
 (message) W: Unable to read /etc/apt/sources.list.d/vendor.list - open (13: Permission denied) |  |  |  |  |
 openssl | amd64 | 3.0.2-0ubuntu1.6 | 3.0.2-0ubuntu1.30 | jammy-updates,jammy-security | yes
 
@@ -47,85 +47,90 @@ ahci | 3.0 | 3.0 | 49152 |  |  | AHCI SATA low-level driver | /lib/modules/6.1.0
 #### packageDetails path=/usr/lib/x86_64-linux-gnu/libc.so.6
 /lib/x86_64-linux-gnu/libc.so.6 belongs to libc6:amd64
 
+Package: libc6:amd64
+Version: 2.35-0ubuntu3.10
+Architecture: amd64
 Installed: 2025-08-25T10:03:03Z
-Package: libc6
-Status: install ok installed
-Priority: required
-Section: libs
 Installed-Size: 13598
 Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
-Architecture: amd64
-Multi-Arch: same
-Source: glibc
-Version: 2.35-0ubuntu3.10
+Homepage: https://www.gnu.org/software/libc/libc.html
+Section: libs
+Source: glibc 2.35-0ubuntu3.10
 Depends: libgcc-s1, libcrypt1 (>= 1:4.4.10-10ubuntu4)
-Conffiles:
- /etc/ld.so.conf.d/x86_64-linux-gnu.conf d4e7a7b88a71b5ffd9e2644e71a0cfab
+Recommends: libidn2-0 (>= 2.0.5~), libnss-nis, libnss-nisplus
+Breaks: busybox (<< 1.30.1-6), fakeroot (<< 1.25.3-1.1ubuntu2~), hurd (<< 1:0.9.git20170910-1), ioquake3 (<< 1.36+u20200211.f2c61c1~dfsg-2~), iraf-fitsutil (<< 2018.07.06-4), libgegl-0.4-0 (<< 0.4.18), libtirpc1 (<< 0.2.3), locales (<< 2.35), locales-all (<< 2.35), macs (<< 2.2.7.1-3~), nocache (<< 1.1-1~), nscd (<< 2.35), openarena (<< 0.8.8+dfsg-4~), openssh-server (<< 1:8.2p1-4), r-cran-later (<< 0.7.5+dfsg-2), wcc (<< 0.0.2+dfsg-3)
+Replaces: libc6-amd64
 Description: GNU C Library: Shared libraries
  Contains the standard libraries that are used by nearly all programs on
  the system. This package includes shared versions of the standard C library
  and the standard math library, as well as many others.
-Homepage: https://www.gnu.org/software/libc/libc.html
 Libraries:
 /lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
 /lib/x86_64-linux-gnu/libc.so.6
 /usr/lib/x86_64-linux-gnu/gconv/UTF-16.so
 /lib64/ld-linux-x86-64.so.2
 
-#### packageDetails package=libc6:amd64 files=all
+#### packageDetails package=libc6 files=all
+Package: libc6:amd64
+Version: 2.35-0ubuntu3.10
+Architecture: amd64
 Installed: 2025-08-25T10:03:03Z
-Package: libc6
-Status: install ok installed
-Priority: required
-Section: libs
 Installed-Size: 13598
 Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
-Architecture: amd64
-Multi-Arch: same
-Source: glibc
-Version: 2.35-0ubuntu3.10
+Homepage: https://www.gnu.org/software/libc/libc.html
+Section: libs
+Source: glibc 2.35-0ubuntu3.10
 Depends: libgcc-s1, libcrypt1 (>= 1:4.4.10-10ubuntu4)
-Conffiles:
- /etc/ld.so.conf.d/x86_64-linux-gnu.conf d4e7a7b88a71b5ffd9e2644e71a0cfab
+Recommends: libidn2-0 (>= 2.0.5~), libnss-nis, libnss-nisplus
+Breaks: busybox (<< 1.30.1-6), fakeroot (<< 1.25.3-1.1ubuntu2~), hurd (<< 1:0.9.git20170910-1), ioquake3 (<< 1.36+u20200211.f2c61c1~dfsg-2~), iraf-fitsutil (<< 2018.07.06-4), libgegl-0.4-0 (<< 0.4.18), libtirpc1 (<< 0.2.3), locales (<< 2.35), locales-all (<< 2.35), macs (<< 2.2.7.1-3~), nocache (<< 1.1-1~), nscd (<< 2.35), openarena (<< 0.8.8+dfsg-4~), openssh-server (<< 1:8.2p1-4), r-cran-later (<< 0.7.5+dfsg-2), wcc (<< 0.0.2+dfsg-3)
+Replaces: libc6-amd64
 Description: GNU C Library: Shared libraries
  Contains the standard libraries that are used by nearly all programs on
  the system. This package includes shared versions of the standard C library
  and the standard math library, as well as many others.
-Homepage: https://www.gnu.org/software/libc/libc.html
 Files:
+/.
 /etc/ld.so.conf.d
 /etc/ld.so.conf.d/x86_64-linux-gnu.conf
-/lib
 /lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
 /lib/x86_64-linux-gnu/libc.so.6
 /usr/lib/x86_64-linux-gnu/gconv/UTF-16.so
 /usr/share/doc/libc6/copyright
 /lib64/ld-linux-x86-64.so.2
 
-#### packageDetails package=libc6 files=none
+Package: libc6:i386
+Version: 2.35-0ubuntu3.10
+Architecture: i386
 Installed: 2025-08-25T10:03:03Z
-Package: libc6
-Status: install ok installed
-Priority: required
-Section: libs
 Installed-Size: 13598
 Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
-Architecture: amd64
-Multi-Arch: same
-Source: glibc
-Version: 2.35-0ubuntu3.10
+Homepage: https://www.gnu.org/software/libc/libc.html
+Section: libs
+Source: glibc 2.35-0ubuntu3.10
 Depends: libgcc-s1, libcrypt1 (>= 1:4.4.10-10ubuntu4)
-Conffiles:
- /etc/ld.so.conf.d/x86_64-linux-gnu.conf d4e7a7b88a71b5ffd9e2644e71a0cfab
+Recommends: libidn2-0 (>= 2.0.5~), libnss-nis, libnss-nisplus
+Breaks: busybox (<< 1.30.1-6), fakeroot (<< 1.25.3-1.1ubuntu2~), hurd (<< 1:0.9.git20170910-1), ioquake3 (<< 1.36+u20200211.f2c61c1~dfsg-2~), iraf-fitsutil (<< 2018.07.06-4), libgegl-0.4-0 (<< 0.4.18), libtirpc1 (<< 0.2.3), locales (<< 2.35), locales-all (<< 2.35), macs (<< 2.2.7.1-3~), nocache (<< 1.1-1~), nscd (<< 2.35), openarena (<< 0.8.8+dfsg-4~), openssh-server (<< 1:8.2p1-4), r-cran-later (<< 0.7.5+dfsg-2), wcc (<< 0.0.2+dfsg-3)
+Replaces: libc6-i386
 Description: GNU C Library: Shared libraries
  Contains the standard libraries that are used by nearly all programs on
  the system. This package includes shared versions of the standard C library
  and the standard math library, as well as many others.
-Homepage: https://www.gnu.org/software/libc/libc.html
+Files:
+/.
+/etc/ld.so.conf.d
+/etc/ld.so.conf.d/i386-linux-gnu.conf
+/lib/i386-linux-gnu/ld-linux-x86-64.so.2
+/lib/i386-linux-gnu/libc.so.6
+/usr/lib/i386-linux-gnu/gconv/UTF-16.so
+/usr/share/doc/libc6/copyright
+/lib64/ld-linux-x86-64.so.2
 
 #### packageDetails path=/tmp/nosuch
 /tmp/nosuch belongs to no package
 
+#### packageDetails path=/usr/share/doc
+/usr/share/doc belongs to openssl libssl3:amd64 libc6:amd64 snapd
+
 #### packageDetails
-Error: Awk compute: Give the name of a package, or the path of a file (exit code 2)
+Error: Awk script: Give the name of a package, or the path of a file (exit code 2)
 

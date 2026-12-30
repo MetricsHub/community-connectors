@@ -1,19 +1,70 @@
 # Shows the packages that the packageDetails tool found, and among their files, all, only the libraries, or none.
+# owners: path;package, for each package that the path belongs to
 
-/^##NOPARAMETER##$/ { exit 2 }
-/^##NOMANAGER##$/ { exit 3 }
-/^##FILES##$/ { inFiles = 1; title = files == "all" ? "Files:" : "Libraries:"; next }
-/^##END##$/ { inFiles = 0; print ""; next }
+function show(text) { lines = lines text "\n" }
 
-# The time when dpkg installed the package, that rpm gives itself
-/^##INSTALLED## [0-9]+$/ { print "Installed: " strftime("%Y-%m-%dT%H:%M:%SZ", $2, 1); next }
+# dpkg before 1.19.3 does not give the files, and each package has at least a directory
+function endFiles() {
+  if (noFiles && files != "none") show(title " unknown, the dpkg of this host does not give them")
+  noFiles = 0
+}
 
-!inFiles { print; next }
+BEGIN {
+  title = files == "all" ? "Files:" : "Libraries:"
+  if (path != "") {
+    if (length(owners) == 0) print path " belongs to no package"
+    else {
+      for (i = 0; i < length(owners); i++) list = list " " owners[i][1]
+      print owners[0][0] " belongs to" list "\n"
+    }
+  }
+}
+
+# The SSH server says so before the output of a command, for a user without a home directory
+/^Could not chdir to home directory / { next }
+
+/^##(DPKG|RPM)##$/ { endFiles(); section = $0; gsub(/#/, "", section); inPackage = inFiles = removed = 0; next }
+
+# dpkg also knows the packages that were removed, and those that others only mention
+section == "DPKG" && /^##PACKAGE## / {
+  endFiles()
+  removed = / (config-files|not-installed)$/; inPackage = !removed; inFiles = 0; titled = 0
+  if (inPackage) { if (shown++) show(""); fromDpkg = 1 }
+  next
+}
+removed { next }
+section == "DPKG" && /^##FILES##$/ { inFiles = noFiles = inPackage; next }
+section == "DPKG" && inPackage && !inFiles {
+  # A field that the package does not have
+  if (/^[A-Z][A-Za-z-]*: *$/) next
+  if ($1 == "Installed:") $0 = "Installed: " strftime("%Y-%m-%dT%H:%M:%SZ", $2, 1)
+  show($0)
+  next
+}
+
+# A package found with dpkg is not looked for with rpm, which some Debian hosts have too
+section == "RPM" && fromDpkg { next }
+section == "RPM" && /^Name +: / { if (shown++) show(""); inPackage = 1; inFiles = 0; titled = 0 }
+section == "RPM" && inPackage && /^\// { inFiles = 1 }
+section == "RPM" && inPackage && !inFiles { show($0); next }
 
 # All the files, or the shared libraries: libssl.so.3, ld-linux-x86-64.so.2, _socket.cpython-39-x86_64-linux-gnu.so,
 # but not /etc/ld.so.conf, .libcrypto.so.1.1.1k.hmac nor ld.so.8.gz
-files == "all" || files == "libraries" && !/^\/etc\// && /\.so(\.[0-9][0-9A-Za-z_]*)*$/ {
-  if (title != "") print title
-  title = ""
-  print
+inFiles && /^ ?\// {
+  noFiles = 0
+  sub(/^ /, "")
+  if (files == "all" || files == "libraries" && !/^\/etc\// && /\.so(\.[0-9][0-9A-Za-z_]*)*$/) {
+    if (!titled++) show(title)
+    show($0)
+  }
+  next
+}
+
+# The other errors, such as a database that cannot be read, but not a package manager that the host does not have
+!inPackage && NF && !/no packages found matching|is not installed$|not found|Unknown command/ { errors = errors $0 "\n" }
+
+END {
+  endFiles()
+  printf "%s%s", lines, errors
+  if (path == "" && !shown && errors == "") print "Package " package " is not installed"
 }
