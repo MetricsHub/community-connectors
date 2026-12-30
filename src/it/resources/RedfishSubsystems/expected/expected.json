@@ -1,5 +1,5 @@
 {
-  "total" : 40,
+  "total" : 41,
   "monitors" : [ {
     "metrics" : {
       "metricshub.connector.status" : {
@@ -2908,7 +2908,7 @@
       "name" : "Intake to Exhaust",
       "connector_id" : "Redfish",
       "id" : "/redfish/v1/Chassis/1U/Sensors/AirDelta",
-      "__id_count" : "8"
+      "__id_count" : "7"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -2962,7 +2962,7 @@
       "name" : "Ambient Temperature",
       "connector_id" : "Redfish",
       "id" : "/redfish/v1/Chassis/1U/Sensors/AmbientTemp",
-      "__id_count" : "2"
+      "__id_count" : "3"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -3046,7 +3046,7 @@
       "name" : "CPU #1 Temperature",
       "connector_id" : "Redfish",
       "id" : "/redfish/v1/Chassis/1U/Sensors/CPU1Temp",
-      "__id_count" : "5"
+      "__id_count" : "1"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -3099,7 +3099,7 @@
       "name" : "DIMM 1 Therm Margin",
       "connector_id" : "Redfish",
       "id" : "/redfish/v1/Chassis/1U/Sensors/DIMM1Margin",
-      "__id_count" : "7"
+      "__id_count" : "6"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -3192,7 +3192,7 @@
       "name" : "Intake Temperature",
       "connector_id" : "Redfish",
       "id" : "/redfish/v1/Chassis/1U/Sensors/IntakeTemp",
-      "__id_count" : "11"
+      "__id_count" : "12"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -3246,7 +3246,7 @@
       "name" : "Exhaust",
       "connector_id" : "Redfish",
       "id" : "/redfish/v1/Chassis/1U/ThermalSubsystem/ThermalMetrics#/TemperatureReadingsCelsius/Exhaust",
-      "__id_count" : "1"
+      "__id_count" : "2"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -3383,7 +3383,7 @@
       "name" : "P1 Therm Margin",
       "connector_id" : "Redfish",
       "id" : "/redfish/v1/Chassis/2U/Thermal#/Temperatures/1",
-      "__id_count" : "3"
+      "__id_count" : "10"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -3423,7 +3423,7 @@
       "name" : "P2 Therm Margin",
       "connector_id" : "Redfish",
       "id" : "/redfish/v1/Chassis/2U/Thermal#/Temperatures/2",
-      "__id_count" : "10"
+      "__id_count" : "11"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -3476,7 +3476,7 @@
       "name" : "CPU1 DTS",
       "connector_id" : "Redfish",
       "id" : "/redfish/v1/Chassis/2U/Thermal#/Temperatures/3",
-      "__id_count" : "6"
+      "__id_count" : "5"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : {
@@ -3490,6 +3490,46 @@
     "connector" : false,
     "endpointHost" : false,
     "endpoint" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.status{hw.type=\"temperature\"}" : {
+        "name" : "hw.status{hw.type=\"temperature\"}",
+        "collectTime" : 1798635677322,
+        "previousCollectTime" : null,
+        "attributes" : {
+          "hw.type" : "temperature"
+        },
+        "resetMetricTime" : false,
+        "metricType" : "UpDownCounter",
+        "value" : "ok",
+        "previousValue" : null,
+        "stateSet" : [ "failed", "degraded", "ok" ],
+        "type" : "StateSetMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "__display_id" : "Cpu1 Margin",
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "/redfish/v1/Systems/437XR1138R3",
+      "name" : "Cpu1 Margin",
+      "connector_id" : "Redfish",
+      "id" : "/redfish/v1/Chassis/2U/Thermal#/Temperatures/4",
+      "__id_count" : "8"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : {
+      "StatusInformation" : "The device is running normal."
+    },
+    "alertRules" : { },
+    "discoveryTime" : 1798635677000,
+    "type" : "temperature",
+    "id" : "Redfish_temperature_/redfish/v1/Chassis/2U/Thermal#/Temperatures/4",
+    "identifyingAttributeKeys" : [ "id" ],
+    "endpoint" : false,
+    "endpointHost" : false,
+    "connector" : false,
     "is_endpoint" : false
   }, {
     "metrics" : {

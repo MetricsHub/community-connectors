@@ -11,7 +11,8 @@
 		$4 = ""
 	}
 	kind = "temperature"
-	if ($3 == "Delta") {
+	# Huawei and xFusion: "Cpu1 Margin" is the distance to the fan control threshold (Tcontrol), below the limit of the CPU
+	if ($3 == "Delta" || tolower($2) ~ /^cpu ?[0-9]+ margin$/) {
 		kind = "delta"
 	} else if ($3 == "Headroom" || lowerName ~ /(^|[^a-z])t_?limit([^a-z]|$)/ || name ~ /TLimit/) {
 		# Goes down to 0, and below 0 once the limit is passed

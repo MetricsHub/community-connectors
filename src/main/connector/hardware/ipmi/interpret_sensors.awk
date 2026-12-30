@@ -192,6 +192,11 @@ function chassisLed(name, color, onStatus, state) {
 	# Column 8 is the degrees left, with the sign changed: these sensors go from a negative value up to 0, when it is too hot
 	if (deviceType == "Temperature") {
 		lcaseSensorName = tolower($3)
+		# Huawei and xFusion: "Cpu1 Margin" is the distance to the fan control threshold (Tcontrol), below the limit of the CPU.
+		# It is neither a temperature nor a heating margin: "CPU1 DTS" gives the heating margin
+		if (lcaseSensorName ~ /^cpu ?[0-9]+ margin$/) {
+			next
+		}
 		if (lcaseSensorName ~ /margin|mrgn|mgn([^a-z]|$)/ || ($5 <= 0 && !($7 > 0) && lcaseSensorName ~ /(^|[^a-z])dts([^a-z]|$)/)) {
 			print $1, $2, $3, $4, "", "", "", 0 - $5
 			next
