@@ -105,6 +105,8 @@ monitors:
         forEachRowOf: ${source::temperatures}
         attributes:
           id: = $1
+        conditionalCollection:
+          hw.temperature: = $3
         metrics:
           hw.temperature: = $3
   voltage:
