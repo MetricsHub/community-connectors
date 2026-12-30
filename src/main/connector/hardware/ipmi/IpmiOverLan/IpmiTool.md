@@ -4,7 +4,7 @@ The **IPMI Over-Lan** connector monitors the hardware of a server by querying it
 
 IPMI is a common denominator. The connector reports the sensors that the vendor put in the BMC, which vary from one server to the next:
 
-- **Temperatures, fan speeds and voltages**, with the thresholds set by the vendor
+- **Temperatures, fan speeds and voltages**, with the thresholds set by the vendor, and thermal margins
 - **Power supplies**: failure, predicted failure, loss of the AC input
 - **Memory modules and processors**: ECC and parity errors, thermal trip, internal errors, configuration errors
 - **Disk bays**: drive fault and predicted failure, when the backplane is wired to the BMC

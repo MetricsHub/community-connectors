@@ -5,6 +5,7 @@
 # enclosures, processors, memory and disks with optional Linux inventory fields.
 # (DeviceType;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation
 # for devices, SensorType;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold for numeric sensors,
+# Temperatures use column 8 for the reported heating margin in degrees Celsius.
 # Voltage;SensorID;SensorName;Location;Value;LowDegraded;LowCritical;HighDegraded;HighCritical for voltages).
 monitors:
   enclosure:
@@ -135,12 +136,12 @@ monitors:
       sources:
         temperatures:
           # temperature = copy of Enclosure.Simple.interpretedSensors
-          # SensorType;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold
+          # SensorType;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold;HeatingMargin
           type: copy
           from: ${source::monitors.enclosure.simple.sources.interpretedSensors}
           computes:
             # Keep only temperatures
-            # Temperature;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold
+            # Temperature;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold;HeatingMargin
           - type: keepOnlyMatchingLines
             column: 1
             valueList: [ temperature ]
@@ -157,10 +158,12 @@ monitors:
           hw.temperature: = $5
           hw.temperature.limit{limit_type="high.degraded"}: = $6
           hw.temperature.limit{limit_type="high.critical"}: = $7
+          hw.heating_margin: = $8
         conditionalCollection:
           hw.temperature: = $5
           hw.temperature.limit{limit_type="high.degraded"}: = $6
           hw.temperature.limit{limit_type="high.critical"}: = $7
+          hw.heating_margin: = $8
 
   voltage:
     simple:
@@ -175,7 +178,8 @@ monitors:
           from: ${source::monitors.enclosure.simple.sources.interpretedSensors}
           computes:
             # Keep only voltages (mV)
-            # Voltage;SensorID;SensorName;Location;Value;LowDegraded;LowCritical;HighDegraded;HighCritical
+            # Temperatures use column 8 for the reported heating margin in degrees Celsius.
+# Voltage;SensorID;SensorName;Location;Value;LowDegraded;LowCritical;HighDegraded;HighCritical
           - type: keepOnlyMatchingLines
             column: 1
             valueList: [ voltage ]

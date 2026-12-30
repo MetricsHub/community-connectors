@@ -86,6 +86,16 @@ Assertions Enabled : Power Supply
     assert not translate(sensor("PS1", psu, only_history))
     assert row(translate(sensor("FAN1", fan, "Sensor Reading : 0 RPM")), "Fan")[4] == "0"
 
+    # Keep thermal margins separate from temperatures and fan control offsets.
+    for label, reading, margin in (("P1 Therm Margin", -54, "54"), ("DIMM Thrm Mrgn 1", 0, "0"), ("CPU1 DTS", -44, "44")):
+        source = sensor(label, cpu, f"Sensor Reading : {reading} (+/- 0) degrees C")
+        assert row(interpret(translate(source)), "Temperature")[4:8] == ["", "", "", margin]
+    assert "Temperature" not in interpret("Temperature;e5;Cpu1 Margin;Processor 0;-34;;\n")
+    absolute = interpret("Temperature;e4;CPU1 DTS;Processor 0;-4;75;80\n")
+    assert row(absolute, "Temperature")[4:8] == ["-4", "75", "80", ""]
+    unreadable = interpret("Temperature;e2;P2 Therm Margin;Processor 1;;;;\n")
+    assert row(unreadable, "Temperature")[7] == ""
+
     # Direct BMC input skips the CLI parser. A secondary inactive state
     # must not suppress a simultaneous hardware error in either order.
     for states in ("CPU=IERR|CPU=Processor Disabled", "CPU=Processor Disabled|CPU=IERR"):

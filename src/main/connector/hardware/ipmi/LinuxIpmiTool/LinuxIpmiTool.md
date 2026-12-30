@@ -2,7 +2,7 @@ The **Linux IPMI (ipmitool)** connector reads the server's management controller
 
 ## What the connector reports
 
-- **Cooling**: temperatures and fan speeds, with the warning and critical thresholds stored in the BMC
+- **Cooling**: temperatures and fan speeds, with the warning and critical thresholds stored in the BMC, and thermal margins
 - **Voltages**, with their lower and upper warning and critical limits
 - **Power supplies**: failure, predicted failure, loss of AC input
 - **Processors and memory**: internal errors, thermal trip, correctable and uncorrectable ECC errors

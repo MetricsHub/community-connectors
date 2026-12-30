@@ -216,6 +216,18 @@ function addDetail(kind, id, label, states, message) {
 		print $1, $2, $3, $4
 		next
 	}
+	# Match the shared IPMI connector's thermal margin convention.
+	if (deviceType == "Temperature") {
+		thermalName = tolower($3)
+		# Huawei and xFusion use CpuN Margin for the fan control target.
+		if (thermalName ~ /^cpu ?[0-9]+ margin$/) next
+		# DTS with a positive critical limit reports an absolute temperature.
+		if (thermalName ~ /margin|mrgn|mgn([^a-z]|$)/ || ($5 <= 0 && !($7 > 0) && thermalName ~ /(^|[^a-z])dts([^a-z]|$)/)) {
+			remaining = ($5 ~ /^[-+]?[0-9]+([.][0-9]+)?$/ ? 0 - $5 : "")
+			print $1, $2, $3, $4, "", "", "", remaining
+			next
+		}
+	}
 	if (deviceType == "Voltage" || deviceType == "Temperature" || deviceType == "Fan" || deviceType == "Current" || deviceType == "PowerConsumption" || deviceType == "EnergyUsage") {
 		print $1, $2, $3, $4, $5, $6, $7, $8, $9
 		next
