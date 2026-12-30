@@ -1,0 +1,10 @@
+---
+image:
+- command: /bin/ls /usr/sbin/smartd
+  result: smartd-ls.txt
+- command: /bin/ls /usr/sbin/smartctl
+  result: smartctl-ls.txt
+- command: "${sudo::/usr/sbin/smartd} -q onecheck"
+  result: smartd-onecheck.txt
+- command: "sh ${file::1} \"${sudo::/usr/sbin/smartd}\" \"${sudo::/usr/sbin/smartctl}\""
+  result: smartctlAll.txt

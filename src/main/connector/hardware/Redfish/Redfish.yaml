@@ -253,7 +253,7 @@ monitors:
             computes:
             - type: json2Table
               entryKey: /
-              properties: [ /Name, /Status/State, /ReadingType, /ReadingUnits, /SpeedRPM, /Thresholds/LowerCaution/Reading, /Thresholds/LowerCritical/Reading, /Thresholds/UpperCaution/Reading, /Thresholds/UpperCritical/Reading, /SpeedPercent/Reading, /SpeedPercent/DataSourceUri, /SecondarySpeedPercent/DataSourceUri ]
+              properties: [ /Name, /Status/State, /ReadingType, /ReadingUnits, /SpeedRPM, /Thresholds/LowerCaution/Reading, /Thresholds/LowerCritical/Reading, /Thresholds/UpperCaution/Reading, /Thresholds/UpperCritical/Reading, /SpeedPercent/Reading, /SpeedPercent/DataSourceUri, /SecondarySpeedPercent/DataSourceUri, /ReadingBasis, /Reading ]
             # JsonID;Kind;<System>;Path;Name;... An answer that is not JSON is a failure: the component is not removed
             - type: awk
               output: table
@@ -450,7 +450,7 @@ monitors:
             output: table
             script: '{ print $1, $2 }'
         components:
-          # JsonID;Monitor;Path;Health;State;Reading;ReadingType;ReadingUnits;SpeedRPM;FanSpeedPercent;FanSpeedRPM
+          # JsonID;Monitor;Path;Health;State;Reading;ReadingType;ReadingUnits;SpeedRPM;FanSpeedPercent;FanSpeedRPM;Name;ReadingBasis
           type: http
           continueOnFailure: true
           method: GET
@@ -461,7 +461,7 @@ monitors:
             computes:
             - type: json2Table
               entryKey: /
-              properties: [ /Status/Health, /Status/State, /Reading, /ReadingType, /ReadingUnits, /SpeedRPM, /SpeedPercent/Reading, /SpeedPercent/SpeedRPM ]
+              properties: [ /Status/Health, /Status/State, /Reading, /ReadingType, /ReadingUnits, /SpeedRPM, /SpeedPercent/Reading, /SpeedPercent/SpeedRPM, /Name, /ReadingBasis ]
             - type: awk
               output: table
               script: '{ for (i = NF; i > 1; i--) $(i + 2) = $i; $2 = entry[0]; $3 = entry[1]; print }'
@@ -1160,27 +1160,27 @@ monitors:
           computes:
           - type: json2Table
             entryKey: /Entry/Value/Temperatures
-            properties: [ ../../Column(2), ../../Column(3), /MemberId, /Name, /Status/State, /UpperThresholdNoncritical, /UpperThresholdCritical ]
+            properties: [ ../../Column(2), ../../Column(3), /MemberId, /Name, /Status/State, /UpperThresholdNoncritical, /UpperThresholdCritical, /ReadingCelsius ]
           - type: awk
             output: table
             script: |
               # Exclude only the empty slots: a sensor that is not Enabled (StandbyOffline while the host is off, ...) or has no valid
               # reading still exists, and keeps its monitor. An empty array gives one row without MemberId
-              $4 != "" && $6 != "Absent" { print $3 "#/Temperatures/" $4, $2, $5, $7, $8 }
+              $4 != "" && $6 != "Absent" { print $3 "#/Temperatures/" $4, $5, "", $9, $2, $7, $8 }
         componentTemperatures:
           type: copy
           from: "${source::monitors.enclosure.discovery.sources.components}"
           computes:
           - type: awk
             output: table
-            script: '$1 == "temperature" { print $2, $3, $4, $5, $6 }'
+            script: '$1 == "temperature" { print $2, $4, $7, $8, $3, $5, $6 }'
         metricsReadings:
           type: copy
           from: "${source::monitors.enclosure.discovery.sources.resources}"
           computes:
           - type: json2Table
             entryKey: /Entry/Value/TemperatureReadingsCelsius
-            properties: [ ../../Column(2), ../../Column(3), /DeviceName, /DataSourceUri ]
+            properties: [ ../../Column(2), ../../Column(3), /DeviceName, /DataSourceUri, /Reading ]
         metricsTemperatures:
           type: tableUnion
           tables:
@@ -1195,26 +1195,30 @@ monitors:
               $1 ~ /^[A-Za-z]+$/ { next }
               { for (path in sensors) if (index($5, path "/") == 1) next }
               { if ($4 == "NULL") $4 = ""; if ($5 == "NULL") $5 = "" }
-              $4 != "" || $5 != "" { print $3 "#/TemperatureReadingsCelsius/" ($5 != "" ? $5 : $4), $2, ($4 != "" ? $4 : $5), "", "" }
+              $4 != "" || $5 != "" { print $3 "#/TemperatureReadingsCelsius/" ($5 != "" ? $5 : $4), ($4 != "" ? $4 : $5), "", $6, $2, "", "" }
         temperatures:
           type: tableUnion
           tables:
           - "${source::thermalTemperatures}"
           - "${source::componentTemperatures}"
           - "${source::metricsTemperatures}"
+          computes:
+          - type: awk
+            output: table
+            script: ${file::temperatures.awk}
       mapping:
         # Temperature Instance Table
-        # Path;<System>;Name;HighDegraded;HighCritical
+        # Path;Name;Kind;Reading;<System>;HighDegraded;HighCritical
         forEachRowOf: "${source::temperatures}"
         attributes:
           id: = $1
-          __display_id: = $3
+          __display_id: = $2
           hw.parent.type: enclosure
-          hw.parent.id: = $2
-          name: = $3
+          hw.parent.id: = $5
+          name: = $2
         metrics:
-          hw.temperature.limit{limit_type="high.degraded"}: = $4
-          hw.temperature.limit{limit_type="high.critical"}: = $5
+          hw.temperature.limit{limit_type="high.degraded"}: '= $3 == "temperature" ? $6 : ""'
+          hw.temperature.limit{limit_type="high.critical"}: '= $3 == "temperature" ? $7 : ""'
     collect:
       type: multiInstance
       sources:
@@ -1224,17 +1228,17 @@ monitors:
           computes:
           - type: json2Table
             entryKey: /Entry/Value/Temperatures
-            properties: [ ../../Column(3), /MemberId, /Status/Health, /ReadingCelsius, /Status/State ]
+            properties: [ ../../Column(3), /MemberId, /Name, /ReadingCelsius, /Status/State, /Status/Health ]
           - type: awk
             output: table
-            script: '{ print $2 "#/Temperatures/" $3, $4, $4, $5, $6 }'
+            script: '{ print $2 "#/Temperatures/" $3, $4, "", $5, $6, $7, $7 }'
         componentTemperatures:
           type: copy
           from: "${source::monitors.enclosure.collect.sources.components}"
           computes:
           - type: awk
             output: table
-            script: '$2 == "temperature" { print $3, $4, $4, $6, $5 }'
+            script: '$2 == "temperature" { print $3, $12, $13, $6, $5, $4, $4 }'
         metricsTemperatures:
           type: copy
           from: "${source::monitors.enclosure.collect.sources.resources}"
@@ -1246,7 +1250,7 @@ monitors:
             output: table
             script: |
               # These readings have no health
-              { print $2 "#/TemperatureReadingsCelsius/" ($4 != "" && $4 != "NULL" ? $4 : $3), "", "", $5, "" }
+              { print $2 "#/TemperatureReadingsCelsius/" ($4 != "" && $4 != "NULL" ? $4 : $3), $3, "", $5, "", "", "" }
         temperatures:
           type: tableUnion
           tables:
@@ -1254,31 +1258,35 @@ monitors:
           - "${source::componentTemperatures}"
           - "${source::metricsTemperatures}"
           computes:
+          - type: awk
+            output: table
+            script: ${file::temperatures.awk}
           - type: translate
-            column: 2
+            column: 6
             translationTable: "${translation::StatusTranslationTable}"
           - type: translate
-            column: 3
+            column: 7
             translationTable: "${translation::StatusInformationTranslationTable}"
           # A sensor that is not Enabled (StandbyOffline while the host is off, ...) has no valid reading: report its state instead
           - type: awk
             output: table
             script: |
-              $5 != "" && $5 != "NULL" && $5 != "Enabled" { $4 = ""; if ($2 == "unknown") $3 = "State: " $5 }
+              $5 != "" && $5 != "NULL" && $5 != "Enabled" { $4 = ""; if ($6 == "unknown") $7 = "State: " $5 }
               # The readings of ThermalMetrics have no health
-              $5 == "" && $2 == "unknown" { $3 = "" }
+              $5 == "" && $6 == "unknown" { $7 = "" }
               { print }
       mapping:
         # Temperature Value Table
-        # Path;PatrolStatus;StatusInformation;ReadingCelsius;State
+        # Path;Name;Kind;Reading;State;PatrolStatus;StatusInformation
         forEachRowOf: "${source::temperatures}"
         attributes:
           id: = $1
         metrics:
-          hw.status{hw.type="temperature"}: = $2
-          hw.temperature: = $4
+          hw.status{hw.type="temperature"}: = $6
+          hw.temperature: '= $3 == "temperature" ? $4 : ""'
+          hw.heating_margin: '= $3 == "margin" ? $4 : ""'
         legacyTextParameters:
-          StatusInformation: = $3
+          StatusInformation: = $7
   voltage:
     keys:
     - id

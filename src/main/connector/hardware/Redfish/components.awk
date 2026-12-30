@@ -2,7 +2,7 @@
 # In:  one member per row, with the columns that BEGIN names
 # Out: one monitor per row, with the columns of its type:
 #      fan;Path;<System>;Name;LowDegraded;LowCritical;MaxPercent;LowDegradedPercent;LowCriticalPercent
-#      temperature;Path;<System>;Name;HighDegraded;HighCritical
+#      temperature;Path;<System>;Name;HighDegraded;HighCritical;ReadingBasis;Reading
 #      voltage;Path;<System>;Name;LowDegraded;LowCritical;HighDegraded;HighCritical
 BEGIN {
 	KIND = 2 # Collection of the member, from resourceLinks.awk: fans, sensors, thermalSensors or powerSensors
@@ -22,7 +22,10 @@ BEGIN {
 	SPEED_PERCENT = 14
 	SPEED_SENSOR = 15
 	SECOND_SENSOR = 16
-	COLUMNS = 16
+	# Of a sensor
+	READING_BASIS = 17
+	READING = 18
+	COLUMNS = 18
 }
 
 {
@@ -123,7 +126,7 @@ END {
 			}
 		} else if (units == "Cel" || (type == "Temperature" && units == "")) {
 			if (kind != "powerSensors") {
-				print "temperature", path, cell[r, SYSTEM], cell[r, NAME], cell[r, UPPER_CAUTION], cell[r, UPPER_CRITICAL]
+				print "temperature", path, cell[r, SYSTEM], cell[r, NAME], cell[r, UPPER_CAUTION], cell[r, UPPER_CRITICAL], cell[r, READING_BASIS], cell[r, READING]
 			}
 		} else if (units == "V" || (type == "Voltage" && units == "")) {
 			if (kind != "thermalSensors") {

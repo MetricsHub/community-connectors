@@ -219,13 +219,13 @@ monitors:
     discovery:
       sources:
         temperatures:
-          # SensorType;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold
+          # SensorType;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold;HeatingMargin
           type: copy
           from: ${source::monitors.enclosure.discovery.sources.interpretedSensors}
           computes:
             # Keep only fans
           # START SNIPPET: keepOnlyMatchingLinesCompute
-            # Temperature;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold
+            # Temperature;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold;HeatingMargin
           - type: keepOnlyMatchingLines
             column: 1
             valueList: [ temperature ]
@@ -248,12 +248,12 @@ monitors:
       type: multiInstance
       sources:
         temperatures:
-          # SensorType;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold
+          # SensorType;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold;HeatingMargin
           type: copy
           from: ${source::monitors.enclosure.collect.sources.interpretedSensors}
           computes:
             # Keep only fans
-            # Temperature;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold
+            # Temperature;SensorID;SensorName;Location;Value;WarningThreshold;AlarmThreshold;HeatingMargin
           - type: keepOnlyMatchingLines
             column: 1
             valueList: [ temperature ]
@@ -263,6 +263,7 @@ monitors:
           id: = $2
         metrics:
           hw.temperature: = $5
+          hw.heating_margin: = $8
   voltage:
     keys:
     - id
