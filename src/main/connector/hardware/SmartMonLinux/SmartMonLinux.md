@@ -13,7 +13,7 @@ The wear (remaining life) of the SATA and SAS SSDs is not reported.
 
 ## Disks behind a RAID controller and virtual disks
 
-The disks that `smartd` finds behind a hardware RAID controller, listed as `/dev/bus/0`, are ignored. Monitor them through the management card of the server, or with the connector for the RAID controller, such as *LsiLogic MegaRAID SAS* in the Enterprise edition. Some of these connectors, like *LSI sas2ircu Managed Raid Controllers*, replace this one on the host when they are activated. The disks of virtual machines have no useful S.M.A.R.T. data.
+The disks that `smartd` finds behind a hardware RAID controller, listed as `/dev/bus/0`, are ignored: on a host where `smartd` finds no other disk, the connector is not detected. Monitor them through the management card of the server, or with the connector for the RAID controller, such as *LsiLogic MegaRAID SAS* in the Enterprise edition. Some of these connectors, like *LSI sas2ircu Managed Raid Controllers*, replace this one on the host when they are activated. The disks of virtual machines have no useful S.M.A.R.T. data.
 
 The disks behind a controller that `smartd` finds under another device, because a line of `smartd.conf` names it with a `-d` option (`/dev/sda -d megaraid,0`, `/dev/twa0 -d 3ware,1`), are monitored one by one. Each is identified by the device and the option, such as `/dev/sda megaraid,00`. They have no read test: the device is then the RAID volume or the controller, not the disk.
 

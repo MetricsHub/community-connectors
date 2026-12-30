@@ -1,5 +1,5 @@
 {
-  "total" : 53,
+  "total" : 54,
   "monitors" : [ {
     "metrics" : {
       "hw.status{hw.type=\"battery\"}" : {
@@ -1241,7 +1241,7 @@
       "name" : "15-VR P1 Mem (Power module 3)",
       "connector_id" : "WmiIpmi",
       "id" : "17.0.32",
-      "__id_count" : "31"
+      "__id_count" : "32"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : { },
@@ -1860,7 +1860,7 @@
       "name" : "28-P/S 2 Zone (OEM System Integrator defined entity 3)",
       "connector_id" : "WmiIpmi",
       "id" : "30.0.32",
-      "__id_count" : "32"
+      "__id_count" : "33"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : { },
@@ -1982,7 +1982,7 @@
       "name" : "30-iLO Zone (System management module 1)",
       "connector_id" : "WmiIpmi",
       "id" : "32.0.32",
-      "__id_count" : "29"
+      "__id_count" : "30"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : { },
@@ -2287,7 +2287,7 @@
       "name" : "36-Storage Batt (Battery 2)",
       "connector_id" : "WmiIpmi",
       "id" : "38.0.32",
-      "__id_count" : "30"
+      "__id_count" : "31"
     },
     "conditionalCollection" : { },
     "legacyTextParameters" : { },
@@ -2726,6 +2726,42 @@
     "endpoint" : false,
     "endpointHost" : false,
     "connector" : false,
+    "is_endpoint" : false
+  }, {
+    "metrics" : {
+      "hw.heating_margin" : {
+        "name" : "hw.heating_margin",
+        "collectTime" : 1769775685912,
+        "previousCollectTime" : 1769775512204,
+        "attributes" : { },
+        "resetMetricTime" : false,
+        "metricType" : "Gauge",
+        "value" : 54.0,
+        "previousValue" : 54.0,
+        "rate" : null,
+        "type" : "NumberMetric",
+        "updated" : true
+      }
+    },
+    "attributes" : {
+      "hw.parent.type" : "enclosure",
+      "hw.parent.id" : "IPMI",
+      "sensor_location" : "Processor 1",
+      "name" : "P1 Therm Margin (Processor 1)",
+      "connector_id" : "WmiIpmi",
+      "id" : "92.0.32",
+      "__id_count" : "29"
+    },
+    "conditionalCollection" : { },
+    "legacyTextParameters" : { },
+    "alertRules" : { },
+    "discoveryTime" : 1769775685912,
+    "type" : "temperature",
+    "id" : "WmiIpmi_temperature_92.0.32",
+    "identifyingAttributeKeys" : [ "id" ],
+    "connector" : false,
+    "endpointHost" : false,
+    "endpoint" : false,
     "is_endpoint" : false
   }, {
     "metrics" : {
