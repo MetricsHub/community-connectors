@@ -1394,6 +1394,987 @@ tools:
       source: ${source::updates}
       columns: [ hotFixId, description, installedOn, installedBy ]
 
+  installedSoftware:
+    description: Lists the software products installed on the host, by name, with their version, publisher and installation date (yyyy-mm-dd, empty when unknown), like Programs and Features. Use it to check the version of a product or a runtime, before an update or to explain an incompatibility. It does not list the applications of the Microsoft Store, and may miss the products that a user installed for themselves. Windows_installedUpdates lists the updates, Windows_installedFeatures the roles and features of Windows, Windows_drivers the drivers. Needs administrator rights.
+    parameters:
+      name:
+        description: Java regular expression, case-insensitive, that the name of the returned products must contain, e.g. java or sql server (empty for all products)
+        default: ''
+        # Never sent to the host: MetricsHub keeps the matching products
+        pattern: '.*'
+      count:
+        type: integer
+        description: How many products to return, 1 to 99999
+        default: 1000
+        pattern: '[1-9][0-9]{0,4}'
+    sources:
+      # Win32_InstalledWin32Program exists since Windows 10 and Server 2016 (build 14393), but Microsoft does not document it
+      # for Windows Server: the registry replaces it where it does not answer. Never read Win32_Product: Windows
+      # Installer then checks, and sometimes repairs, every product.
+      current:
+        type: wmi
+        namespace: root\CIMv2
+        query: SELECT BuildNumber FROM Win32_OperatingSystem
+        computes:
+        - type: awk
+          output: table
+          script: |
+            $1 >= 14393 { print $1 }
+      programs:
+        type: wmi
+        continueOnFailure: true
+        namespace: root\CIMv2
+        query: SELECT Name, Version, Vendor, MsiProductCode FROM Win32_InstalledWin32Program
+        executeForEachEntryOf:
+          source: ${source::current}
+          concatMethod: list
+        computes:
+        - type: insertColumn
+          column: 1
+          value: program
+      answered:
+        type: wmi
+        namespace: root\CIMv2
+        query: SELECT BuildNumber FROM Win32_OperatingSystem
+        computes:
+        - type: awk
+          output: table
+          variables:
+            fromClass: ${source::programs}
+          script: |
+            length(fromClass) { print $1 }
+      older:
+        type: wmi
+        namespace: root\CIMv2
+        query: SELECT BuildNumber FROM Win32_OperatingSystem
+        computes:
+        - type: awk
+          output: table
+          variables:
+            fromClass: ${source::programs}
+          script: |
+            length(fromClass) == 0 { print $1 }
+      # Only the installation dates are read from the registry where the class answers: the products are listed without them
+      dates:
+        type: commandLine
+        continueOnFailure: true
+        commandLine: reg query HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall /s 2>NUL & reg query HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall /s 2>NUL
+        executeForEachEntryOf:
+          source: ${source::answered}
+          concatMethod: list
+      # Elsewhere, the products themselves are read from the registry
+      uninstallKeys:
+        type: commandLine
+        commandLine: reg query HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall /s 2>NUL & reg query HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall /s 2>NUL
+        executeForEachEntryOf:
+          source: ${source::older}
+          concatMethod: list
+      registry:
+        type: textUnion
+        texts:
+        - ${source::dates}
+        - ${source::uninstallKeys}
+        computes:
+        # One row per key, tagged like the programs: name, version, publisher, key (the product code of an MSI product), date
+        - type: awk
+          output: table
+          script: |
+            function product() {
+              sub(/ +$/, "", value["DisplayName"])
+              # Neither a component hidden from Programs and Features, nor an update of another product
+              if (value["DisplayName"] != "" && value["SystemComponent"] != "0x1" && value["ParentKeyName"] == "") {
+                print "key", value["DisplayName"], value["DisplayVersion"], value["Publisher"], key, value["InstallDate"]
+              }
+              delete value
+            }
+            /^HKEY_/ { product(); key = $0; sub(/.*\\/, "", key); next }
+            # "    DisplayName    REG_SZ    Some product"
+            match($0, /    REG_[A-Z_]+ */) { value[substr($0, 5, RSTART - 5)] = substr($0, RSTART + RLENGTH) }
+            END { product() }
+      products:
+        type: tableUnion
+        tables:
+        - ${source::registry}
+        - ${source::programs}
+        computes:
+        - type: awk
+          output: table
+          variables:
+            fromRegistry: ${source::older}
+          script: |
+            # 20261103 to 2026-11-03
+            function iso(date) { return date ~ /^[0-9]{8}$/ ? substr(date, 1, 4) "-" substr(date, 5, 2) "-" substr(date, 7, 2) : date }
+            $1 == "key" {
+              if (length(fromRegistry)) { print $2, $3, $4, iso($6); next }
+              if ($6 != "") { installed[tolower($5)] = $6; installed[$2, $3] = $6 }
+              next
+            }
+            # By product code, else by name and version
+            { print $2, $3, $4, iso((tolower($5) in installed) ? installed[tolower($5)] : installed[$2, $3]) }
+        - type: keepOnlyMatchingLines
+          column: 1
+          regExp: ${param::name}
+        # Ignores the case
+        - type: awk
+          output: table
+          script: |
+            { print $1, $2, $3, $4, tolower($1) }
+        - type: sort
+          column: 5
+        - type: awk
+          output: table
+          variables:
+            count: ${param::count}
+          script: |
+            NR <= count + 0 { print $1, $2, $3, $4 }
+            END {
+              # The registry always has keys there: nothing at all is a failure
+              if (NR == 0) print (length(older) && length(uninstallKeys) == 0 ? "No data: the registry could not be read" : "No product found"), "", "", ""
+              if (NR > count + 0) print (NR - count) " more products: raise the count or filter on the name", "", "", ""
+            }
+    result:
+      source: ${source::products}
+      columns: [ name, version, publisher, installDate ]
+
+  drivers:
+    description: Lists the drivers of the devices (kind device) with the device name and class, the version, date, provider and signer of the driver, whether it is signed, and how many identical devices use it, then the kernel and file system drivers (kind kernel) with their state, start mode and file. Use it to check a network, HBA or storage driver against the support matrix of a vendor, or to look for an unsigned driver or a kernel driver that does not run. The date is empty when MetricsHub connects through WMI rather than WinRM.
+    parameters:
+      deviceClass:
+        description: Only the drivers of this device class, case-insensitive, e.g. NET, SCSIADAPTER, HDC, DISPLAY, DISKDRIVE, SYSTEM (empty for all, and for the kernel drivers)
+        default: ''
+        pattern: '[A-Za-z0-9 _-]{0,64}'
+      name:
+        description: Java regular expression, case-insensitive, that the name of the device, or the name of the kernel driver, must contain, e.g. ethernet or ^iaStor (empty for all drivers)
+        default: ''
+        # Never sent to the host: MetricsHub keeps the matching drivers
+        pattern: '.*'
+      count:
+        type: integer
+        description: How many drivers to return, 1 to 99999
+        default: 1000
+        pattern: '[1-9][0-9]{0,4}'
+    executionOrder: [ dates, devices, kernel, drivers ]
+    sources:
+      # The WMI protocol cannot read these dates, whose hours are unknown (20260603******.******+***)
+      dates:
+        type: wmi
+        continueOnFailure: true
+        namespace: root\CIMv2
+        query: SELECT DeviceID, DriverDate FROM Win32_PnPSignedDriver
+        keyColumns: [ 1 ]
+      devices:
+        type: wmi
+        namespace: root\CIMv2
+        query: SELECT DeviceID, DeviceName, DeviceClass, DriverVersion, DriverProviderName, Signer, IsSigned FROM Win32_PnPSignedDriver
+        computes:
+        # One row for the identical devices, none for a device without name or driver
+        - type: awk
+          output: table
+          variables:
+            deviceClass: ${param::deviceClass}
+          script: |
+            $2 != "" && $4 != "" && (deviceClass == "" || tolower($3) == tolower(deviceClass)) {
+              date = ($1 in dates) ? dates[$1] : ""
+              if (date ~ /^[0-9]{14}/) date = substr(date, 1, 4) "-" substr(date, 5, 2) "-" substr(date, 7, 2)
+              else date = date ~ /^[0-9]+$/ ? strftime("%Y-%m-%d", date, 1) : substr(date, 1, 10)
+              signed = $7 == "" ? "" : (tolower($7) == "true" ? "yes" : "no")
+              same[$2 SUBSEP $3 SUBSEP $4 SUBSEP date SUBSEP $5 SUBSEP $6 SUBSEP signed]++
+            }
+            END {
+              for (device in same) {
+                split(device, d, SUBSEP)
+                print "device", d[1], d[2], d[3], d[4], d[5], d[6], d[7], same[device], "", "", ""
+              }
+            }
+      kernel:
+        type: wmi
+        namespace: root\CIMv2
+        query: SELECT Name, DisplayName, State, StartMode, PathName FROM Win32_SystemDriver
+        computes:
+        - type: awk
+          output: table
+          variables:
+            deviceClass: ${param::deviceClass}
+          script: |
+            deviceClass == "" { print "kernel", $1 (tolower($2) == tolower($1) ? "" : " (" $2 ")"), "", "", "", "", "", "", "", $3, $4, $5 }
+      drivers:
+        type: tableUnion
+        tables:
+        - ${source::devices}
+        - ${source::kernel}
+        computes:
+        - type: keepOnlyMatchingLines
+          column: 2
+          regExp: ${param::name}
+        # The devices, then the kernel drivers, by name
+        - type: awk
+          output: table
+          script: |
+            { print $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $1 " " tolower($2) }
+        - type: sort
+          column: 13
+        - type: awk
+          output: table
+          variables:
+            count: ${param::count}
+          script: |
+            NR <= count + 0 { print $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12 }
+            END {
+              if (NR == 0) print "", "No driver found", "", "", "", "", "", "", "", "", "", ""
+              if (NR > count + 0) print "", (NR - count) " more drivers: raise the count or filter", "", "", "", "", "", "", "", "", "", ""
+            }
+    result:
+      source: ${source::drivers}
+      columns: [ kind, name, deviceClass, version, date, provider, signer, signed, devices, state, startMode, file ]
+
+  installedFeatures:
+    description: Lists the roles, role services and features installed on a Windows Server, each with the role or feature it belongs to, or the optional features enabled on a Windows client. The names are in the language of the host. Use it to know what a host does (Hyper-V, IIS, DNS, failover clustering...), or before adding a feature.
+    sources:
+      # 1 is a Windows client, 2 a domain controller, 3 another server, but also Windows Enterprise multi-session (SKU 175)
+      server:
+        type: wmi
+        namespace: root\CIMv2
+        query: SELECT ProductType FROM Win32_OperatingSystem WHERE ProductType <> 1 AND OperatingSystemSKU <> 175
+      client:
+        type: wmi
+        namespace: root\CIMv2
+        query: SELECT ProductType FROM Win32_OperatingSystem WHERE ProductType = 1 OR OperatingSystemSKU = 175
+      serverFeatures:
+        type: wmi
+        namespace: root\CIMv2
+        query: SELECT ID, Name, ParentID FROM Win32_ServerFeature
+        executeForEachEntryOf:
+          source: ${source::server}
+          concatMethod: list
+        computes:
+        - type: awk
+          output: table
+          script: |
+            { name[$1] = $2; parent[$1] = $3 }
+            END { for (id in name) print id, name[id], ((parent[id] in name) ? name[parent[id]] : "") }
+      clientFeatures:
+        type: wmi
+        namespace: root\CIMv2
+        query: SELECT Name, Caption FROM Win32_OptionalFeature WHERE InstallState = 1
+        executeForEachEntryOf:
+          source: ${source::client}
+          concatMethod: list
+      features:
+        type: tableUnion
+        tables:
+        - ${source::serverFeatures}
+        - ${source::clientFeatures}
+        computes:
+        - type: sort
+          column: 2
+        - type: awk
+          output: table
+          script: |
+            { print $1, $2, $3 }
+            END { if (NR == 0) print "", "No role or feature is installed", "" }
+    result:
+      source: ${source::features}
+      columns: [ id, name, parent ]
+
+  antivirus:
+    description: Shows the antivirus protection of the host, as property;value rows - the service of Microsoft Defender Antivirus, whether its antivirus, antispyware, real-time, on-access, behavior, download, network and tamper protections are on, its running mode (Normal, or Passive when another antivirus protects the host), its product, engine and signature versions, the age of its signatures in days, its last scans, then the latest threats it detected, with their severity, status and files (a command line without its arguments). On a Windows client, it also names the antivirus products registered in the Security Center. Windows Server has no Security Center, so another antivirus is not named there - look for it with Windows_installedSoftware. Use it to check the protection of a host, or after a suspicious event. Needs administrator rights.
+    parameters:
+      count:
+        type: integer
+        description: How many of the latest threat detections to return, 1 to 99999
+        default: 20
+        pattern: '[1-9][0-9]{0,4}'
+    executionOrder: [ os, service, client, defender, status, mode, network, allowed, allowedOlder, threats, detections, registered, properties ]
+    sources:
+      os:
+        type: wmi
+        namespace: root\CIMv2
+        query: SELECT BuildNumber, ProductType FROM Win32_OperatingSystem
+      service:
+        type: wmi
+        namespace: root\CIMv2
+        query: SELECT State, StartMode FROM Win32_Service WHERE Name = 'WinDefend'
+      client:
+        type: wmi
+        namespace: root\CIMv2
+        query: SELECT ProductType FROM Win32_OperatingSystem WHERE ProductType = 1
+      # The Defender classes exist since Windows 8.1 (build 9600), and answer only when the service runs
+      defender:
+        type: copy
+        from: ${source::service}
+        computes:
+        - type: awk
+          output: table
+          script: |
+            $1 == "Running" && os[0][0] >= 9600 { print $1 }
+      status:
+        type: wmi
+        namespace: root\Microsoft\Windows\Defender
+        query: SELECT AntivirusEnabled, AntispywareEnabled, RealTimeProtectionEnabled, OnAccessProtectionEnabled, BehaviorMonitorEnabled, IoavProtectionEnabled, NISEnabled, AMProductVersion, AMEngineVersion, AntivirusSignatureVersion, AntivirusSignatureLastUpdated, AntivirusSignatureAge, QuickScanEndTime, QuickScanAge, FullScanEndTime, FullScanAge FROM MSFT_MpComputerStatus
+        executeForEachEntryOf:
+          source: ${source::defender}
+          concatMethod: list
+      # Not in the first versions of the class
+      mode:
+        type: wmi
+        continueOnFailure: true
+        namespace: root\Microsoft\Windows\Defender
+        query: SELECT AMRunningMode, IsTamperProtected FROM MSFT_MpComputerStatus
+        executeForEachEntryOf:
+          source: ${source::defender}
+          concatMethod: list
+      network:
+        type: wmi
+        continueOnFailure: true
+        namespace: root\Microsoft\Windows\Defender
+        query: SELECT EnableNetworkProtection FROM MSFT_MpPreference
+        executeForEachEntryOf:
+          source: ${source::defender}
+          concatMethod: list
+      # Windows Server ignores the network protection without the first one, and, before 2019, without the second one
+      allowed:
+        type: wmi
+        continueOnFailure: true
+        namespace: root\Microsoft\Windows\Defender
+        query: SELECT AllowNetworkProtectionOnWinServer FROM MSFT_MpPreference
+        executeForEachEntryOf:
+          source: ${source::defender}
+          concatMethod: list
+      allowedOlder:
+        type: wmi
+        continueOnFailure: true
+        namespace: root\Microsoft\Windows\Defender
+        query: SELECT AllowNetworkProtectionDownLevel FROM MSFT_MpPreference
+        executeForEachEntryOf:
+          source: ${source::defender}
+          concatMethod: list
+      threats:
+        type: wmi
+        namespace: root\Microsoft\Windows\Defender
+        query: SELECT ThreatID, ThreatName, SeverityID FROM MSFT_MpThreat
+        keyColumns: [ 1 ]
+        executeForEachEntryOf:
+          source: ${source::defender}
+          concatMethod: list
+      detections:
+        type: wmi
+        namespace: root\Microsoft\Windows\Defender
+        query: SELECT InitialDetectionTime, ThreatID, ThreatStatusID, CleaningActionID, Resources, ProcessName FROM MSFT_MpThreatDetection
+        executeForEachEntryOf:
+          source: ${source::defender}
+          concatMethod: list
+        computes:
+        - type: sort
+          column: 1
+          descending: true
+      registered:
+        type: wmi
+        namespace: root\SecurityCenter2
+        query: SELECT displayName, productState FROM AntiVirusProduct
+        executeForEachEntryOf:
+          source: ${source::client}
+          concatMethod: list
+      properties:
+        type: copy
+        from: ${source::detections}
+        computes:
+        - type: awk
+          output: table
+          variables:
+            count: ${param::count}
+          script: |
+            # To the second: ISO 8601 (WinRM), or seconds since 1970 (WMI) shown in UTC
+            function iso(time) {
+              if (time ~ /^[0-9]+$/) return strftime("%Y-%m-%dT%H:%M:%SZ", time, 1)
+              sub(/\.[0-9]+/, "", time)
+              return time
+            }
+            function onOff(value) { return value == "" ? "unknown" : (tolower(value) == "true" ? "on" : "off") }
+            # Defender gives the largest number of days to a scan that never ran
+            function scan(time, days) { return days == "" || days >= 65535 ? "never" : iso(time) " (" days " days ago)" }
+            BEGIN {
+              split("Unknown;Low;Moderate;;High;Severe", severities, ";")
+              split("Unknown;Detected;Cleaned;Quarantined;Removed;Allowed;Blocked", states, ";")
+              states[103] = "Quarantine failed"; states[104] = "Removal failed"; states[105] = "Allowing failed"; states[106] = "Abandoned"; states[108] = "Blocking failed"
+              split("Unknown;Clean;Quarantine;Remove;;;Allow;;User defined;No action;Block", actions, ";")
+
+              if (length(service) == 0) print "Microsoft Defender service", "not installed"
+              else print "Microsoft Defender service", service[0][0] " (" service[0][1] ")"
+
+              if (length(status)) {
+                split("Antivirus;Antispyware;Real-time protection;On-access protection;Behavior monitoring;Download and attachment scan;Network inspection", names, ";")
+                for (i = 1; i <= 7; i++) print names[i], onOff(status[0][i - 1])
+                if (length(network) && network[0][0] != "") {
+                  protection = network[0][0] == 1 ? "on" : (network[0][0] == 2 ? "audit only" : "off")
+                  if (protection != "off" && os[0][1] != 1 && (tolower(allowed[0][0]) != "true" || (os[0][0] < 17763 && tolower(allowedOlder[0][0]) != "true"))) protection = "set to " protection ", but ignored: not allowed on Windows Server"
+                  else if (protection != "off" && tolower(status[0][2]) != "true") protection = "set to " protection ", but ignored: the real-time protection is off"
+                  print "Network protection", protection
+                }
+                if (length(mode)) {
+                  if (mode[0][0] != "") print "Running mode", mode[0][0]
+                  if (mode[0][1] != "") print "Tamper protection", onOff(mode[0][1])
+                }
+                print "Product version", status[0][7]
+                print "Engine version", status[0][8]
+                print "Signature version", status[0][9]
+                print "Signatures updated", (status[0][11] >= 65535 ? "never" : iso(status[0][10]) " (" status[0][11] " days ago)")
+                print "Last quick scan", scan(status[0][12], status[0][13])
+                print "Last full scan", scan(status[0][14], status[0][15])
+              } else {
+                print "Microsoft Defender status", "no data: " (length(defender) ? "Defender returned nothing" : (os[0][0] < 9600 ? "this version of Windows does not report it" : "the service is not running"))
+              }
+
+              for (i = 0; i < length(registered); i++) {
+                state = int(registered[i][1] / 4096) % 16
+                old = int(registered[i][1] / 16) % 16
+                print "Registered antivirus", registered[i][0] ": " (state == 1 ? "on" : (state == 0 ? "off" : (state == 2 ? "snoozed" : (state == 3 ? "expired" : "unknown state")))) ", signatures " (old == 0 ? "up to date" : "out of date")
+              }
+              if (length(client) && length(registered) == 0) print "Registered antivirus", "none in the Security Center"
+              if (length(client) == 0) print "Other antivirus products", "no data: Windows Server has no Security Center that names them"
+            }
+            NR <= count + 0 {
+              threat = ($2 in threats) ? threats[$2][1] " (" ((threats[$2][2] + 1 in severities) ? severities[threats[$2][2] + 1] : threats[$2][2]) ")" : "Threat " $2
+              state = ($3 + 1 in states) ? states[$3 + 1] : "status " $3
+              action = ($4 + 1 in actions) ? actions[$4 + 1] : $4
+              # Without the arguments of a command line, which may hold a password
+              $5 = gensub(/([Cc]md[Ll]ine:_[^\s|]*)((?!\|[A-Za-z]+:_)[\s\S])*/, "\\1 ...", "g", $5)
+              gsub(/\|/, ", ", $5)
+              print "Threat detected " iso($1), threat ", " state ", action: " action ", in " $5 ($6 == "" ? "" : ", by " $6)
+            }
+            END {
+              if (NR > count + 0) print "Older threats", NR - count " more detections: raise the count"
+              if (NR == 0 && length(status)) print "Threats detected", "none recorded"
+            }
+    result:
+      source: ${source::properties}
+      columns: [ property, value ]
+
+  firewall:
+    description: Shows the state of the Windows firewall - its service, then its three profiles (Domain, Private, Public) with what each does with the connections that no rule matches and what it logs -, the profile in effect on each connected network, then the enabled inbound rules, by name, with their action, protocol, local ports, remote addresses and program or service. The origin of a setting or a rule is the host (local), a Group Policy, or the device management (MDM). A rule opens the host only in its profiles, when the firewall is on there; a local rule has no effect in a profile that says that the local rules are ignored, nor does any rule in one that says blocked, even with a rule; a block rule wins over an allow rule. Any means no restriction, but a rule may have others that are not returned, on its local addresses, remote ports, ICMP types, interfaces or users. Use it when a host cannot be reached on a port, or to check what it exposes. Windows_networkSockets lists the ports that a program listens on. Needs administrator rights.
+    parameters:
+      name:
+        description: Java regular expression, case-insensitive, that the name of the returned rules must contain, e.g. remote.?desktop (empty for all rules). The names are in the language of the host. Before Windows 8 and Server 2012, or when the firewall service is stopped, the rules that come with Windows have an identifier instead, e.g. RemoteDesktop-In-TCP; prefer the port there
+        default: ''
+        # Never sent to the host: MetricsHub keeps the matching rules
+        pattern: '.*'
+      port:
+        description: Only the rules that apply to this local TCP or UDP port, 1 to 65535, including the rules on any port and those on ports that Windows chooses, such as RPC (empty for all rules)
+        default: ''
+        pattern: '|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5]'
+      count:
+        type: integer
+        description: How many rules to return, 1 to 99999
+        default: 1000
+        pattern: '[1-9][0-9]{0,4}'
+    executionOrder: [ service, current, older, policies, olderSettings, settings, currentProfiles, profiles, networks, ports, addresses, programs, services, names, rules, policyRules, allRules, firewall ]
+    sources:
+      service:
+        type: wmi
+        namespace: root\CIMv2
+        query: SELECT DisplayName, State, StartMode FROM Win32_Service WHERE Name = 'MpsSvc'
+        computes:
+        - type: awk
+          output: table
+          script: |
+            { print "service", $1, $2 " (" $3 ")" ($2 == "Running" ? "" : ": the profiles and the rules below are not applied"), "", "", "", "", "", "" }
+      # The firewall classes exist since Windows 8 and Server 2012 (build 9200), and need the service. The registry
+      # has the same local settings and rules, with an identifier instead of the name of those of Windows.
+      current:
+        type: wmi
+        namespace: root\CIMv2
+        query: SELECT BuildNumber FROM Win32_OperatingSystem
+        computes:
+        - type: awk
+          output: table
+          script: |
+            $1 >= 9200 && service[0][2] ~ /^Running/ { print $1 }
+      older:
+        type: wmi
+        namespace: root\CIMv2
+        query: SELECT BuildNumber FROM Win32_OperatingSystem
+        computes:
+        - type: awk
+          output: table
+          script: |
+            $1 < 9200 || service[0][2] !~ /^Running/ { print $1 }
+      # The classes return the local settings only, never those of the policies
+      policies:
+        type: commandLine
+        commandLine: reg query HKLM\SOFTWARE\Policies\Microsoft\WindowsFirewall /s 2>NUL & reg query HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm /s 2>NUL
+      olderSettings:
+        type: commandLine
+        commandLine: reg query HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy /s 2>NUL
+        executeForEachEntryOf:
+          source: ${source::older}
+          concatMethod: list
+      settings:
+        type: textUnion
+        texts:
+        - ${source::policies}
+        - ${source::olderSettings}
+        computes:
+        # origin, key below the firewall key (DomainProfile, DomainProfile\Logging, FirewallRules...), name, data
+        - type: awk
+          output: table
+          script: |
+            /^HKEY_/ {
+              origin = /\\Policies\\Microsoft\\/ ? "Group Policy" : (/\\FirewallPolicy\\Mdm/ ? "MDM" : "local")
+              key = $0; sub(/.*\\(WindowsFirewall|FirewallPolicy\\Mdm|FirewallPolicy)\\?/, "", key)
+              next
+            }
+            match($0, /    REG_[A-Z_]+ */) { print origin, key, substr($0, 5, RSTART - 5), substr($0, RSTART + RLENGTH) }
+      currentProfiles:
+        type: wmi
+        namespace: root\StandardCimv2
+        query: SELECT Name, Enabled, DefaultInboundAction, DefaultOutboundAction, AllowInboundRules, LogBlocked, LogAllowed, LogFileName, DisabledInterfaceAliases FROM MSFT_NetFirewallProfile
+        executeForEachEntryOf:
+          source: ${source::current}
+          concatMethod: list
+        computes:
+        # As the registry has them. 2 is "not configured", as 0 for an action (2 allows, 4 blocks).
+        - type: awk
+          output: table
+          script: |
+            { key = $1 "Profile" }
+            $2 != 2 { print "local", key, "EnableFirewall", "0x" $2 }
+            $3 != 0 { print "local", key, "DefaultInboundAction", ($3 == 4 ? "0x1" : "0x0") }
+            $4 != 0 { print "local", key, "DefaultOutboundAction", ($4 == 4 ? "0x1" : "0x0") }
+            $5 != 2 { print "local", key, "DoNotAllowExceptions", ($5 == 0 ? "0x1" : "0x0") }
+            $6 != 2 { print "local", key "\\Logging", "LogDroppedPackets", "0x" $6 }
+            $7 != 2 { print "local", key "\\Logging", "LogSuccessfulConnections", "0x" $7 }
+            $8 != "" { print "local", key "\\Logging", "LogFilePath", $8 }
+            $9 != "" && $9 != "NotConfigured" { gsub(/\|/, ", ", $9); print "local", key, "DisabledInterfaces", $9 }
+      profiles:
+        type: tableUnion
+        tables:
+        - ${source::settings}
+        - ${source::currentProfiles}
+        computes:
+        - type: awk
+          output: table
+          script: |
+            # The value in effect: a Group Policy wins over MDM, which wins over the local setting
+            function setting(profile, name, otherwise,  i, origin) {
+              for (i = 1; i <= 3; i++) {
+                origin = origins[i]
+                if ((origin, profile, name) in values) { used[origin] = 1; return values[origin, profile, name] }
+              }
+              return otherwise
+            }
+            # Except for what is on as soon as one of the three says so
+            function on(profile, name,  i, found) {
+              for (i = 1; i <= 3; i++) if (values[origins[i], profile, name] == "0x1") { used[origins[i]] = 1; found = 1 }
+              return found
+            }
+            # Only a policy can ignore the local rules
+            function ignored(profile, name,  i, found) {
+              for (i = 1; i <= 2; i++) if (values[origins[i], profile, name] == "0x0") { used[origins[i]] = 1; found = 1 }
+              return found
+            }
+            $2 ~ /Profile/ { values[$1, $2, $3] = $4; profile = $2; sub(/\\.*/, "", profile); known[$1, profile] = 1 }
+            END {
+              split("Group Policy;MDM;local", origins, ";")
+              # StandardProfile, the name before Vista: the private profile of the host, and both profiles in a policy without them
+              for (key in values) {
+                split(key, k, SUBSEP)
+                if (k[2] !~ /^StandardProfile/) continue
+                private = k[2]; sub(/^Standard/, "Private", private)
+                public = k[2]; sub(/^Standard/, "Public", public)
+                if (((k[1], "PrivateProfile") in known) || (k[1] != "local" && ((k[1], "PublicProfile") in known))) continue
+                standard[k[1], private, k[3]] = values[key]
+                if (k[1] != "local") standard[k[1], public, k[3]] = values[key]
+              }
+              for (key in standard) values[key] = standard[key]
+
+              n = split("Domain;Private;Public", names, ";")
+              for (p = 1; p <= n; p++) {
+                key = names[p] "Profile"; delete used
+                inbound = setting(key, "DefaultInboundAction", "0x1") != "0x0" ? "blocked" : "allowed"
+                if (on(key, "DoNotAllowExceptions")) inbound = "blocked, even with a rule"
+                outbound = setting(key, "DefaultOutboundAction", "0x0") == "0x1" ? "blocked" : "allowed"
+                dropped = on(key "\\Logging", "LogDroppedPackets")
+                accepted = on(key "\\Logging", "LogSuccessfulConnections")
+                logged = dropped && accepted ? "dropped packets and connections" : (dropped ? "dropped packets" : (accepted ? "connections" : ""))
+                text = "on; inbound " inbound "; outbound " outbound "; " (logged == "" ? "nothing logged" : logged " logged in " setting(key "\\Logging", "LogFilePath", "the default file"))
+                if (ignored(key, "AllowLocalPolicyMerge")) text = text "; local rules ignored"
+                if (ignored(key "\\GloballyOpenPorts", "AllowUserPrefMerge")) text = text "; local rules on a port only ignored"
+                if (ignored(key "\\AuthorizedApplications", "AllowUserPrefMerge")) text = text "; local rules on a program only ignored"
+                if ((("local", key, "DisabledInterfaces") in values)) text = text "; off on " values["local", key, "DisabledInterfaces"]
+                if (setting(key, "EnableFirewall", "0x1") == "0x0") { delete used; setting(key, "EnableFirewall"); text = "off, blocks nothing" }
+                from = ""
+                for (i = 1; i <= 3; i++) if (origins[i] in used) from = from (from == "" ? "" : ", ") origins[i]
+                print "profile", names[p], text, names[p], "", "", "", "", (from == "" ? "default" : from)
+              }
+            }
+      networks:
+        type: wmi
+        namespace: root\StandardCimv2
+        query: SELECT Name, InterfaceAlias, NetworkCategory FROM MSFT_NetConnectionProfile
+        executeForEachEntryOf:
+          source: ${source::current}
+          concatMethod: list
+        computes:
+        - type: awk
+          output: table
+          script: |
+            { print "network", $1, "connected on " $2, ($3 == 0 ? "Public" : ($3 == 1 ? "Private" : "Domain")), "", "", "", "", "" }
+      # The ports, addresses, programs and services of all the rules: a rule has one of each, with its InstanceID
+      ports:
+        type: wmi
+        namespace: root\StandardCimv2
+        query: SELECT InstanceID, Protocol, LocalPort FROM MSFT_NetProtocolPortFilter
+        keyColumns: [ 1 ]
+        executeForEachEntryOf:
+          source: ${source::current}
+          concatMethod: list
+      addresses:
+        type: wmi
+        namespace: root\StandardCimv2
+        query: SELECT InstanceID, RemoteAddress FROM MSFT_NetAddressFilter
+        keyColumns: [ 1 ]
+        executeForEachEntryOf:
+          source: ${source::current}
+          concatMethod: list
+      programs:
+        type: wmi
+        namespace: root\StandardCimv2
+        query: SELECT InstanceID, AppPath, Package FROM MSFT_NetApplicationFilter
+        keyColumns: [ 1 ]
+        executeForEachEntryOf:
+          source: ${source::current}
+          concatMethod: list
+      services:
+        type: wmi
+        namespace: root\StandardCimv2
+        query: SELECT InstanceID, ServiceName FROM MSFT_NetServiceFilter
+        keyColumns: [ 1 ]
+        executeForEachEntryOf:
+          source: ${source::current}
+          concatMethod: list
+      # The names of all the rules, for the policies that enable a rule of Windows by its identifier
+      names:
+        type: wmi
+        namespace: root\StandardCimv2
+        query: SELECT InstanceID, DisplayName FROM MSFT_NetFirewallRule
+        keyColumns: [ 1 ]
+        executeForEachEntryOf:
+          source: ${source::current}
+          concatMethod: list
+      rules:
+        type: wmi
+        namespace: root\StandardCimv2
+        query: SELECT InstanceID, DisplayName, Action, Profiles FROM MSFT_NetFirewallRule WHERE Enabled = 1 AND Direction = 1
+        executeForEachEntryOf:
+          source: ${source::current}
+          concatMethod: list
+        computes:
+        - type: awk
+          output: table
+          script: |
+            function any(list) { gsub(/\|/, ", ", list); return list == "" ? "Any" : list }
+            # Any program, the applications of a package, or a program and the service it runs
+            function program(path, service, package) {
+              if (path == "") path = package == "" ? "Any" : "Microsoft Store application"
+              return path (service == "" ? "" : " (service " service ")")
+            }
+            {
+              profile = ""
+              if (int($4 / 1) % 2) profile = profile ", Domain"
+              if (int($4 / 2) % 2) profile = profile ", Private"
+              if (int($4 / 4) % 2) profile = profile ", Public"
+              print "rule", $2, ($3 == 4 ? "block" : ($3 == 3 ? "allow, bypassing the block rules" : "allow")), any(substr(profile, 3)), any(ports[$1][1]), any(ports[$1][2]), any(addresses[$1]), program(programs[$1][1], services[$1], programs[$1][2]), "local"
+            }
+      policyRules:
+        type: copy
+        from: ${source::settings}
+        computes:
+        # v2.28|Action=Allow|Active=TRUE|Dir=In|Protocol=6|Profile=Domain|LPort=80|LPort=443|App=...|Name=...|
+        - type: awk
+          output: table
+          script: |
+            function any(list) { return list == "" ? "Any" : substr(list, 3) }
+            # Any program, the applications of a package, or a program and the service it runs
+            function program(path, service, package) {
+              if (path == "") path = package == "" ? "Any" : "Microsoft Store application"
+              return path (service == "" ? "" : " (service " service ")")
+            }
+            # The exceptions of the policies written for the firewall of Windows XP, still applied:
+            # 8443:TCP:*:enabled:Web, %ProgramFiles%\acme.exe:LocalSubnet:enabled:Acme, or a service such as RemoteDesktop
+            # StandardProfile, which the registry returns last, has no effect with one of the two others
+            $1 != "local" && $2 ~ /^(Private|Public)Profile/ { replaced[$1] = 1 }
+            $1 != "local" && $2 ~ /Profile\\/ {
+              if ($2 ~ /^Standard/ && ($1 in replaced)) next
+              profile = $2 ~ /^Standard/ ? "Private, Public" : substr($2, 1, index($2, "Profile") - 1)
+              if ($2 ~ /GloballyOpenPorts\\List$/ && split($4, e, ":") >= 4 && tolower(e[4]) == "enabled") {
+                print "rule", (e[5] == "" ? $3 : e[5]), "allow", profile, e[2], e[1], (e[3] == "*" ? "Any" : e[3]), "Any", $1
+              }
+              if ($2 ~ /AuthorizedApplications\\List$/ && match($4, /:[^:]*:[Ee]nabled:/)) {
+                split(substr($4, RSTART + 1), e, ":")
+                print "rule", (e[3] == "" ? $3 : e[3]), "allow", profile, "Any", "Any", (e[1] == "*" ? "Any" : e[1]), substr($4, 1, RSTART - 1), $1
+              }
+              if ($2 ~ /IcmpSettings$/ && $3 ~ /^Allow(Inbound|Redirect)/ && $4 == "0x1") print "rule", $3, "allow", profile, "ICMPv4", "Any", "Any", "Any", $1
+              if ($2 ~ /\\(Services\\[^\\]+|RemoteAdminSettings)$/) {
+                if ($3 == "Enabled" && $4 == "0x1") enabled[$1, $2] = profile
+                if ($3 == "RemoteAddresses" && $4 != "*") from[$1, $2] = $4
+              }
+              next
+            }
+            END {
+              portsOf["RemoteDesktop"] = "TCP;3389"; portsOf["FileAndPrint"] = "TCP;139, 445;UDP;137, 138"
+              portsOf["UPnPFramework"] = "TCP;2869;UDP;1900"; portsOf["RemoteAdminSettings"] = "TCP;135, 445, RPC"
+              for (key in enabled) {
+                split(key, k, SUBSEP); name = k[2]; sub(/.*\\/, "", name)
+                n = split((name in portsOf) ? portsOf[name] : "Any;Any", e, ";")
+                for (i = 1; i < n; i += 2) print "rule", name, "allow", enabled[key], e[i], e[i + 1], ((key in from) ? from[key] : "Any"), "Any", k[1]
+              }
+            }
+            $2 != "FirewallRules" { next }
+            {
+              delete f; name = ""
+              n = split($4, fields, "|")
+              for (i = 1; i <= n; i++) {
+                equal = index(fields[i], "=")
+                if (!equal) continue
+                key = substr(fields[i], 1, equal - 1); data = substr(fields[i], equal + 1)
+                if (key ~ /^LPort/) key = "LPort"
+                if (key ~ /^RA(4|6|DynKey)/) key = "RA"
+                if (key == "Name") name = data; else f[key] = f[key] ", " data
+              }
+              if (f["Active"] != ", TRUE" || f["Dir"] != ", In") next
+              # A name that refers to a resource of Windows (@FirewallAPI.dll,-28775): the one of the same local rule, else
+              # the identifier, which says more
+              if (name == "" || name ~ /^@/) name = ($3 in names) ? names[$3] : $3
+              protocol = any(f["Protocol"])
+              if (protocol == 6) protocol = "TCP"; else if (protocol == 17) protocol = "UDP"
+              else if (protocol == 1) protocol = "ICMPv4"; else if (protocol == 58) protocol = "ICMPv6"
+              action = f["Action"] == ", Block" ? "block" : (f["Action"] == ", ByPass" ? "allow, bypassing the block rules" : "allow")
+              print "rule", name, action, any(f["Profile"]), protocol, any(f["LPort"]), any(f["RA"]), program(substr(f["App"], 3), substr(f["Svc"], 3), f["AppPkgId"]), $1
+            }
+      allRules:
+        type: tableUnion
+        tables:
+        - ${source::rules}
+        - ${source::policyRules}
+        computes:
+        - type: keepOnlyMatchingLines
+          column: 2
+          regExp: ${param::name}
+        - type: awk
+          output: table
+          variables:
+            port: ${param::port}
+          script: |
+            # A keyword that is not one of the fixed ports (RPC, Teredo...) may be any port
+            BEGIN { fixed["RPCEPMAP"] = fixed["RPC-EPMAP"] = 135; fixed["IPHTTPSIN"] = fixed["IPTLSIN"] = 443; fixed["MDNS"] = 5353 }
+            function matches(list,  n, i, items, range) {
+              n = split(list, items, ", ")
+              for (i = 1; i <= n; i++) {
+                if (toupper(items[i]) in fixed) items[i] = fixed[toupper(items[i])]
+                if (items[i] == port || items[i] !~ /^[0-9]/) return 1
+                if (split(items[i], range, "-") == 2 && port + 0 >= range[1] + 0 && port + 0 <= range[2] + 0) return 1
+              }
+              return 0
+            }
+            # The same rule may exist for each user of the host
+            (port == "" || ($5 ~ /^(TCP|UDP|Any)$/ && matches($6))) && !seen[$0]++ { print $1, $2, $3, $4, $5, $6, $7, $8, $9, tolower($2) }
+        - type: sort
+          column: 10
+        - type: awk
+          output: table
+          variables:
+            count: ${param::count}
+          script: |
+            NR <= count + 0 { print $1, $2, $3, $4, $5, $6, $7, $8, $9 }
+            END {
+              if (NR == 0) print "rule", "No enabled inbound rule found", "", "", "", "", "", "", ""
+              if (NR > count + 0) print "rule", (NR - count) " more rules: raise the count or filter", "", "", "", "", "", "", ""
+            }
+      firewall:
+        type: tableUnion
+        tables:
+        - ${source::service}
+        - ${source::profiles}
+        - ${source::networks}
+        - ${source::allRules}
+    result:
+      source: ${source::firewall}
+      columns: [ kind, name, setting, profiles, protocol, localPorts, remoteAddresses, program, origin ]
+
+  windowsUpdate:
+    description: Shows whether Windows Update works on the host, as rows of a kind, a date in UTC, a result and a detail - its services (service, with their state; wuauserv starts on demand, so it is normal to see it stopped), where the updates come from (source, Windows Update or a WSUS server), how they are installed (automatic updates) and the other policies (policy, of a Group Policy or of the device management, MDM), the last successful search and installation (last search, last installation), the updates waiting to be installed (waiting, then one waiting update per update, with its publication date), the latest failed searches and downloads with their error code (failure), then the latest installations (installation, uninstallation) with their result and error code. The versions of the same update with the same result, such as the daily signatures of Defender, are one row, the latest, with their number, among the latest 2000 entries of the history. Use it to know how far behind a host is, or why an update does not install. Windows_installedUpdates lists the installed updates, Windows_rebootHistory tells whether a reboot is pending. Nothing is downloaded or installed. Needs administrator rights.
+    parameters:
+      searchOnline:
+        type: boolean
+        description: true to look for the waiting updates on the WSUS server or on Windows Update, which can take minutes; false to list those that the last search of the host found, usually in less than a minute
+        default: false
+      count:
+        type: integer
+        description: How many of the latest failures and how many of the latest installations to return, 1 to 1000
+        default: 20
+        pattern: '[1-9][0-9]{0,2}|1000'
+    sources:
+      services:
+        type: wmi
+        namespace: root\CIMv2
+        query: SELECT Name, State, StartMode FROM Win32_Service WHERE Name = 'wuauserv' OR Name = 'UsoSvc'
+        computes:
+        - type: awk
+          output: table
+          script: |
+            { print "service", "", $2, $1 " (" $3 ")" }
+      policies:
+        type: commandLine
+        commandLine: reg query HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate /s 2>NUL & reg query HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\Update 2>NUL
+        computes:
+        - type: awk
+          output: table
+          script: |
+            /^HKEY/ { mdm = /PolicyManager/ }
+            match($0, /    REG_[A-Z_]+ */) {
+              name = substr($0, 5, RSTART - 5); data = substr($0, RSTART + RLENGTH)
+              if (data ~ /^0x[0-9a-f]+$/) data = strtonum(data)
+              if (!mdm) value[name] = data
+              # The device management also stores where each value comes from
+              else if (name !~ /_(ProviderSet|WinningProvider|LastWrite|ADMXInstanceData)$/) managed[name] = data
+            }
+            END {
+              server = value["UseWUServer"] == 1 ? value["WUServer"] : ""
+              if (server == "" && ("UpdateServiceUrl" in managed)) server = managed["UpdateServiceUrl"]
+              print "source", "", (server == "" ? "Windows Update" : "WSUS"), server
+              split("disabled;notify before the download;download, then notify;download and install on schedule;set on the host;;notify before the installation and the restart", options, ";")
+              if (value["NoAutoUpdate"] == 1) automatic = "disabled"
+              else if (value["AUOptions"] in options) automatic = options[value["AUOptions"]]
+              else automatic = "no Group Policy"
+              print "automatic updates", "", automatic, ""
+              for (name in value) if (name !~ /^(UseWUServer|WUServer|NoAutoUpdate|AUOptions)$/) print "policy", "", "", name " = " value[name]
+              for (name in managed) print "policy", "", "", name " = " managed[name] " (MDM)"
+            }
+      # No WMI class gives what the Windows Update Agent knows: PowerShell only prints its raw properties, a number of rows
+      # then the rows, or an error. [Console] because PowerShell 2.0 cuts the lines of 80 characters that it writes itself.
+      last:
+        type: commandLine
+        continueOnFailure: true
+        commandLine: PowerShell.exe -NoProfile -NonInteractive -Command "$ErrorActionPreference = 'Stop'; $r = (New-Object -ComObject Microsoft.Update.AutoUpdate).Results; '{0:s};{1:s}' -f $r.LastSearchSuccessDate, $r.LastInstallationSuccessDate" 2>&1
+        computes:
+        - type: awk
+          output: table
+          script: |
+            # The agent gives 1601 or 1899, or nothing, to what never happened
+            function row(kind, date) {
+              if (date == "" || date ~ /^(1[0-9]{3}|0001)/) print kind, "", "not recorded", ""; else print kind, date "Z", "succeeded", ""
+            }
+            /^[0-9T:-]*;[0-9T:-]*$/ { split($0, date, ";"); row("last search", date[1]); row("last installation", date[2]); next }
+            /^\+/ { exit }
+            { error = error " " $0 }
+            END { if (error != "") { gsub(/\s+/, " ", error); print "last search", "", "no data", substr(error, 2) } }
+      waiting:
+        type: commandLine
+        # An online search, or many updates
+        timeout: 900
+        continueOnFailure: true
+        commandLine: PowerShell.exe -NoProfile -NonInteractive -Command "$ErrorActionPreference = 'Stop'; $s = (New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher(); $s.Online = '${param::searchOnline}' -eq 'true'; $w = $s.Search('IsInstalled=0 and IsHidden=0').Updates; $w.Count; foreach ($u in $w) { [Console]::WriteLine(('{0:s};{1};{2};{3}' -f $u.LastDeploymentChangeTime, $u.IsDownloaded, $u.MsrcSeverity, $u.Title)) }" 2>&1
+        computes:
+        - type: awk
+          output: table
+          variables:
+            online: ${param::searchOnline}
+            lastSearch: ${source::last}
+          script: |
+            /^[0-9]+$/ {
+              if (tolower(online) == "true") from = "searched now"
+              else from = length(lastSearch) && lastSearch[0][2] == "not recorded" ? "but the host recorded no search: look online" : "as of the last search of the host"
+              print "waiting", "", $0 " updates", from; next
+            }
+            /^[0-9T:-]*;(True|False);/ {
+              split($0, u, ";")
+              title = substr($0, length(u[1] u[2] u[3]) + 4)
+              print "waiting update", u[1] "Z", (u[2] == "True" ? "downloaded" : "not downloaded"), title (u[3] == "" ? "" : " (" u[3] ")"); next
+            }
+            /^\+/ { exit }
+            { error = error " " $0 }
+            END { if (error != "") { gsub(/\s+/, " ", error); print "waiting", "", "failed", substr(error, 2) } }
+      # 25 is a failed search, 31 a failed download. All the events are on one line, the latest first.
+      # Without any event, wevtutil prints nothing, as when it fails: the first line tells that it ran.
+      failures:
+        type: commandLine
+        continueOnFailure: true
+        commandLine: echo events & wevtutil.exe qe Microsoft-Windows-WindowsUpdateClient/Operational /q:"*[System[(EventID=25 or EventID=31)]]" /c:${param::count} /rd:true /f:xml 2>&1
+        computes:
+        - type: awk
+          output: table
+          script: |
+            # <Data Name='errorCode'>0x8024402C, or <errorCode xmlns='...'>0x8024402C before Windows 8
+            function data(event, name,  value) {
+              if (!match(event, "[<']" name "[^>]*>[^<]*")) return ""
+              value = substr(event, RSTART, RLENGTH); sub(/.*>/, "", value); gsub(/&lt;/, "<", value); gsub(/&gt;/, ">", value); gsub(/&amp;/, "\\&", value)
+              return value
+            }
+            /^events *$/ { ran = 1; next }
+            { n = split($0, events, "<Event ") }
+            n < 2 { error = error " " $0; next }
+            {
+              for (i = 2; i <= n; i++) {
+                match(events[i], /SystemTime='[^.Z']*/)
+                print "failure", substr(events[i], RSTART + 12, RLENGTH - 12) "Z", (events[i] ~ /<EventID[^>]*>25</ ? "search" : "download") " failed (0x" toupper(substr(data(events[i], "errorCode"), 3)) ")", data(events[i], "updateTitle")
+              }
+            }
+            END {
+              gsub(/\s+/, " ", error)
+              if (error ~ /[^ ]/) print "failure", "", "no data", substr(error, 2)
+              else if (!ran) print "failure", "", "no data", "the command failed or took too long"
+            }
+      history:
+        type: commandLine
+        continueOnFailure: true
+        commandLine: PowerShell.exe -NoProfile -NonInteractive -Command "$ErrorActionPreference = 'Stop'; $h = @((New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher().QueryHistory(0, 2000)); $h.Count; foreach ($u in $h) { [Console]::WriteLine(('{0};{1:s};{2};{3:X8};{4}' -f $u.Operation, $u.Date, $u.ResultCode, $u.HResult, $u.Title)) }" 2>&1
+        computes:
+        - type: awk
+          output: table
+          variables:
+            count: ${param::count}
+          script: |
+            BEGIN { split("not started;in progress;succeeded;succeeded with errors;failed;aborted", results, ";") }
+            /^[0-9]+$/ { counted = 1; next }
+            /^[0-9];[0-9T:-]*;[0-9];[0-9A-F]{8};/ {
+              split($0, u, ";")
+              title = substr($0, length(u[1] u[2] u[3] u[4]) + 5)
+              # The versions of the same update, with the same result, are one row
+              product = title; gsub(/[0-9]+(\.[0-9]+)+/, "", product)
+              update = product SUBSEP u[1] SUBSEP u[3] SUBSEP u[4]
+              if (times[update]++ || n >= count + 0) next
+              updates[++n] = update; date[n] = u[2] "Z"; operation[n] = u[1] == 2 ? "uninstallation" : "installation"; name[n] = title
+              outcome[n] = ((u[3] + 1 in results) ? results[u[3] + 1] : u[3]) (u[4] == "00000000" ? "" : " (0x" u[4] ")")
+              next
+            }
+            /^\+/ { exit }
+            { error = error " " $0 }
+            END {
+              for (i = 1; i <= n; i++) print operation[i], date[i], outcome[i] (times[updates[i]] > 1 ? ", " times[updates[i]] " times" : ""), name[i]
+              if (error != "") { gsub(/\s+/, " ", error); print "installation", "", "no data", substr(error, 2) }
+              else if (counted && n == 0) print "installation", "", "none recorded", ""
+            }
+      all:
+        type: tableUnion
+        tables:
+        - ${source::services}
+        - ${source::policies}
+        - ${source::last}
+        - ${source::waiting}
+        - ${source::failures}
+        - ${source::history}
+        computes:
+        - type: awk
+          output: table
+          script: |
+            { print $1, $2, $3, $4; kinds[$1 == "uninstallation" ? "installation" : $1] = 1 }
+            END {
+              n = split("last search;waiting;installation", expected, ";")
+              for (i = 1; i <= n; i++) if (!(expected[i] in kinds)) print expected[i], "", "no data", "the command failed or took too long"
+            }
+    result:
+      source: ${source::all}
+      columns: [ kind, date, result, detail ]
+
   reboot:
     description: Schedules a reboot of the host in a few minutes, which warns the logged-in users, then closes their applications without saving. Windows_cancelReboot cancels it. Use it only when the user explicitly asks for a reboot.
     destructive: true

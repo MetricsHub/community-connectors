@@ -1,0 +1,10 @@
+service | Windows Defender Firewall | Running (Auto) |  |  |  |  |  |
+profile | Domain | on; inbound blocked; outbound allowed; dropped packets and connections logged in C:\Logs\firewall.log; local rules ignored; local rules on a port only ignored | Domain |  |  |  |  | Group Policy, local
+profile | Private | on; inbound blocked; outbound allowed; connections logged in %systemroot%\system32\LogFiles\Firewall\pfirewall.log; off on Lab 1, Lab 2 | Private |  |  |  |  | local
+profile | Public | on; inbound blocked, even with a rule; outbound blocked; nothing logged | Public |  |  |  |  | MDM, local
+network | example.com | connected on Ethernet | Domain |  |  |  |  |
+network | Cafe | connected on Wi-Fi | Public |  |  |  |  |
+rule | Acme RPC | allow, bypassing the block rules | Domain | TCP | RPC | Any | %SystemRoot%\system32\svchost.exe (service RPCSS) | local
+rule | Old application | allow | Private, Public | Any | Any | Any | C:\Acme\old.exe | Group Policy
+rule | Remote management (RPC-EPMAP) | allow | Any | TCP | RPCEPMap | Any | %SystemRoot%\system32\svchost.exe (service RPCSS) | local
+rule | Store application | allow | Domain, Private | Any | Any | Any | Microsoft Store application | local

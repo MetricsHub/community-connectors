@@ -1,0 +1,118 @@
+---
+image:
+- request:
+    wql: 'SELECT BuildNumber FROM Win32_OperatingSystem'
+    namespace: 'root\CIMv2'
+  response: build.csv
+- request:
+    wql: 'SELECT BuildNumber, ProductType FROM Win32_OperatingSystem'
+    namespace: 'root\CIMv2'
+  response: os.csv
+- request:
+    wql: 'SELECT ProductType FROM Win32_OperatingSystem WHERE ProductType <> 1 AND OperatingSystemSKU <> 175'
+    namespace: 'root\CIMv2'
+  response: server.csv
+- request:
+    wql: 'SELECT ProductType FROM Win32_OperatingSystem WHERE ProductType = 1 OR OperatingSystemSKU = 175'
+    namespace: 'root\CIMv2'
+  response: client.csv
+- request:
+    wql: 'SELECT ProductType FROM Win32_OperatingSystem WHERE ProductType = 1'
+    namespace: 'root\CIMv2'
+  response: security-center-client.csv
+- request:
+    wql: 'SELECT Name, Version, Vendor, MsiProductCode FROM Win32_InstalledWin32Program'
+    namespace: 'root\CIMv2'
+  response: programs.csv
+- request:
+    wql: 'SELECT DeviceID, DriverDate FROM Win32_PnPSignedDriver'
+    namespace: 'root\CIMv2'
+  response: driver-dates.csv
+- request:
+    wql: 'SELECT DeviceID, DeviceName, DeviceClass, DriverVersion, DriverProviderName, Signer, IsSigned FROM Win32_PnPSignedDriver'
+    namespace: 'root\CIMv2'
+  response: devices.csv
+- request:
+    wql: 'SELECT Name, DisplayName, State, StartMode, PathName FROM Win32_SystemDriver'
+    namespace: 'root\CIMv2'
+  response: kernel-drivers.csv
+- request:
+    wql: 'SELECT Name, Caption FROM Win32_OptionalFeature WHERE InstallState = 1'
+    namespace: 'root\CIMv2'
+  response: optional-features.csv
+- request:
+    wql: 'SELECT State, StartMode FROM Win32_Service WHERE Name = ''WinDefend'''
+    namespace: 'root\CIMv2'
+  response: defender-service.csv
+- request:
+    wql: 'SELECT AntivirusEnabled, AntispywareEnabled, RealTimeProtectionEnabled, OnAccessProtectionEnabled, BehaviorMonitorEnabled, IoavProtectionEnabled, NISEnabled, AMProductVersion, AMEngineVersion, AntivirusSignatureVersion, AntivirusSignatureLastUpdated, AntivirusSignatureAge, QuickScanEndTime, QuickScanAge, FullScanEndTime, FullScanAge FROM MSFT_MpComputerStatus'
+    namespace: 'root\Microsoft\Windows\Defender'
+  response: defender-status.csv
+- request:
+    wql: 'SELECT AMRunningMode, IsTamperProtected FROM MSFT_MpComputerStatus'
+    namespace: 'root\Microsoft\Windows\Defender'
+  response: defender-mode.csv
+- request:
+    wql: 'SELECT EnableNetworkProtection FROM MSFT_MpPreference'
+    namespace: 'root\Microsoft\Windows\Defender'
+  response: defender-network.csv
+- request:
+    wql: 'SELECT AllowNetworkProtectionOnWinServer FROM MSFT_MpPreference'
+    namespace: 'root\Microsoft\Windows\Defender'
+  response: defender-server-network.csv
+- request:
+    wql: 'SELECT AllowNetworkProtectionDownLevel FROM MSFT_MpPreference'
+    namespace: 'root\Microsoft\Windows\Defender'
+  response: defender-older-network.csv
+- request:
+    wql: 'SELECT ThreatID, ThreatName, SeverityID FROM MSFT_MpThreat'
+    namespace: 'root\Microsoft\Windows\Defender'
+  response: defender-threats.csv
+- request:
+    wql: 'SELECT InitialDetectionTime, ThreatID, ThreatStatusID, CleaningActionID, Resources, ProcessName FROM MSFT_MpThreatDetection'
+    namespace: 'root\Microsoft\Windows\Defender'
+  response: defender-detections.csv
+- request:
+    wql: 'SELECT displayName, productState FROM AntiVirusProduct'
+    namespace: 'root\SecurityCenter2'
+  response: registered-antivirus.csv
+- request:
+    wql: 'SELECT Name, Enabled, DefaultInboundAction, DefaultOutboundAction, AllowInboundRules, LogBlocked, LogAllowed, LogFileName, DisabledInterfaceAliases FROM MSFT_NetFirewallProfile'
+    namespace: 'root\StandardCimv2'
+  response: firewall-profiles.csv
+- request:
+    wql: 'SELECT DisplayName, State, StartMode FROM Win32_Service WHERE Name = ''MpsSvc'''
+    namespace: 'root\CIMv2'
+  response: firewall-service.csv
+- request:
+    wql: 'SELECT Name, InterfaceAlias, NetworkCategory FROM MSFT_NetConnectionProfile'
+    namespace: 'root\StandardCimv2'
+  response: networks.csv
+- request:
+    wql: 'SELECT InstanceID, Protocol, LocalPort FROM MSFT_NetProtocolPortFilter'
+    namespace: 'root\StandardCimv2'
+  response: port-filters.csv
+- request:
+    wql: 'SELECT InstanceID, RemoteAddress FROM MSFT_NetAddressFilter'
+    namespace: 'root\StandardCimv2'
+  response: address-filters.csv
+- request:
+    wql: 'SELECT InstanceID, AppPath, Package FROM MSFT_NetApplicationFilter'
+    namespace: 'root\StandardCimv2'
+  response: application-filters.csv
+- request:
+    wql: 'SELECT InstanceID, ServiceName FROM MSFT_NetServiceFilter'
+    namespace: 'root\StandardCimv2'
+  response: service-filters.csv
+- request:
+    wql: 'SELECT InstanceID, DisplayName, Action, Profiles FROM MSFT_NetFirewallRule WHERE Enabled = 1 AND Direction = 1'
+    namespace: 'root\StandardCimv2'
+  response: firewall-rules.csv
+- request:
+    wql: 'SELECT InstanceID, DisplayName FROM MSFT_NetFirewallRule'
+    namespace: 'root\StandardCimv2'
+  response: firewall-names.csv
+- request:
+    wql: 'SELECT Name, State, StartMode FROM Win32_Service WHERE Name = ''wuauserv'' OR Name = ''UsoSvc'''
+    namespace: 'root\CIMv2'
+  response: update-services.csv
