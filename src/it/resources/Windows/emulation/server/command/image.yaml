@@ -10,7 +10,3 @@ image:
   result: update-policies.txt
 - command: 'PowerShell.exe -NoProfile -NonInteractive -Command "$ErrorActionPreference = ''Stop''; $r = (New-Object -ComObject Microsoft.Update.AutoUpdate).Results; ''{0:s};{1:s}'' -f $r.LastSearchSuccessDate, $r.LastInstallationSuccessDate" 2>&1'
   result: update-last.txt
-- command: 'wevtutil.exe qe Microsoft-Windows-WindowsUpdateClient/Operational /q:"*[System[(EventID=25 or EventID=31)]]" /c:20 /rd:true /f:xml 2>&1'
-  result: update-failures.txt
-- command: 'PowerShell.exe -NoProfile -NonInteractive -Command "$ErrorActionPreference = ''Stop''; $h = @((New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher().QueryHistory(0, 2000)); $h.Count; foreach ($u in $h) { [Console]::WriteLine((''{0};{1:s};{2};{3:X8};{4}'' -f $u.Operation, $u.Date, $u.ResultCode, $u.HResult, $u.Title)) }" 2>&1'
-  result: update-history.txt

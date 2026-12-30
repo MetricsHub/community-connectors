@@ -72,7 +72,8 @@ class WindowsToolsIT {
 			"server, windowsUpdate, windowsUpdate, ",
 			"older, installedSoftware, installedSoftware, ",
 			"older, antivirus, antivirus, ",
-			"older, firewall, firewall, "
+			"older, firewall, firewall, ",
+			"older, windowsUpdate, windowsUpdate, "
 		}
 	)
 	void testTool(final String host, final String expected, final String tool, final String arguments) throws IOException {

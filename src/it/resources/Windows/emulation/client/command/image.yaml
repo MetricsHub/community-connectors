@@ -10,7 +10,7 @@ image:
   result: update-last.txt
 - command: 'PowerShell.exe -NoProfile -NonInteractive -Command "$ErrorActionPreference = ''Stop''; $s = (New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher(); $s.Online = ''false'' -eq ''true''; $w = $s.Search(''IsInstalled=0 and IsHidden=0'').Updates; $w.Count; foreach ($u in $w) { [Console]::WriteLine((''{0:s};{1};{2};{3}'' -f $u.LastDeploymentChangeTime, $u.IsDownloaded, $u.MsrcSeverity, $u.Title)) }" 2>&1'
   result: update-waiting.txt
-- command: 'wevtutil.exe qe Microsoft-Windows-WindowsUpdateClient/Operational /q:"*[System[(EventID=25 or EventID=31)]]" /c:3 /rd:true /f:xml 2>&1'
+- command: 'echo events & wevtutil.exe qe Microsoft-Windows-WindowsUpdateClient/Operational /q:"*[System[(EventID=25 or EventID=31)]]" /c:3 /rd:true /f:xml 2>&1'
   result: update-failures.txt
 - command: 'PowerShell.exe -NoProfile -NonInteractive -Command "$ErrorActionPreference = ''Stop''; $h = @((New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher().QueryHistory(0, 2000)); $h.Count; foreach ($u in $h) { [Console]::WriteLine((''{0};{1:s};{2};{3:X8};{4}'' -f $u.Operation, $u.Date, $u.ResultCode, $u.HResult, $u.Title)) }" 2>&1'
   result: update-history.txt

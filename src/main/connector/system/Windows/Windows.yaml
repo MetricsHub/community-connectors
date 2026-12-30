@@ -2294,10 +2294,11 @@ tools:
             { error = error " " $0 }
             END { if (error != "") { gsub(/\s+/, " ", error); print "waiting", "", "failed", substr(error, 2) } }
       # 25 is a failed search, 31 a failed download. All the events are on one line, the latest first.
+      # Without any event, wevtutil prints nothing, as when it fails: the first line tells that it ran.
       failures:
         type: commandLine
         continueOnFailure: true
-        commandLine: wevtutil.exe qe Microsoft-Windows-WindowsUpdateClient/Operational /q:"*[System[(EventID=25 or EventID=31)]]" /c:${param::count} /rd:true /f:xml 2>&1
+        commandLine: echo events & wevtutil.exe qe Microsoft-Windows-WindowsUpdateClient/Operational /q:"*[System[(EventID=25 or EventID=31)]]" /c:${param::count} /rd:true /f:xml 2>&1
         computes:
         - type: awk
           output: table
@@ -2305,9 +2306,10 @@ tools:
             # <Data Name='errorCode'>0x8024402C, or <errorCode xmlns='...'>0x8024402C before Windows 8
             function data(event, name,  value) {
               if (!match(event, "[<']" name "[^>]*>[^<]*")) return ""
-              value = substr(event, RSTART, RLENGTH); sub(/.*>/, "", value); gsub(/&amp;/, "\\&", value)
+              value = substr(event, RSTART, RLENGTH); sub(/.*>/, "", value); gsub(/&lt;/, "<", value); gsub(/&gt;/, ">", value); gsub(/&amp;/, "\\&", value)
               return value
             }
+            /^events *$/ { ran = 1; next }
             { n = split($0, events, "<Event ") }
             n < 2 { error = error " " $0; next }
             {
@@ -2316,7 +2318,11 @@ tools:
                 print "failure", substr(events[i], RSTART + 12, RLENGTH - 12) "Z", (events[i] ~ /<EventID[^>]*>25</ ? "search" : "download") " failed (0x" toupper(substr(data(events[i], "errorCode"), 3)) ")", data(events[i], "updateTitle")
               }
             }
-            END { gsub(/\s+/, " ", error); if (error ~ /[^ ]/) print "failure", "", "no data", substr(error, 2) }
+            END {
+              gsub(/\s+/, " ", error)
+              if (error ~ /[^ ]/) print "failure", "", "no data", substr(error, 2)
+              else if (!ran) print "failure", "", "no data", "the command failed or took too long"
+            }
       history:
         type: commandLine
         continueOnFailure: true
@@ -2328,7 +2334,7 @@ tools:
             count: ${param::count}
           script: |
             BEGIN { split("not started;in progress;succeeded;succeeded with errors;failed;aborted", results, ";") }
-            /^[0-9]+$/ { next }
+            /^[0-9]+$/ { counted = 1; next }
             /^[0-9];[0-9T:-]*;[0-9];[0-9A-F]{8};/ {
               split($0, u, ";")
               title = substr($0, length(u[1] u[2] u[3] u[4]) + 5)
@@ -2345,7 +2351,7 @@ tools:
             END {
               for (i = 1; i <= n; i++) print operation[i], date[i], outcome[i] (times[updates[i]] > 1 ? ", " times[updates[i]] " times" : ""), name[i]
               if (error != "") { gsub(/\s+/, " ", error); print "installation", "", "no data", substr(error, 2) }
-              else if (n == 0) print "installation", "", "none recorded", ""
+              else if (counted && n == 0) print "installation", "", "none recorded", ""
             }
       all:
         type: tableUnion
