@@ -99,14 +99,16 @@ monitors:
           - type: awk
             script: ${file::temperature.awk}
             output: table
+          # Keep channels in discovery, but skip missing readings before numeric conversion.
+          - type: excludeMatchingLines
+            column: 3
+            regExp: '^$'
       mapping:
         # Temperature Value Table
         # "Name";"Type";"Value";"Max";"Critical"
         forEachRowOf: ${source::temperatures}
         attributes:
           id: = $1
-        conditionalCollection:
-          hw.temperature: = $3
         metrics:
           hw.temperature: = $3
   voltage:

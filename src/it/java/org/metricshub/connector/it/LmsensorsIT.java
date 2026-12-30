@@ -30,4 +30,18 @@ class LmsensorsIT extends AbstractConnectorReplayIT {
 		}
 		assertEquals(List.of("1250", "", "0"), speeds);
 	}
+
+	@Test
+	void skipsImpossibleNct6793TsiSamplesAndKeepsValidReadings() throws Exception {
+		final String script = Files.readString(Path.of("src/main/connector/hardware/lmsensors/temperature.awk"));
+		final var memory = new AwkMemory(new HashMap<>(), "temperature");
+		final List<String> readings = new ArrayList<>();
+		for (String value : List.of("3892313.987", "0", "255.875", "42")) {
+			final String input = "nct6793-isa-0290\nTSI2_TEMP:\n  temp15_input: " + value + "\n";
+			final var rows = AwkExecutor.executeAwkToTable(script, input, AwkExecutor.getUtilityEngine(), Map.of(), memory);
+			assertEquals("nct6793-isa-0290-TSI2_TEMP", rows.getFirst().get(0));
+			readings.add(rows.getFirst().get(2));
+		}
+		assertEquals(List.of("", "0", "255.875", "42"), readings);
+	}
 }
