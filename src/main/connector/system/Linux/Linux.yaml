@@ -1214,26 +1214,26 @@ tools:
       # ZYPP_READONLY_HACK: without the lock that root would take, and that would stop another zypper
       zypperUpdates:
         type: commandLine
-        commandLine: LC_ALL=C ZYPP_READONLY_HACK=1 zypper --non-interactive --no-refresh --quiet list-updates 2>&1
-        # Each call of zypper or dnf loads the metadata of all the repositories, several seconds on a slow host
+        # Each call of zypper loads the metadata of all the repositories, 10 seconds on a slow host, but its shell does so
+        # once. The patches first: after list-updates, zypper finds none. Not list-updates --type patch --type package,
+        # which leaves out the packages when a patch of zypper itself is needed.
+        # HOME: no .zypper_history file on the host.
+        commandLine: |
+          export LC_ALL=C ZYPP_READONLY_HACK=1 HOME=/dev/null
+          printf 'list-patches --category security\nlist-updates\n' | zypper --non-interactive --no-refresh --quiet shell 2>&1
         timeout: 180
         executeForEachEntryOf:
           source: ${source::zypperHost}
       # One row, the names of the security patches that the host needs, from
       # Repository | Name | Category | Severity | Interactive | Status | Since | Summary
       zypperPatches:
-        type: commandLine
-        commandLine: LC_ALL=C ZYPP_READONLY_HACK=1 zypper --non-interactive --no-refresh --quiet list-patches --category security 2>/dev/null
-        timeout: 180
-        executeForEachEntryOf:
-          source: ${source::zypperHost}
-        computes:
-        - type: awk
-          script: |
-            BEGIN { FS = "[ \t]*[|][ \t]*" }
-            $3 == "security" && $2 ~ /^[A-Za-z0-9_][A-Za-z0-9_.+:-]*$/ { names = names " '" $2 "'" }
-            END { if (names != "") print names }
-          output: table
+        type: awk
+        input: ${source::zypperUpdates}
+        script: |
+          BEGIN { FS = "[ \t]*[|][ \t]*" }
+          $3 == "security" && $2 ~ /^[A-Za-z0-9_][A-Za-z0-9_.+:-]*$/ { names = names " '" $2 "'" }
+          END { if (names != "") print names }
+        output: table
       # The packages that each of these patches fixes
       zypperFixes:
         type: commandLine

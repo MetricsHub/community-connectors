@@ -1,8 +1,19 @@
+zypper(0)> list-patches --category security
 Warning: Repository 'Main Update Repository' metadata expired since 2026-10-13 22:33:04 UTC.
 
 
+Repository | Name | Category | Severity | Interactive | Status | Summary
+-----------+------+----------+----------+-------------+--------+--------
+Update repository with updates from SUSE Linux Enterprise 15 | openSUSE-SLE-15.6-2024-2784 | security | important | --- | needed | Security update
+Update repository with updates from SUSE Linux Enterprise 15 | openSUSE-SLE-15.6-2024-3204 | security | important | --- | needed | Security update
+Update repository with updates from SUSE Linux Enterprise 15 | openSUSE-SLE-15.6-2026-885 | security | important | --- | needed | Security update
+
+3 patches needed (3 security patches)
+
+zypper(0)> list-updates
 S  | Repository                                                   | Name     | Current Version  | Available Version    | Arch
 ---+--------------------------------------------------------------+----------+------------------+----------------------+-------
 v  | Main Update Repository                                       | timezone | 2025b-150600.91.3.1 | 2026a-150600.91.9.1 | x86_64
 v  | Update repository with updates from SUSE Linux Enterprise 15 | curl     | 8.6.0-150600.2.2 | 8.14.1-150600.4.40.1 | x86_64
 v  | Update repository with updates from SUSE Linux Enterprise 15 | libcurl4 | 8.6.0-150600.2.2 | 8.14.1-150600.4.40.1 | x86_64
+zypper(0)> 

@@ -54,11 +54,16 @@ section == "APT" && $1 ~ /\// && NF >= 3 {
 section == "APT" { if ($0 !~ /^Listing\.\.\.|does not have a stable CLI interface/) message($0); next }
 
 # v | Main Update Repository | curl | 8.6.0-150600.2.2 | 8.14.1-150600.4.40.1 | x86_64
-section == "ZYPPER" && split($0, cell, "|") == 6 {
+# The first column is a status, v or !, or the name of a repository in the table of the patches
+section == "ZYPPER" && split($0, cell, "|") == 6 && length(trim(cell[1])) < 3 {
   if (trim(cell[1]) != "S") update(trim(cell[3]), trim(cell[6]), trim(cell[4]), trim(cell[5]), trim(cell[2]))
   next
 }
-section == "ZYPPER" { if ($0 !~ /^-+\+-|^No updates found/) message($0); next }
+# The rest is the commands (zypper> or zypper(0)>), the table of the patches with its titles and totals, or messages
+section == "ZYPPER" {
+  if (!/^zypper(\([0-9]+\))?> |^-+\+-|([|].*){4}|^No updates found|^(Found )?[0-9]+ (applicable )?patch(es)?[ :]|^(Needed software management|The following) updates .*:$/) message($0)
+  next
+}
 
 # A security patch conflicts with the versions of the packages before its fix:
 # Severity : important, then curl.x86_64 < 8.6.0-150600.4.3.1

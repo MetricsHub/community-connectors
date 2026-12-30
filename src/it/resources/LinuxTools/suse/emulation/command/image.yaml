@@ -13,9 +13,9 @@ image:
     readlink -f /usr/bin/dnf 2>/dev/null
     wc -c /var/lib/dpkg/status 2>/dev/null
   result: updates-manager.txt
-- command: LC_ALL=C ZYPP_READONLY_HACK=1 zypper --non-interactive --no-refresh --quiet list-updates 2>&1
+- command: |
+    export LC_ALL=C ZYPP_READONLY_HACK=1 HOME=/dev/null
+    printf 'list-patches --category security\nlist-updates\n' | zypper --non-interactive --no-refresh --quiet shell 2>&1
   result: updates-list.txt
-- command: LC_ALL=C ZYPP_READONLY_HACK=1 zypper --non-interactive --no-refresh --quiet list-patches --category security 2>/dev/null
-  result: updates-patches.txt
 - command: LC_ALL=C ZYPP_READONLY_HACK=1 zypper --non-interactive --no-refresh --quiet info --type patch  'openSUSE-SLE-15.6-2024-2784' 'openSUSE-SLE-15.6-2024-3204' 'openSUSE-SLE-15.6-2026-885' 2>/dev/null
   result: updates-fixes.txt
