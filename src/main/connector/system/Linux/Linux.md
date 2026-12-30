@@ -2,7 +2,7 @@ The **Linux System** connector monitors the operating system of Linux servers an
 
 ## What is monitored on the Linux host
 
-- **CPU**: time and usage of each logical processor, split between user, nice, system, I/O wait and idle. A high I/O wait points to slow storage rather than to a lack of CPU. The time stolen by the hypervisor from a virtual machine is not reported.
+- **CPU**: time and usage of each logical processor, split between user, nice, system, I/O wait and idle. A high I/O wait points to slow storage rather than to a lack of CPU. The current frequency of each logical processor is reported too, where Linux gives it: on x86 and on the other physical machines that manage the frequency of their processors. In a virtual machine, it is usually the nominal frequency, which does not change, or nothing at all. It is not reported on IBM Z, nor on the partitions of IBM Power. The time stolen by the hypervisor from a virtual machine is not reported.
 - **Memory**: used, free, buffers and cache. The cache is counted apart, so a server that caches files does not look short of memory.
 - **Swap**: used and free space of each swap device or file, pages swapped in and out, minor and major page faults
 - **File systems**: used, free and reserved space of each mounted device

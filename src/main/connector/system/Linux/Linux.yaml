@@ -46,7 +46,8 @@ beforeAll:
         cat /proc/net/dev
       fi
 
-      echo '##CPU##'; cat /proc/stat
+      # The frequency of the CPUs is in /proc/cpuinfo on x86
+      echo '##CPU##'; cat /proc/stat; grep -E '^(processor|cpu MHz)' /proc/cpuinfo
 
       echo '##MEM##'
       if lsmemOutput=$(/usr/bin/lsmem -b 2>/dev/null); then
@@ -112,6 +113,9 @@ beforeAll:
       u=`cut -d. -f1 /proc/uptime`
       echo "$n;$v;$k;$u"
 
+      # On some of the other architectures, it is in cpufreq. Last: without such a file, zsh stops here.
+      echo '##CPUFREQ##'; grep -H . /sys/devices/system/cpu/cpu[0-9]*/cpufreq/scaling_cur_freq 2>/dev/null
+
 # Linux monitors
 monitors:
 
@@ -121,18 +125,30 @@ monitors:
       type: multiInstance
       sources:
         cpuInfo:
-          # cpuId;user;nice;system;idle;iowait;total
+          # cpuId;user;nice;system;idle;iowait;total;frequency (kHz, empty when the host reports none)
           type: copy
           from: "${source::beforeAll.systemSnapshot}"
           computes:
           - type: awk
             script: |
-              /^##CPU##$/ { insec = 1; next }
-              /^##[A-Z_]+##$/ { if (insec) exit; next }
-              insec && /^cpu[0-9]/ {
-                sub("cpu","");
-                # total: user, nice, system, idle, iowait, irq, softirq and steal (guest is already in user and nice)
-                print $1, $2 / 100, $3 / 100, $4 / 100, $5 / 100, $6 / 100, ($2 + $3 + $4 + $5 + $6 + $7 + $8 + $9) / 100
+              /^##[A-Z_]+##$/ { section = $0; next }
+              section == "##CPU##" && /^cpu[0-9]/ { times[++count] = $0 }
+              # processor : 0, then cpu MHz : 2095.076, or Unknown. Not the "cpu MHz dynamic" and "cpu MHz static" of s390x.
+              section == "##CPU##" && /^processor[ \t]*:/ { cpu = $NF }
+              section == "##CPU##" && /^cpu MHz[ \t]*:/ && $NF + 0 > 0 { frequency[cpu] = sprintf("%.0f", $NF * 1000) }
+              # /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq:1800000, in kHz
+              section == "##CPUFREQ##" && /scaling_cur_freq:[0-9]+$/ {
+                split($0, part, ":")
+                cpu = part[1]; sub(/\/cpufreq.*/, "", cpu); sub(/.*cpu/, "", cpu)
+                if (!(cpu in frequency) && part[2] > 0) frequency[cpu] = part[2]
+              }
+              END {
+                for (i = 1; i <= count; i++) {
+                  $0 = times[i]
+                  sub("cpu","");
+                  # total: user, nice, system, idle, iowait, irq, softirq and steal (guest is already in user and nice)
+                  print $1, $2 / 100, $3 / 100, $4 / 100, $5 / 100, $6 / 100, ($2 + $3 + $4 + $5 + $6 + $7 + $8 + $9) / 100, frequency[$1]
+                }
               }
             output: table
       mapping:
@@ -156,6 +172,8 @@ monitors:
           system.cpu.time{system.cpu.state="system"}: = $4
           system.cpu.time{system.cpu.state="idle"}: = $5
           system.cpu.time{system.cpu.state="io_wait"}: = $6
+          # No value, and no warning, when the host reports none
+          system.cpu.frequency: = $8 * 1000
 
   # Memory
   memory:
