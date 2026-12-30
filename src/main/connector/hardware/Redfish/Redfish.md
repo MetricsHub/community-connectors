@@ -5,7 +5,7 @@ The **Redfish (REST)** connector monitors the hardware of servers through [Redfi
 - **Server**: overall health, vendor, model and serial number
 - **Processors and memory modules**: health of each CPU and each populated DIMM slot
 - **Physical disks**: health of the drives of the `Storage` resource of each system, of the drives that the chassis links to, and of the `SimpleStorage` devices that are not described there
-- **Fans, temperatures and voltages**: value and health, with the thresholds of the vendor. The connector reads the `ThermalSubsystem`, `PowerSubsystem` and `Sensors` resources, or the `Thermal` and `Power` resources that they replace when the chassis still links to them. A fan with two rotors gives two fans when the BMC has a sensor for the second one
+- **Fans, temperatures and voltages**: value and health, with the thresholds of the vendor. A sensor that gives the degrees left before a component is too hot is reported as a heating margin. The connector reads the `ThermalSubsystem`, `PowerSubsystem` and `Sensors` resources, or the `Thermal` and `Power` resources that they replace when the chassis still links to them. A fan with two rotors gives two fans when the BMC has a sensor for the second one
 - **Power supplies**: health and rated power
 - **Ethernet interfaces**: health, link up or down, and speed
 
