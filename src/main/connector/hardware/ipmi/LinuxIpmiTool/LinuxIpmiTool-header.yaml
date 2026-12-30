@@ -65,10 +65,10 @@ monitors:
           - type: awk
             output: table
             script: |
-              { print $1, $2, $3, "", "", $4, $5, $6, $7, "" }
+              { print $1, $2, $3, "", "", $4, $5, $6, $7, "", "" }
 
         fanDevices:
-          # Handle the "Fan Device" and "Fan/cooling device" (HP through WMI) formats: status only
+          # Fan status and optional fraction of maximum speed (column 10).
           type: copy
           continueOnFailure: true
           from: ${source::monitors.enclosure.simple.sources.interpretedSensors}
@@ -77,8 +77,10 @@ monitors:
             column: 1
             valueList: [ Fan Device, Fan/cooling device ]
             # Fan Device;DeviceID;Entity ID;Vendor;Model;SerialNumber;StatusArray;StatusInformation;AdditionalInformation1;
-          - type: keepColumns
-            columnNumbers: [ 1, 2, 3, 7, 8, 9 ]
+          - type: awk
+            output: table
+            script: |
+              { print $1, $2, $3, $7, $8, $9, $10 }
             # Fan Device;DeviceID;DisplayID;StatusArray;StatusInformation;AdditionalInformation1;
             # Convert StatusArray to a simple (unique) PATROLStatus
           - type: convert
@@ -90,10 +92,10 @@ monitors:
           - type: awk
             output: table
             script: |
-              { print $1, $2, $3, $4, $5, "", "", "", "", $6 }
+              { print $1, $2, $3, $4, $5, "", "", "", "", $6, $7 }
 
         fans:
-          # Union of both fan formats
+          # Column 7 is RPM. Column 11 is the independent speed ratio (0..1).
           type: tableUnion
           tables:
           - ${source::fanSensors}
@@ -111,11 +113,13 @@ monitors:
         metrics:
           hw.status{hw.type="fan"}: = $4
           hw.fan.speed: = $7
+          hw.fan.speed_ratio: = $11
           hw.fan.speed.limit{limit_type="low.degraded"}: = $8
           hw.fan.speed.limit{limit_type="low.critical"}: = $9
         conditionalCollection:
           hw.status{hw.type="fan"}: = $4
           hw.fan.speed: = $7
+          hw.fan.speed_ratio: = $11
         legacyTextParameters:
           StatusInformation: = $5
 
@@ -368,6 +372,8 @@ monitors:
         metrics:
           hw.physical_disk.size: = $10
           hw.status{hw.type="physical_disk"}: = $7
+        conditionalCollection:
+          hw.physical_disk.size: = $10
         legacyTextParameters:
           StatusInformation: = $8
 

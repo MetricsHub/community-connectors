@@ -40,11 +40,41 @@ case "$families" in
 esac
 case "$families" in
     *D*)
-        for disk in /sys/block/*; do
-            serial=$(read_field "$disk/device/serial")
-            [ -n "$serial" ] || continue
-            printf 'disk\t%s\t%s\t%s\t%s\n' "$serial" "$(read_field "$disk/device/vendor")" "$(read_field "$disk/device/model")" "$(read_field "$disk/size")"
-        done
+        # Only a block link from the enclosure component proves its location.
+        # A controller/port-qualified label can match an IPMI sensor without a serial.
+        {
+            for path in /sys/class/enclosure/*/*/device/block/*; do
+                [ -d "$path" ] || continue
+                slot=${path%/device/block/*}
+                box=${slot%/*}
+                printf 'slot\t%s\t%s\t%s\n' "${path##*/}" "${slot##*/}" "${box##*/}"
+            done
+            for disk in /sys/block/*; do
+                [ -d "$disk/device" ] || continue
+                name=${disk##*/}
+                serial=$(read_field "$disk/device/serial")
+                if [ -z "$serial" ]; then
+                    serial=$(lsblk -dn -o SERIAL "/dev/$name" 2>/dev/null) || serial=""
+                fi
+                printf 'disk\t%s\t%s\t%s\t%s\t%s\n' "$name" "$serial" "$(read_field "$disk/device/vendor")" "$(read_field "$disk/device/model")" "$(read_field "$disk/size")"
+            done
+        } | awk -F '\t' '
+            BEGIN { OFS = "\t" }
+            $1 == "slot" && NF == 4 {
+                label = $3
+                if (tolower($4) ~ /^c[0-9]+ p[0-9]+[ie]$/ && tolower(label) ~ /^bay [0-9]+$/)
+                    label = $4 " " label
+                slots[$2]++
+                if (tolower(label) ~ /^c[0-9]+ p[0-9]+[ie] bay [0-9]+$/) location[$2] = label
+                next
+            }
+            $1 == "disk" && NF == 6 {
+                sub(/^ +/, "", $3)
+                sub(/ +$/, "", $3)
+                address = slots[$2] == 1 ? location[$2] : ""
+                if ($3 != "" || address != "") print "disk", $3, $4, $5, $6, address
+            }
+        '
         ;;
 esac
 case "$families" in

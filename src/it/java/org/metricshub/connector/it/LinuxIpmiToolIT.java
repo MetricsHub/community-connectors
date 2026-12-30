@@ -24,13 +24,20 @@ class LinuxIpmiToolIT extends AbstractConnectorReplayIT {
 
 	@Test
 	void discreteCoolingAndPowerFaults() throws Exception {
-		final var cooling = row(replay("cooling"), "Enclosure", "");
+		final var sensors = replay("cooling");
+		final var cooling = row(sensors, "Enclosure", "");
 		assertTrue(cooling.get(4).contains("degraded|"));
 		assertTrue(cooling.get(5).contains("Fan 7: Degraded"));
 		assertTrue(cooling.get(5).contains("Fans: redundancy lost"));
 		assertFalse(cooling.get(5).contains("Fan 8: Degraded"));
+		final var fan = row(sensors, "Fan Device", "System Board 7 - Fan 7");
+		assertEquals("degraded|", fan.get(6));
+		assertEquals(0.149, Double.parseDouble(fan.get(9)), 1e-9);
+		assertEquals("ok|", row(sensors, "Fan Device", "System Board 8 - Fan 8").get(6));
+		assertEquals("degraded|", row(sensors, "Redundancy", "System Board 9 - Fans").get(6));
 
 		final var power = replay("power");
+		assertEquals("degraded|", row(power, "Redundancy", "System Board 1 - PS Redundancy").get(6));
 		assertTrue(row(power, "Enclosure", "").get(5).contains("PS Redundancy: redundancy lost"));
 		assertTrue(row(power, "Power Supply", "1").get(6).matches("(ok[|])+"));
 		final var second = row(power, "Power Supply", "2");
@@ -43,6 +50,36 @@ class LinuxIpmiToolIT extends AbstractConnectorReplayIT {
 		final var cleared = replay("cleared");
 		assertTrue(row(cleared, "Battery", "0").get(6).matches("(ok[|])+"));
 		assertTrue(row(cleared, "Power Supply", "87").get(6).matches("(ok[|])+"));
+	}
+
+	@Test
+	void instantaneousPower() throws Exception {
+		final var script = Files.readString(CONNECTOR.resolve("dcmi_power.awk"));
+		final var header = "    Instantaneous power reading:                    ";
+		assertEquals("57", AwkExecutor.executeAwk(script, header + "57 Watts\n    Average power reading: 46 Watts\n"));
+		assertEquals("0", AwkExecutor.executeAwk(script, header + "0 Watts\r\n"));
+		assertEquals("12.5", AwkExecutor.executeAwk(script, header + "12.5\twatts\n"));
+		assertEquals("", AwkExecutor.executeAwk(script, header + "11 Watts\n  Power reading state is: deactivated\n"));
+		assertEquals("", AwkExecutor.executeAwk(script, header + "N/A Watts\n"));
+		assertEquals("", AwkExecutor.executeAwk(script, "DCMI request failed\n"));
+	}
+
+	@Test
+	void diskSizeRequiresUniqueIdentity() throws Exception {
+		final var disk = List.of("disk", "AB1", "Vendor", "Model", "2048", "C3 P1I Bay 1");
+		final var bay = List.of("Disk or Disk Bay", "Bay 1", "Bay 1", "", "", "", "failed|", "Fault", "Monitored by sensors: C3 P1I Bay 1");
+		final var script = Files.readString(CONNECTOR.resolve("merge_inventory.awk"));
+		for (final var input : List.of(List.of(bay), List.of(disk, bay), List.of(disk, disk, bay))) {
+			final var rows = AwkExecutor.executeAwkToTable(
+				script,
+				new TableInputSource(input),
+				AwkExecutor.getUtilityEngine(),
+				Map.of()
+			);
+			final var result = row(rows, "Disk or Disk Bay", "Bay 1");
+			assertEquals("failed|", result.get(6));
+			assertEquals(input.size() == 2 ? "1048576" : "", result.get(9));
+		}
 	}
 
 	@Test

@@ -31,11 +31,35 @@ $1 == "system" {
     if (tolower($3) !~ /^(unknown|none|not specified|to be filled by o.e.m.)$/) systemInfo[$2] = $3
     next
 }
+# Serial numbers are identifiers. Retain leading zeroes, punctuation and case.
+function diskSerial(s) {
+    sub(/^[ \t]+/, "", s)
+    sub(/[ \t]+$/, "", s)
+    if (s == "" || tolower(s) ~ /^(unknown|not specified|none|not provided|n\/a|0+|to be filled by o[.]e[.]m[.]?)$/) return ""
+    return "sn:" s
+}
+# The controller and port are essential. "Bay 1" alone is not unique.
+function diskLocation(s) {
+    s = tolower(s)
+    sub(/^monitored by sensors: /, "", s)
+    return s ~ /^c[0-9]+ p[0-9]+[ie] bay [0-9]+$/ ? "bay:" s : ""
+}
 $1 == "disk" {
-    diskCount[$2]++
-    diskVendor[$2] = $3
-    diskModel[$2] = $4
-    if (positive($5)) diskBytes[$2] = sprintf("%.0f", $5 * 512)
+    d = ++osDisks
+    diskId[d] = $2
+    diskVendor[d] = $3
+    diskModel[d] = $4
+    if ($5 ~ /^[0-9]+$/ && $5 + 0 > 0) diskBytes[d] = sprintf("%.0f", $5 * 512)
+    location[d] = diskLocation($6)
+    diskKey = diskSerial($2)
+    if (diskKey != "") {
+        diskCount[diskKey]++
+        diskIndex[diskKey] = d
+    }
+    if (location[d] != "") {
+        diskCount[location[d]]++
+        diskIndex[location[d]] = d
+    }
     next
 }
 $1 == "cpu" || $1 == "dimm" {
@@ -116,14 +140,38 @@ $1 == "Enclosure" && length(systemInfo) {
     print
     next
 }
-tolower($1) ~ /^disk (or disk bay|drive bay)$/ && $6 != "" && diskCount[$6] == 1 {
-    $4 = fill($4, diskVendor[$6])
-    $5 = fill($5, diskModel[$6])
-    $10 = diskBytes[$6]
+tolower($1) ~ /^disk (or disk bay|drive bay)$/ {
+    # Buffer both sides to reject duplicate serials and multiple claims on one disk.
+    b = ++bays
+    for (col = 1; col <= 10; col++) bay[b,col] = $col
+    diskKey = diskSerial($6)
+    address = diskLocation($9)
+    if (diskKey == "") diskKey = address
+    if (diskKey != "" && diskCount[diskKey] == 1) {
+        d = diskIndex[diskKey]
+        if (tolower($5) !~ /back[ -]?plane|controller|expander/ &&
+            (address == "" || location[d] == "" || address == location[d]) &&
+            (address == "" || !diskCount[address] || (diskCount[address] == 1 && diskIndex[address] == d))) {
+            matched[b] = d
+            claims[d]++
+        }
+    }
+    next
 }
 { print }
 
 END {
+    for (b = 1; b <= bays; b++) {
+        d = matched[b]
+        if (d && claims[d] == 1) {
+            bay[b,4] = fill(bay[b,4], diskVendor[d])
+            bay[b,5] = fill(bay[b,5], diskModel[d])
+            if (diskSerial(bay[b,6]) == "" && diskSerial(diskId[d]) != "") bay[b,6] = diskId[d]
+            if (!positive(bay[b,10])) bay[b,10] = diskBytes[d]
+        }
+        # A missing capacity stays empty, including for direct IPMI without Linux.
+        print bay[b,1], bay[b,2], bay[b,3], bay[b,4], bay[b,5], bay[b,6], bay[b,7], bay[b,8], bay[b,9], (positive(bay[b,10]) ? bay[b,10] : "")
+    }
     common = sharedSpeed()
     # With identical DMI limits the socket order is immaterial.
     for (slot in cpuSlots) {

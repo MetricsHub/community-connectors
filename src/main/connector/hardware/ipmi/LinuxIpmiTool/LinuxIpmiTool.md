@@ -12,7 +12,9 @@ The **Linux IPMI (ipmitool)** connector reads the server's management controller
 
 For discrete sensors, the connector reads the current `States Asserted` section of the verbose SDR output. A fault can be active even if the BMC omits `Sensor Reading` or `Assertions Enabled`. Event history and enabled event masks do not trigger alerts. A sensor explicitly marked unavailable provides no current reading. Linux inventory commands only supplement hardware details over SSH.
 
-A discrete sensor attached to the system board contributes to the enclosure status. For example, a degraded fan and lost fan redundancy can both appear in the enclosure's `StatusInformation`, even when the fan only reports its speed as a percentage. A power supply failure appears on the power supply itself. A fan speed of zero and an absent reading are distinct.
+The enclosure keeps the combined board, chassis and BIOS status. Individual fan states are also available on the fan monitor. A power supply failure appears on the affected supply. The connector uses `hw.status{hw.type="other_device"}` for redundancy groups and other decoded board sensors. Their `device_type` is `Redundancy` or `IPMI Sensor`. A group reporting full redundancy returns to `ok`. These groups are separate from physical fan and power supply counts.
+
+The Linux ipmitool path preserves percentage readings as `hw.fan.speed_ratio` on a scale from 0 to 1. For example, 14.90 percent becomes 0.149. A fan's speed reading takes precedence over a second duty cycle reading for the same fan. Only actual RPM readings populate `hw.fan.speed`. Zero is a valid measurement. An unavailable sensor provides no measurement. A speed percentage alone does not determine health.
 
 The list depends on the server model: `ipmitool` only shows what the vendor has instrumented. Degraded RAID sets and network links are not visible. An AI assistant connected to MetricsHub can also read the hardware event log of the BMC, with the `eventLog` tool of the connector.
 
@@ -47,7 +49,7 @@ Use `host.type: linux` and configure SSH or local commands. The default transpor
 
 If you already select specific connectors, include `LinuxIpmiTool` in that list. With automatic detection, a failed probe leaves other hardware connectors such as `lmsensors` eligible. A successful probe takes precedence over `IpmiTool` on the same resource. Remove any forced duplicate IPMI selection when switching to automatic detection.
 
-The connector prefers instantaneous DCMI power and uses the SDR reading when DCMI is unavailable.
+On Linux, instantaneous DCMI power takes precedence, including a reading of zero watts. If the command is unsupported, the response is invalid or power monitoring is deactivated, the connector falls back to SDR power when available.
 
 Over SSH, the connector reads system memory from `MemTotal` in `/proc/meminfo`. It uses `lsblk` when the FRU inventory lacks complete disk sizes. For each sensor family without a numeric IPMI reading, it checks `/sys/class/hwmon` for temperatures, fan speeds or voltages. If hwmon supplies no temperature, it checks `/sys/class/thermal`. A fan speed of zero is a valid reading.
 
@@ -55,7 +57,9 @@ Over SSH, the connector reads system memory from `MemTotal` in `/proc/meminfo`. 
 
 The connector groups logical CPUs by `physical_package_id` and reads the highest `cpuinfo_max_freq` per socket. If no usable maximum is available, it can read the firmware's **Max Speed** from SMBIOS. The connector keeps IPMI readings and health states. When socket numbering differs, it uses an unambiguous match or a common maximum across sockets. An ambiguous maximum stays unset.
 
-For processor and DIMM details, the optional command is `/usr/sbin/dmidecode -t 4,17`. Include `dmidecode` in `useSudoCommands` if the account requires elevation and is authorized for this command. Without DMI access, readable data from `/proc/cpuinfo` and `/sys` still contributes to inventory. The connector uses DMI system and board attributes and matches disk metadata by unique serial number. Inventory found only in Linux carries no IPMI health verdict.
+For processor and DIMM details, the optional command is `/usr/sbin/dmidecode -t 4,17`. Include `dmidecode` in `useSudoCommands` if the account requires elevation and is authorized for this command. Without DMI access, readable data from `/proc/cpuinfo` and `/sys` still contributes to inventory. The connector uses DMI system and board attributes. Inventory found only in Linux carries no IPMI health verdict.
+
+A disk's `hw.physical_disk.size` is reported in bytes when the IPMI entity maps to a FRU with capacity or Linux can identify the disk uniquely. The SSH inventory uses matching serial numbers or a controller, port and bay label from `/sys/class/enclosure` when the serial is missing. Ambiguous matches leave the capacity unset. The connector never pairs disks by list order or by bay number alone. Use `system.disk.limit` for capacities visible to the operating system.
 
 ### Direct management access
 

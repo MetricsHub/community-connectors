@@ -164,6 +164,35 @@ function chassisLed(name, color, onStatus, state) {
 	next
 }
 
+# An entity can have both a status sensor and a percentage reading. Board
+# entities may carry several fans, so retain the individual sensor name.
+function ratioKey(location, label) {
+	if (location ~ /^Fan Device /) return location
+	return location " - " label
+}
+
+$1 == "Fan Ratio" {
+	label = $3
+	duty = (tolower(label) ~ /[ _-]*duty[ _-]*cycle$/)
+	if (duty) sub(/[ _-]*[Dd][Uu][Tt][Yy][ _-]*[Cc][Yy][Cc][Ll][Ee]$/, "", label)
+	key = ratioKey($4, label)
+	if (!(key in ratios) || !duty) {
+		ratios[key] = $5
+		ratioNames[key] = label
+	}
+	next
+}
+
+# One detail row per sensor, even when several states are asserted.
+# Keep the original aggregate and its legacy text on the enclosure.
+function addDetail(kind, id, label, states, message) {
+	if (states !~ /(^|[|])(ok|degraded|failed)[|]/) return
+	detailTypes[id] = kind
+	detailNames[id] = label
+	detailStates[id] = detailStates[id] states
+	detailMessages[id] = detailMessages[id] message
+}
+
 {
 	# Read the device characteristics
 	deviceType = $1
@@ -225,12 +254,15 @@ function chassisLed(name, color, onStatus, state) {
 	}
 	# Split that list into an array for further processing and interpretation
 	sensorCount = split(sensorList, sensorArray, "\\|")
+	board = (tolower(deviceType) ~ /^(bios|system board|system chassis)$/)
+	groupOnly = (deviceType == "Fan Device" || deviceType == "Fan/cooling device" || deviceType == "Power Supply")
 	status = ""
 	skipInactive = 0
 	statusInformation = ""
 	sensorNameList = ""
 	for (i = 1; i <= sensorCount; i++) {
 		status_atStart = status
+		messageStart = length(statusInformation)
 		equalsIndex = index(sensorArray[i], "=")
 		if (! equalsIndex) {
 			continue
@@ -238,6 +270,8 @@ function chassisLed(name, color, onStatus, state) {
 		sensorName = substr(sensorArray[i], 1, equalsIndex - 1)
 		sensorReading = substr(sensorArray[i], equalsIndex + 1, length(sensorArray[i]) - equalsIndex)
 		lcaseSensorReading = tolower(sensorReading)
+		redundancy = (lcaseSensorReading ~ /^(fully redundant$|redundancy (lost|degraded)|non-redundant:)/)
+		if (!redundancy) groupOnly = 0
 		# Add the sensor name to the list of sensor names, so that the user will be able to see the list of
 		# sensors associated with one device
 		sensorNameList = sensorNameList sensorName ", "
@@ -841,6 +875,15 @@ function chassisLed(name, color, onStatus, state) {
 				########### Other unknown states
 			}
 		}
+		# Use the same decoded states as the aggregate, never the history or
+		# a speed threshold. Include healthy states to report recovery.
+		if (board || (redundancy && (deviceType == "Power Supply" || deviceType ~ /^Fan/))) {
+			detailKey = (board ? deviceType " " deviceID : entityID) " - " sensorName
+			detailKind = "IPMI Sensor"
+			if (redundancy) detailKind = "Redundancy"
+			else if (detailKey in ratios || tolower(sensorName) ~ /^fan[ _-]*[0-9]+$/) detailKind = "Fan Device"
+			addDetail(detailKind, detailKey, sensorName, substr(status, length(status_atStart) + 1), substr(statusInformation, messageStart + 1))
+		}
 	}
 	# Last phase of processing
 	# Make sure we at least got something, otherwise it means we are not able to intepret anything anyway
@@ -849,7 +892,7 @@ function chassisLed(name, color, onStatus, state) {
 	}
 	# Last question before we go, is this a system board, chassis or BIOS sensor?
 	# In which case, we''re going to attach that to the main enclosure
-	if (tolower(deviceType) == "bios" || tolower(deviceType) == "system board" || tolower(deviceType) == "system chassis") {
+	if (board || groupOnly) {
 		systemStatus = systemStatus status
 		systemStatusInformation = systemStatusInformation statusInformation
 		systemSensorNameList = systemSensorNameList sensorNameList
@@ -860,7 +903,10 @@ function chassisLed(name, color, onStatus, state) {
 		sensorNameList = substr(sensorNameList, 1, length(sensorNameList) - 2)
 	}
 	# Good! The FRU details of the IPMI extension (memory size and type, CPU speed and info) follow, when provided
-	if (NF > 7) {
+	if (deviceType == "Fan Device" || deviceType == "Fan/cooling device") {
+		print deviceType, deviceID, entityID, vendor, model, serialNumber, status, statusInformation, "Monitored by sensors: " sensorNameList, ratios[deviceID]
+		delete ratios[deviceID]
+	} else if (NF > 7) {
 		print deviceType, deviceID, entityID, vendor, model, serialNumber, status, statusInformation, "Monitored by sensors: " sensorNameList, $8, $9, $10, $11
 	} else {
 		print deviceType, deviceID, entityID, vendor, model, serialNumber, status, statusInformation, "Monitored by sensors: " sensorNameList
@@ -868,6 +914,19 @@ function chassisLed(name, color, onStatus, state) {
 }
 
 END {
+	for (key in detailTypes) {
+		label = detailNames[key]
+		if (detailTypes[key] == "Fan Device") {
+			print "Fan Device", key, label, "", "", "", detailStates[key], detailMessages[key], "Monitored by sensors: " label, ratios[key]
+		} else {
+			print detailTypes[key], key, label, "", "", "", detailStates[key], detailMessages[key], "Monitored by sensors: " label
+		}
+		delete ratios[key]
+	}
+	# A numeric reading alone carries no IPMI health verdict.
+	for (key in ratios) {
+		print "Fan Device", key, ratioNames[key], "", "", "", "", "", "Monitored by sensors: " ratioNames[key], ratios[key]
+	}
 	# At the very end, provide information about the system, including (if possible), power consumption, etc.
 	
 	# By the way, if we got no systemPowerConsumption but we know that the machine is sleeping of OFF, provide a low value instead

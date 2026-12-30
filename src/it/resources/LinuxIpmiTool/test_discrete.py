@@ -111,12 +111,57 @@ Assertions Enabled : Power Supply
     cleared = replay("cleared")
     for kind in ("Battery", "Power Supply"):
         assert set(row(cleared, kind)[6].rstrip("|").split("|")) == {"ok"}
-    print("Discrete IPMI checks passed")
+    # Speed and duty may both describe one fan. A missing measurement
+    # must not become 0 RPM. Other percentage sensors do not describe fans.
+    def percent(label, reading):
+        return sensor(label, fan, "Sensor Type (Threshold) : Fan (0x04)\nSensor Reading : " + reading)
+
+    duty = percent("Fan 1 DutyCycle", "25.000 (+/- 0) percent")
+    speed = percent("Fan 1", "19.60 percent")
+    for pair in (duty + speed, speed + duty):
+        measured = interpret(translate(pair))
+        assert float(row(measured, "Fan Device")[9]) == 0.196
+        assert not any(line.startswith("Fan" + sep) for line in measured.splitlines())
+    for raw, ratio in (("0%", 0), ("100 percent", 1), ("14.90 %", 0.149)):
+        assert float(row(interpret(translate(percent("Fan 1", raw))), "Fan Device")[9]) == ratio
+    for invalid in ("Disabled", "No Reading", "-1 percent", "100.1 percent"):
+        assert not translate(percent("Fan 1", invalid))
+    assert not translate(sensor("SEL usage", chassis, "Sensor Reading : 75 percent"))
+    for name, entity in (("Fans", fan), ("Power Supplies", psu)):
+        group = interpret(translate(sensor(name, entity, "States Asserted : [Fully Redundant]")))
+        assert row(group, "Redundancy")[6] == "ok|"
+        assert not any(x.startswith(("Fan Device" + sep, "Power Supply" + sep)) for x in group.splitlines())
+
+    def bay(serial):
+        return sep.join(["Disk Drive Bay", "1", "Bay 1", "", "", serial, "ok|", "", "Monitored by sensors: Drive 0"]) + "\n"
+
+    disk = sep.join(["disk", "AB1", "Vendor", "Model", "2048", ""]) + "\n"
+    for inventory, size in ((disk, "1048576"), (disk + disk, ""), ("", "")):
+        result = row(awk("merge_inventory", inventory + bay("AB1")), "Disk Drive Bay")
+        assert result[9] == size and result[6] == "ok|"
+    assert row(awk("merge_inventory", disk + bay("AB2")), "Disk Drive Bay")[9] == ""
+    # Logical FRU id 0a maps to decimal 10. The Linux capacity must not replace it.
+    entity = "26.1 (Disk Drive Bay)"
+    sdr = sensor("Drive 0", entity, "States Asserted : [Drive Present]") + (
+        "Device ID : Disk\nEntity ID : " + entity + "\nLogical FRU Device : 0ah\n"
+    )
+    fru = sep.join(["@DISK", "fru-10", "4000787030016"]) + "\n"
+    translated = awk("translateIpmi", fru + awk("sdr_formatter", sdr, "\n"))
+    assert row(awk("merge_inventory", interpret(translated)), "Disk Drive Bay")[9] == "4000787030016"
+
+    def dcmi(text):
+        return awk("dcmi_power", text, " ")
+
+    assert dcmi("    Instantaneous power reading:   57 Watts\n    Average power reading: 58 Watts\n") == "57"
+    assert dcmi("Instantaneous power reading: 0 Watts\r\n") == "0"
+    assert not dcmi("Instantaneous power reading: 9 Watts\nPower reading state is: deactivated\n")
+    assert not dcmi("Instantaneous power reading: N/A Watts\n")
+    print("Discrete IPMI, fan, disk capacity and DCMI checks passed")
 
 
 if __name__ == "__main__":
     directory = Path(__file__).resolve().parents[3] / "main/connector/hardware/ipmi/LinuxIpmiTool"
-    names = ("sdr_formatter", "translateIpmi", "interpret_sensors", "merge_inventory")
+    names = ("sdr_formatter", "translateIpmi", "interpret_sensors", "merge_inventory", "dcmi_power")
     fixtures = Path(__file__).resolve().parent / "discrete"
     run_tests(
         {name: (directory / (name + ".awk")).read_text(encoding="utf-8") for name in names},

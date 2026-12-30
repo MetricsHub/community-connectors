@@ -236,8 +236,11 @@ function emit_device_for_entity(entity_key,    device_key,fru_id,vendor,model,se
     sub(/^Disk or Disk /,"",device_id)
   }
 
-  print device_type_by_entity[entity_key], device_id, device_name, \
-        vendor, model, serial, device_status
+  if(device_name ~ /^Disk (Drive Bay|or Disk Bay) / && fru_id>0 && fru_id in fru_capacity){
+    print device_type_by_entity[entity_key], device_id, device_name, vendor, model, serial, device_status, fru_capacity[fru_id]
+  } else {
+    print device_type_by_entity[entity_key], device_id, device_name, vendor, model, serial, device_status
+  }
 
   delete device_status_by_key[device_key]
   delete device_type_by_entity[entity_key]
@@ -314,10 +317,17 @@ function flush_fru_lines(    i,id){
     next
   }
 
-  # As soon as we leave FRU section, flush FRUs before any other output
-  if (!fru_flushed) flush_fru_lines()
+  # The FRU command can provide byte capacities. Only the logical FRU
+  # mapping identifies the corresponding bay, never its position in a list.
+  if(record_type=="@DISK" && $2 ~ /^fru-[0-9]+$/ && $3 ~ /^[0-9]+$/ && $3+0>0){
+    fru_capacity[substr($2,5)+0]=$3
+    next
+  }
 
+  # The formatter may emit @RAM and @DISK before the last FRU.
+  # Only the first SDR marks the end of the inventory.
   if(record_type!="SDR") next
+  if (!fru_flushed) flush_fru_lines()
 
   # ---- Mapping (Device ID -> Logical FRU) ----
   if(get_field_value(record_text,"Device ID")!=""){
@@ -392,6 +402,7 @@ function flush_fru_lines(    i,id){
   parse_entity_info(record_text)
   device_location=entity_type_name " " entity_instance
 
+  if(reading_text ~ /[0-9]%$/) sub(/%$/, " %", reading_text)
   numeric_value=reading_text
   sub(/[ \t].*$/,"",numeric_value)
   if(!is_number(numeric_value)) next
@@ -416,6 +427,15 @@ function flush_fru_lines(    i,id){
     if(!is_number(threshold_low)) threshold_low=""
     if(!is_number(threshold_high)) threshold_high=""
     print "Fan", sensor_hex_id, sensor_name, device_location, numeric_value, threshold_low, threshold_high
+  }
+  else if(tolower(unit_text)=="percent" || unit_text=="%"){
+    # A percent unit also occurs on non-fan sensors (SEL, I2C error rates).
+    fan_type=get_field_value(record_text,"Sensor Type [(]Discrete[)]")
+    if(fan_type=="") fan_type=get_field_value(record_text,"Sensor Type [(]Threshold[)]")
+    if(tolower(fan_type) !~ /^fan([ \t(]|$)/ && entity_type_name!="Fan Device") next
+    if(numeric_value+0<0 || numeric_value+0>100) next
+    # Prefer the measured speed when a second PWM duty sensor shares this fan.
+    print "Fan Ratio", sensor_hex_id, sensor_name, device_location, numeric_value/100
   }
   else if(unit_text=="Volts"){
     lower_critical=get_millivolts(record_text,"Lower critical")
