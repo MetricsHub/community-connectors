@@ -20,15 +20,15 @@ The common distributions, such as Red Hat Enterprise Linux, SUSE, Debian and Ubu
 
 On older systems and on Alpine Linux, where `ip` or the recent options of `df` are missing, it falls back to `/proc/net/dev` and to the POSIX output of `df`.
 
-On Alpine Linux, the tools for an AI assistant that rely on `ps` or `df` may need the *procps* and *coreutils* packages, and those that rely on systemd do not work.
+On Alpine Linux, the tools for an AI assistant that rely on `ps` or `df` may need the *procps* and *coreutils* packages, and those that rely on systemd, or on the packages of `dpkg` or `rpm`, do not work.
 
-Synology DSM works too, with an account of the *administrators* group, the only ones that can log in with SSH. On old versions such as DSM 5, whose commands come from BusyBox, some of the tools for an AI assistant do not work.
+Synology DSM works too, with an account of the *administrators* group, the only ones that can log in with SSH. On old versions such as DSM 5, whose commands come from BusyBox, some of the tools for an AI assistant do not work. The available updates are shown on no version of DSM, and the installed packages only on old versions such as DSM 5: DSM 7 has neither `dpkg` nor `rpm` packages.
 
 ## Prepare the Linux host
 
 Create an ordinary user that can log in with SSH, with a password or a key. All the metrics are collected without `root` and without `sudo`.
 
-Only the tools that an AI assistant can run through MetricsHub, such as reading the journal or restarting a service, may need `sudo`.
+Only the tools that an AI assistant can run through MetricsHub, such as reading the journal or restarting a service, may need `sudo`. SFTP, which the SSH servers of Linux allow by default, gives those that show the available updates and the packages of snap and flatpak their dates.
 
 To check the account:
 

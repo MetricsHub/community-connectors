@@ -953,3 +953,406 @@ tools:
         keep: '${param::match}|^Refused: |^tail: |^Failed: '
     result:
       source: ${source::log}
+
+  # Installed software and kernel modules
+  installedPackages:
+    description: Lists the installed packages, the most recently installed or updated first, with their version, architecture, install date (UTC), vendor or maintainer, and the package manager they come from (dpkg, rpm, snap or flatpak). Use it to check which version of a product or library the host runs, or what was installed just before a problem started. To look for a package, give its name; then Linux_packageDetails shows it in detail. The packages of dpkg have no install date on Debian 9, Ubuntu 18.04 and older, and come last there, in alphabetical order. A row whose name starts with (message) is an error of the package manager. It fails on a host without any of these package managers, such as Synology DSM 7 or Alpine Linux.
+    parameters:
+      name:
+        description: Java regular expression, case-insensitive, that the name of the returned packages must contain, e.g. ^openssl or java|jdk (empty for all packages)
+        default: ''
+        # Never sent to the host: MetricsHub keeps the matching packages
+        pattern: '.*'
+      count:
+        type: integer
+        description: How many packages to return, 1 to 99999
+        default: 50
+        pattern: '[1-9][0-9]{0,4}'
+    sources:
+      # The tags of rpm are in lower case: MetricsHub takes %{NAME} for a macro of its own, and removes it.
+      # A command that the host does not have only gives an error of the shell, which the script skips: export, so that
+      # the shell too writes in English.
+      dpkg:
+        type: commandLine
+        # db-fsys:Last-Modified, the install date, is empty before dpkg 1.19.3 (Debian 9, Ubuntu 18.04)
+        commandLine: export LC_ALL=C; dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\t${Status}\t${db-fsys:Last-Modified}\t${Maintainer}\n' 2>&1
+      rpm:
+        type: commandLine
+        commandLine: export LC_ALL=C; rpm -qa --qf '%{name}\t%|EPOCH?{%{epoch}:}|%{version}-%{release}\t%{arch}\t%{installtime}\t%{vendor}\n' 2>&1
+      snap:
+        type: commandLine
+        # Without snapd running, snap list waits forever
+        commandLine: LC_ALL=C timeout 10 snap list 2>/dev/null
+      flatpak:
+        type: commandLine
+        commandLine: export LC_ALL=C; flatpak list --system --columns=application,version,arch,branch,origin 2>&1
+      # The files that snap and flatpak write when they install a package, for its date
+      installFiles:
+        type: listFiles
+        path:
+        - /var/lib/snapd/snaps/*.snap
+        - /var/lib/flatpak/app/*/*/*/*/deploy
+        - /var/lib/flatpak/runtime/*/*/*/*/deploy
+        # Without SFTP on the host, only these dates are missing
+        continueOnFailure: true
+      packages:
+        type: awk
+        input: |
+          ##DPKG##
+          ${source::dpkg}
+          ##RPM##
+          ${source::rpm}
+          ##SNAP##
+          ${source::snap}
+          ##FLATPAK##
+          ${source::flatpak}
+        variables:
+          installFiles: ${source::installFiles}
+        # name;version;architecture;installed;vendor;source;installTime
+        script: ${file::installed-packages.awk}
+        output: table
+        exitCodes:
+          2: No package found, this host has neither dpkg, rpm, snap nor flatpak packages
+        computes:
+        - type: keepOnlyMatchingLines
+          column: 1
+          regExp: '${param::name}|^\(message\)'
+        - type: sort
+          column: 7
+          numeric: true
+          descending: true
+        - type: head
+          lines: ${param::count}
+        - type: keepColumns
+          columnNumbers: [ 1, 2, 3, 4, 5, 6 ]
+    result:
+      source: ${source::packages}
+      columns: [ name, version, architecture, installed, vendor, source ]
+
+  packageDetails:
+    description: Shows one installed package in detail, with its version, architecture, install date (UTC), vendor, dependencies (Debian and Ubuntu) and description, then the libraries or all the files it installed. Give either the name of the package, from Linux_installedPackages, or the path of a file, such as a library or a program, to find which package it belongs to. Only the packages of dpkg and rpm are supported, not those of snap or flatpak.
+    parameters:
+      package:
+        description: The name of an installed package, e.g. openssl, libssl3:amd64 or kernel-core-5.14.0-503.11.1.el9_5.x86_64 (empty when a path is given)
+        default: ''
+        # The names and versions of dpkg and rpm, never starting with a -
+        pattern: '[A-Za-z0-9_][A-Za-z0-9_.+:~^-]{0,254}|'
+      path:
+        description: Absolute path of a file whose package to find, e.g. /usr/lib64/libssl.so.3 (used instead of the package name when both are given). For a path that more than three packages share, such as a directory, only their names are returned
+        default: ''
+        # Only looked up in the database of the package manager, the file is not read. No wildcard, which dpkg would expand
+        pattern: '/[A-Za-z0-9_.+:~@=,/-]{1,1023}|'
+      files:
+        description: Which files of the package to list, its shared libraries only, all of them, or none
+        default: libraries
+        enum: [ libraries, all, none ]
+    sources:
+      # The package managers of the host, and the file that the path links to.
+      # Synology DSM has a dpkg whose status file is empty.
+      host:
+        type: commandLine
+        commandLine: |
+          export LC_ALL=C
+          type dpkg-query rpm 2>/dev/null
+          wc -c /var/lib/dpkg/status 2>/dev/null
+          readlink -f -- '${esc(bash)::param::path}' 2>/dev/null
+      # One row when a path is given: the paths to look up with dpkg, the path itself, the file it links to
+      paths:
+        type: awk
+        input: ${source::host}
+        variables:
+          path: ${param::path}
+          package: ${param::package}
+        script: ${file::package-paths.awk}
+        output: table
+        exitCodes:
+          2: Give the name of a package, or the path of a file
+          3: This host has neither dpkg nor rpm packages
+      dpkgOwners:
+        type: commandLine
+        commandLine: export LC_ALL=C; dpkg-query -S $1 2>&1
+        executeForEachEntryOf:
+          source: ${source::paths}
+      rpmOwners:
+        type: commandLine
+        # The empty line tells the packages of the path from those of the file it links to
+        commandLine: |
+          export LC_ALL=C
+          rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' $2 2>&1
+          echo
+          rpm -qf --qf '%{name}-%{version}-%{release}.%{arch}\n' $3 2>&1
+        executeForEachEntryOf:
+          source: ${source::paths}
+      # path;package, one row per package that the path belongs to
+      owners:
+        type: awk
+        input: |
+          ##DPKG##
+          ${source::dpkgOwners}
+          ##RPM##
+          ${source::rpmOwners}
+        variables:
+          paths: ${source::paths}
+        script: ${file::package-owners.awk}
+        output: table
+      # One row, the packages to show: none for a directory that many packages share
+      packages:
+        type: awk
+        variables:
+          package: ${param::package}
+          path: ${param::path}
+          owners: ${source::owners}
+        script: |
+          BEGIN {
+            if (path == "") print "'" package "'"
+            else if (length(owners) > 0 && length(owners) <= 3) {
+              for (i = 0; i < length(owners); i++) list = list " '" owners[i][1] "'"
+              print list
+            }
+          }
+        output: table
+      dpkgDetails:
+        type: commandLine
+        # -W rather than -s, which refuses the name alone of a package installed for several architectures.
+        # The fields of db-fsys are empty before dpkg 1.19.3 (Debian 9, Ubuntu 18.04).
+        commandLine: |
+          export LC_ALL=C
+          dpkg-query -W -f='##PACKAGE## ${Status}
+          Package: ${binary:Package}
+          Version: ${Version}
+          Architecture: ${Architecture}
+          Installed: ${db-fsys:Last-Modified}
+          Installed-Size: ${Installed-Size}
+          Maintainer: ${Maintainer}
+          Homepage: ${Homepage}
+          Section: ${Section}
+          Source: ${source:Package} ${source:Version}
+          Provides: ${Provides}
+          Pre-Depends: ${Pre-Depends}
+          Depends: ${Depends}
+          Recommends: ${Recommends}
+          Breaks: ${Breaks}
+          Conflicts: ${Conflicts}
+          Replaces: ${Replaces}
+          Description: ${Description}
+          ##FILES##
+          ${db-fsys:Files}
+          ' $1 2>&1
+        executeForEachEntryOf:
+          source: ${source::packages}
+      rpmDetails:
+        type: commandLine
+        # rpm writes the install date in the time zone of the host. The format comes after the details, before the files.
+        commandLine: export LC_ALL=C TZ=UTC0; rpm -qil --qf '##FILES##\n' $1 2>&1
+        executeForEachEntryOf:
+          source: ${source::packages}
+      details:
+        type: awk
+        input: |
+          ##OWNERS##
+          ${source::dpkgOwners}
+          ##DPKG##
+          ${source::dpkgDetails}
+          ##RPM##
+          ${source::rpmDetails}
+        variables:
+          package: ${param::package}
+          path: ${param::path}
+          files: ${param::files}
+          owners: ${source::owners}
+        script: ${file::package-details.awk}
+    result:
+      source: ${source::details}
+
+  availableUpdates:
+    description: Lists the updates that the package repositories of the host offer for its installed packages (apt, zypper, dnf or yum), the security updates first, with the installed version, the available version (or the packages that replace it, under other names), the repository, and security, which is the severity of the vulnerabilities that the update fixes (critical, important, moderate or low), or yes when the distribution gives no severity (Debian, Ubuntu). It never refreshes the metadata of the repositories, so the result is only as fresh as this metadata, and the updates published since are missing. The first row, (metadata), gives its date, the one of the most recently refreshed repository (for apt, the date when the repository published it). The next rows whose name starts with (message), if any, are warnings and errors of the package manager, such as a repository that cannot be read. An empty security column proves nothing where the repositories do not tell the security updates apart (CentOS, Debian 10 and older). Amazon Linux 2023 only offers the updates of the release that the host is locked to, not those of the next releases. Use it to check whether a host waits for updates, before a maintenance or when a vulnerability is announced. It fails when the metadata was never downloaded, and on a host without any of these package managers, such as Synology DSM 7 or Alpine Linux.
+    parameters:
+      name:
+        description: Java regular expression, case-insensitive, that the name of the returned packages must contain, e.g. ^kernel or openssl (empty for all packages)
+        default: ''
+        # Never sent to the host: MetricsHub keeps the matching packages
+        pattern: '.*'
+    sources:
+      # manager;command;securityOption, the package manager that updates the host: apt, zypper, or dnf (dnf 4, dnf 5 or yum)
+      manager:
+        type: commandLine
+        # Synology DSM has a dpkg whose status file is empty, and SUSE may have an apt that runs zypper
+        commandLine: |
+          type apt zypper dnf-3 dnf5 dnf yum 2>/dev/null
+          readlink -f /usr/bin/dnf 2>/dev/null
+          wc -c /var/lib/dpkg/status 2>/dev/null
+        computes:
+        - type: awk
+          script: ${file::update-manager.awk}
+          output: table
+          exitCodes:
+            2: This host has neither apt, zypper, dnf nor yum
+      aptHost:
+        type: copy
+        from: ${source::manager}
+        computes:
+        - type: keepOnlyMatchingLines
+          column: 1
+          valueList: [ apt ]
+      zypperHost:
+        type: copy
+        from: ${source::manager}
+        computes:
+        - type: keepOnlyMatchingLines
+          column: 1
+          valueList: [ zypper ]
+      dnfHost:
+        type: copy
+        from: ${source::manager}
+        computes:
+        - type: keepOnlyMatchingLines
+          column: 1
+          valueList: [ dnf ]
+      # Nothing here refreshes the metadata: apt list only reads it, --no-refresh and -C (cache only) forbid it.
+      # Its date is the one of the files that a refresh touches, even when it finds nothing new. For apt, it is when the
+      # repository published them: apt touches nothing else that tells a failed refresh from a good one.
+      metadataFiles:
+        type: listFiles
+        path:
+        - /var/lib/apt/lists/*Release
+        - /var/lib/apt/lists/*_Packages*
+        - /var/cache/zypp/raw/*/repodata/repomd.xml
+        - /var/cache/dnf/*/repodata/*
+        - /var/cache/libdnf5/*/repodata/*
+        - /var/cache/yum/*/*/*/cachecookie
+        # Without SFTP on the host, only the date of the metadata is missing
+        continueOnFailure: true
+      apt:
+        type: commandLine
+        # All the versions: the newest one may hide a security update that came before it
+        commandLine: LC_ALL=C apt list --upgradable --all-versions 2>&1
+        timeout: 180
+        executeForEachEntryOf:
+          source: ${source::aptHost}
+      # ZYPP_READONLY_HACK: without the lock that root would take, and that would stop another zypper
+      zypperUpdates:
+        type: commandLine
+        # Each call of zypper loads the metadata of all the repositories, 10 seconds on a slow host, but its shell does so
+        # once. The patches first: after list-updates, zypper finds none. Not list-updates --type patch --type package,
+        # which leaves out the packages when a patch of zypper itself is needed.
+        # HOME: no .zypper_history file on the host.
+        commandLine: |
+          export LC_ALL=C ZYPP_READONLY_HACK=1 HOME=/dev/null
+          printf 'list-patches --category security\nlist-updates\n' | zypper --non-interactive --no-refresh --quiet shell 2>&1
+        timeout: 180
+        executeForEachEntryOf:
+          source: ${source::zypperHost}
+      # One row, the names of the security patches that the host needs, from
+      # Repository | Name | Category | Severity | Interactive | Status | Since | Summary
+      zypperPatches:
+        type: awk
+        input: ${source::zypperUpdates}
+        script: |
+          BEGIN { FS = "[ \t]*[|][ \t]*" }
+          $3 == "security" && $2 ~ /^[A-Za-z0-9_][A-Za-z0-9_.+:-]*$/ { names = names " '" $2 "'" }
+          END { if (names != "") print names }
+        output: table
+      # The packages that each of these patches fixes
+      zypperFixes:
+        type: commandLine
+        commandLine: LC_ALL=C ZYPP_READONLY_HACK=1 zypper --non-interactive --no-refresh --quiet info --type patch $1 2>/dev/null
+        timeout: 180
+        executeForEachEntryOf:
+          source: ${source::zypperPatches}
+      dnfInstalled:
+        type: commandLine
+        commandLine: LC_ALL=C rpm -qa --qf '%{name}.%{arch}\t%|EPOCH?{%{epoch}:}|%{version}-%{release}\n' 2>/dev/null
+        executeForEachEntryOf:
+          source: ${source::dnfHost}
+      # $2 is dnf or yum with its options, $3 the option for the security advisories, from update-manager.awk
+      dnfAdvisories:
+        type: commandLine
+        commandLine: LC_ALL=C $2 updateinfo list $3 2>/dev/null
+        timeout: 180
+        executeForEachEntryOf:
+          source: ${source::dnfHost}
+      dnfUpdates:
+        type: commandLine
+        commandLine: LC_ALL=C $2 check-update 2>&1
+        timeout: 180
+        executeForEachEntryOf:
+          source: ${source::dnfHost}
+      updates:
+        type: awk
+        input: |
+          ##APT##
+          ${source::apt}
+          ##ZYPPER##
+          ${source::zypperUpdates}
+          ##PATCHES##
+          ${source::zypperFixes}
+          ##INSTALLED##
+          ${source::dnfInstalled}
+          ##ADVISORIES##
+          ${source::dnfAdvisories}
+          ##DNF##
+          ${source::dnfUpdates}
+        variables:
+          metadataFiles: ${source::metadataFiles}
+        # package;architecture;installedVersion;availableVersion;repository;security
+        script: ${file::available-updates.awk}
+        output: table
+        exitCodes:
+          3: The available updates are unknown, the metadata of the repositories was never downloaded (apt update, zypper refresh or dnf makecache downloads it, as root), or cannot be read, which takes SFTP on the host
+        computes:
+        - type: keepOnlyMatchingLines
+          column: 1
+          regExp: '${param::name}|^\((metadata|message)\)'
+    result:
+      source: ${source::updates}
+      columns: [ package, architecture, installedVersion, availableVersion, repository, security ]
+
+  kernelModules:
+    description: Lists the running kernel, in the first row, (kernel), then its loaded modules (drivers) sorted by name, with the version of the loaded module, the version of its file on the disk, its size, the modules that use it, its taint flags (P proprietary, O out of the kernel tree, E unsigned, F forced, C staging, K live patch, and on SUSE X supported by a third party, N not supported), its description and its file. Use it to check a driver against the support matrix of a vendor. A version of the file that differs from the loaded one waits for a reload of the module or a reboot. Most of the modules delivered with the kernel have no version of their own, theirs is the one of the kernel. The version, description and path of the file need modinfo, missing on Synology DSM.
+    parameters:
+      name:
+        description: Java regular expression, case-insensitive, that the name of the returned modules must contain, e.g. ^nvidia or qla2xxx|lpfc (empty for all modules)
+        default: ''
+        # Never sent to the host: MetricsHub keeps the matching modules
+        pattern: '.*'
+    sources:
+      kernel:
+        type: commandLine
+        commandLine: uname -srv
+      loadedModules:
+        type: commandLine
+        commandLine: cat /proc/modules
+      loadedVersions:
+        type: commandLine
+        commandLine: grep -H . /sys/module/*/version 2>/dev/null
+      moduleNames:
+        type: awk
+        input: ${source::loadedModules}
+        script: $1 ~ /^[A-Za-z0-9_]+$/ && $2 ~ /^[0-9]+$/ { printf " %s", $1 }
+      moduleFiles:
+        type: commandLine
+        # /sbin is not in the PATH of the users of Debian
+        commandLine: /sbin/modinfo ${source::moduleNames} 2>/dev/null
+      modules:
+        type: awk
+        input: |
+          ##KERNEL##
+          ${source::kernel}
+          ##VERSIONS##
+          ${source::loadedVersions}
+          ##MODINFO##
+          ${source::moduleFiles}
+          ##MODULES##
+          ${source::loadedModules}
+        # module;version;fileVersion;sizeBytes;usedBy;taint;description;file
+        script: ${file::kernel-modules.awk}
+        output: table
+        computes:
+        - type: keepOnlyMatchingLines
+          column: 1
+          regExp: '${param::name}|^\(kernel\)$'
+        - type: sort
+          column: 1
+    result:
+      source: ${source::modules}
+      columns: [ module, version, fileVersion, sizeBytes, usedBy, taint, description, file ]
