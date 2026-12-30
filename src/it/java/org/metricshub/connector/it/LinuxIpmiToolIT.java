@@ -43,6 +43,7 @@ class LinuxIpmiToolIT extends AbstractConnectorReplayIT {
 		final var second = row(power, "Power Supply", "2");
 		assertTrue(second.get(6).contains("failed|"));
 		assertEquals("Status: Failed -", second.get(7).trim());
+		assertEquals("Monitored by sensors: Status", second.get(8).trim());
 	}
 
 	@Test

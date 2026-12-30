@@ -21,9 +21,9 @@ function printRow(row) {
     printf "%s\n", row
 }
 
-# Capacity rows are consumed separately and ignored by translateIpmi.
+# @DISK identifies a physical FRU. Only @OSDISK identifies a Linux block device.
 $1 == "@RAM" { print $1, $2; next }
-$1 == "@DISK" { print $1, $2, $3; next }
+$1 == "@DISK" || $1 == "@OSDISK" { print $1, $2, $3; next }
 
 /FRU Device Description/ {
     if (fru != "FRU") {

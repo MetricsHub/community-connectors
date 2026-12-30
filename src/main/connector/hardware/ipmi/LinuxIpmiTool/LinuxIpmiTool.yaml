@@ -8,7 +8,7 @@ connector:
   platforms: IPMI
   reliesOn: IPMI over LAN or Linux ipmitool
   information: Monitor server hardware using local ipmitool, SSH or direct IPMI over LAN, with Linux sensor and capacity fallbacks over SSH.
-  version: 3.4
+  version: 3.5
   variables:
     transport:
       description: Use commandLine for in-band Linux access or ipmi for a direct BMC connection.
@@ -34,7 +34,6 @@ monitors:
           type: awk
           output: table
           variables:
-            transport: ${var::transport}
             hostType: ${resource.attribute::host.type}
           script: |
             BEGIN { if (transport == "commandLine" && tolower(hostType) != "oob") print "linux" }
@@ -51,8 +50,6 @@ monitors:
         directAccess:
           type: awk
           output: table
-          variables:
-            transport: ${var::transport}
           script: |
             BEGIN { if (transport == "ipmi") print "ipmi" }
         bmcSensors:
@@ -84,7 +81,7 @@ monitors:
           type: commandLine
           executeForEachEntryOf:
             source: ${source::linuxAccess}
-          # Decide on the target host before reading Linux capacities.
+          # Keep each physical FRU size separate from the SSH block-device inventory.
           commandLine: |-
             export PATH=$PATH:/usr/local/bin:/usr/sfw/bin LC_ALL=C
             frus=$(${sudo::ipmitool} -I open fru) || frus=""
@@ -107,12 +104,10 @@ monitors:
                   id = line
                   sub(/^.*\(id /, "", id)
                   sub(/\)$/, "", id)
-                  seen[id] = 1
                 }
               }
               if (id == "") next
               if (line ~ /^(device )?not present([ (]|$)/) {
-                delete seen[id]
                 delete disks[id]
                 id = ""
                 next
@@ -124,10 +119,7 @@ monitors:
               }
             }
             END {
-              for (id in seen) {
-                if (disks[id] > 0) haveDisk = 1
-                else incomplete = 1
-              }
+              for (id in disks) printf "@DISK fru-%s %.0f\n", id, disks[id]
               # Use the OS-visible memory total, independently of physical DIMM inventory.
               if (access == "ssh") {
                 while ((getline line < "/proc/meminfo") > 0) {
@@ -138,14 +130,11 @@ monitors:
                   }
                 }
                 close("/proc/meminfo")
-              }
-              if (haveDisk && !incomplete) {
-                for (id in disks) printf "@DISK fru-%s %.0f\n", id, disks[id]
-              } else if (access == "ssh") {
+                # RAID members may differ from every block device Linux exposes.
                 cmd = "lsblk -bdnro KNAME,TYPE,SIZE"
                 while ((cmd | getline) > 0)
                   if ($$2 == "disk" && $$1 ~ /^(sd[a-z]+|nvme[0-9]+n[0-9]+|vd[a-z]+|xvd[a-z]+|hd[a-z]+|mmcblk[0-9]+)$/ && $$3 ~ /^[0-9]+$/ && $$3 > 0 && !done[$$1]++)
-                    print "@DISK", $$1, $$3
+                    print "@OSDISK", $$1, $$3
                 close(cmd)
               }
             }'
@@ -213,9 +202,9 @@ monitors:
                 if (raw ~ /^-?[0-9]+$/) return raw / divisor
                 return ""
               }
-              $5 ~ /^-?[0-9]+$/ {
+              $1 ~ /^(Temperature|Fan|Voltage)$/ && $2 != "" {
                 divisor = ($1 == "Temperature" ? 1000 : 1)
-                print $1, $2, $3, $4, $5 / divisor, number($6, divisor), number($7, divisor), number($8, divisor), number($9, divisor)
+                print $1, $2, $3, $4, number($5, divisor), number($6, divisor), number($7, divisor), number($8, divisor), number($9, divisor)
               }
         # Direct path for sensors that need no Linux inventory enrichment.
         interpretedSensors:
@@ -293,7 +282,7 @@ monitors:
           hw.enclosure.power: '= dcmiWatts != "" ? dcmiWatts : $7'
         metrics:
           hw.enclosure.power: '= dcmiWatts != "" ? dcmiWatts : $7'
-          hw.enclosure.energy: '= dcmiWatts != "" ? fakeCounter(dcmiWatts) : ($7 != "" ? fakeCounter($7) : "")'
+          hw.enclosure.energy: '= (dcmiWatts != "" || $7 != "") ? fakeCounter(dcmiWatts != "" ? dcmiWatts : $7) : ""'
 
   os_memory:
     simple:
@@ -326,7 +315,7 @@ monitors:
           - type: awk
             output: table
             script: |
-              $1 == "@DISK" { print $2, $3 }
+              $1 == "@OSDISK" { print $2, $3 }
       mapping:
         forEachRowOf: ${source::disks}
         attributes:
@@ -351,7 +340,6 @@ tools:
         type: awk
         output: table
         variables:
-          transport: ${var::transport}
           hostType: ${resource.attribute::host.type}
         script: |
           BEGIN {
@@ -382,7 +370,6 @@ tools:
         type: awk
         output: table
         variables:
-          transport: ${var::transport}
           hostType: ${resource.attribute::host.type}
         script: |
           BEGIN {
@@ -404,7 +391,6 @@ tools:
         type: awk
         output: table
         variables:
-          transport: ${var::transport}
           hostType: ${resource.attribute::host.type}
         script: |
           BEGIN {

@@ -272,9 +272,12 @@ function addDetail(kind, id, label, states, message) {
 		lcaseSensorReading = tolower(sensorReading)
 		redundancy = (lcaseSensorReading ~ /^(fully redundant$|redundancy (lost|degraded)|non-redundant:)/)
 		if (!redundancy) groupOnly = 0
-		# Add the sensor name to the list of sensor names, so that the user will be able to see the list of
-		# sensors associated with one device
-		sensorNameList = sensorNameList sensorName ", "
+		# A sensor can assert several states on one device. List its label
+		# once per input row so a disk bay keeps its identity during a fault.
+		if (lastLabelRow[sensorName] != NR) {
+			lastLabelRow[sensorName] = NR
+			sensorNameList = sensorNameList sensorName ", "
+		}
 		# Sensors whose state can only be YES or NO (Asserted or Deasserted)
 		# and that, logically, need to be specifically interpreted
 		# Like (P0_OK == 1) means ok, while (P0_FAULT == 1) means failed, see?

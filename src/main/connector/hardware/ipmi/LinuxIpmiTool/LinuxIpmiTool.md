@@ -49,9 +49,11 @@ Use `host.type: linux` and configure SSH or local commands. The default transpor
 
 If you already select specific connectors, include `LinuxIpmiTool` in that list. With automatic detection, a failed probe leaves other hardware connectors such as `lmsensors` eligible. A successful probe takes precedence over `IpmiTool` on the same resource. Remove any forced duplicate IPMI selection when switching to automatic detection.
 
-On Linux, instantaneous DCMI power takes precedence, including a reading of zero watts. If the command is unsupported, the response is invalid or power monitoring is deactivated, the connector falls back to SDR power when available.
+On Linux, instantaneous DCMI power takes precedence, including a reading of zero watts. If the command is unsupported, the response is invalid or power monitoring is deactivated, the connector falls back to SDR power when available. Both sources feed a single enclosure energy counter. With neither reading available, the connector skips the energy update.
 
-Over SSH, the connector reads system memory from `MemTotal` in `/proc/meminfo`. It uses `lsblk` when the FRU inventory lacks complete disk sizes. For each sensor family without a numeric IPMI reading, it checks `/sys/class/hwmon` for temperatures, fan speeds or voltages. If hwmon supplies no temperature, it checks `/sys/class/thermal`. A fan speed of zero is a valid reading.
+Over SSH, the connector reads system memory from `MemTotal` in `/proc/meminfo`. It reads Linux block device sizes from `lsblk` independently of FRU capacities. A RAID array can expose a single logical device while IPMI lists several physical members. For each sensor family without a numeric IPMI reading, it checks `/sys/class/hwmon` for temperatures, fan speeds or voltages. If hwmon exposes no temperature channel, it checks `/sys/class/thermal`. A channel that reports a fault, is disabled or cannot be read stays in the inventory without a measurement. A fan speed of zero is a valid reading.
+
+Version 3.5 identifies sysfs sensors by device and channel. Existing sysfs monitors may receive new IDs once on upgrade. Renumbering hwmon devices or thermal zones then leaves the IDs unchanged. If multiple channels share the same identity and cannot be distinguished, the connector skips them to protect their history. IPMI sensor IDs are unchanged.
 
 ### Additional hardware inventory over SSH
 

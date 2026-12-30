@@ -120,6 +120,8 @@ monitors:
           hw.status{hw.type="fan"}: = $4
           hw.fan.speed: = $7
           hw.fan.speed_ratio: = $11
+          hw.fan.speed.limit{limit_type="low.degraded"}: = $8
+          hw.fan.speed.limit{limit_type="low.critical"}: = $9
         legacyTextParameters:
           StatusInformation: = $5
 
@@ -152,6 +154,10 @@ monitors:
           hw.parent.id: IPMI
           name: = $3 " (" $4 ")"
         metrics:
+          hw.temperature: = $5
+          hw.temperature.limit{limit_type="high.degraded"}: = $6
+          hw.temperature.limit{limit_type="high.critical"}: = $7
+        conditionalCollection:
           hw.temperature: = $5
           hw.temperature.limit{limit_type="high.degraded"}: = $6
           hw.temperature.limit{limit_type="high.critical"}: = $7
@@ -188,6 +194,12 @@ monitors:
           hw.voltage.limit{limit_type="low.critical"}: = milliVolt2Volt($7)
           hw.voltage.limit{limit_type="high.degraded"}: = milliVolt2Volt($8)
           hw.voltage.limit{limit_type="high.critical"}: = milliVolt2Volt($9)
+        conditionalCollection:
+          hw.voltage: = $5
+          hw.voltage.limit{limit_type="low.degraded"}: = $6
+          hw.voltage.limit{limit_type="low.critical"}: = $7
+          hw.voltage.limit{limit_type="high.degraded"}: = $8
+          hw.voltage.limit{limit_type="high.critical"}: = $9
 
   power_supply:
     simple:

@@ -107,6 +107,8 @@ Assertions Enabled : Power Supply
     assert set(row(power, "Power Supply" + sep + "1")[6].rstrip("|").split("|")) == {"ok"}
     failure = row(power, "Power Supply" + sep + "2")
     assert "failed|" in failure[6] and failure[7].count("Status: Failed") == 1
+    # Both supplies have a Status sensor. The second reports presence and failure.
+    assert row(power, "Power Supply" + sep + "1")[8] == failure[8] == "Monitored by sensors: Status"
 
     cleared = replay("cleared")
     for kind in ("Battery", "Power Supply"):
@@ -140,6 +142,29 @@ Assertions Enabled : Power Supply
         result = row(awk("merge_inventory", inventory + bay("AB1")), "Disk Drive Bay")
         assert result[9] == size and result[6] == "ok|"
     assert row(awk("merge_inventory", disk + bay("AB2")), "Disk Drive Bay")[9] == ""
+    # A bay with no FRU serial must keep its unique location when it reports a fault.
+    location = "C3 P1I Bay 1"
+    drive = sep.join(["disk", "AB1", "Vendor", "Model", "2048", location]) + "\n"
+    entity = "26.1 (Disk or Disk Bay)"
+
+    def located_bay(records, inventory=drive):
+        return row(awk("merge_inventory", inventory + interpret(translate(records))), "Disk or Disk Bay")
+
+    present = sensor(location, entity, "States Asserted : [Drive Present]")
+    assert located_bay(present)[9] == "1048576"
+    for first, second in (("Drive Present", "Drive Fault"), ("Drive Fault", "Drive Present")):
+        fault = sensor(location, entity, f"States Asserted : Drive Slot\n [{first}]\n [{second}]")
+        result = located_bay(fault)
+        assert result[3:6] == ["Vendor", "Model", "AB1"] and result[9] == "1048576"
+        assert set(result[6].rstrip("|").split("|")) == {"ok", "failed"}
+        assert "Faulty" in result[7] and result[8] == "Monitored by sensors: " + location
+
+    # Distinct sensor locations or multiple matching disks must remain ambiguous.
+    other = sensor("C3 P1I Bay 2", entity, "States Asserted : [Drive Fault]")
+    ambiguous = located_bay(present + other)
+    assert "failed|" in ambiguous[6] and "C3 P1I Bay 2" in ambiguous[8] and not ambiguous[9]
+    assert not located_bay(present, drive + drive)[9]
+
     # Logical FRU id 0a maps to decimal 10. The Linux capacity must not replace it.
     entity = "26.1 (Disk Drive Bay)"
     sdr = sensor("Drive 0", entity, "States Asserted : [Drive Present]") + (
