@@ -64,7 +64,7 @@ src/it/java/                  Replay integration test code
 
 1. Implement or update connector YAML under `src/main/connector/...`
 2. Add or update replay test data under `src/it/resources/<ConnectorId>/...`
-3. Register/update IT execution in `src/it/java/...`
+3. Generate and review its `expected/expected.yaml` (see [Integration Testing](develop/integration-testing.html))
 4. Validate locally (`mvn clean site`, then `mvn verify` when relevant)
 5. Open a PR with clear behavior changes and evidence
 

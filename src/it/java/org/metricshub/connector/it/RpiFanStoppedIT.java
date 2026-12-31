@@ -9,11 +9,7 @@ import org.junit.jupiter.api.Test;
  * Replays the Rpi connector against a synthetic cool board that does not ask its fan to run: the fan has no speed, not 0 RPM,
  * which would raise an alert.
  */
-class RpiFanStoppedIT extends AbstractConnectorReplayIT {
-
-	RpiFanStoppedIT() {
-		super("RpiFanStopped");
-	}
+class RpiFanStoppedIT {
 
 	/**
 	 * The replay ignores the metrics that expected.yaml does not list: check that the speed is absent.
