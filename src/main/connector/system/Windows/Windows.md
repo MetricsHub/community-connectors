@@ -2,7 +2,7 @@ The **Windows System** connector monitors the operating system of Windows server
 
 ## What is monitored on the Windows host
 
-- **CPU**: time and usage of each logical processor, split between user, privileged and idle time
+- **CPU**: time and usage of each logical processor, split between user, privileged and idle time, and its measured frequency, averaged between two collects
 - **Memory**: used, free and cached physical memory
 - **Page files**: used and free space of each page file, pages read from and written to disk, page faults
 - **Disk space**: used and free space of each local volume that has a drive letter
@@ -16,7 +16,7 @@ The connector reports figures, not failures. For the health of the hardware, see
 
 ## Which Windows versions are supported?
 
-The CPU figures come from the *Processor Information* performance counters, introduced with Windows Server 2008 R2. Any later version of Windows Server, or Windows 7 and later, provides what the connector reads.
+The CPU figures come from the *Processor Information* performance counters, introduced with Windows Server 2008 R2. Any later version of Windows Server, or Windows 7 and later, provides what the connector reads, except that Windows 7 and Windows Server 2008 R2 do not measure the frequency of the processors. In a virtual machine, Windows usually cannot measure it either, and gives the nominal frequency.
 
 ## WMI or WinRM: which protocol to configure?
 
@@ -34,6 +34,8 @@ A member of the local **Administrators** group works with both protocols. For an
 1. In `wmimgmt.msc`, open the security settings of the `Root\CIMV2` namespace and grant the account **Enable Account** and **Remote Enable**.
 2. Add the account to the **Performance Monitor Users** group, because most figures are performance counters.
 3. Add it to **Remote Management Users** for WinRM (Windows Server 2012 and later), or to **Distributed COM Users** for WMI.
+
+These rights are enough to monitor the host, not for the tools that AI agents run on it: the ones that read the software, the antivirus, the firewall or Windows Update need a member of the **Administrators** group.
 
 Check the result with that account, over WinRM:
 

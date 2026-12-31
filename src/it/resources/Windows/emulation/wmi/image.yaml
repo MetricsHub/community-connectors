@@ -1,0 +1,22 @@
+---
+image:
+- request:
+    wql: SELECT * FROM Win32_OperatingSystem
+    namespace: root\CIMv2
+  response: operating-system.csv
+- request:
+    wql: SELECT MaxClockSpeed FROM Win32_Processor
+    namespace: root\CIMv2
+  response: processors.csv
+- request:
+    wql: SELECT Name,PercentProcessorPerformance,PercentProcessorPerformance_Base,Timestamp_Sys100NS FROM Win32_PerfRawData_Counters_ProcessorInformation
+    namespace: root\CIMv2
+  response: frequency.csv
+- request:
+    wql: SELECT Name,PercentProcessorPerformance,PercentProcessorPerformance_Base,Timestamp_Sys100NS FROM Win32_PerfRawData_Counters_ProcessorInformation
+    namespace: root\CIMv2
+  response: frequency-2.csv
+- request:
+    wql: SELECT Name,PercentUserTime,PercentPrivilegedTime,PercentIdleTime FROM Win32_PerfRawData_Counters_ProcessorInformation
+    namespace: root\CIMv2
+  response: processor-information.csv

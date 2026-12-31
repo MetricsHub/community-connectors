@@ -1,0 +1,6 @@
+service | Windows Firewall | Stopped (Disabled): the profiles and the rules below are not applied |  |  |  |  |  |
+profile | Domain | on; inbound blocked, even with a rule; outbound allowed; nothing logged | Domain |  |  |  |  | local
+profile | Private | off, blocks nothing | Private |  |  |  |  | Group Policy
+profile | Public | off, blocks nothing | Public |  |  |  |  | Group Policy
+rule | CoreNet-DHCP-In | allow | Any | UDP | 68 | Any | %SystemRoot%\system32\svchost.exe (service dhcp) | local
+rule | CoreNet-ICMP6-LD-In | allow | Any | ICMPv6 | Any | LocalSubnet | System | local

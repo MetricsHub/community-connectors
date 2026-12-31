@@ -1,0 +1,12 @@
+---
+image:
+- command: 'reg query HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall /s 2>NUL & reg query HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall /s 2>NUL'
+  result: uninstall.txt
+- command: 'reg query HKLM\SOFTWARE\Policies\Microsoft\WindowsFirewall /s 2>NUL & reg query HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm /s 2>NUL'
+  result: firewall-policies.txt
+- command: 'reg query HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy /s 2>NUL'
+  result: firewall-settings.txt
+- command: 'reg query HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate /s 2>NUL & reg query HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\Update 2>NUL'
+  result: update-policies.txt
+- command: 'PowerShell.exe -NoProfile -NonInteractive -Command "$ErrorActionPreference = ''Stop''; $r = (New-Object -ComObject Microsoft.Update.AutoUpdate).Results; ''{0:s};{1:s}'' -f $r.LastSearchSuccessDate, $r.LastInstallationSuccessDate" 2>&1'
+  result: update-last.txt

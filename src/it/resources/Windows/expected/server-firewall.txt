@@ -1,0 +1,5 @@
+service | Windows Defender Firewall | Stopped (Disabled): the profiles and the rules below are not applied |  |  |  |  |  |
+profile | Domain | on; inbound blocked; outbound allowed; nothing logged | Domain |  |  |  |  | local
+profile | Private | on; inbound blocked; outbound allowed; dropped packets logged in the default file | Private |  |  |  |  | Group Policy
+profile | Public | on; inbound blocked; outbound allowed; nothing logged | Public |  |  |  |  | default
+rule | WINRM-HTTP-In-TCP | allow | Domain | TCP | 5985 | Any | System | local
