@@ -21,7 +21,7 @@ metricshub <hostname> -t <type> <protocol flags> [-u <user> [-p <password>]] [op
 
 - `<hostname>` — the resource to monitor (`localhost` works, see below).
 - `-t` / `--type` — the resource type. Accepted tokens include `linux` (`lin`), `windows` (`win`), `network` (`switch`), `storage` (`san`, `array`), `management` (`mgmt`, `oob`), `aix`, `hpux`, `solaris`, `tru64`, `vms`, `other`. Abbreviations like `sto` or `net` are **not** accepted.
-- Protocol flags enable and configure each protocol: `--snmp [1|2]` (`--community`, `--snmp-port`), `--snmpv3`, `--http`/`--https` (`--http-port`), `--ssh`, `--wmi`, `--winrm`, `--wbem`, `--ipmi`, `--jdbc`, `--jmx` — each with its own `--<protocol>-username`/`--<protocol>-password`/`--<protocol>-timeout` variants. At least one protocol is required.
+- Protocol flags enable and configure each protocol: `--snmp [1|2]` (`--community`, `--snmp-port`), `--snmpv3`, `--http`/`--https` (`--http-port`), `--ssh`, `--oscommand` (commands on the machine running the CLI), `--wmi`, `--winrm`, `--wbem`, `--ipmi`, `--jdbc`, `--jmx` — each with its own `--<protocol>-username`/`--<protocol>-password`/`--<protocol>-timeout` variants. At least one protocol is required.
 - `-u`/`--username` and `-p`/`--password` set the global credentials; `-p` with no value prompts interactively.
 
 ## Developer Essentials
@@ -65,13 +65,28 @@ If detection fails, run with `-vvv` and read the criteria evaluation: each crite
 
 ### Command-Line Connectors: the `localhost` Trick
 
-When the target host is `localhost`, MetricsHub executes `commandLine` sources **locally as the current user** — no SSH connection is made (the `--ssh` flag and credentials merely enable the protocol for detection):
+When the target host is `localhost`, `--oscommand` makes MetricsHub execute `commandLine` sources **locally as the current user**, without any connection nor credentials:
 
 ```bash
-metricshub localhost -t linux --ssh -u any -p any -pd src/main/connector -c +MyConnector
+metricshub localhost -t linux --oscommand -pd src/main/connector -c +MyConnector
 ```
 
+To elevate the [`${sudo::command}`](reuse-and-configuration.html#elevated-commands) of the connector, list the commands with `--oscommand-usesudo-commands`.
+
+The former `--ssh -u any -p any` still works on `localhost`: the commands also run locally, and the credentials are not checked.
+
 To emulate a device, put stub scripts that print realistic output (and exit codes) ahead of the real binaries on your `PATH`, or point the connector's command at a local script while developing.
+
+### Connectors with `executeLocally`
+
+A connector that uses [`executeLocally: true`](sources/command-line.html#commands-with-executelocally) runs a utility on your machine against the device. Name the device, and give the account that the utility sends to it:
+
+```bash
+metricshub my-array -t storage --oscommand --oscommand-username monitoring \
+  -pd src/main/connector -c +MyConnector -vvv
+```
+
+The CLI asks for the password (or use `--oscommand-password`). Without `--oscommand-username`, the account is the one of `-u` and `-p`. `--oscommand-hostname` replaces the value of `%{HOSTNAME}`, and `--oscommand-timeout` sets the default timeout of the commands.
 
 ### SNMP Connectors: snmpsim
 
@@ -123,7 +138,7 @@ Keep emulators deterministic, and commit them with the connector's integration-t
 Once the connector works, capture the real protocol exchanges so they can replay forever without the device:
 
 - `metricshub ... -rec` (`--record`) writes every source and criterion result as YAML into protocol subfolders (`http/`, `ssh/`, `wmi/`, ...) under the MetricsHub logs directory.
-- Replay one protocol directory with its protocol-specific option: `--emulate-http`, `--emulate-snmp`, `--emulate-ssh`, `--emulate-wbem`, `--emulate-jdbc`, `--emulate-ipmi`, `--emulate-jmx`, or `--emulate-wmi`. For example: `metricshub localhost -t network --emulate-snmp src/it/resources/MIB2/emulation/snmp -pd src/main/connector -c +MIB2 -vvv`. Do not also pass the live protocol flag.
+- Replay one protocol directory with its protocol-specific option: `--emulate-http`, `--emulate-snmp`, `--emulate-ssh`, `--emulate-wbem`, `--emulate-jdbc`, `--emulate-ipmi`, `--emulate-jmx`, or `--emulate-wmi`. For example: `metricshub localhost -t network --emulate-snmp src/it/resources/MIB2/emulation/snmp -pd src/main/connector -c +MIB2 -vvv`. Do not also pass the live protocol flag. `--emulate-ssh` replays all the commands, including those with `executeLocally: true`.
 - MetricsHub SNMP walk fixtures are captured with `snmpcli --walk <oid> -rec`, not with `metricshub --record`.
 
 These recordings become the `src/it/resources/<ConnectorId>/emulation/` content of your replay integration test — the full workflow is on the [Integration Testing](integration-testing.html) page.

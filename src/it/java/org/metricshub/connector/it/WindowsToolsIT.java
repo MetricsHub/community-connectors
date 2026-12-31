@@ -29,7 +29,7 @@ import org.metricshub.extension.emulation.EmulationConfiguration;
 import org.metricshub.extension.emulation.EmulationExtension;
 import org.metricshub.extension.emulation.oscommand.OsCommandEmulationConfig;
 import org.metricshub.extension.emulation.wmi.WmiEmulationConfig;
-import org.metricshub.extension.ssh.OsCommandConfiguration;
+import org.metricshub.extension.oscommand.OsCommandConfiguration;
 import org.metricshub.extension.wmi.WmiConfiguration;
 
 /**

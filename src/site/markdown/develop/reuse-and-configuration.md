@@ -179,6 +179,8 @@ monitors:
 
 At runtime, `${sudo::/usr/bin/sensors}` becomes `sudo /usr/bin/sensors` (the configured sudo command, a space and the command) **only if** the user enabled sudo in their `osCommand` or `ssh` configuration (`useSudo: true`) *and*, when the user lists commands in `useSudoCommands`, the command is one of them. Only file names are compared: `sensors`, `/usr/bin/sensors` or `/usr/local/bin/sensors` elevates `${sudo::/usr/bin/sensors}`, as any command named `sensors`. Otherwise it becomes `/usr/bin/sensors`, which runs without elevation. Through WMI and WinRM, it is always the command alone.
 
+A command that runs on the machine of MetricsHub (localhost, or `executeLocally: true`) follows the sudo settings of `osCommand` only: those of `ssh` do not apply to it. A command that runs over SSH follows those of `ssh` or, when `ssh` does not enable sudo, those of `osCommand`.
+
 The macro is the command itself, never a prefix: write `${sudo::/usr/bin/sensors} -u`, not `${sudo::/usr/bin/sensors} /usr/bin/sensors -u`. Name the command that runs, with the path that runs it, so the line that sudo needs in sudoers is that path. To test in a script whether sudo is enabled for a command, compare the macro with the command: `[ "${sudo::/usr/sbin/shutdown}" != /usr/sbin/shutdown ]`.
 
 `useSudo: true` alone elevates every `${sudo::command}` of the sources and criteria: they are what users allow in their sudoers file. A user who lists `useSudoCommands` elevates those only.

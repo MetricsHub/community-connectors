@@ -52,7 +52,7 @@ Write for an administrator who has the product, does not know MetricsHub, and wo
 1. **Introduction**, one or two short paragraphs without heading: what the product is, what the connector does and through which interface. It must make sense when quoted alone. Mention the former or usual names of the product, if any.
 2. **What is monitored**: the components, in the user's words, with the problems that are detected (*a failed disk, a degraded RAID set, a port that goes down*). No metric or attribute names. State what is notably **not** covered.
 3. **Supported systems**: models, generations, versions, operating systems, and where the limits are.
-4. **How to prepare the system**: the service, agent, utility or API to install or enable, the port, the account and the *minimum* privileges, as steps when there are several. Give the command that proves it works, if there is one.
+4. **How to prepare the system**: the service, agent, utility or API to install or enable, the port, the account and the *minimum* privileges, as steps when there are several. Give the command that proves it works, if there is one. For a connector that uses `executeLocally: true`: the utility to install on the machine running MetricsHub, and the [`osCommand` protocol to configure](sources/command-line.html#commands-with-executelocally) with its username and password.
 5. **Which connector to use**, when several connectors cover the same product: which one, and why.
 6. **Limits and troubleshooting**: real, specific cases only.
 

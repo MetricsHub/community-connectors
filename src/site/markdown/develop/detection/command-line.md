@@ -29,7 +29,7 @@ connector:
 | `type` | Yes | - | `commandLine` |
 | `commandLine` | Yes | - | Command string to execute. Must be non-blank. |
 | `expectedResult` | No | none | [Regular expression](../references-and-expressions.html#regular-expressions) used to validate command output. |
-| `executeLocally` | No | `false` | Run on the agent host instead of remote target. |
+| `executeLocally` | No | `false` | Run on the machine running MetricsHub instead of the monitored host. The user must configure `osCommand`. |
 | `authenticationCheck` | No | `false` | With `executeLocally: true`, marks the command whose success proves the configured credentials. See [Verifying the Credentials of a Local Command](#verifying-the-credentials-of-a-local-command). |
 | `timeout` | No | protocol default | Timeout in seconds. Must be `> 0` when provided. |
 | `errorMessage` | No | none | Connector-authored failure context (for logs/reporting). |
@@ -37,7 +37,7 @@ connector:
 
 ## Runtime Behavior
 
-- Command is executed on the targeted system through the configured protocols (SSH, WMI, or WinRM).
+- Command is executed on the targeted system through the protocol that the user configured (SSH, WMI, or WinRM), or directly when this system is the machine running MetricsHub: see [Where the Command Runs](../sources/command-line.html#where-the-command-runs).
 - The output (_stdout_ and _stderr_) of the command is captured. Result matching is case-insensitive and multiline.
 - If regex matches: criterion succeeds.
 - If regex does not match: criterion fails.
@@ -67,15 +67,20 @@ See below example on how command output is matched with `expectedResult`:
 When `executeLocally` is set to true, the command is not executed on the targeted host, but on the monitoring agent, where MetricsHub is running. This is useful for executing a specific utility to gather information from a system that doesn't have a proper shell (like the `SMCli` utility to connect to old IBM storage systems).
 
 > [!IMPORTANT]
-> Indicate clearly in the description and in the `reliesOn` field the prerequisites: the binary the command is referring to must be installed on the system where MetricsHub is running.
+> Indicate clearly in the [documentation](../documentation.html) of the connector and in the `reliesOn` field the prerequisites:
+>
+> - the binary the command is referring to must be installed on the system where MetricsHub is running;
+> - `osCommand` must be configured for the resource, with the username and password that the command sends to the targeted system. `ssh` alone still works in MetricsHub 4.0.00, with a warning, and will not in 5.0.00: see [Commands with executeLocally](../sources/command-line.html#commands-with-executelocally).
 
 With `executeLocally: true`, you can use the following macros in the command line, to specify the targeted system:
 
 | Macro | Description |
 |-------|-------------|
-| `${HOSTNAME}` or `%{HOSTNAME}` | Will be replaced by the actual hostname configured by the user. |
+| `${HOSTNAME}` or `%{HOSTNAME}` | Will be replaced by the hostname configured with the `osCommand` protocol if any, otherwise by the hostname of the resource. |
 | `${USERNAME}` or `%{USERNAME}`| Will be replaced by the username configured with the `osCommand` protocol in the MetricsHub configuration. |
 | `${PASSWORD}` or `%{PASSWORD}`| Will be replaced by the password configured with the `osCommand` protocol in the MetricsHub configuration. |
+
+When `osCommand` has no username and the resource also has `ssh`, the three values come from `ssh`.
 
 ### Verifying the Credentials of a Local Command
 

@@ -29,7 +29,7 @@ MetricsHub evaluates the loaded connectors against that resource and keeps only 
 
 A connector is considered applicable only if all of the following are true:
 
-- the runtime can execute the connector with the protocols configured on the resource (for example, `commandLine` requires SSH, WMI, or WinRM, while `http` requires HTTP)
+- the runtime can execute the connector with the protocols configured on the resource (for example, `commandLine` requires SSH, WMI, WinRM or [OS commands](../sources/command-line.html#where-the-command-runs), while `http` requires HTTP)
 - `connector.detection.appliesTo` contains the resource `host.type` configured by the user, or one of the types the host may be when the user configures none
 - every criterion in `connector.detection.criteria` succeeds
 - the connector is not superseded by another applicable connector through `connector.detection.supersedes`
