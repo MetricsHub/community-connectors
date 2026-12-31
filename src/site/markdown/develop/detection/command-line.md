@@ -88,7 +88,7 @@ The command runs on the agent, often with the credentials of the resource in its
 | Remote | `host.type` declared | Yes, when `appliesTo` contains this type |
 | Remote | `osCommand` configured | Yes, when `appliesTo` contains one of the detected types |
 
-This rule does not apply to a connector forced with `+`, or declared in `additionalConnectors`. With `force: false`, such an additional connector still goes through the other filters of automatic detection, such as `appliesTo` and the exclusions.
+This rule does not apply to a connector that the user names, in `connectors` or in `additionalConnectors`. Unless it is forced, such a connector still goes through the other filters of automatic detection, such as `appliesTo` and the exclusions.
 
 - Before a criterion that sends the credentials, put one that checks that the utility is installed, without credentials (for example `uemcli -version`).
 - When the connector applies to a common type such as `Linux`, this check is not enough: on an agent that has the utility, the password of every host of this type would be in its arguments. Set `disableAutoDetection: true`.

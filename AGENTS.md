@@ -50,7 +50,7 @@ MetricsHub is not a raw metric exporter. It is a **semantic normalization layer*
 2. Implement the YAML change.
 3. Implement or update an emulator/script when needed.
 4. Run `metricshub` against the emulator or device with `-c +<ConnectorId>` to force the connector while developing.
-5. Run it again with bare `-c <ConnectorId>`: forcing skips the `appliesTo`, `connectionTypes`, `disableAutoDetection`, `supersedes`, and `onLastResort` filters, so only the bare run proves that automatic detection selects the connector on its own. For a connector with `disableAutoDetection: true`, which runs only when forced with `+`, the bare run must select nothing.
+5. Run it again with bare `-c <ConnectorId>`: forcing skips the `appliesTo`, `connectionTypes`, `supersedes`, and `onLastResort` filters, so only the bare run proves that the detection selects the connector where it must. A bare name ignores `disableAutoDetection`: such a connector is tested like the others.
 6. Verify:
    - `metricshub.connector.status` is `ok`
    - discovered topology is coherent (no self-parenting, no fake IDs)
@@ -179,7 +179,7 @@ Because the host is `localhost`, MetricsHub runs `commandLine` sources locally a
 
 Follow the complete [Review Checklist](src/site/markdown/develop/contributing.md#review-checklist). In particular:
 
-- Detection is deterministic, follows the documented cheap-first order, and passes without `+` forcing (unless `disableAutoDetection: true`).
+- Detection is deterministic, follows the documented cheap-first order, and passes without `+` forcing.
 - Translation tables resolve, and `hw.status` produces only its declared state set: `ok`, `degraded`, or `failed` (a translation (typically its `default:`) may give `UNKNOWN` for a vendor value that reports no health, which reports no state; never `critical`); map vendor critical/non-recoverable states to `failed`. `state="present"` and `state="predicted_failure"` are separate boolean (`0`/`1`) series, not translated health values, and a new mapping does not map `state="present"` because MetricsHub supplies it.
 - `hw.type` appears on generic metrics shared by component types (`hw.status`, `hw.errors`, `hw.energy`, `hw.power`, `hw.power.limit`, `hw.power_state`), and a new mapping never puts it on type-specific metrics such as `hw.temperature`, `hw.fan.speed`, or `hw.voltage` (the existing Enterprise `hw.gpu.clock{hw.type=...}` signatures are kept; see [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md) section 4).
 - Vendor string and metric naming align with existing or superseded connectors unless a deliberate migration is documented.

@@ -29,7 +29,7 @@ metricshub <hostname> -t <type> <protocol flags> [-u <user> [-p <password>]] [op
 | Option | Purpose |
 | --- | --- |
 | `-pd`, `--patch-directory <dir>` | Load connector YAML from a local directory **on top of** the bundled connectors. Point it at `src/main/connector` so your working copy is the one that runs. |
-| `-c`, `--connectors <list>` | Connector selection: `+Id` forces selection (criteria still run, but automatic-selection filters are skipped), bare `Id` stages only it for automatic selection, `!Id` excludes it, `#tag` / `!#tag` stage/exclude whole categories. |
+| `-c`, `--connectors <list>` | Connector selection: `+Id` forces selection (criteria still run, but automatic-selection filters are skipped), bare `Id` tests it, even with `disableAutoDetection: true`, and selects it when its detection passes, `!Id` excludes it, `#tag` / `!#tag` stage/exclude whole categories. |
 | `-v`, `-vv`, `-vvv`, `-vvvv` | Verbosity: WARN, INFO, DEBUG, TRACE. Use `-vvv` to watch each detection criterion and source execute. |
 | `-s`, `--sequential` | Disable parallelism — easier-to-read logs while debugging. |
 | `-l`, `--list` | List the available connectors. |
@@ -70,8 +70,6 @@ When the target host is `localhost`, MetricsHub executes `commandLine` sources *
 ```bash
 metricshub localhost -t linux --ssh -u any -p any -pd src/main/connector -c +MyConnector
 ```
-
-Without the `+`, a connector that has a criterion with `executeLocally: true` is [not tested on `localhost`](detection/command-line.html#where-automatic-detection-tests-executelocally): use any other host name to check its automatic detection.
 
 To emulate a device, put stub scripts that print realistic output (and exit codes) ahead of the real binaries on your `PATH`, or point the connector's command at a local script while developing.
 
@@ -134,5 +132,5 @@ These recordings become the `src/it/resources/<ConnectorId>/emulation/` content 
 
 - Forgetting `-pd src/main/connector`: the **bundled** copy of the connector runs instead of your edited one, and your changes seem to have no effect.
 - Using `-t sto` or `-t net`: not accepted — write `storage` / `network`.
-- Testing only with `+MyConnector`: forcing still runs criteria but skips automatic-selection filters, so also run once with `-c MyConnector` (bare id) to verify `appliesTo`, `connectionTypes`, `supersedes`, and `onLastResort` behavior.
+- Testing only with `+MyConnector`: forcing still runs criteria but skips automatic-selection filters, so also run once with `-c MyConnector` (bare id) to verify `appliesTo`, `connectionTypes`, `supersedes`, and `onLastResort` behavior. Naming the connector skips `disableAutoDetection` and the [rule on `executeLocally`](detection/command-line.html#where-automatic-detection-tests-executelocally): run without `-c` to check them.
 - Unstable instance `id`s that create duplicates on the second run — watch for it before recording test resources.
