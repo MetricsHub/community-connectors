@@ -255,7 +255,7 @@ src/it/resources/<ConnectorId>/emulation/
 Then:
 
 - add a test class for your connector, `src/it/java/org/metricshub/connector/it/<ConnectorId>IT.java`, that extends `AbstractConnectorReplayIT` and passes `"<ConnectorId>"` to its constructor
-- run this test with `-DwriteExpected` to generate `expected/expected.json`, and review it
+- run this test with `-DwriteExpected` to generate `expected/expected.yaml`, and review it
 
 See [Integration Testing](integration-testing.html) for the full recording and generation workflow.
 

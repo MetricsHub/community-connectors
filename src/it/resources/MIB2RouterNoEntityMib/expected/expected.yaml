@@ -1,0 +1,50 @@
+connector/connector_MIB2:
+  attributes:
+    applies_to_os: "hpux,network,oob,other,storage,tru64,vms"
+    connector_id: "MIB2"
+    filename: "MIB2.yaml"
+    id: "MIB2"
+    name: "MIB-2 Standard SNMP Agent - Network Interfaces"
+    parent.id: "localhost"
+  metrics:
+    metricshub.connector.status: "ok"
+host/endpoint_host_localhost:
+  endpoint: true
+  attributes:
+    host.name: "localhost"
+    host.type: "network"
+    os.type: "network"
+  metrics:
+    hw.host.power{quality="estimated"}: 12.5
+    metricshub.host.configured: 1
+    metricshub.host.observed: 1
+    metricshub.host.up{protocol="emulation", check="connectivity"}: 1
+network/MIB2_network_1:
+  attributes:
+    __display_id: "Gi0/0"
+    connector_id: "MIB2"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "Gi0/0"
+    hw.parent.type: "enclosure"
+    id: "1"
+    name: "Gi0/0 (Ethernet)"
+    physical_address: "02 00 00 00 00 01"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "1000000000"
+  legacyTextParameters:
+    StatusInformation: "Up"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 125000000
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 0
+    hw.network.io{direction="receive"}: 1000
+    hw.network.io{direction="transmit"}: 2000
+    hw.network.packets{direction="receive"}: 100
+    hw.network.packets{direction="transmit"}: 200
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 11.25
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"

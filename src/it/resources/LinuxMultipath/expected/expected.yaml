@@ -1,0 +1,43 @@
+connector/connector_LinuxMultipath:
+  attributes:
+    applies_to_os: "linux"
+    connector_id: "LinuxMultipath"
+    filename: "LinuxMultipath.yaml"
+    id: "LinuxMultipath"
+    name: "Linux - Multipath"
+    parent.id: "localhost"
+  metrics:
+    metricshub.connector.status: "ok"
+host/endpoint_host_localhost:
+  endpoint: true
+  attributes:
+    host.name: "localhost"
+    host.type: "compute"
+    os.type: "linux"
+  metrics:
+    metricshub.host.configured: 1
+    metricshub.host.observed: 1
+    metricshub.host.up{protocol="emulation", check="connectivity"}: 1
+lun/LinuxMultipath_lun_mpatha:
+  attributes:
+    array_name: "mpatha (360000000000000000000000000000001) dm-0 EXAMPLE,ARRAY"
+    connector_id: "LinuxMultipath"
+    hw.parent.type: "enclosure"
+    id: "mpatha"
+    name: "mpatha (360000000000000000000000000000001) dm-0 EXAMPLE,ARRAY"
+  legacyTextParameters:
+    AvailablePathInformation: "Path: 1:0:0:1 sdb - Path: 2:0:0:1 sdc"
+  metrics:
+    hw.lun.paths: 2
+    hw.lun.paths.limit{limit_type="low.degraded"}: 1
+lun/LinuxMultipath_lun_mpathb:
+  attributes:
+    array_name: "mpathb (360000000000000000000000000000002) dm-1 EXAMPLE,ARRAY"
+    connector_id: "LinuxMultipath"
+    hw.parent.type: "enclosure"
+    id: "mpathb"
+    name: "mpathb (360000000000000000000000000000002) dm-1 EXAMPLE,ARRAY"
+  legacyTextParameters:
+    AvailablePathInformation: ""
+  metrics:
+    hw.lun.paths: 0

@@ -1,0 +1,105 @@
+battery/GenericUPS_battery_UPSBattery:
+  attributes:
+    __display_id: "UPS Battery"
+    connector_id: "GenericUPS"
+    hw.parent.type: "enclosure"
+    id: "UPS Battery"
+    name: "UPS Battery (UPS)"
+    type: "UPS"
+  legacyTextParameters:
+    StatusInformation: "Battery Normal"
+  metrics:
+    hw.battery.charge: 1
+    hw.battery.time_left: 2400
+    hw.status{hw.type="battery", state="present"}: 1
+    hw.status{hw.type="battery"}: "ok"
+connector/connector_GenericUPS:
+  attributes:
+    applies_to_os: "oob"
+    connector_id: "GenericUPS"
+    filename: "GenericUPS.yaml"
+    id: "GenericUPS"
+    name: "Generic UPS"
+    parent.id: "localhost"
+  metrics:
+    metricshub.connector.status: "ok"
+enclosure/GenericUPS_enclosure_UPS:
+  attributes:
+    __display_id: "UPS"
+    connector_id: "GenericUPS"
+    id: "UPS"
+    info: "1.0"
+    model: "UPS 3000"
+    name: "Enclosure: (Example UPS 3000)"
+    type: "UPS"
+    vendor: "Example"
+  legacyTextParameters:
+    StatusInformation: "Input Bad - Test In Progress"
+  metrics:
+    __hw.enclosure.energy.fake_counter_from: 100
+    hw.enclosure.power: 100
+    hw.status{hw.type="enclosure", state="present"}: 1
+    hw.status{hw.type="enclosure"}: "degraded"
+host/endpoint_host_localhost:
+  endpoint: true
+  attributes:
+    host.name: "localhost"
+    host.type: "compute"
+    os.type: "management"
+  metrics:
+    hw.host.ambient_temperature: 25
+    hw.host.heating_margin: 10
+    hw.host.power{quality="measured"}: 100
+    metricshub.host.configured: 1
+    metricshub.host.observed: 1
+    metricshub.host.up{protocol="emulation", check="connectivity"}: 1
+temperature/GenericUPS_temperature_UPSBatteryTemperature:
+  attributes:
+    __display_id: "UPS Battery Temperature"
+    __is_cpu_sensor: "false"
+    connector_id: "GenericUPS"
+    hw.parent.type: "enclosure"
+    id: "UPS Battery Temperature"
+    name: "UPS Battery Temperature (battery)"
+    sensor_location: "battery"
+  discoveryMetrics:
+    hw.temperature.limit{limit_type="high.critical"}: 45
+    hw.temperature.limit{limit_type="high.degraded"}: 35
+  metrics:
+    hw.temperature: 25
+voltage/GenericUPS_voltage_BatteryVoltage:
+  attributes:
+    __display_id: "Battery Voltage"
+    connector_id: "GenericUPS"
+    hw.parent.type: "enclosure"
+    id: "Battery Voltage"
+    name: "Battery Voltage (UPS)"
+    sensor_location: "UPS"
+  metrics:
+    hw.voltage: 54.7
+voltage/GenericUPS_voltage_Input1:
+  attributes:
+    __display_id: "Input 1"
+    connector_id: "GenericUPS"
+    hw.parent.type: "enclosure"
+    id: "Input 1"
+    name: "Input 1 (UPS)"
+    sensor_location: "UPS"
+  discoveryMetrics:
+    hw.voltage.limit{limit_type="high.critical"}: 253
+    hw.voltage.limit{limit_type="low.critical"}: 207
+  metrics:
+    hw.voltage: 190
+voltage/GenericUPS_voltage_Output1:
+  attributes:
+    __display_id: "Output 1"
+    connector_id: "GenericUPS"
+    hw.parent.type: "enclosure"
+    id: "Output 1"
+    name: "Output 1 (UPS)"
+    sensor_location: "UPS"
+  discoveryMetrics:
+    hw.voltage.limit{limit_type="high.critical"}: 253
+    hw.voltage.limit{limit_type="low.critical"}: 207
+  metrics:
+    hw.voltage: 230

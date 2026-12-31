@@ -21,7 +21,7 @@ Under this folder, create the following subfolders:
 | ----------- | --------------------------------------------------- |
 | `config`    | Contains `metricshub.yaml` used for replay          |
 | `emulation` | Contains recorded protocol data and emulation files |
-| `expected`  | Contains `expected.json`, the expected IT output    |
+| `expected`  | Contains `expected.yaml`, the expected IT output    |
 
 > [!IMPORTANT]
 > You must name the connector-specific resources folder exactly as the connector identifier configured in the `metricshub.yaml` (e.g., for `+Linux` in `metricshub.yaml` create `src/it/resources/Linux/`).
@@ -110,28 +110,23 @@ Create your connector's test class as described in section 5 below, then run it 
 mvn verify -DfailIfNoTests=false -DwriteExpected -Dit.test=MyConnectorIT
 ```
 
-This writes `src/it/resources/<MyConnectorId>/expected/expected.json`, then checks the replay against it. The file holds only what the test compares, one line per attribute and per metric:
+This writes `src/it/resources/<MyConnectorId>/expected/expected.yaml`, then checks the replay against it. The file holds only what the test compares, one line per attribute and per metric:
 
-```json
-{
-  "fan/MyConnector_fan_1": {
-    "attributes": {
-      "connector_id": "MyConnector",
-      "id": "1",
-      "name": "Fan 1"
-    },
-    "discoveryMetrics": {
-      "hw.fan.speed.limit": 500
-    },
-    "metrics": {
-      "hw.fan.speed": 5000,
-      "hw.status{hw.type=\"fan\"}": "ok"
-    }
-  }
-}
+```yaml
+fan/MyConnector_fan_1:
+  attributes:
+    connector_id: "MyConnector"
+    id: "1"
+    name: "Fan 1"
+  discoveryMetrics:
+    hw.fan.speed.limit: 500
+  metrics:
+    hw.fan.speed: 5000
+    hw.status{hw.type="fan"}: "ok"
 ```
 
 - Each monitor is named `<type>/<id>`. The monitors, the attributes, and the metrics are sorted.
+- A text is in quotes, a number is not. Keep the quotes when you edit the file by hand: YAML reads `1.10` as the number 1.1.
 - `discoveryMetrics` holds the metrics that the `discovery` job sets, `metrics` all the others.
 - `conditionalCollection`, `legacyTextParameters`, and `endpoint` are written only when they are set.
 - A number that depends on the time between the discovery and the collect, such as the result of `rate()` or `fakeCounter()`, is not written: the replay runs twice, and the numbers that differ are left out and listed in the output of the test. The counter of a rate that is always 0 stays 0, and is written. If anything else differs between the two runs, the file is not written and the test fails with the list of differences.
@@ -139,10 +134,10 @@ This writes `src/it/resources/<MyConnectorId>/expected/expected.json`, then chec
 
 Review the file to make sure that it holds the correct telemetry: it is written from what the connector does, right or wrong.
 
-When you modify a connector, run the same command again and review the diff of `expected.json`: each changed line must be a change that you intended. You can also edit the file by hand.
+When you modify a connector, run the same command again and review the diff of `expected.yaml`: each changed line must be a change that you intended. You can also edit the file by hand.
 
 > [!NOTE]
-> The test fails when a monitor is missing or unexpected. On a monitor, it ignores an attribute or a metric that `expected.json` does not hold: to check that a metric is absent, add a test method to the class of your connector.
+> The test fails when a monitor is missing or unexpected. On a monitor, it ignores an attribute or a metric that `expected.yaml` does not hold: to check that a metric is absent, add a test method to the class of your connector.
 
 > [!NOTE]
 > The replay runs one discovery cycle: the `discovery` jobs once, and the `simple` jobs twice (at discovery, then at collect). The second `simple` run removes the instances that the first run created and the second run no longer returns (see [When Instances Are Removed](monitors-and-jobs.html#when-instances-are-removed)). A recording that answers the two runs with different rows therefore removes instances from the expected output.

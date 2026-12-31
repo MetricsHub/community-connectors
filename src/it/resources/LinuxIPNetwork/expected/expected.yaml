@@ -1,0 +1,101 @@
+connector/connector_LinuxIPNetwork:
+  attributes:
+    applies_to_os: "linux"
+    connector_id: "LinuxIPNetwork"
+    filename: "LinuxIPNetwork.yaml"
+    id: "LinuxIPNetwork"
+    name: "Linux - Network (ip)"
+    parent.id: "anyHost"
+  metrics:
+    metricshub.connector.status: "ok"
+host/endpoint_host_anyHost:
+  endpoint: true
+  attributes:
+    host.name: "anyHost"
+    host.type: "compute"
+    os.type: "linux"
+  metrics:
+    hw.host.power{quality="estimated"}: 25
+    metricshub.host.configured: 1
+    metricshub.host.observed: 1
+    metricshub.host.up{protocol="emulation", check="connectivity"}: 1
+network/LinuxIPNetwork_network_eno1:
+  attributes:
+    connector_id: "LinuxIPNetwork"
+    hw.parent.type: "enclosure"
+    id: "eno1"
+    logical_address: "10.0.10.31"
+    logical_address_type: "IP"
+    name: "eno1"
+    physical_address: "00:19:99:c5:7b:dd"
+    physical_address_type: "MAC"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 125000000
+    hw.network.full_duplex: 1
+    hw.network.io{direction="receive"}: 893457329811
+    hw.network.io{direction="transmit"}: 947282002862
+    hw.network.packets{direction="receive"}: 6281134244
+    hw.network.packets{direction="transmit"}: 5438973106
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 11.25
+    hw.status{hw.type="network", state="present"}: 1
+network/LinuxIPNetwork_network_eno2:
+  attributes:
+    connector_id: "LinuxIPNetwork"
+    hw.parent.type: "enclosure"
+    id: "eno2"
+    logical_address: "10.1.1.31"
+    logical_address_type: "IP"
+    name: "eno2"
+    physical_address: "00:19:99:c5:7b:de"
+    physical_address_type: "MAC"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 125000000
+    hw.network.full_duplex: 1
+    hw.network.io{direction="receive"}: 67182358993
+    hw.network.io{direction="transmit"}: 11886
+    hw.network.packets{direction="receive"}: 988817378
+    hw.network.packets{direction="transmit"}: 283
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 11.25
+    hw.status{hw.type="network", state="present"}: 1
+network/LinuxIPNetwork_network_ipsec1:
+  attributes:
+    connector_id: "LinuxIPNetwork"
+    hw.parent.type: "enclosure"
+    id: "ipsec1"
+    logical_address: "10.5.142.100"
+    logical_address_type: "IP"
+    name: "ipsec1 (virtual)"
+    physical_address: ""
+    physical_address_type: "MAC"
+  metrics:
+    hw.errors{hw.type="network"}: 2
+    hw.network.io{direction="receive"}: 48213376
+    hw.network.io{direction="transmit"}: 12940852
+    hw.network.packets{direction="receive"}: 61204
+    hw.network.packets{direction="transmit"}: 43117
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 0
+    hw.status{hw.type="network", state="present"}: 1
+network/LinuxIPNetwork_network_swg0:
+  attributes:
+    connector_id: "LinuxIPNetwork"
+    hw.parent.type: "enclosure"
+    id: "swg0"
+    logical_address: "192.168.25.10"
+    logical_address_type: "IP"
+    name: "swg0 (virtual)"
+    physical_address: ""
+    physical_address_type: "MAC"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.io{direction="receive"}: 9184530
+    hw.network.io{direction="transmit"}: 31045712
+    hw.network.packets{direction="receive"}: 20871
+    hw.network.packets{direction="transmit"}: 35562
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 0
+    hw.status{hw.type="network", state="present"}: 1
