@@ -1,0 +1,51 @@
+connector/connector_WBEMGenDiskNT:
+  attributes:
+    applies_to_os: "windows"
+    connector_id: "WBEMGenDiskNT"
+    filename: "WBEMGenDiskNT.yaml"
+    id: "WBEMGenDiskNT"
+    name: "WMI - Disks"
+    parent.id: "localhost"
+  metrics:
+    metricshub.connector.status: "ok"
+disk_controller/WBEMGenDiskNT_disk_controller_PCIIDE\IDECHANNEL\4&27E16BB&0&0:
+  attributes:
+    connector_id: "WBEMGenDiskNT"
+    controller_number: "PCIIDE\\IDECHANNEL\\4&27E16BB&0&0"
+    hw.parent.type: "enclosure"
+    id: "PCIIDE\\IDECHANNEL\\4&27E16BB&0&0"
+    model: "ATA Channel 0"
+    name: "Disk Controller: PCIIDE\\IDECHANNEL\\4&27E16BB&0&0 (ATA Channel 0)"
+    vendor: ""
+  metrics:
+    hw.power{hw.type="disk_controller"}: 15
+    hw.status{hw.type="disk_controller", state="present"}: 1
+host/endpoint_host_localhost:
+  endpoint: true
+  attributes:
+    host.name: "localhost"
+    host.type: "compute"
+    os.type: "windows"
+  metrics:
+    hw.host.power{quality="estimated"}: 50
+    metricshub.host.configured: 1
+    metricshub.host.observed: 1
+    metricshub.host.up{protocol="emulation", check="connectivity"}: 1
+physical_disk/WBEMGenDiskNT_physical_disk_IDE\DiskHGST_HUS726020ALE614____________________APGNW7J0\5&1d9e0700&0&0.0.0_0:
+  attributes:
+    __display_id: "0"
+    connector_id: "WBEMGenDiskNT"
+    hw.parent.id: "PCIIDE\\IDECHANNEL\\4&27E16BB&0&0"
+    hw.parent.type: "disk_controller"
+    id: "IDE\\DiskHGST_HUS726020ALE614____________________APGNW7J0\\5&1d9e0700&0&0.0.0_0"
+    model: "HGST HUS726020ALE614 ATA Device"
+    name: "0 (HGST HUS726020ALE614 ATA Device - 2.00 TB)"
+  legacyTextParameters:
+    StatusInformation: ""
+  discoveryMetrics:
+    hw.physical_disk.size: 2000396321280
+  metrics:
+    hw.power{hw.type="physical_disk"}: 30
+    hw.status{hw.type="physical_disk", state="predicted_failure"}: 0
+    hw.status{hw.type="physical_disk", state="present"}: 1
+    hw.status{hw.type="physical_disk"}: "ok"

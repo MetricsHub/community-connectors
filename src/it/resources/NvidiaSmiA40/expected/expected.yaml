@@ -1,0 +1,66 @@
+connector/connector_NvidiaSmi:
+  attributes:
+    applies_to_os: "linux,windows"
+    connector_id: "NvidiaSmi"
+    filename: "NvidiaSmi.yaml"
+    id: "NvidiaSmi"
+    name: "Nvidia-Smi"
+    parent.id: "localhost"
+  metrics:
+    metricshub.connector.status: "ok"
+gpu/NvidiaSmi_gpu_GPU8D:
+  attributes:
+    __display_id: "GPU8D"
+    connector_id: "NvidiaSmi"
+    driver_version: "610.43.02"
+    firmware_version: "610.43.02"
+    hw.parent.type: "enclosure"
+    id: "GPU8D"
+    info: "GPU UUID: GPU-00000000-0000-0000-0000-000000000000 VBIOS Version: 94.02.5C.00.0F CUDA Version: 13.3"
+    model: "NVIDIA A40"
+    name: "GPU8D (NVIDIA - NVIDIA A40 - 44.99 GiB)"
+    serial_number: "0000000000000"
+    vendor: "NVIDIA"
+  discoveryMetrics:
+    hw.gpu.memory.limit: 48305799168
+    hw.gpu.memory.utilization.limit{limit_type="critical"}: 1
+    hw.gpu.memory.utilization.limit{limit_type="degraded"}: 1
+  metrics:
+    __hw.energy{hw.type="gpu"}.fake_counter_from: 114.12
+    __hw.gpu.io{direction="receive"}.fake_counter_from: 299008
+    __hw.gpu.io{direction="transmit"}.fake_counter_from: 17349632
+    hw.gpu.memory.usage{hw.memory.state="free"}: 1170210816
+    hw.gpu.memory.usage{hw.memory.state="reserved"}: 609222656
+    hw.gpu.memory.usage{hw.memory.state="used"}: 46528462848
+    hw.gpu.memory.utilization: 0.975774941390987
+    hw.gpu.utilization{task="decoder"}: 0
+    hw.gpu.utilization{task="encoder"}: 0
+    hw.gpu.utilization{task="general"}: 0
+    hw.power{hw.type="gpu"}: 114.12
+    hw.status{hw.type="gpu", state="present"}: 1
+host/endpoint_host_localhost:
+  endpoint: true
+  attributes:
+    host.name: "localhost"
+    host.type: "compute"
+    os.type: "linux"
+  metrics:
+    hw.host.heating_margin: 28.5
+    hw.host.power{quality="estimated"}: 126.8
+    metricshub.host.configured: 1
+    metricshub.host.observed: 1
+    metricshub.host.up{protocol="emulation", check="connectivity"}: 1
+temperature/NvidiaSmi_temperature_GPU8D:
+  attributes:
+    __display_id: "GPU8D"
+    __is_cpu_sensor: "false"
+    connector_id: "NvidiaSmi"
+    hw.parent.type: "enclosure"
+    id: "GPU8D"
+    name: "GPU8D (gpu)"
+    sensor_location: "gpu"
+  discoveryMetrics:
+    hw.temperature.limit{limit_type="high.critical"}: 95
+  metrics:
+    hw.temperature: 57
+    hw.temperature.limit{limit_type="high.degraded"}: 85.5

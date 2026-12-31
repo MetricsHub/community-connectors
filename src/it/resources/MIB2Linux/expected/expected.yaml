@@ -1,0 +1,102 @@
+connector/connector_MIB2Linux:
+  attributes:
+    applies_to_os: "linux"
+    connector_id: "MIB2Linux"
+    filename: "MIB2Linux.yaml"
+    id: "MIB2Linux"
+    name: "MIB-2 Standard SNMP Agent - Network Interfaces - Linux"
+    parent.id: "localhost"
+  metrics:
+    metricshub.connector.status: "ok"
+host/endpoint_host_localhost:
+  endpoint: true
+  attributes:
+    host.name: "localhost"
+    host.type: "compute"
+    os.type: "linux"
+  metrics:
+    hw.host.power{quality="estimated"}: 41.67
+    metricshub.host.configured: 1
+    metricshub.host.observed: 1
+    metricshub.host.up{protocol="emulation", check="connectivity"}: 1
+network/MIB2Linux_network_2:
+  attributes:
+    __display_id: "ens192"
+    connector_id: "MIB2Linux"
+    device_type: "Ethernet"
+    hw.parent.type: "enclosure"
+    id: "2"
+    name: "ens192 (Ethernet)"
+    physical_address: "02 00 00 00 00 02"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "1000000000"
+  legacyTextParameters:
+    StatusInformation: "Up"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 125000000
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 0
+    hw.network.io{direction="receive"}: 2000
+    hw.network.io{direction="transmit"}: 4000
+    hw.network.packets{direction="receive"}: 200
+    hw.network.packets{direction="transmit"}: 400
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 11.25
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2Linux_network_3:
+  attributes:
+    __display_id: "enp3s0f1"
+    connector_id: "MIB2Linux"
+    device_type: "Ethernet"
+    hw.parent.type: "enclosure"
+    id: "3"
+    name: "enp3s0f1 (Ethernet)"
+    physical_address: "02 00 00 00 00 03"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "10000000000"
+  legacyTextParameters:
+    StatusInformation: "Up"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 1250000000
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 0
+    hw.network.io{direction="receive"}: 3000
+    hw.network.io{direction="transmit"}: 6000
+    hw.network.packets{direction="receive"}: 300
+    hw.network.packets{direction="transmit"}: 600
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 15
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2Linux_network_4:
+  attributes:
+    __display_id: "eth0"
+    connector_id: "MIB2Linux"
+    device_type: "Ethernet"
+    hw.parent.type: "enclosure"
+    id: "4"
+    name: "eth0 (Ethernet)"
+    physical_address: "02 00 00 00 00 04"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "1000000000"
+  legacyTextParameters:
+    StatusInformation: "Up"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 125000000
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 0
+    hw.network.io{direction="receive"}: 4000
+    hw.network.io{direction="transmit"}: 8000
+    hw.network.packets{direction="receive"}: 400
+    hw.network.packets{direction="transmit"}: 800
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 11.25
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"

@@ -1,0 +1,132 @@
+connector/connector_WinStorageSpaces:
+  attributes:
+    applies_to_os: "windows"
+    connector_id: "WinStorageSpaces"
+    filename: "WinStorageSpaces.yaml"
+    id: "WinStorageSpaces"
+    name: "Windows Storage Spaces (WMI)"
+    parent.id: "localhost"
+  metrics:
+    metricshub.connector.status: "ok"
+disk_controller/WinStorageSpaces_disk_controller_Win32_SCSIController.DeviceID="PCI\\VEN_8086&DEV_A77F&SUBSYS_0C021028&REV_00\\3&11583659&1&70":
+  attributes:
+    connector_id: "WinStorageSpaces"
+    hw.parent.type: "enclosure"
+    id: "Win32_SCSIController.DeviceID=\"PCI\\\\VEN_8086&DEV_A77F&SUBSYS_0C021028&REV_00\\\\3&11583659&1&70\""
+    model: "Intel RST VMD Controller A77F"
+    name: "Disk Controller: Win32_SCSIController.DeviceID=\"PCI\\\\VEN_8086&DEV_A77F&SUBSYS_0C021028&REV_00\\\\3&11583659&1&70\" (Intel RST VMD Controller A77F)"
+  metrics:
+    hw.power{hw.type="disk_controller"}: 15
+    hw.status{hw.type="disk_controller", state="present"}: 1
+host/endpoint_host_localhost:
+  endpoint: true
+  attributes:
+    host.name: "localhost"
+    host.type: "compute"
+    os.type: "windows"
+  metrics:
+    hw.host.heating_margin: 5
+    hw.host.power{quality="estimated"}: 23.33
+    metricshub.host.configured: 1
+    metricshub.host.observed: 1
+    metricshub.host.up{protocol="emulation", check="connectivity"}: 1
+'logical_disk/WinStorageSpaces_logical_disk_C:':
+  attributes:
+    __display_id: "C: OS"
+    connector_id: "WinStorageSpaces"
+    hw.parent.type: "enclosure"
+    id: "C:"
+    info: "File System: NTFS"
+    name: "C: OS (474.06 GiB)"
+    type: "Volume"
+  legacyTextParameters:
+    StatusInformation: ""
+  discoveryMetrics:
+    hw.logical_disk.limit: 509021777920
+  metrics:
+    hw.logical_disk.usage{state="free"}: 1108045824
+    hw.status{hw.type="logical_disk"}: "ok"
+logical_disk/WinStorageSpaces_logical_disk_{1}\\PC-IT-TEST\root/Microsoft/Windows/Storage/Providers_v2\WSP_Volume.ObjectId="{b5462c96-b75f-11ee-9cd3-806e6f6e6963}:VO:\\?\Volume{40d24b39-69c0-4445-8c82-255a1ae17680}\":
+  attributes:
+    __display_id: "WINRETOOLS"
+    connector_id: "WinStorageSpaces"
+    hw.parent.type: "enclosure"
+    id: "{1}\\\\PC-IT-TEST\\root/Microsoft/Windows/Storage/Providers_v2\\WSP_Volume.ObjectId=\"{b5462c96-b75f-11ee-9cd3-806e6f6e6963}:VO:\\\\?\\Volume{40d24b39-69c0-4445-8c82-255a1ae17680}\\\""
+    info: "File System: NTFS"
+    name: "WINRETOOLS (990.00 MiB)"
+    type: "Volume"
+  legacyTextParameters:
+    StatusInformation: ""
+  discoveryMetrics:
+    hw.logical_disk.limit: 1038086144
+  metrics:
+    hw.logical_disk.usage{state="free"}: 94461952
+    hw.status{hw.type="logical_disk"}: "ok"
+logical_disk/WinStorageSpaces_logical_disk_{1}\\PC-IT-TEST\root/Microsoft/Windows/Storage/Providers_v2\WSP_Volume.ObjectId="{b5462c96-b75f-11ee-9cd3-806e6f6e6963}:VO:\\?\Volume{7d2f970f-9f13-4362-8497-a8dfc85cd13b}\":
+  attributes:
+    __display_id: "DELLSUPPORT"
+    connector_id: "WinStorageSpaces"
+    hw.parent.type: "enclosure"
+    id: "{1}\\\\PC-IT-TEST\\root/Microsoft/Windows/Storage/Providers_v2\\WSP_Volume.ObjectId=\"{b5462c96-b75f-11ee-9cd3-806e6f6e6963}:VO:\\\\?\\Volume{7d2f970f-9f13-4362-8497-a8dfc85cd13b}\\\""
+    info: "File System: NTFS"
+    name: "DELLSUPPORT (1.54 GiB)"
+    type: "Volume"
+  legacyTextParameters:
+    StatusInformation: ""
+  discoveryMetrics:
+    hw.logical_disk.limit: 1648357376
+  metrics:
+    hw.logical_disk.usage{state="free"}: 462671872
+    hw.status{hw.type="logical_disk"}: "ok"
+logical_disk/WinStorageSpaces_logical_disk_{1}\\PC-IT-TEST\root/Microsoft/Windows/Storage/Providers_v2\WSP_Volume.ObjectId="{b5462c96-b75f-11ee-9cd3-806e6f6e6963}:VO:\\?\Volume{9a7789f3-5c83-4fa6-9de7-c35c57577543}\":
+  attributes:
+    __display_id: "ESP"
+    connector_id: "WinStorageSpaces"
+    hw.parent.type: "enclosure"
+    id: "{1}\\\\PC-IT-TEST\\root/Microsoft/Windows/Storage/Providers_v2\\WSP_Volume.ObjectId=\"{b5462c96-b75f-11ee-9cd3-806e6f6e6963}:VO:\\\\?\\Volume{9a7789f3-5c83-4fa6-9de7-c35c57577543}\\\""
+    info: "File System: FAT32"
+    name: "ESP (236.00 MiB)"
+    type: "Volume"
+  legacyTextParameters:
+    StatusInformation: ""
+  discoveryMetrics:
+    hw.logical_disk.limit: 247463936
+  metrics:
+    hw.logical_disk.usage{state="free"}: 131684352
+    hw.status{hw.type="logical_disk"}: "ok"
+physical_disk/WinStorageSpaces_physical_disk_0:
+  attributes:
+    connector_id: "WinStorageSpaces"
+    firmware_version: "46305039"
+    hw.parent.id: "Win32_SCSIController.DeviceID=\"PCI\\\\VEN_8086&DEV_A77F&SUBSYS_0C021028&REV_00\\\\3&11583659&1&70\""
+    hw.parent.type: "disk_controller"
+    id: "0"
+    model: "PM9B1 NVMe Samsung 512GB - SSD - NVMe"
+    name: "0 (PM9B1 NVMe Samsung 512GB - SSD - NVMe - 512.11 GB)"
+    serial_number: "0025_38E3_31D9_53C0."
+  conditionalCollection:
+    hw.errors{hw.type="physical_disk"}: ""
+    hw.physical_disk.endurance_utilization{state="remaining"}: "0"
+  legacyTextParameters:
+    StatusInformation: ""
+  discoveryMetrics:
+    hw.physical_disk.size: 512110190592
+  metrics:
+    hw.physical_disk.endurance_utilization{state="remaining"}: 1
+    hw.power{hw.type="physical_disk"}: 6
+    hw.status{hw.type="physical_disk", state="predicted_failure"}: 0
+    hw.status{hw.type="physical_disk", state="present"}: 1
+    hw.status{hw.type="physical_disk"}: "ok"
+temperature/WinStorageSpaces_temperature_0:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WinStorageSpaces"
+    hw.parent.type: "enclosure"
+    id: "0"
+    name: "0 (PM9B1 NVMe Samsung 512GB - SSD - NVMe)"
+    sensor_location: "PM9B1 NVMe Samsung 512GB - SSD - NVMe"
+  discoveryMetrics:
+    hw.temperature.limit{limit_type="high.critical"}: 70
+    hw.temperature.limit{limit_type="high.degraded"}: 65
+  metrics:
+    hw.temperature: 60

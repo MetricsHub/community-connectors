@@ -1,0 +1,626 @@
+connector/connector_SmartMonLinux:
+  attributes:
+    applies_to_os: "linux"
+    connector_id: "SmartMonLinux"
+    filename: "SmartMonLinux.yaml"
+    id: "SmartMonLinux"
+    name: "SmartMon Tools"
+    parent.id: "anyHost"
+  metrics:
+    metricshub.connector.status: "ok"
+host/endpoint_host_anyHost:
+  endpoint: true
+  attributes:
+    host.name: "anyHost"
+    host.type: "compute"
+    os.type: "linux"
+  metrics:
+    hw.host.ambient_temperature: 28
+    hw.host.heating_margin: 19
+    hw.host.power{quality="estimated"}: 97.78
+    metricshub.host.configured: 1
+    metricshub.host.observed: 1
+    metricshub.host.up{protocol="emulation", check="connectivity"}: 1
+physical_disk/SmartMonLinux_physical_disk_/dev/nvme0:
+  attributes:
+    __device: "/dev/nvme0"
+    __device_type_option: " "
+    connector_id: "SmartMonLinux"
+    hw.parent.type: "enclosure"
+    id: "/dev/nvme0"
+    name: "/dev/nvme0 (SAMSUNG)"
+    serial_number: "S0EXAMPLE00001"
+    vendor: "SAMSUNG"
+  legacyTextParameters:
+    StatusInformation: "Working"
+  metrics:
+    hw.physical_disk.endurance_utilization{state="remaining"}: 0.88
+    hw.power{hw.type="physical_disk"}: 11
+    hw.status{hw.type="physical_disk", state="predicted_failure"}: 0
+    hw.status{hw.type="physical_disk", state="present"}: 1
+    hw.status{hw.type="physical_disk"}: "OK"
+physical_disk/SmartMonLinux_physical_disk_/dev/sda:
+  attributes:
+    __device: "/dev/sda"
+    __device_type_option: " "
+    connector_id: "SmartMonLinux"
+    hw.parent.type: "enclosure"
+    id: "/dev/sda"
+    name: "/dev/sda (TOSHIBA)"
+    serial_number: "47S0A01RF8KC"
+    vendor: "TOSHIBA"
+  legacyTextParameters:
+    StatusInformation: "Working"
+  metrics:
+    hw.errors.limit{limit_type="critical", hw.type="physical_disk"}: 1
+    hw.errors{hw.type="physical_disk", error.type="corrected", disk.io.direction="read"}: 0
+    hw.errors{hw.type="physical_disk", error.type="corrected", disk.io.direction="write"}: 0
+    hw.errors{hw.type="physical_disk", error.type="ecc_delayed", disk.io.direction="read"}: 12701
+    hw.errors{hw.type="physical_disk", error.type="ecc_delayed", disk.io.direction="write"}: 0
+    hw.errors{hw.type="physical_disk", error.type="ecc_fast", disk.io.direction="read"}: 0
+    hw.errors{hw.type="physical_disk", error.type="ecc_fast", disk.io.direction="write"}: 0
+    hw.errors{hw.type="physical_disk", error.type="invocations", disk.io.direction="read"}: 0
+    hw.errors{hw.type="physical_disk", error.type="invocations", disk.io.direction="write"}: 0
+    hw.errors{hw.type="physical_disk", error.type="non_medium"}: 24
+    hw.errors{hw.type="physical_disk", error.type="rereads_rewrites", disk.io.direction="read"}: 0
+    hw.errors{hw.type="physical_disk", error.type="rereads_rewrites", disk.io.direction="write"}: 0
+    hw.errors{hw.type="physical_disk", error.type="uncorrected", disk.io.direction="read"}: 0
+    hw.errors{hw.type="physical_disk", error.type="uncorrected", disk.io.direction="write"}: 0
+    hw.power{hw.type="physical_disk"}: 11
+    hw.status{hw.type="physical_disk", state="predicted_failure"}: 0
+    hw.status{hw.type="physical_disk", state="present"}: 1
+    hw.status{hw.type="physical_disk"}: "OK"
+physical_disk/SmartMonLinux_physical_disk_/dev/sdb:
+  attributes:
+    __device: "/dev/sdb"
+    __device_type_option: "-d sat"
+    connector_id: "SmartMonLinux"
+    hw.parent.type: "enclosure"
+    id: "/dev/sdb"
+    name: "/dev/sdb (SAMSUNG)"
+    serial_number: "S3LHNX0J800021"
+    vendor: "SAMSUNG"
+  legacyTextParameters:
+    StatusInformation: "Working"
+  metrics:
+    hw.power{hw.type="physical_disk"}: 11
+    hw.status{hw.type="physical_disk", state="predicted_failure"}: 0
+    hw.status{hw.type="physical_disk", state="present"}: 1
+    hw.status{hw.type="physical_disk"}: "OK"
+physical_disk/SmartMonLinux_physical_disk_/dev/sdc:
+  attributes:
+    __device: "/dev/sdc"
+    __device_type_option: "-d sat"
+    connector_id: "SmartMonLinux"
+    hw.parent.type: "enclosure"
+    id: "/dev/sdc"
+    name: "/dev/sdc (SAMSUNG)"
+    serial_number: "S3LHNX0J800024"
+    vendor: "SAMSUNG"
+  legacyTextParameters:
+    StatusInformation: "Working"
+  metrics:
+    hw.power{hw.type="physical_disk"}: 11
+    hw.status{hw.type="physical_disk", state="predicted_failure"}: 0
+    hw.status{hw.type="physical_disk", state="present"}: 1
+    hw.status{hw.type="physical_disk"}: "OK"
+physical_disk/SmartMonLinux_physical_disk_/dev/sdd:
+  attributes:
+    __device: "/dev/sdd"
+    __device_type_option: "-d sat"
+    connector_id: "SmartMonLinux"
+    hw.parent.type: "enclosure"
+    id: "/dev/sdd"
+    name: "/dev/sdd (SAMSUNG)"
+    serial_number: "S3LHNX0J800016"
+    vendor: "SAMSUNG"
+  legacyTextParameters:
+    StatusInformation: "Working"
+  metrics:
+    hw.power{hw.type="physical_disk"}: 11
+    hw.status{hw.type="physical_disk", state="predicted_failure"}: 0
+    hw.status{hw.type="physical_disk", state="present"}: 1
+    hw.status{hw.type="physical_disk"}: "OK"
+physical_disk/SmartMonLinux_physical_disk_/dev/sde:
+  attributes:
+    __device: "/dev/sde"
+    __device_type_option: "-d sat"
+    connector_id: "SmartMonLinux"
+    hw.parent.type: "enclosure"
+    id: "/dev/sde"
+    name: "/dev/sde (SAMSUNG)"
+    serial_number: "S3LHNX0J800026"
+    vendor: "SAMSUNG"
+  legacyTextParameters:
+    StatusInformation: "Working"
+  metrics:
+    hw.power{hw.type="physical_disk"}: 11
+    hw.status{hw.type="physical_disk", state="predicted_failure"}: 0
+    hw.status{hw.type="physical_disk", state="present"}: 1
+    hw.status{hw.type="physical_disk"}: "OK"
+physical_disk/SmartMonLinux_physical_disk_/dev/sdfmegaraid,00:
+  attributes:
+    __device: "/dev/sdf"
+    __device_type_option: "-d megaraid,00"
+    connector_id: "SmartMonLinux"
+    hw.parent.type: "enclosure"
+    id: "/dev/sdf megaraid,00"
+    name: "/dev/sdf megaraid00 (SEAGATE)"
+    serial_number: "W0EXAMPLE1"
+    vendor: "SEAGATE"
+  legacyTextParameters:
+    StatusInformation: "Unknown Status"
+  metrics:
+    hw.errors.limit{limit_type="critical", hw.type="physical_disk"}: 1
+    hw.errors{hw.type="physical_disk", error.type="corrected", disk.io.direction="read"}: 3
+    hw.errors{hw.type="physical_disk", error.type="corrected", disk.io.direction="write"}: 0
+    hw.errors{hw.type="physical_disk", error.type="ecc_delayed", disk.io.direction="read"}: 3
+    hw.errors{hw.type="physical_disk", error.type="ecc_delayed", disk.io.direction="write"}: 0
+    hw.errors{hw.type="physical_disk", error.type="ecc_fast", disk.io.direction="read"}: 0
+    hw.errors{hw.type="physical_disk", error.type="ecc_fast", disk.io.direction="write"}: 0
+    hw.errors{hw.type="physical_disk", error.type="invocations", disk.io.direction="read"}: 0
+    hw.errors{hw.type="physical_disk", error.type="invocations", disk.io.direction="write"}: 0
+    hw.errors{hw.type="physical_disk", error.type="non_medium"}: 0
+    hw.errors{hw.type="physical_disk", error.type="rereads_rewrites", disk.io.direction="read"}: 0
+    hw.errors{hw.type="physical_disk", error.type="rereads_rewrites", disk.io.direction="write"}: 0
+    hw.errors{hw.type="physical_disk", error.type="uncorrected", disk.io.direction="read"}: 0
+    hw.errors{hw.type="physical_disk", error.type="uncorrected", disk.io.direction="write"}: 0
+    hw.power{hw.type="physical_disk"}: 11
+    hw.status{hw.type="physical_disk", state="predicted_failure"}: 0
+    hw.status{hw.type="physical_disk", state="present"}: 1
+    hw.status{hw.type="physical_disk"}: "UNKNOWN"
+physical_disk/SmartMonLinux_physical_disk_/dev/sdfmegaraid,01:
+  attributes:
+    __device: "/dev/sdf"
+    __device_type_option: "-d megaraid,01"
+    connector_id: "SmartMonLinux"
+    hw.parent.type: "enclosure"
+    id: "/dev/sdf megaraid,01"
+    name: "/dev/sdf megaraid01 (SEAGATE)"
+    serial_number: "W0EXAMPLE2"
+    vendor: "SEAGATE"
+  legacyTextParameters:
+    StatusInformation: "Unknown Status"
+  metrics:
+    hw.errors.limit{limit_type="critical", hw.type="physical_disk"}: 1
+    hw.errors{hw.type="physical_disk", error.type="corrected", disk.io.direction="read"}: 57
+    hw.errors{hw.type="physical_disk", error.type="corrected", disk.io.direction="write"}: 0
+    hw.errors{hw.type="physical_disk", error.type="ecc_delayed", disk.io.direction="read"}: 57
+    hw.errors{hw.type="physical_disk", error.type="ecc_delayed", disk.io.direction="write"}: 0
+    hw.errors{hw.type="physical_disk", error.type="ecc_fast", disk.io.direction="read"}: 0
+    hw.errors{hw.type="physical_disk", error.type="ecc_fast", disk.io.direction="write"}: 0
+    hw.errors{hw.type="physical_disk", error.type="invocations", disk.io.direction="read"}: 0
+    hw.errors{hw.type="physical_disk", error.type="invocations", disk.io.direction="write"}: 0
+    hw.errors{hw.type="physical_disk", error.type="non_medium"}: 0
+    hw.errors{hw.type="physical_disk", error.type="rereads_rewrites", disk.io.direction="read"}: 0
+    hw.errors{hw.type="physical_disk", error.type="rereads_rewrites", disk.io.direction="write"}: 0
+    hw.errors{hw.type="physical_disk", error.type="uncorrected", disk.io.direction="read"}: 0
+    hw.errors{hw.type="physical_disk", error.type="uncorrected", disk.io.direction="write"}: 0
+    hw.power{hw.type="physical_disk"}: 11
+    hw.status{hw.type="physical_disk", state="predicted_failure"}: 1
+    hw.status{hw.type="physical_disk", state="present"}: 1
+    hw.status{hw.type="physical_disk"}: "UNKNOWN"
+smart/SmartMonLinux_smart_/dev/nvme0_AvailableSpare:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/nvme0"
+    hw.physical_disk.smart_attribute: "Available Spare"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 97
+smart/SmartMonLinux_smart_/dev/nvme0_MediaandDataIntegrityErrors:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/nvme0"
+    hw.physical_disk.smart_attribute: "Media and Data Integrity Errors"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 1024
+smart/SmartMonLinux_smart_/dev/sdb_CRCErrorCount:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdb"
+    hw.physical_disk.smart_attribute: "CRC Error Count"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 0
+smart/SmartMonLinux_smart_/dev/sdb_CurrentPendingSector:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdb"
+    hw.physical_disk.smart_attribute: "Current Pending Sector"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 0
+smart/SmartMonLinux_smart_/dev/sdb_ECCErrorRate:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdb"
+    hw.physical_disk.smart_attribute: "ECC Error Rate"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 0
+smart/SmartMonLinux_smart_/dev/sdb_EndtoEndError:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdb"
+    hw.physical_disk.smart_attribute: "End to End Error"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 0
+smart/SmartMonLinux_smart_/dev/sdb_EraseFailCountTotal:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdb"
+    hw.physical_disk.smart_attribute: "Erase Fail Count Total"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 0
+smart/SmartMonLinux_smart_/dev/sdb_ProgramFailCntTotal:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdb"
+    hw.physical_disk.smart_attribute: "Program Fail Cnt Total"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 0
+smart/SmartMonLinux_smart_/dev/sdb_ReallocatedSectorCt:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdb"
+    hw.physical_disk.smart_attribute: "Reallocated Sector Ct"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 0
+smart/SmartMonLinux_smart_/dev/sdb_RuntimeBadBlock:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdb"
+    hw.physical_disk.smart_attribute: "Runtime Bad Block"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 0
+smart/SmartMonLinux_smart_/dev/sdb_UncorrectableErrorCnt:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdb"
+    hw.physical_disk.smart_attribute: "Uncorrectable Error Cnt"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 0
+smart/SmartMonLinux_smart_/dev/sdc_CRCErrorCount:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdc"
+    hw.physical_disk.smart_attribute: "CRC Error Count"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 0
+smart/SmartMonLinux_smart_/dev/sdc_CurrentPendingSector:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdc"
+    hw.physical_disk.smart_attribute: "Current Pending Sector"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 0
+smart/SmartMonLinux_smart_/dev/sdc_ECCErrorRate:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdc"
+    hw.physical_disk.smart_attribute: "ECC Error Rate"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 26
+smart/SmartMonLinux_smart_/dev/sdc_EndtoEndError:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdc"
+    hw.physical_disk.smart_attribute: "End to End Error"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 0
+smart/SmartMonLinux_smart_/dev/sdc_EraseFailCountTotal:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdc"
+    hw.physical_disk.smart_attribute: "Erase Fail Count Total"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 0
+smart/SmartMonLinux_smart_/dev/sdc_ProgramFailCntTotal:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdc"
+    hw.physical_disk.smart_attribute: "Program Fail Cnt Total"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 0
+smart/SmartMonLinux_smart_/dev/sdc_ReallocatedSectorCt:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdc"
+    hw.physical_disk.smart_attribute: "Reallocated Sector Ct"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 64
+smart/SmartMonLinux_smart_/dev/sdc_RuntimeBadBlock:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdc"
+    hw.physical_disk.smart_attribute: "Runtime Bad Block"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 64
+smart/SmartMonLinux_smart_/dev/sdc_UncorrectableErrorCnt:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdc"
+    hw.physical_disk.smart_attribute: "Uncorrectable Error Cnt"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 26
+smart/SmartMonLinux_smart_/dev/sdd_CRCErrorCount:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdd"
+    hw.physical_disk.smart_attribute: "CRC Error Count"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 0
+smart/SmartMonLinux_smart_/dev/sdd_CurrentPendingSector:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdd"
+    hw.physical_disk.smart_attribute: "Current Pending Sector"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 0
+smart/SmartMonLinux_smart_/dev/sdd_ECCErrorRate:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdd"
+    hw.physical_disk.smart_attribute: "ECC Error Rate"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 197
+smart/SmartMonLinux_smart_/dev/sdd_EndtoEndError:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdd"
+    hw.physical_disk.smart_attribute: "End to End Error"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 0
+smart/SmartMonLinux_smart_/dev/sdd_EraseFailCountTotal:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdd"
+    hw.physical_disk.smart_attribute: "Erase Fail Count Total"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 0
+smart/SmartMonLinux_smart_/dev/sdd_ProgramFailCntTotal:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdd"
+    hw.physical_disk.smart_attribute: "Program Fail Cnt Total"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 0
+smart/SmartMonLinux_smart_/dev/sdd_ReallocatedSectorCt:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdd"
+    hw.physical_disk.smart_attribute: "Reallocated Sector Ct"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 68
+smart/SmartMonLinux_smart_/dev/sdd_RuntimeBadBlock:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdd"
+    hw.physical_disk.smart_attribute: "Runtime Bad Block"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 68
+smart/SmartMonLinux_smart_/dev/sdd_UncorrectableErrorCnt:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sdd"
+    hw.physical_disk.smart_attribute: "Uncorrectable Error Cnt"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 197
+smart/SmartMonLinux_smart_/dev/sde_CRCErrorCount:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sde"
+    hw.physical_disk.smart_attribute: "CRC Error Count"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 0
+smart/SmartMonLinux_smart_/dev/sde_CurrentPendingSector:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sde"
+    hw.physical_disk.smart_attribute: "Current Pending Sector"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 0
+smart/SmartMonLinux_smart_/dev/sde_ECCErrorRate:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sde"
+    hw.physical_disk.smart_attribute: "ECC Error Rate"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 69
+smart/SmartMonLinux_smart_/dev/sde_EndtoEndError:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sde"
+    hw.physical_disk.smart_attribute: "End to End Error"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 0
+smart/SmartMonLinux_smart_/dev/sde_EraseFailCountTotal:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sde"
+    hw.physical_disk.smart_attribute: "Erase Fail Count Total"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 0
+smart/SmartMonLinux_smart_/dev/sde_ProgramFailCntTotal:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sde"
+    hw.physical_disk.smart_attribute: "Program Fail Cnt Total"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 0
+smart/SmartMonLinux_smart_/dev/sde_ReallocatedSectorCt:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sde"
+    hw.physical_disk.smart_attribute: "Reallocated Sector Ct"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 44
+smart/SmartMonLinux_smart_/dev/sde_RuntimeBadBlock:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sde"
+    hw.physical_disk.smart_attribute: "Runtime Bad Block"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 44
+smart/SmartMonLinux_smart_/dev/sde_UncorrectableErrorCnt:
+  attributes:
+    connector_id: "SmartMonLinux"
+    hw.id: "/dev/sde"
+    hw.physical_disk.smart_attribute: "Uncorrectable Error Cnt"
+    name: "smart"
+  metrics:
+    hw.physical_disk.smart: 69
+temperature/SmartMonLinux_temperature_/dev/nvme0:
+  attributes:
+    __device: "/dev/nvme0"
+    __device_type_option: " "
+    __is_cpu_sensor: "false"
+    connector_id: "SmartMonLinux"
+    hw.parent.type: "enclosure"
+    id: "/dev/nvme0"
+    name: "/dev/nvme0 (Harddisk)"
+    sensor_location: "Harddisk"
+  discoveryMetrics:
+    hw.temperature.limit{limit_type="high.critical"}: 85
+    hw.temperature.limit{limit_type="high.degraded"}: 81
+  metrics:
+    hw.temperature: 38
+temperature/SmartMonLinux_temperature_/dev/sda:
+  attributes:
+    __device: "/dev/sda"
+    __device_type_option: " "
+    __is_cpu_sensor: "false"
+    connector_id: "SmartMonLinux"
+    hw.parent.type: "enclosure"
+    id: "/dev/sda"
+    name: "/dev/sda (Harddisk)"
+    sensor_location: "Harddisk"
+  discoveryMetrics:
+    hw.temperature.limit{limit_type="high.degraded"}: 65
+  metrics:
+    hw.temperature: 28
+    hw.temperature.limit{limit_type="high.critical"}: 71.5
+temperature/SmartMonLinux_temperature_/dev/sdb:
+  attributes:
+    __device: "/dev/sdb"
+    __device_type_option: "-d sat"
+    __is_cpu_sensor: "false"
+    connector_id: "SmartMonLinux"
+    hw.parent.type: "enclosure"
+    id: "/dev/sdb"
+    name: "/dev/sdb (Harddisk)"
+    sensor_location: "Harddisk"
+  discoveryMetrics:
+    hw.temperature.limit{limit_type="high.degraded"}: 53
+  metrics:
+    hw.temperature: 34
+    hw.temperature.limit{limit_type="high.critical"}: 58.300000000000004
+temperature/SmartMonLinux_temperature_/dev/sdc:
+  attributes:
+    __device: "/dev/sdc"
+    __device_type_option: "-d sat"
+    __is_cpu_sensor: "false"
+    connector_id: "SmartMonLinux"
+    hw.parent.type: "enclosure"
+    id: "/dev/sdc"
+    name: "/dev/sdc (Harddisk)"
+    sensor_location: "Harddisk"
+  discoveryMetrics:
+    hw.temperature.limit{limit_type="high.degraded"}: 53
+  metrics:
+    hw.temperature: 34
+    hw.temperature.limit{limit_type="high.critical"}: 58.300000000000004
+temperature/SmartMonLinux_temperature_/dev/sdd:
+  attributes:
+    __device: "/dev/sdd"
+    __device_type_option: "-d sat"
+    __is_cpu_sensor: "false"
+    connector_id: "SmartMonLinux"
+    hw.parent.type: "enclosure"
+    id: "/dev/sdd"
+    name: "/dev/sdd (Harddisk)"
+    sensor_location: "Harddisk"
+  discoveryMetrics:
+    hw.temperature.limit{limit_type="high.degraded"}: 53
+  metrics:
+    hw.temperature: 33
+    hw.temperature.limit{limit_type="high.critical"}: 58.300000000000004
+temperature/SmartMonLinux_temperature_/dev/sde:
+  attributes:
+    __device: "/dev/sde"
+    __device_type_option: "-d sat"
+    __is_cpu_sensor: "false"
+    connector_id: "SmartMonLinux"
+    hw.parent.type: "enclosure"
+    id: "/dev/sde"
+    name: "/dev/sde (Harddisk)"
+    sensor_location: "Harddisk"
+  discoveryMetrics:
+    hw.temperature.limit{limit_type="high.degraded"}: 53
+  metrics:
+    hw.temperature: 34
+    hw.temperature.limit{limit_type="high.critical"}: 58.300000000000004
+temperature/SmartMonLinux_temperature_/dev/sdfmegaraid,00:
+  attributes:
+    __device: "/dev/sdf"
+    __device_type_option: "-d megaraid,00"
+    __is_cpu_sensor: "false"
+    connector_id: "SmartMonLinux"
+    hw.parent.type: "enclosure"
+    id: "/dev/sdf megaraid,00"
+    name: "/dev/sdf megaraid,00 (Harddisk)"
+    sensor_location: "Harddisk"
+  discoveryMetrics:
+    hw.temperature.limit{limit_type="high.degraded"}: 60
+  metrics:
+    hw.temperature: 31
+    hw.temperature.limit{limit_type="high.critical"}: 66
+temperature/SmartMonLinux_temperature_/dev/sdfmegaraid,01:
+  attributes:
+    __device: "/dev/sdf"
+    __device_type_option: "-d megaraid,01"
+    __is_cpu_sensor: "false"
+    connector_id: "SmartMonLinux"
+    hw.parent.type: "enclosure"
+    id: "/dev/sdf megaraid,01"
+    name: "/dev/sdf megaraid,01 (Harddisk)"
+    sensor_location: "Harddisk"
+  discoveryMetrics:
+    hw.temperature.limit{limit_type="high.degraded"}: 60
+  metrics:
+    hw.temperature: 35
+    hw.temperature.limit{limit_type="high.critical"}: 66

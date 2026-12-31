@@ -1,0 +1,60 @@
+connector/connector_LinuxService:
+  attributes:
+    applies_to_os: "linux"
+    connector_id: "LinuxService"
+    filename: "LinuxService.yaml"
+    id: "LinuxService"
+    name: "Linux - Service (systemctl)"
+    parent.id: "anyHost"
+  metrics:
+    metricshub.connector.status: "ok"
+host/endpoint_host_anyHost:
+  endpoint: true
+  attributes:
+    host.name: "anyHost"
+    host.type: "compute"
+    os.type: "linux"
+  metrics:
+    metricshub.host.configured: 1
+    metricshub.host.observed: 1
+    metricshub.host.up{protocol="emulation", check="connectivity"}: 1
+service/LinuxService_service_dead:
+  attributes:
+    connector_id: "LinuxService"
+    id: "dead"
+  metrics:
+    system.service.status: "dead"
+    system.service.status{state="active"}: 0
+    system.service.status{state="loaded"}: 1
+service/LinuxService_service_exited:
+  attributes:
+    connector_id: "LinuxService"
+    id: "exited"
+  metrics:
+    system.service.status: "exited"
+    system.service.status{state="active"}: 1
+    system.service.status{state="loaded"}: 1
+service/LinuxService_service_failed:
+  attributes:
+    connector_id: "LinuxService"
+    id: "failed"
+  metrics:
+    system.service.status: "failed"
+    system.service.status{state="active"}: 0
+    system.service.status{state="loaded"}: 1
+service/LinuxService_service_running:
+  attributes:
+    connector_id: "LinuxService"
+    id: "running"
+  metrics:
+    system.service.status: "running"
+    system.service.status{state="active"}: 1
+    system.service.status{state="loaded"}: 1
+service/LinuxService_service_stopped:
+  attributes:
+    connector_id: "LinuxService"
+    id: "stopped"
+  metrics:
+    system.service.status: "dead"
+    system.service.status{state="active"}: 0
+    system.service.status{state="loaded"}: 1

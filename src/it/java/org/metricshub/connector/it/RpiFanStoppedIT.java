@@ -16,7 +16,7 @@ class RpiFanStoppedIT extends AbstractConnectorReplayIT {
 	}
 
 	/**
-	 * The replay ignores the metrics that expected.json does not list: check that the speed is absent.
+	 * The replay ignores the metrics that expected.yaml does not list: check that the speed is absent.
 	 */
 	@Test
 	void testStoppedFanHasNoSpeed() throws Exception {
