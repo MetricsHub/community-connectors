@@ -71,6 +71,8 @@ When the target host is `localhost`, MetricsHub executes `commandLine` sources *
 metricshub localhost -t linux --ssh -u any -p any -pd src/main/connector -c +MyConnector
 ```
 
+Without the `+`, a connector that has a criterion with `executeLocally: true` is [not tested on `localhost`](detection/command-line.html#where-automatic-detection-tests-executelocally): use any other host name to check its automatic detection.
+
 To emulate a device, put stub scripts that print realistic output (and exit codes) ahead of the real binaries on your `PATH`, or point the connector's command at a local script while developing.
 
 ### SNMP Connectors: snmpsim
