@@ -50,14 +50,14 @@ function hex_to_decimal(hex_text,    clean_hex,position,char,digit,decimal_value
   for(position=1; position<=length(clean_hex); position++){
     char=substr(clean_hex,position,1)
     if(char>="0" && char<="9") digit=char+0
-    else digit=index("abcdef",tolower(char))
+    else digit=9+index("abcdef",tolower(char))
     decimal_value = decimal_value*16 + digit
   }
   return decimal_value
 }
 
 # --- filtering (discrete devices) ---
-# The entity types that Ipmi-header monitors, plus System Board and BIOS, whose states
+# The entity types that Ipmi-header monitors, plus System Board, System Chassis and BIOS, whose states
 # interpret_sensors.awk adds to the enclosure status
 function is_kept_discrete_type(entity_type){
   return (entity_type=="External Environment" || \
@@ -74,6 +74,7 @@ function is_kept_discrete_type(entity_type){
           entity_type=="Processing Blade" || \
           entity_type=="Fan Device" || \
           entity_type=="System Board" || \
+          entity_type=="System Chassis" || \
           entity_type=="BIOS")
 }
 
@@ -158,25 +159,30 @@ function parse_entity_info(record_text,    entity_text,address_only,open_paren,c
   if(entity_instance==entity_address) entity_instance="0"
 }
 
-# Extract the [STATE] blocks of the present states, before the event history ("Assertion Events", "Deassertion Events")
-# and "Assertions Enabled", dedupe per call using stamp
-function collect_states_before_assertions(record_text,    cutoff_pos,left_text,open_pos,close_pos,state_text,states_out){
-  cutoff_pos=match(record_text,/(Assertion|Deassertion) Events|Assertions Enabled/)
-  left_text = (cutoff_pos ? substr(record_text,1,cutoff_pos-1) : record_text)
-
-  states_out=""
+# Only the current States Asserted field and its bracketed continuation
+# lines describe live faults. Event history and enable masks can occur
+# on either side of it. Ignore brackets in the sensor name as well.
+function collect_asserted_states(    col,line,active,open_pos,close_pos,state_text,states_out){
   dedupe_stamp++
-  while(1){
-    open_pos=index(left_text,"["); if(!open_pos) break
-    left_text=substr(left_text,open_pos+1)
-    close_pos=index(left_text,"]"); if(!close_pos) break
+  for(col=2; col<=NF; col++){
+    line=trim($col)
+    if(line ~ /^States Asserted[ \t]*:/){
+      active=1
+      sub(/^States Asserted[ \t]*:[ \t]*/, "", line)
+    } else if(!active) continue
+    else if(line !~ /^\[/) break
 
-    state_text=trim(substr(left_text,1,close_pos-1))
-    if(state_text!="" && seen_state_stamp[state_text]!=dedupe_stamp){
-      seen_state_stamp[state_text]=dedupe_stamp
-      states_out = states_out (states_out=="" ? "" : "\n") state_text
+    while((open_pos=index(line,"["))>0){
+      line=substr(line,open_pos+1)
+      close_pos=index(line,"]")
+      if(!close_pos) break
+      state_text=trim(substr(line,1,close_pos-1))
+      if(state_text!="" && seen_state_stamp[state_text]!=dedupe_stamp){
+        seen_state_stamp[state_text]=dedupe_stamp
+        states_out = states_out (states_out=="" ? "" : "\n") state_text
+      }
+      line=substr(line,close_pos+1)
     }
-    left_text=substr(left_text,close_pos+1)
   }
   return states_out
 }
@@ -198,7 +204,8 @@ function emit_device_for_entity(entity_key,    device_key,fru_id,vendor,model,se
   device_key = device_type_by_entity[entity_key] SUBSEP device_instance_by_entity[entity_key]
   if(!(device_key in device_status_by_key)) return
 
-  if(device_status_by_key[device_key] ~ /=Device Absent/){
+  # Suppress empty slots, but never drop a second state on the same entity.
+  if(device_status_by_key[device_key] ~ /^[^|]*=Device Absent$/){
     delete device_status_by_key[device_key]
     delete device_type_by_entity[entity_key]
     delete device_instance_by_entity[entity_key]
@@ -229,8 +236,11 @@ function emit_device_for_entity(entity_key,    device_key,fru_id,vendor,model,se
     sub(/^Disk or Disk /,"",device_id)
   }
 
-  print device_type_by_entity[entity_key], device_id, device_name, \
-        vendor, model, serial, device_status
+  if(device_name ~ /^Disk (Drive Bay|or Disk Bay) / && fru_id>0 && fru_id in fru_capacity){
+    print device_type_by_entity[entity_key], device_id, device_name, vendor, model, serial, device_status, fru_capacity[fru_id]
+  } else {
+    print device_type_by_entity[entity_key], device_id, device_name, vendor, model, serial, device_status
+  }
 
   delete device_status_by_key[device_key]
   delete device_type_by_entity[entity_key]
@@ -307,10 +317,17 @@ function flush_fru_lines(    i,id){
     next
   }
 
-  # As soon as we leave FRU section, flush FRUs before any other output
-  if (!fru_flushed) flush_fru_lines()
+  # The FRU command can provide byte capacities. Only the logical FRU
+  # mapping identifies the corresponding bay, never its position in a list.
+  if(record_type=="@DISK" && $2 ~ /^fru-[0-9]+$/ && $3 ~ /^[0-9]+$/ && $3+0>0){
+    fru_capacity[substr($2,5)+0]=$3
+    next
+  }
 
+  # The formatter may emit @RAM and @DISK before the last FRU.
+  # Only the first SDR marks the end of the inventory.
   if(record_type!="SDR") next
+  if (!fru_flushed) flush_fru_lines()
 
   # ---- Mapping (Device ID -> Logical FRU) ----
   if(get_field_value(record_text,"Device ID")!=""){
@@ -325,7 +342,7 @@ function flush_fru_lines(    i,id){
       entity_to_logical_fru_id[entity_address]=hex_to_decimal(logical_fru_text)
     }
 
-    if(entity_address in device_key_by_entity) emit_device_for_entity(entity_address)
+    # Later SDR records may still add faults to this entity. Emit once in END.
     next
   }
 
@@ -333,20 +350,23 @@ function flush_fru_lines(    i,id){
   if(get_field_value(record_text,"Sensor ID")=="" || get_field_value(record_text,"Entity ID")=="") next
 
   reading_text=get_field_value(record_text,"Sensor Reading")
-  if(reading_text=="" || reading_text ~ /^Not Reading/ || record_text ~ /Sensor Reading[ \t]*:[ \t]*Not Reading/) next
+  # Discrete sensors may omit Sensor Reading altogether. An explicit
+  # unavailable reading must not be interpreted as a live measurement.
+  if(tolower(reading_text) ~ /^(no reading|not reading|disabled|unavailable|not available)([ \t]|$)/) next
 
   # ---- Discrete device list ----
   if(index(record_text,"States Asserted")){
-    # PSL behavior: ignore discrete sensors that don't include "Assertions Enabled"
-    if (index(record_text, "Assertions Enabled") == 0) next
-
     parse_entity_info(record_text)
     if(is_kept_discrete_type(entity_type_name)){
       sensor_name=extract_sensor_name(record_text)
 
       status_text=build_oem_specific_status(record_text,sensor_name)
       if(status_text==""){
-        raw_states=collect_states_before_assertions(record_text)  # now safe: Assertions Enabled exists
+        raw_states=collect_asserted_states()
+        # Auxiliary power meters often expose only a presence flag. Keep
+        # the historical exclusion for those, never for a reported fault.
+        if(raw_states=="Present" && !index(record_text,"Assertions Enabled") && \
+           get_field_value(record_text,"States Asserted")=="Entity Presence") raw_states=""
         status_text=""
         if(raw_states!=""){
           state_count=split(raw_states,state_lines,"\n")
@@ -374,6 +394,7 @@ function flush_fru_lines(    i,id){
 
 
   # ---- Numeric sensors (emit now) ----
+  if(reading_text=="") next
   sensor_hex_id=extract_sensor_hex_id(record_text)
   if(sensor_hex_id=="") next
 
@@ -381,6 +402,7 @@ function flush_fru_lines(    i,id){
   parse_entity_info(record_text)
   device_location=entity_type_name " " entity_instance
 
+  if(reading_text ~ /[0-9]%$/) sub(/%$/, " %", reading_text)
   numeric_value=reading_text
   sub(/[ \t].*$/,"",numeric_value)
   if(!is_number(numeric_value)) next
@@ -406,6 +428,15 @@ function flush_fru_lines(    i,id){
     if(!is_number(threshold_high)) threshold_high=""
     print "Fan", sensor_hex_id, sensor_name, device_location, numeric_value, threshold_low, threshold_high
   }
+  else if(tolower(unit_text)=="percent" || unit_text=="%"){
+    # A percent unit also occurs on non-fan sensors (SEL, I2C error rates).
+    fan_type=get_field_value(record_text,"Sensor Type [(]Discrete[)]")
+    if(fan_type=="") fan_type=get_field_value(record_text,"Sensor Type [(]Threshold[)]")
+    if(tolower(fan_type) !~ /^fan([ \t(]|$)/ && entity_type_name!="Fan Device") next
+    if(numeric_value+0<0 || numeric_value+0>100) next
+    # Prefer the measured speed when a second PWM duty sensor shares this fan.
+    print "Fan Ratio", sensor_hex_id, sensor_name, device_location, numeric_value/100
+  }
   else if(unit_text=="Volts"){
     lower_critical=get_millivolts(record_text,"Lower critical")
     if(lower_critical=="") lower_critical=get_millivolts(record_text,"Lower non-recoverable")
@@ -426,7 +457,7 @@ END{
   # If input had only FRU records, still flush them
   if (!fru_flushed) flush_fru_lines()
 
-  # Fallback: entities that never got a Device ID mapping
+  # A single row per entity, with all current states and any FRU mapping.
   for(entity_key in device_key_by_entity){
     emit_device_for_entity(entity_key)
   }

@@ -40,6 +40,11 @@ BEGIN {
 		gsub(/:/, "", Sensor)
 		if ($1 ~ /temp[0-9]_input:/ || $1 ~ /temp[0-9][0-9]_input:/) {
 			Value = $2
+			# NCT6793 TSI uses 8.3 fixed point. An invalid register can overflow
+			# to 3892313.987 C. Keep the channel and suppress only the sample.
+			if (Name ~ /^nct6793-/ && Type ~ /^TSI[0-9]+_TEMP$/ && Value + 0 > 255.875) {
+				Value = ""
+			}
 			TEMP = 1
 		}
 		if ($1 ~ /temp[0-9]_max:/ || $1 ~ /temp[0-9][0-9]_max:/) {
