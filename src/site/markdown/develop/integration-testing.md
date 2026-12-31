@@ -129,7 +129,7 @@ fan/MyConnector_fan_1:
 - A text is in quotes, a number is not. Keep the quotes when you edit the file by hand: YAML reads `1.10` as the number 1.1.
 - `discoveryMetrics` holds the metrics that the `discovery` job sets, `metrics` all the others.
 - `conditionalCollection`, `legacyTextParameters`, and `endpoint` are written only when they are set.
-- A number that depends on the time between the discovery and the collect, such as the result of `rate()` or `fakeCounter()`, is not written: the replay runs twice, and the numbers that differ are left out and listed in the output of the test. The counter of a rate that is always 0 stays 0, and is written. If anything else differs between the two runs, the file is not written and the test fails with the list of differences.
+- A number that depends on the time between the discovery and the collect, such as the result of `rate()` or `fakeCounter()`, is written as `"any number"`: the replay runs twice to find them, and the test then requires a number without comparing it. The counter of a rate that is always 0 stays 0, and is written. If anything else differs between the two runs, the file is not written and the test fails with the list of differences.
 - The detection report, the `__id_count` and `agent.host.name` attributes, and the `metricshub.job.duration`, `metricshub.host.response_time`, and `metricshub.host.requests` metrics are never written nor compared.
 
 Review the file to make sure that it holds the correct telemetry: it is written from what the connector does, right or wrong.
@@ -137,7 +137,7 @@ Review the file to make sure that it holds the correct telemetry: it is written 
 When you modify a connector, run the same command again and review the diff of `expected.yaml`: each changed line must be a change that you intended. You can also edit the file by hand.
 
 > [!NOTE]
-> The test fails when a monitor is missing or unexpected. On a monitor, it ignores an attribute or a metric that `expected.yaml` does not hold: to check that a metric is absent, write a test class, `src/it/java/org/metricshub/connector/it/MyConnectorIT.java`, that runs `EmulationITBase` on your folder and reads its telemetry (see `RpiFanStoppedIT`).
+> The test fails on everything that is missing, different or not in `expected.yaml`: a monitor, an attribute, or a metric. A metric that must not be reported needs no other test: it is not in the file.
 
 > [!NOTE]
 > The replay runs one discovery cycle: the `discovery` jobs once, and the `simple` jobs twice (at discovery, then at collect). The second `simple` run removes the instances that the first run created and the second run no longer returns (see [When Instances Are Removed](monitors-and-jobs.html#when-instances-are-removed)). A recording that answers the two runs with different rows therefore removes instances from the expected output.
