@@ -7,11 +7,7 @@ import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledOnOs;
 
-class SmartMonLinuxIT extends AbstractConnectorReplayIT {
-
-	SmartMonLinuxIT() {
-		super("SmartMonLinux");
-	}
+class SmartMonLinuxIT {
 
 	// The command replay uses recorded output and never runs the collector itself.
 	@Test

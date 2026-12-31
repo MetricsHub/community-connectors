@@ -1,4 +1,6 @@
 #MetricsHub Configuration
+# Synthetic Windows adapters: network cards, virtual adapters of Microsoft, and filter drivers whose name is in
+# hexadecimal because it has an accented character.
 otel:
   otel.exporter.otlp.metrics.protocol: noop
 patchDirectory: src/main/connector

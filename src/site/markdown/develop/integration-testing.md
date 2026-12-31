@@ -104,10 +104,10 @@ For protocol-specific emulation directories, configure each protocol under the `
 
 ## 4. Generate the Expected Output
 
-Create your connector's test class as described in section 5 below, then run it with `-DwriteExpected`:
+Run the replay of your folder with `-DwriteExpected`:
 
 ```bash
-mvn verify -DfailIfNoTests=false -DwriteExpected -Dit.test=MyConnectorIT
+mvn verify -DwriteExpected -Dit.test=ConnectorReplayIT -Dfixture=MyConnector
 ```
 
 This writes `src/it/resources/<MyConnectorId>/expected/expected.yaml`, then checks the replay against it. The file holds only what the test compares, one line per attribute and per metric:
@@ -137,44 +137,19 @@ Review the file to make sure that it holds the correct telemetry: it is written 
 When you modify a connector, run the same command again and review the diff of `expected.yaml`: each changed line must be a change that you intended. You can also edit the file by hand.
 
 > [!NOTE]
-> The test fails when a monitor is missing or unexpected. On a monitor, it ignores an attribute or a metric that `expected.yaml` does not hold: to check that a metric is absent, add a test method to the class of your connector.
+> The test fails when a monitor is missing or unexpected. On a monitor, it ignores an attribute or a metric that `expected.yaml` does not hold: to check that a metric is absent, write a test class, `src/it/java/org/metricshub/connector/it/MyConnectorIT.java`, that runs `EmulationITBase` on your folder and reads its telemetry (see `RpiFanStoppedIT`).
 
 > [!NOTE]
 > The replay runs one discovery cycle: the `discovery` jobs once, and the `simple` jobs twice (at discovery, then at collect). The second `simple` run removes the instances that the first run created and the second run no longer returns (see [When Instances Are Removed](monitors-and-jobs.html#when-instances-are-removed)). A recording that answers the two runs with different rows therefore removes instances from the expected output.
 
-## 5. Add the Connector to the IT Tests
+## 5. Run the Test
 
-Create `src/it/java/org/metricshub/connector/it/MyConnectorIT.java`, replacing `MyConnector` with your connector identifier:
+`ConnectorReplayIT` replays every folder of `src/it/resources` that has an `expected/expected.yaml`: a connector needs no Java code. One connector can have several folders, for example one for each model of a device. Describe what is specific to a recording in a comment at the top of its `config/metricshub.yaml`, or in a `README.md` in its folder.
 
-```java
-package org.metricshub.connector.it;
-
-class MyConnectorIT extends AbstractConnectorReplayIT {
-
-	MyConnectorIT() {
-		super("MyConnector");
-	}
-}
-```
-
-The class inherits the replay test from `AbstractConnectorReplayIT`. Each connector has its own test class to minimize merge conflicts and provide clear JUnit output per connector.
-
-For connectors that have specific service criteria (e.g., Windows-only), add the appropriate condition annotation to the class:
-
-```java
-@EnabledOnOs(WINDOWS)
-class MyWindowsConnectorIT extends AbstractConnectorReplayIT {
-
-	MyWindowsConnectorIT() {
-		super("MyWindowsConnector");
-	}
-}
-```
-
-Run your connector's test alone with:
+Run the test of your connector alone, or of several folders separated with commas:
 
 ```bash
-mvn verify -DfailIfNoTests=false -Dit.test=MyConnectorIT
+mvn verify -Dit.test=ConnectorReplayIT -Dfixture=MyConnector
 ```
 
 `mvn verify` without `-Dit.test` also runs `ConnectorLibraryIT` on the whole library, which refuses a mapping value in the [legacy syntax](references-and-expressions.html#legacy-syntax) and names the file, the location and the expression to write. Run it alone with `-Dit.test=ConnectorLibraryIT`.
@@ -182,7 +157,7 @@ mvn verify -DfailIfNoTests=false -Dit.test=MyConnectorIT
 ## 6. Debugging and Troubleshooting
 
 > [!TIP]
-> To debug the integration test, you can run your connector's `<ConnectorId>IT` class in debug mode from your IDE. If you want to generate log files during the test execution, set the `loggerLevel` system property to `debug`, and specify a log directory using `outputDirectory`:
+> To debug the integration test, you can run `ConnectorReplayIT` in debug mode from your IDE, with `-Dfixture=<ConnectorId>` in the VM options. If you want to generate log files during the test execution, set the `loggerLevel` system property to `debug`, and specify a log directory using `outputDirectory`:
 
 ```yaml
 otel:
