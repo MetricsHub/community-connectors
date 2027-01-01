@@ -28,17 +28,13 @@ import org.metricshub.extension.emulation.EmulationConfiguration;
  * <li>a sensor whose answer is not JSON: the others are still read.</li>
  * </ul>
  */
-class RedfishSubsystemsIT extends AbstractConnectorReplayIT {
+class RedfishSubsystemsIT {
 
 	private static final String DISK_ID = "Redfish_physical_disk_/redfish/v1/Systems/437XR1138R2/Storage/1/Drives/D1";
 	private static final String SIMPLE_ID = "Redfish_physical_disk_/redfish/v1/Systems/437XR1138R2/SimpleStorage/1#/Devices/SASBay1";
 	private static final String SIMPLE_DRIVE_3 = "Redfish_physical_disk_/redfish/v1/Systems/437XR1138R2/SimpleStorage/2#/Devices/Drive3";
 	private static final String CPU_PATH = "/redfish/v1/Systems/437XR1138R2/Processors/CPU1";
 	private static final String BUSY = "<html>Busy</html>";
-
-	RedfishSubsystemsIT() {
-		super("RedfishSubsystems");
-	}
 
 	// Keep the same agent across discovery cycles. The emulator reads a response file on each GET.
 	private static EmulationITBase prepareReplay(final Path http) throws IOException {

@@ -1,0 +1,71 @@
+connector/connector_Windows:
+  attributes:
+    applies_to_os: "windows"
+    connector_id: "Windows"
+    filename: "Windows.yaml"
+    id: "Windows"
+    name: "Windows System"
+    parent.id: "localhost"
+  metrics:
+    metricshub.connector.status: "ok"
+cpu/Windows_cpu_0:
+  attributes:
+    connector_id: "Windows"
+    id: "0"
+    name: "cpu 0"
+    system.cpu.logical_number: "0"
+  metrics:
+    __system.cpu.utilization{system.cpu.state="idle"}.rate_from: 8500
+    __system.cpu.utilization{system.cpu.state="system"}.rate_from: 500
+    __system.cpu.utilization{system.cpu.state="user"}.rate_from: 1000
+    system.cpu.frequency: 1890000000
+    system.cpu.time{system.cpu.state="idle"}: 8500
+    system.cpu.time{system.cpu.state="system"}: 500
+    system.cpu.time{system.cpu.state="user"}: 1000
+    system.cpu.utilization{system.cpu.state="idle"}: 0
+    system.cpu.utilization{system.cpu.state="system"}: 0
+    system.cpu.utilization{system.cpu.state="user"}: 0
+cpu/Windows_cpu_1:
+  attributes:
+    connector_id: "Windows"
+    id: "1"
+    name: "cpu 1"
+    system.cpu.logical_number: "1"
+  metrics:
+    __system.cpu.utilization{system.cpu.state="idle"}.rate_from: 7400
+    __system.cpu.utilization{system.cpu.state="system"}.rate_from: 600
+    __system.cpu.utilization{system.cpu.state="user"}.rate_from: 2000
+    system.cpu.frequency: 2625000000
+    system.cpu.time{system.cpu.state="idle"}: 7400
+    system.cpu.time{system.cpu.state="system"}: 600
+    system.cpu.time{system.cpu.state="user"}: 2000
+    system.cpu.utilization{system.cpu.state="idle"}: 0
+    system.cpu.utilization{system.cpu.state="system"}: 0
+    system.cpu.utilization{system.cpu.state="user"}: 0
+cpu/Windows_cpu_2:
+  attributes:
+    connector_id: "Windows"
+    id: "2"
+    name: "cpu 2"
+    system.cpu.logical_number: "2"
+  metrics:
+    __system.cpu.utilization{system.cpu.state="idle"}.rate_from: 6300
+    __system.cpu.utilization{system.cpu.state="system"}.rate_from: 700
+    __system.cpu.utilization{system.cpu.state="user"}.rate_from: 3000
+    system.cpu.frequency: 840000000
+    system.cpu.time{system.cpu.state="idle"}: 6300
+    system.cpu.time{system.cpu.state="system"}: 700
+    system.cpu.time{system.cpu.state="user"}: 3000
+    system.cpu.utilization{system.cpu.state="idle"}: 0
+    system.cpu.utilization{system.cpu.state="system"}: 0
+    system.cpu.utilization{system.cpu.state="user"}: 0
+host/endpoint_host_localhost:
+  endpoint: true
+  attributes:
+    host.name: "localhost"
+    host.type: "compute"
+    os.type: "windows"
+  metrics:
+    metricshub.host.configured: 1
+    metricshub.host.observed: 1
+    metricshub.host.up{protocol="emulation", check="connectivity"}: 1

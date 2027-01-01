@@ -12,11 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.metricshub.engine.awk.AwkExecutor;
 import org.metricshub.engine.awk.AwkMemory;
 
-class LmsensorsIT extends AbstractConnectorReplayIT {
-
-	LmsensorsIT() {
-		super("Lmsensors");
-	}
+class LmsensorsIT {
 
 	@Test
 	void ignoresInvalidSpeedWithoutForgettingThatTheFanSpun() throws Exception {

@@ -1,0 +1,758 @@
+battery/WmiIpmi_battery_1:
+  attributes:
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "1"
+    info: "Monitored by sensors: Megacell Status"
+    model: ""
+    name: "1"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.status{hw.type="battery", state="present"}: 1
+    hw.status{hw.type="battery"}: "ok"
+connector/connector_WmiIpmi:
+  attributes:
+    applies_to_os: "windows"
+    connector_id: "WmiIpmi"
+    filename: "WmiIpmi.yaml"
+    id: "WmiIpmi"
+    name: "Windows IPMI (WMI)"
+    parent.id: "anyHost"
+  metrics:
+    metricshub.connector.status: "ok"
+enclosure/WmiIpmi_enclosure_IPMI:
+  attributes:
+    connector_id: "WmiIpmi"
+    id: "IPMI"
+    info: "Monitored by sensors: Power Meter, Memory Status"
+    model: "ProLiant DL360 Gen9"
+    name: "enclosure: HP ProLiant DL360 Gen9"
+    serial_number: "CZJ619086Z"
+    vendor: "HP"
+  conditionalCollection:
+    hw.enclosure.power: "105"
+    hw.status{hw.type="enclosure"}: "ok"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    __hw.enclosure.energy.fake_counter_from: 105
+    hw.enclosure.power: 105
+    hw.status{hw.type="enclosure", state="present"}: 1
+    hw.status{hw.type="enclosure"}: "ok"
+fan/WmiIpmi_fan_1:
+  attributes:
+    __display_id: "Fan/cooling device 1"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "1"
+    info: "Monitored by sensors: Fan 1, Fan 1 Presence"
+    name: "Fan/cooling device 1"
+    sensor_location: ""
+  conditionalCollection:
+    hw.fan.speed: ""
+    hw.status{hw.type="fan"}: "ok"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.power{hw.type="fan"}: 8.47
+    hw.status{hw.type="fan", state="present"}: 1
+    hw.status{hw.type="fan"}: "ok"
+fan/WmiIpmi_fan_2:
+  attributes:
+    __display_id: "Fan/cooling device 2"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "2"
+    info: "Monitored by sensors: Fan 2, Fan 2 Presence"
+    name: "Fan/cooling device 2"
+    sensor_location: ""
+  conditionalCollection:
+    hw.fan.speed: ""
+    hw.status{hw.type="fan"}: "ok"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.power{hw.type="fan"}: 8.47
+    hw.status{hw.type="fan", state="present"}: 1
+    hw.status{hw.type="fan"}: "ok"
+fan/WmiIpmi_fan_3:
+  attributes:
+    __display_id: "Fan/cooling device 3"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "3"
+    info: "Monitored by sensors: Fan 3, Fan 3 Presence"
+    name: "Fan/cooling device 3"
+    sensor_location: ""
+  conditionalCollection:
+    hw.fan.speed: ""
+    hw.status{hw.type="fan"}: "ok"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.power{hw.type="fan"}: 8.47
+    hw.status{hw.type="fan", state="present"}: 1
+    hw.status{hw.type="fan"}: "ok"
+fan/WmiIpmi_fan_4:
+  attributes:
+    __display_id: "Fan/cooling device 4"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "4"
+    info: "Monitored by sensors: Fan 4, Fan 4 Presence"
+    name: "Fan/cooling device 4"
+    sensor_location: ""
+  conditionalCollection:
+    hw.fan.speed: ""
+    hw.status{hw.type="fan"}: "ok"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.power{hw.type="fan"}: 8.47
+    hw.status{hw.type="fan", state="present"}: 1
+    hw.status{hw.type="fan"}: "ok"
+fan/WmiIpmi_fan_5:
+  attributes:
+    __display_id: "Fan/cooling device 5"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "5"
+    info: "Monitored by sensors: Fan 5, Fan 5 Presence"
+    name: "Fan/cooling device 5"
+    sensor_location: ""
+  conditionalCollection:
+    hw.fan.speed: ""
+    hw.status{hw.type="fan"}: "ok"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.power{hw.type="fan"}: 8.47
+    hw.status{hw.type="fan", state="present"}: 1
+    hw.status{hw.type="fan"}: "ok"
+fan/WmiIpmi_fan_6:
+  attributes:
+    __display_id: "Fan/cooling device 6"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "6"
+    info: "Monitored by sensors: Fan 6, Fan 6 Presence"
+    name: "Fan/cooling device 6"
+    sensor_location: ""
+  conditionalCollection:
+    hw.fan.speed: ""
+    hw.status{hw.type="fan"}: "ok"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.power{hw.type="fan"}: 8.47
+    hw.status{hw.type="fan", state="present"}: 1
+    hw.status{hw.type="fan"}: "ok"
+fan/WmiIpmi_fan_7:
+  attributes:
+    __display_id: "Fan/cooling device 7"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "7"
+    info: "Monitored by sensors: Fan 7, Fan 7 Presence"
+    name: "Fan/cooling device 7"
+    sensor_location: ""
+  conditionalCollection:
+    hw.fan.speed: ""
+    hw.status{hw.type="fan"}: "ok"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.power{hw.type="fan"}: 8.47
+    hw.status{hw.type="fan", state="present"}: 1
+    hw.status{hw.type="fan"}: "ok"
+fan/WmiIpmi_fan_8:
+  attributes:
+    __display_id: "Fan/cooling device 8"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "8"
+    info: "Monitored by sensors: Fans"
+    name: "Fan/cooling device 8"
+    sensor_location: ""
+  conditionalCollection:
+    hw.fan.speed: ""
+    hw.status{hw.type="fan"}: "ok"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.power{hw.type="fan"}: 8.47
+    hw.status{hw.type="fan", state="present"}: 1
+    hw.status{hw.type="fan"}: "ok"
+host/endpoint_host_anyHost:
+  endpoint: true
+  attributes:
+    host.name: "anyHost"
+    host.type: "compute"
+    os.type: "windows"
+  metrics:
+    hw.host.ambient_temperature: 22
+    hw.host.heating_margin: 15.799999999999997
+    hw.host.power{quality="measured"}: 105
+    metricshub.host.configured: 1
+    metricshub.host.observed: 1
+    metricshub.host.up{protocol="emulation", check="connectivity"}: 1
+other_device/WmiIpmi_other_device_Systemchassis1:
+  attributes:
+    additional_label: ""
+    connector_id: "WmiIpmi"
+    device_type: "System chassis"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "System chassis 1"
+    info: "Monitored by sensors: UID"
+    name: "System chassis: System chassis 1"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.status{hw.type="other_device", state="present"}: 1
+    hw.status{hw.type="other_device"}: "UNKNOWN"
+other_device/WmiIpmi_other_device_Systemchassis2:
+  attributes:
+    additional_label: ""
+    connector_id: "WmiIpmi"
+    device_type: "System chassis"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "System chassis 2"
+    info: "Monitored by sensors: Sys Health LED"
+    name: "System chassis: System chassis 2"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.status{hw.type="other_device", state="present"}: 1
+    hw.status{hw.type="other_device"}: "UNKNOWN"
+physical_disk/WmiIpmi_physical_disk_1:
+  attributes:
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "1"
+    info: "Monitored by sensors: C1 P1I Bay 1"
+    model: ""
+    name: "1"
+    serial_number: ""
+    vendor: ""
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.power{hw.type="physical_disk"}: 18.63
+    hw.status{hw.type="physical_disk", state="present"}: 1
+    hw.status{hw.type="physical_disk"}: "UNKNOWN"
+physical_disk/WmiIpmi_physical_disk_2:
+  attributes:
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "2"
+    info: "Monitored by sensors: C1 P1I Bay 2"
+    model: ""
+    name: "2"
+    serial_number: ""
+    vendor: ""
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.power{hw.type="physical_disk"}: 18.63
+    hw.status{hw.type="physical_disk", state="present"}: 1
+    hw.status{hw.type="physical_disk"}: "UNKNOWN"
+power_supply/WmiIpmi_power_supply_1:
+  attributes:
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "1"
+    info: "Monitored by sensors: Power Supply 1, PS 1 Presence SerialNumber:  Model: "
+    name: "Power supply 1"
+    sensor_location: "Power supply 1"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.status{hw.type="power_supply", state="present"}: 1
+    hw.status{hw.type="power_supply"}: "ok"
+power_supply/WmiIpmi_power_supply_2:
+  attributes:
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "2"
+    info: "Monitored by sensors: Power Supply 2, PS 2 Presence SerialNumber:  Model: "
+    name: "Power supply 2"
+    sensor_location: "Power supply 2"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.status{hw.type="power_supply", state="present"}: 1
+    hw.status{hw.type="power_supply"}: "ok"
+power_supply/WmiIpmi_power_supply_3:
+  attributes:
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "3"
+    info: "Monitored by sensors: Power Supplies SerialNumber:  Model: "
+    name: "Power supply 3"
+    sensor_location: "Power supply 3"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.status{hw.type="power_supply", state="present"}: 1
+    hw.status{hw.type="power_supply"}: "ok"
+temperature/WmiIpmi_temperature_10.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "10.0.32"
+    name: "08-HD Max (Disk or disk bay 1)"
+    sensor_location: "Disk or disk bay 1"
+  metrics:
+    hw.temperature: 35
+    hw.temperature.limit{limit_type="high.critical"}: 60
+    hw.temperature.limit{limit_type="high.degraded"}: 54
+temperature/WmiIpmi_temperature_12.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "12.0.32"
+    name: "10-Chipset (OEM System Integrator defined entity 1)"
+    sensor_location: "OEM System Integrator defined entity 1"
+  metrics:
+    hw.temperature: 39
+    hw.temperature.limit{limit_type="high.critical"}: 105
+    hw.temperature.limit{limit_type="high.degraded"}: 94.5
+temperature/WmiIpmi_temperature_13.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "13.0.32"
+    name: "11-PS 1 Inlet (Power supply 1)"
+    sensor_location: "Power supply 1"
+  metrics:
+    hw.temperature: 28
+temperature/WmiIpmi_temperature_14.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "14.0.32"
+    name: "12-PS 2 Inlet (Power supply 2)"
+    sensor_location: "Power supply 2"
+  metrics:
+    hw.temperature: 31
+temperature/WmiIpmi_temperature_15.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "15.0.32"
+    name: "13-VR P1 (Power module 1)"
+    sensor_location: "Power module 1"
+  metrics:
+    hw.temperature: 36
+    hw.temperature.limit{limit_type="high.critical"}: 115
+    hw.temperature.limit{limit_type="high.degraded"}: 103.5
+temperature/WmiIpmi_temperature_16.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "16.0.32"
+    name: "14-VR P2 (Power module 2)"
+    sensor_location: "Power module 2"
+  metrics:
+    hw.temperature: 36
+    hw.temperature.limit{limit_type="high.critical"}: 115
+    hw.temperature.limit{limit_type="high.degraded"}: 103.5
+temperature/WmiIpmi_temperature_17.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "17.0.32"
+    name: "15-VR P1 Mem (Power module 3)"
+    sensor_location: "Power module 3"
+  metrics:
+    hw.temperature: 30
+    hw.temperature.limit{limit_type="high.critical"}: 115
+    hw.temperature.limit{limit_type="high.degraded"}: 103.5
+temperature/WmiIpmi_temperature_18.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "18.0.32"
+    name: "16-VR P1 Mem (Power module 4)"
+    sensor_location: "Power module 4"
+  metrics:
+    hw.temperature: 29
+    hw.temperature.limit{limit_type="high.critical"}: 115
+    hw.temperature.limit{limit_type="high.degraded"}: 103.5
+temperature/WmiIpmi_temperature_19.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "19.0.32"
+    name: "17-VR P2 Mem (Power module 5)"
+    sensor_location: "Power module 5"
+  metrics:
+    hw.temperature: 32
+    hw.temperature.limit{limit_type="high.critical"}: 115
+    hw.temperature.limit{limit_type="high.degraded"}: 103.5
+temperature/WmiIpmi_temperature_20.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "20.0.32"
+    name: "18-VR P2 Mem (Power module 6)"
+    sensor_location: "Power module 6"
+  metrics:
+    hw.temperature: 31
+    hw.temperature.limit{limit_type="high.critical"}: 115
+    hw.temperature.limit{limit_type="high.degraded"}: 103.5
+temperature/WmiIpmi_temperature_21.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "21.0.32"
+    name: "19-PS 1 Internal (Power supply 1)"
+    sensor_location: "Power supply 1"
+  metrics:
+    hw.temperature: 40
+temperature/WmiIpmi_temperature_22.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "22.0.32"
+    name: "20-PS 2 Internal (Power supply 2)"
+    sensor_location: "Power supply 2"
+  metrics:
+    hw.temperature: 40
+temperature/WmiIpmi_temperature_26.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "26.0.32"
+    name: "24-HD Controller (Add-in card 4)"
+    sensor_location: "Add-in card 4"
+  metrics:
+    hw.temperature: 56
+    hw.temperature.limit{limit_type="high.critical"}: 100
+    hw.temperature.limit{limit_type="high.degraded"}: 90
+temperature/WmiIpmi_temperature_27.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "27.0.32"
+    name: "25-LOM Card (Add-in card 5)"
+    sensor_location: "Add-in card 5"
+  metrics:
+    hw.temperature: 40
+    hw.temperature.limit{limit_type="high.critical"}: 100
+    hw.temperature.limit{limit_type="high.degraded"}: 90
+temperature/WmiIpmi_temperature_28.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "28.0.32"
+    name: "26-LOM (OEM System Integrator defined entity 2)"
+    sensor_location: "OEM System Integrator defined entity 2"
+  metrics:
+    hw.temperature: 47
+    hw.temperature.limit{limit_type="high.critical"}: 100
+    hw.temperature.limit{limit_type="high.degraded"}: 90
+temperature/WmiIpmi_temperature_29.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "29.0.32"
+    name: "27-Front Ambient (OEM System Integrator defined entity 2)"
+    sensor_location: "OEM System Integrator defined entity 2"
+  metrics:
+    hw.temperature: 26
+    hw.temperature.limit{limit_type="high.critical"}: 65
+    hw.temperature.limit{limit_type="high.degraded"}: 58.5
+temperature/WmiIpmi_temperature_3.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "3.0.32"
+    name: "01-Inlet Ambient (OEM System Integrator defined entity 1)"
+    sensor_location: "OEM System Integrator defined entity 1"
+  metrics:
+    hw.temperature: 22
+    hw.temperature.limit{limit_type="high.critical"}: 42
+    hw.temperature.limit{limit_type="high.degraded"}: 37.800000000000004
+temperature/WmiIpmi_temperature_30.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "30.0.32"
+    name: "28-P/S 2 Zone (OEM System Integrator defined entity 3)"
+    sensor_location: "OEM System Integrator defined entity 3"
+  metrics:
+    hw.temperature: 32
+    hw.temperature.limit{limit_type="high.critical"}: 75
+    hw.temperature.limit{limit_type="high.degraded"}: 67.5
+temperature/WmiIpmi_temperature_31.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "31.0.32"
+    name: "29-Battery Zone (Battery 1)"
+    sensor_location: "Battery 1"
+  metrics:
+    hw.temperature: 34
+    hw.temperature.limit{limit_type="high.critical"}: 75
+    hw.temperature.limit{limit_type="high.degraded"}: 67.5
+temperature/WmiIpmi_temperature_32.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "32.0.32"
+    name: "30-iLO Zone (System management module 1)"
+    sensor_location: "System management module 1"
+  metrics:
+    hw.temperature: 40
+    hw.temperature.limit{limit_type="high.critical"}: 90
+    hw.temperature.limit{limit_type="high.degraded"}: 81
+temperature/WmiIpmi_temperature_33.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "33.0.32"
+    name: "31-PCI 1 Zone (System internal expansion board 1)"
+    sensor_location: "System internal expansion board 1"
+  metrics:
+    hw.temperature: 37
+    hw.temperature.limit{limit_type="high.critical"}: 70
+    hw.temperature.limit{limit_type="high.degraded"}: 63
+temperature/WmiIpmi_temperature_34.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "34.0.32"
+    name: "32-PCI 2 Zone (System internal expansion board 2)"
+    sensor_location: "System internal expansion board 2"
+  metrics:
+    hw.temperature: 35
+    hw.temperature.limit{limit_type="high.critical"}: 70
+    hw.temperature.limit{limit_type="high.degraded"}: 63
+temperature/WmiIpmi_temperature_36.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "36.0.32"
+    name: "34-HD Cntlr Zone (Add-in card 6)"
+    sensor_location: "Add-in card 6"
+  metrics:
+    hw.temperature: 34
+    hw.temperature.limit{limit_type="high.critical"}: 70
+    hw.temperature.limit{limit_type="high.degraded"}: 63
+temperature/WmiIpmi_temperature_37.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "37.0.32"
+    name: "35-I/O Zone (OEM System Integrator defined entity 4)"
+    sensor_location: "OEM System Integrator defined entity 4"
+  metrics:
+    hw.temperature: 32
+    hw.temperature.limit{limit_type="high.critical"}: 75
+    hw.temperature.limit{limit_type="high.degraded"}: 67.5
+temperature/WmiIpmi_temperature_38.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "38.0.32"
+    name: "36-Storage Batt (Battery 2)"
+    sensor_location: "Battery 2"
+  metrics:
+    hw.temperature: 26
+    hw.temperature.limit{limit_type="high.critical"}: 60
+    hw.temperature.limit{limit_type="high.degraded"}: 54
+temperature/WmiIpmi_temperature_39.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "39.0.32"
+    name: "37-Fuse (Power supply 3)"
+    sensor_location: "Power supply 3"
+  metrics:
+    hw.temperature: 32
+    hw.temperature.limit{limit_type="high.critical"}: 100
+    hw.temperature.limit{limit_type="high.degraded"}: 90
+temperature/WmiIpmi_temperature_4.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "4.0.32"
+    name: "02-CPU 1 (OEM System Integrator defined entity 1)"
+    sensor_location: "OEM System Integrator defined entity 1"
+  metrics:
+    hw.temperature: 40
+    hw.temperature.limit{limit_type="high.critical"}: 70
+    hw.temperature.limit{limit_type="high.degraded"}: 63
+temperature/WmiIpmi_temperature_5.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "5.0.32"
+    name: "03-CPU 2 (OEM System Integrator defined entity 2)"
+    sensor_location: "OEM System Integrator defined entity 2"
+  metrics:
+    hw.temperature: 40
+    hw.temperature.limit{limit_type="high.critical"}: 70
+    hw.temperature.limit{limit_type="high.degraded"}: 63
+temperature/WmiIpmi_temperature_6.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "6.0.32"
+    name: "04-P1 DIMM 1-6 (Memory device 1)"
+    sensor_location: "Memory device 1"
+  metrics:
+    hw.temperature: 28
+    hw.temperature.limit{limit_type="high.critical"}: 89
+    hw.temperature.limit{limit_type="high.degraded"}: 80.10000000000001
+temperature/WmiIpmi_temperature_7.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "7.0.32"
+    name: "05-P1 DIMM 7-12 (Memory device 2)"
+    sensor_location: "Memory device 2"
+  metrics:
+    hw.temperature: 28
+    hw.temperature.limit{limit_type="high.critical"}: 89
+    hw.temperature.limit{limit_type="high.degraded"}: 80.10000000000001
+temperature/WmiIpmi_temperature_8.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "8.0.32"
+    name: "06-P2 DIMM 1-6 (Memory device 3)"
+    sensor_location: "Memory device 3"
+  metrics:
+    hw.temperature: 29
+    hw.temperature.limit{limit_type="high.critical"}: 89
+    hw.temperature.limit{limit_type="high.degraded"}: 80.10000000000001
+temperature/WmiIpmi_temperature_9.0.32:
+  attributes:
+    __is_cpu_sensor: "false"
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "9.0.32"
+    name: "07-P2 DIMM 7-12 (Memory device 4)"
+    sensor_location: "Memory device 4"
+  metrics:
+    hw.temperature: 29
+    hw.temperature.limit{limit_type="high.critical"}: 89
+    hw.temperature.limit{limit_type="high.degraded"}: 80.10000000000001
+temperature/WmiIpmi_temperature_92.0.32:
+  attributes:
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "92.0.32"
+    name: "P1 Therm Margin (Processor 1)"
+    sensor_location: "Processor 1"
+  metrics:
+    hw.heating_margin: 54
+voltage/WmiIpmi_voltage_90.0.32:
+  attributes:
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "90.0.32"
+    name: "Example 12V (System board 1)"
+    sensor_location: "System board 1"
+  metrics:
+    hw.voltage: 11.98
+    hw.voltage.limit{limit_type="high.critical"}: 13.2
+    hw.voltage.limit{limit_type="high.degraded"}: 12.8
+    hw.voltage.limit{limit_type="low.critical"}: 10.8
+    hw.voltage.limit{limit_type="low.degraded"}: 11.2
+voltage/WmiIpmi_voltage_91.0.32:
+  attributes:
+    connector_id: "WmiIpmi"
+    hw.parent.id: "IPMI"
+    hw.parent.type: "enclosure"
+    id: "91.0.32"
+    name: "Example 3.3V (System board 1)"
+    sensor_location: "System board 1"
+  metrics:
+    hw.voltage: 3.3
+    hw.voltage.limit{limit_type="high.critical"}: 3.6
+    hw.voltage.limit{limit_type="low.critical"}: 3

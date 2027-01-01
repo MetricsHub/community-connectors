@@ -1,0 +1,150 @@
+connector/connector_MariaDB:
+  attributes:
+    applies_to_os: "linux,windows"
+    connector_id: "MariaDB"
+    filename: "MariaDB.yaml"
+    id: "MariaDB"
+    name: "MariaDB"
+    parent.id: "localhost"
+  metrics:
+    metricshub.connector.status: "ok"
+host/endpoint_host_localhost:
+  endpoint: true
+  attributes:
+    host.name: "localhost"
+    host.type: "compute"
+    os.type: "linux"
+  metrics:
+    metricshub.host.configured: 1
+    metricshub.host.observed: 1
+    metricshub.host.up{protocol="emulation", check="connectivity"}: 1
+mariadb/MariaDB_mariadb:
+  attributes:
+    connector_id: "MariaDB"
+    db.namespace: ""
+    db.server.name: "0e7cecdb37b8"
+    db.system.name: "mariadb"
+    db.version: "10.5.29-MariaDB-ubu2004"
+    id: "0e7cecdb37b8"
+  metrics:
+    db.server.cache.operations{db.cache.state="hit", db.mariadb.cache.type="binlog"}: 0
+    db.server.cache.operations{db.cache.state="hit", db.mariadb.cache.type="binlog_statement"}: 0
+    db.server.cache.operations{db.cache.state="miss", db.mariadb.cache.type="binlog"}: 0
+    db.server.cache.operations{db.cache.state="miss", db.mariadb.cache.type="binlog_statement"}: 0
+    db.server.cache.operations{db.io.direction="read", db.cache.state="hit", db.mariadb.engine="innodb"}: 2023
+    db.server.cache.operations{db.io.direction="read", db.cache.state="miss", db.mariadb.engine="innodb"}: 167
+    db.server.cache.operations{db.io.direction="read", db.mariadb.engine="aria", db.cache.state="hit"}: 3272
+    db.server.cache.operations{db.io.direction="read", db.mariadb.engine="aria", db.cache.state="miss"}: 34
+    db.server.cache.operations{db.io.direction="write", db.mariadb.engine="aria"}: 1398
+    db.server.cache.operations{db.io.direction="write", db.mariadb.engine="innodb"}: 516
+    db.server.cache.read_ahead.operations{db.cache.read_ahead.state="random", db.mariadb.engine="innodb"}: 0
+    db.server.cache.read_ahead{db.mariadb.engine="innodb"}: 0
+    db.server.cache.read_head.evicted{db.mariadb.engine="innodb"}: 0
+    db.server.cache.requests{db.cache.request.type="flushed", db.mariadb.engine="innodb"}: 0
+    db.server.cache.usage{db.cache.state="data_clean", db.mariadb.engine="aria"}: 131072
+    db.server.cache.usage{db.cache.state="data_clean", db.mariadb.engine="innodb"}: 4866048
+    db.server.cache.usage{db.cache.state="data_dirty", db.mariadb.engine="aria"}: 0
+    db.server.cache.usage{db.cache.state="data_dirty", db.mariadb.engine="innodb"}: 16384
+    db.server.cache.usage{db.cache.state="free", db.mariadb.engine="aria"}: 128081920
+    db.server.cache.usage{db.cache.state="free", db.mariadb.engine="innodb"}: 127254528
+    db.server.connections.limit: 151
+    db.server.connections{db.connection.state="success"}: 1035
+    db.server.connections{error.type="client_disconnected", db.connection.state="aborted"}: 0
+    db.server.connections{error.type="failed_attempt", db.connection.state="aborted"}: 1
+    db.server.current_connections{db.connection.state="active"}: 1
+    db.server.errors{error.type="lost_account_insert", db.mariadb.engine="performance_schema"}: 0
+    db.server.errors{error.type="lost_condition_instrument", db.mariadb.engine="performance_schema"}: 0
+    db.server.errors{error.type="lost_digest_instance", db.mariadb.engine="performance_schema"}: 0
+    db.server.errors{error.type="lost_file_handle", db.mariadb.engine="performance_schema"}: 0
+    db.server.errors{error.type="lost_file_instance", db.mariadb.engine="performance_schema"}: 0
+    db.server.errors{error.type="lost_file_instrument", db.mariadb.engine="performance_schema"}: 0
+    db.server.errors{error.type="lost_hosts_insert", db.mariadb.engine="performance_schema"}: 0
+    db.server.errors{error.type="lost_index_statistic", db.mariadb.engine="performance_schema"}: 0
+    db.server.errors{error.type="lost_locker", db.mariadb.engine="performance_schema"}: 0
+    db.server.errors{error.type="lost_memory_instrument", db.mariadb.engine="performance_schema"}: 0
+    db.server.errors{error.type="lost_metadata_lock", db.mariadb.engine="performance_schema"}: 0
+    db.server.errors{error.type="lost_mutex_instance", db.mariadb.engine="performance_schema"}: 0
+    db.server.errors{error.type="lost_mutex_instrument", db.mariadb.engine="performance_schema"}: 0
+    db.server.io{db.io.direction="receive"}: 8077770
+    db.server.io{db.io.direction="transmit"}: 3770541
+    db.server.mariadb.commands{db.mariadb.command.type="begin"}: 0
+    db.server.mariadb.commands{db.mariadb.command.type="close_statement"}: 0
+    db.server.mariadb.commands{db.mariadb.command.type="commit"}: 0
+    db.server.mariadb.commands{db.mariadb.command.type="delete"}: 0
+    db.server.mariadb.commands{db.mariadb.command.type="execute_statement"}: 0
+    db.server.mariadb.commands{db.mariadb.command.type="insert"}: 0
+    db.server.mariadb.commands{db.mariadb.command.type="insert_select"}: 0
+    db.server.mariadb.commands{db.mariadb.command.type="prepare_statement"}: 0
+    db.server.mariadb.commands{db.mariadb.command.type="replace"}: 0
+    db.server.mariadb.commands{db.mariadb.command.type="reprepare_statement"}: 0
+    db.server.mariadb.commands{db.mariadb.command.type="rollback"}: 0
+    db.server.mariadb.commands{db.mariadb.command.type="rollback_to_savepoint"}: 0
+    db.server.mariadb.commands{db.mariadb.command.type="savepoint"}: 0
+    db.server.mariadb.commands{db.mariadb.command.type="select"}: 1765
+    db.server.mariadb.commands{db.mariadb.command.type="update"}: 0
+    db.server.mariadb.doublewrite_buffer.operations{db.mariadb.engine="innodb"}: 0
+    db.server.mariadb.doublewrite_buffer.usage{db.mariadb.engine="innodb"}: 0
+    db.server.mariadb.galera_cluster.nodes: 3
+    db.server.mariadb.galera_replication.flow_control.utilisation: 0
+    db.server.mariadb.galera_replication.parallel_transactions.limit: 1
+    db.server.mariadb.galera_replication.queue_size{db.server.write-sets="receive"}: 0
+    db.server.mariadb.galera_replication.queue_size{db.server.write-sets="send"}: 0
+    db.server.mariadb.galera_replication.status: "on"
+    db.server.mariadb.galera_replication.up: "on"
+    db.server.mariadb.handlers{db.mariadb.handler.type="commit"}: 44
+    db.server.mariadb.handlers{db.mariadb.handler.type="delete"}: 0
+    db.server.mariadb.handlers{db.mariadb.handler.type="discover"}: 0
+    db.server.mariadb.handlers{db.mariadb.handler.type="external_lock"}: 0
+    db.server.mariadb.handlers{db.mariadb.handler.type="icp_attempts"}: 0
+    db.server.mariadb.handlers{db.mariadb.handler.type="icp_match"}: 0
+    db.server.mariadb.handlers{db.mariadb.handler.type="multi_range_read_init"}: 0
+    db.server.mariadb.handlers{db.mariadb.handler.type="multi_range_read_key_refills"}: 0
+    db.server.mariadb.handlers{db.mariadb.handler.type="multi_range_read_rowid_refills"}: 0
+    db.server.mariadb.handlers{db.mariadb.handler.type="prepare"}: 0
+    db.server.mariadb.handlers{db.mariadb.handler.type="read_first"}: 21
+    db.server.mariadb.handlers{db.mariadb.handler.type="read_key"}: 0
+    db.server.mariadb.handlers{db.mariadb.handler.type="read_last"}: 0
+    db.server.mariadb.handlers{db.mariadb.handler.type="read_next"}: 37
+    db.server.mariadb.handlers{db.mariadb.handler.type="read_previous"}: 0
+    db.server.mariadb.handlers{db.mariadb.handler.type="read_random"}: 36
+    db.server.mariadb.handlers{db.mariadb.handler.type="read_random_next"}: 274011
+    db.server.mariadb.handlers{db.mariadb.handler.type="rollback"}: 0
+    db.server.mariadb.handlers{db.mariadb.handler.type="savepoint"}: 0
+    db.server.mariadb.handlers{db.mariadb.handler.type="savepoint_rollback"}: 0
+    db.server.mariadb.handlers{db.mariadb.handler.type="tmp_delete"}: 0
+    db.server.mariadb.handlers{db.mariadb.handler.type="tmp_update"}: 0
+    db.server.mariadb.handlers{db.mariadb.handler.type="tmp_write"}: 272205
+    db.server.mariadb.handlers{db.mariadb.handler.type="update"}: 0
+    db.server.mariadb.handlers{db.mariadb.handler.type="write"}: 0
+    db.server.mariadb.replication.galera_cluster.status: "ok"
+    db.server.page.size{db.mariadb.engine="innodb"}: 16384
+    db.server.pending_operations{db.io.direction="read", db.mariadb.engine="innodb"}: 0
+    db.server.pending_operations{db.io.direction="write", db.mariadb.engine="innodb"}: 0
+    db.server.queries{db.query.state="normal"}: 4926
+    db.server.queries{db.query.state="slow"}: 0
+    db.server.row_lock.current_waits{db.mariadb.engine="innodb"}: 0
+    db.server.row_lock.time{db.mariadb.engine="innodb"}: 0
+    db.server.row_lock.waits{db.mariadb.engine="innodb"}: 0
+    db.server.row_operations{db.row_operation.type="delete", db.mariadb.engine="innodb"}: 0
+    db.server.row_operations{db.row_operation.type="insert", db.mariadb.engine="innodb"}: 0
+    db.server.row_operations{db.row_operation.type="read", db.mariadb.engine="innodb"}: 0
+    db.server.row_operations{db.row_operation.type="update", db.mariadb.engine="innodb"}: 0
+    db.server.storage.files{db.file.state="open", db.mariadb.engine="innodb"}: 8
+    db.server.storage.io{db.io.direction="read", db.mariadb.engine="innodb"}: 2736128
+    db.server.storage.io{db.io.direction="write", db.mariadb.engine="aria"}: 0
+    db.server.storage.io{db.io.direction="write", db.mariadb.engine="innodb"}: 0
+    db.server.storage.operations{db.io.direction="read", db.mariadb.engine="innodb"}: 185
+    db.server.storage.operations{db.io.direction="write", db.mariadb.engine="innodb"}: 5
+    db.server.table_cache.operations{db.cache.state="hit"}: 28
+    db.server.table_cache.operations{db.cache.state="miss"}: 24
+    db.server.table_cache.operations{db.cache.state="overflow"}: 0
+    db.server.table_locks{db.lock.state="immediate"}: 44
+    db.server.table_locks{db.lock.state="waited"}: 0
+    db.server.tables: 0
+    db.server.temp_tables{db.temp_table.storage="disk"}: 755
+    db.server.temp_tables{db.temp_table.storage="memory"}: 1215
+    db.server.threads{db.thread.state="cached"}: 0
+    db.server.threads{db.thread.state="connected"}: 4
+    db.server.threads{db.thread.state="created"}: 12
+    db.server.threads{db.thread.state="running"}: 1
+    db.server.uptime: 162071
