@@ -130,7 +130,7 @@ fan/MyConnector_fan_1:
 - `discoveryMetrics` holds the metrics that the `discovery` job sets, `metrics` all the others.
 - `conditionalCollection`, `legacyTextParameters`, and `endpoint` are written only when they are set.
 - A number that depends on the time between the discovery and the collect, such as the result of `rate()` or `fakeCounter()`, is written as `"*"`: the replay runs twice to find them, and the test then requires a number without comparing it. The counter of a rate that is always 0 stays 0, and is written. If anything else differs between the two runs, the file is not written and the test fails with the list of differences.
-- The detection report, the `__id_count` and `agent.host.name` attributes, and the `metricshub.job.duration`, `metricshub.host.response_time`, and `metricshub.host.requests` metrics are never written nor compared.
+- The detection report, the `__id_count` and `agent.host.name` attributes, and the `metricshub.job.duration`, `metricshub.host.response_time`, and `metricshub.host.requests` metrics are never written nor compared. Neither are the hidden totals of `fakeCounter()` and `accumulate()` (`__<metric>.fake_counter` and `__<metric>.accumulate`), which repeat the value of the metric. The rate given to `fakeCounter()` is: `__<metric>.fake_counter_from`.
 
 Review the file to make sure that it holds the correct telemetry: it is written from what the connector does, right or wrong.
 
