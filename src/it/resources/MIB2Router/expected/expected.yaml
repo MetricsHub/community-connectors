@@ -1,0 +1,937 @@
+connector/connector_MIB2Router:
+  attributes:
+    applies_to_os: "network"
+    connector_id: "MIB2Router"
+    filename: "MIB2Router.yaml"
+    id: "MIB2Router"
+    name: "Router with Sensors (SNMP)"
+    parent.id: "localhost"
+  metrics:
+    metricshub.connector.status: "ok"
+enclosure/MIB2Router_enclosure_Router:
+  attributes:
+    __display_id: "NVIDIA MSN2010, 18 port 25GbE + 4 port 100GbE Switch System"
+    bios_version: ""
+    connector_id: "MIB2Router"
+    id: "Router"
+    model: "MSN2010-CB2F"
+    name: "Enclosure: NVIDIA MSN2010, 18 port 25GbE + 4 port 100GbE Switch System (NVIDIA MSN2010-CB2F)"
+    serial_number: "MT1818X19190"
+    type: "Router"
+    vendor: "NVIDIA"
+  metrics:
+    hw.status{hw.type="enclosure", state="present"}: 1
+fan/MIB2Router_fan_200021021:
+  attributes:
+    __display_id: "MGMT/FAN1/F1"
+    connector_id: "MIB2Router"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "200021021"
+    info: "Manufacturer: NVIDIA"
+    name: "MGMT/FAN1/F1"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.fan.speed: 11505
+    hw.fan.speed.limit{limit_type="low.critical"}: 0
+    hw.fan.speed.limit{limit_type="low.degraded"}: 500
+    hw.power{hw.type="fan"}: 11.505
+    hw.status{hw.type="fan", state="present"}: 1
+    hw.status{hw.type="fan"}: "ok"
+fan/MIB2Router_fan_200022021:
+  attributes:
+    __display_id: "MGMT/FAN2/F1"
+    connector_id: "MIB2Router"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "200022021"
+    info: "Manufacturer: NVIDIA"
+    name: "MGMT/FAN2/F1"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.fan.speed: 11813
+    hw.fan.speed.limit{limit_type="low.critical"}: 0
+    hw.fan.speed.limit{limit_type="low.degraded"}: 500
+    hw.power{hw.type="fan"}: 11.813
+    hw.status{hw.type="fan", state="present"}: 1
+    hw.status{hw.type="fan"}: "ok"
+fan/MIB2Router_fan_200023021:
+  attributes:
+    __display_id: "MGMT/FAN3/F1"
+    connector_id: "MIB2Router"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "200023021"
+    info: "Manufacturer: NVIDIA"
+    name: "MGMT/FAN3/F1"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.fan.speed: 11606
+    hw.fan.speed.limit{limit_type="low.critical"}: 0
+    hw.fan.speed.limit{limit_type="low.degraded"}: 500
+    hw.power{hw.type="fan"}: 11.606
+    hw.status{hw.type="fan", state="present"}: 1
+    hw.status{hw.type="fan"}: "ok"
+fan/MIB2Router_fan_200024021:
+  attributes:
+    __display_id: "MGMT/FAN4/F1"
+    connector_id: "MIB2Router"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "200024021"
+    info: "Manufacturer: NVIDIA"
+    name: "MGMT/FAN4/F1"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.fan.speed: 12480
+    hw.fan.speed.limit{limit_type="low.critical"}: 0
+    hw.fan.speed.limit{limit_type="low.degraded"}: 500
+    hw.power{hw.type="fan"}: 12.48
+    hw.status{hw.type="fan", state="present"}: 1
+    hw.status{hw.type="fan"}: "ok"
+host/endpoint_host_localhost:
+  endpoint: true
+  attributes:
+    host.name: "localhost"
+    host.type: "network"
+    os.type: "network"
+  metrics:
+    hw.host.ambient_temperature: 19
+    hw.host.power{quality="estimated"}: 328.06
+    metricshub.host.configured: 1
+    metricshub.host.observed: 1
+    metricshub.host.up{protocol="emulation", check="connectivity"}: 1
+network/MIB2Router_network_100:
+  attributes:
+    __display_id: "Eth1/14"
+    connector_id: "MIB2Router"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "Eth1/14"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "100"
+    name: "Eth1/14 (Ethernet)"
+    physical_address: "50 6B 4B 8C F7 63"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "4294967295"
+  legacyTextParameters:
+    StatusInformation: "Up"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 5.36870911875E8
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 0
+    hw.network.io{direction="receive"}: 278665
+    hw.network.io{direction="transmit"}: 2472617894
+    hw.network.packets{direction="receive"}: 2263
+    hw.network.packets{direction="transmit"}: 2884652644
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 13.623599479298553
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2Router_network_101:
+  attributes:
+    __display_id: "Eth1/7"
+    connector_id: "MIB2Router"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "Eth1/7"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "101"
+    name: "Eth1/7 (Ethernet)"
+    physical_address: "50 6B 4B 8C F7 64"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "4294967295"
+  legacyTextParameters:
+    StatusInformation: "Up"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 5.36870911875E8
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 0
+    hw.network.io{direction="receive"}: 2206263707
+    hw.network.io{direction="transmit"}: 3871959093
+    hw.network.packets{direction="receive"}: 6704764056
+    hw.network.packets{direction="transmit"}: 129588530
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 13.623599479298553
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2Router_network_102:
+  attributes:
+    __display_id: "Eth1/8"
+    connector_id: "MIB2Router"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "Eth1/8"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "102"
+    name: "Eth1/8 (Ethernet)"
+    physical_address: "50 6B 4B 8C F7 65"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "4294967295"
+  legacyTextParameters:
+    StatusInformation: "Up"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 5.36870911875E8
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 16265
+    hw.network.io{direction="receive"}: 3256179771
+    hw.network.io{direction="transmit"}: 2493953822
+    hw.network.packets{direction="receive"}: 3356905335
+    hw.network.packets{direction="transmit"}: 4052877489
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 13.623599479298553
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2Router_network_103:
+  attributes:
+    __display_id: "Eth1/9"
+    connector_id: "MIB2Router"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "Eth1/9"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "103"
+    name: "Eth1/9 (Ethernet)"
+    physical_address: "50 6B 4B 8C F7 66"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "4294967295"
+  legacyTextParameters:
+    StatusInformation: "Up"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 5.36870911875E8
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 0
+    hw.network.io{direction="receive"}: 677
+    hw.network.io{direction="transmit"}: 2471781827
+    hw.network.packets{direction="receive"}: 3
+    hw.network.packets{direction="transmit"}: 2884648131
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 13.623599479298553
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2Router_network_104:
+  attributes:
+    __display_id: "Eth1/10"
+    connector_id: "MIB2Router"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "Eth1/10"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "104"
+    name: "Eth1/10 (Ethernet)"
+    physical_address: "50 6B 4B 8C F7 67"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "4294967295"
+  legacyTextParameters:
+    StatusInformation: "Down"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 5.36870911875E8
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 0
+    hw.network.io{direction="receive"}: 0
+    hw.network.io{direction="transmit"}: 0
+    hw.network.packets{direction="receive"}: 0
+    hw.network.packets{direction="transmit"}: 0
+    hw.network.up: 0
+    hw.power{hw.type="network"}: 1
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2Router_network_105:
+  attributes:
+    __display_id: "Eth1/3"
+    connector_id: "MIB2Router"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "Eth1/3"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "105"
+    name: "Eth1/3 (Ethernet)"
+    physical_address: "50 6B 4B 8C F7 68"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "4294967295"
+  legacyTextParameters:
+    StatusInformation: "Up"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 5.36870911875E8
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 0
+    hw.network.io{direction="receive"}: 27798
+    hw.network.io{direction="transmit"}: 2473608915
+    hw.network.packets{direction="receive"}: 147
+    hw.network.packets{direction="transmit"}: 2884662110
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 13.623599479298553
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2Router_network_106:
+  attributes:
+    __display_id: "Eth1/4"
+    connector_id: "MIB2Router"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "Eth1/4"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "106"
+    name: "Eth1/4 (Ethernet)"
+    physical_address: "50 6B 4B 8C F7 69"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "4294967295"
+  legacyTextParameters:
+    StatusInformation: "Up"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 5.36870911875E8
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 20080743
+    hw.network.io{direction="receive"}: 855685726
+    hw.network.io{direction="transmit"}: 994622107
+    hw.network.packets{direction="receive"}: 1289387631
+    hw.network.packets{direction="transmit"}: 6504049879
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 13.623599479298553
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2Router_network_107:
+  attributes:
+    __display_id: "Eth1/5"
+    connector_id: "MIB2Router"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "Eth1/5"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "107"
+    name: "Eth1/5 (Ethernet)"
+    physical_address: "50 6B 4B 8C F7 6A"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "4294967295"
+  legacyTextParameters:
+    StatusInformation: "Up"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 5.36870911875E8
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 0
+    hw.network.io{direction="receive"}: 3301450190
+    hw.network.io{direction="transmit"}: 4071292253
+    hw.network.packets{direction="receive"}: 339687243
+    hw.network.packets{direction="transmit"}: 3239903719
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 13.623599479298553
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2Router_network_108:
+  attributes:
+    __display_id: "Eth1/6"
+    connector_id: "MIB2Router"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "Eth1/6"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "108"
+    name: "Eth1/6 (Ethernet)"
+    physical_address: "50 6B 4B 8C F7 6B"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "4294967295"
+  legacyTextParameters:
+    StatusInformation: "Up"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 5.36870911875E8
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 0
+    hw.network.io{direction="receive"}: 383
+    hw.network.io{direction="transmit"}: 2472336416
+    hw.network.packets{direction="receive"}: 2
+    hw.network.packets{direction="transmit"}: 2884646931
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 13.623599479298553
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2Router_network_109:
+  attributes:
+    __display_id: "Eth1/1"
+    connector_id: "MIB2Router"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "Eth1/1"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "109"
+    name: "Eth1/1 (Ethernet)"
+    physical_address: "50 6B 4B 8C F7 6C"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "4294967295"
+  legacyTextParameters:
+    StatusInformation: "Up"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 5.36870911875E8
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 34353553
+    hw.network.io{direction="receive"}: 2879648971
+    hw.network.io{direction="transmit"}: 2016846821
+    hw.network.packets{direction="receive"}: 347798986
+    hw.network.packets{direction="transmit"}: 6924880893
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 13.623599479298553
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2Router_network_110:
+  attributes:
+    __display_id: "Eth1/2"
+    connector_id: "MIB2Router"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "Eth1/2"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "110"
+    name: "Eth1/2 (Ethernet)"
+    physical_address: "50 6B 4B 8C F7 6D"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "4294967295"
+  legacyTextParameters:
+    StatusInformation: "Down"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 5.36870911875E8
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 0
+    hw.network.io{direction="receive"}: 0
+    hw.network.io{direction="transmit"}: 0
+    hw.network.packets{direction="receive"}: 0
+    hw.network.packets{direction="transmit"}: 0
+    hw.network.up: 0
+    hw.power{hw.type="network"}: 1
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2Router_network_3:
+  attributes:
+    __display_id: "mgmt0"
+    connector_id: "MIB2Router"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "mgmt0"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "3"
+    name: "mgmt0 (Ethernet)"
+    physical_address: "50 6B 4B B6 73 94"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "1000000000"
+  legacyTextParameters:
+    StatusInformation: "Up"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 125000000
+    hw.network.dropped{network.io.direction="receive"}: 98
+    hw.network.dropped{network.io.direction="transmit"}: 0
+    hw.network.io{direction="receive"}: 4113825301
+    hw.network.io{direction="transmit"}: 2324135202
+    hw.network.packets{direction="receive"}: 3405172561
+    hw.network.packets{direction="transmit"}: 1349584067
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 11.25
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2Router_network_65:
+  attributes:
+    __display_id: "Eth1/15"
+    connector_id: "MIB2Router"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "Eth1/15"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "65"
+    name: "Eth1/15 (Ethernet)"
+    physical_address: "50 6B 4B 8C F7 40"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "4294967295"
+  legacyTextParameters:
+    StatusInformation: "Up"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 5.36870911875E8
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 0
+    hw.network.io{direction="receive"}: 88437154
+    hw.network.io{direction="transmit"}: 1107351337
+    hw.network.packets{direction="receive"}: 99637902
+    hw.network.packets{direction="transmit"}: 2965453884
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 13.623599479298553
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2Router_network_66:
+  attributes:
+    __display_id: "Eth1/16"
+    connector_id: "MIB2Router"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "Eth1/16"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "66"
+    name: "Eth1/16 (Ethernet)"
+    physical_address: "50 6B 4B 8C F7 41"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "4294967295"
+  legacyTextParameters:
+    StatusInformation: "Up"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 5.36870911875E8
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 38277572
+    hw.network.io{direction="receive"}: 1896255233
+    hw.network.io{direction="transmit"}: 735472984
+    hw.network.packets{direction="receive"}: 410880656
+    hw.network.packets{direction="transmit"}: 6719192051
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 13.623599479298553
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2Router_network_67:
+  attributes:
+    __display_id: "Eth1/17"
+    connector_id: "MIB2Router"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "Eth1/17"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "67"
+    name: "Eth1/17 (Ethernet)"
+    physical_address: "50 6B 4B 8C F7 42"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "4294967295"
+  legacyTextParameters:
+    StatusInformation: "Up"
+  metrics:
+    hw.errors{hw.type="network"}: 249084
+    hw.network.bandwidth.limit: 5.36870911875E8
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 0
+    hw.network.io{direction="receive"}: 220047502
+    hw.network.io{direction="transmit"}: 3139335509
+    hw.network.packets{direction="receive"}: 2413502
+    hw.network.packets{direction="transmit"}: 2887106601
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 13.623599479298553
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2Router_network_68:
+  attributes:
+    __display_id: "Eth1/18"
+    connector_id: "MIB2Router"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "Eth1/18"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "68"
+    name: "Eth1/18 (Ethernet)"
+    physical_address: "50 6B 4B 8C F7 43"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "4294967295"
+  legacyTextParameters:
+    StatusInformation: "Up"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 5.36870911875E8
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 3299444
+    hw.network.io{direction="receive"}: 1185939911
+    hw.network.io{direction="transmit"}: 1418626218
+    hw.network.packets{direction="receive"}: 1117186637
+    hw.network.packets{direction="transmit"}: 3130843894
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 13.623599479298553
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2Router_network_69:
+  attributes:
+    __display_id: "Eth1/20"
+    connector_id: "MIB2Router"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "Eth1/20"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "69"
+    name: "Eth1/20 (Ethernet)"
+    physical_address: "50 6B 4B 8C F7 44"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "4294967295"
+  legacyTextParameters:
+    StatusInformation: "Down"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 5.36870911875E8
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 0
+    hw.network.io{direction="receive"}: 0
+    hw.network.io{direction="transmit"}: 0
+    hw.network.packets{direction="receive"}: 0
+    hw.network.packets{direction="transmit"}: 0
+    hw.network.up: 0
+    hw.power{hw.type="network"}: 1
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2Router_network_73:
+  attributes:
+    __display_id: "Eth1/19"
+    connector_id: "MIB2Router"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "Eth1/19"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "73"
+    name: "Eth1/19 (Ethernet)"
+    physical_address: "50 6B 4B 8C F7 48"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "4294967295"
+  legacyTextParameters:
+    StatusInformation: "Up"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 5.36870911875E8
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 0
+    hw.network.io{direction="receive"}: 26727696
+    hw.network.io{direction="transmit"}: 2618973034
+    hw.network.packets{direction="receive"}: 163631
+    hw.network.packets{direction="transmit"}: 2884841226
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 13.623599479298553
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2Router_network_77:
+  attributes:
+    __display_id: "Eth1/22"
+    connector_id: "MIB2Router"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "Eth1/22"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "77"
+    name: "Eth1/22 (Ethernet)"
+    physical_address: "50 6B 4B 8C F7 4C"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "4294967295"
+  legacyTextParameters:
+    StatusInformation: "Down"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 5.36870911875E8
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 0
+    hw.network.io{direction="receive"}: 0
+    hw.network.io{direction="transmit"}: 0
+    hw.network.packets{direction="receive"}: 0
+    hw.network.packets{direction="transmit"}: 0
+    hw.network.up: 0
+    hw.power{hw.type="network"}: 1
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2Router_network_81:
+  attributes:
+    __display_id: "Eth1/21"
+    connector_id: "MIB2Router"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "Eth1/21"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "81"
+    name: "Eth1/21 (Ethernet)"
+    physical_address: "50 6B 4B 8C F7 50"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "4294967295"
+  legacyTextParameters:
+    StatusInformation: "Down"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 5.36870911875E8
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 0
+    hw.network.io{direction="receive"}: 0
+    hw.network.io{direction="transmit"}: 0
+    hw.network.packets{direction="receive"}: 0
+    hw.network.packets{direction="transmit"}: 0
+    hw.network.up: 0
+    hw.power{hw.type="network"}: 1
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2Router_network_97:
+  attributes:
+    __display_id: "Eth1/11"
+    connector_id: "MIB2Router"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "Eth1/11"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "97"
+    name: "Eth1/11 (Ethernet)"
+    physical_address: "50 6B 4B 8C F7 60"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "4294967295"
+  legacyTextParameters:
+    StatusInformation: "Up"
+  metrics:
+    hw.errors{hw.type="network"}: 51
+    hw.network.bandwidth.limit: 5.36870911875E8
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 0
+    hw.network.io{direction="receive"}: 22108
+    hw.network.io{direction="transmit"}: 2472154730
+    hw.network.packets{direction="receive"}: 138
+    hw.network.packets{direction="transmit"}: 2884651028
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 13.623599479298553
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2Router_network_98:
+  attributes:
+    __display_id: "Eth1/12"
+    connector_id: "MIB2Router"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "Eth1/12"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "98"
+    name: "Eth1/12 (Ethernet)"
+    physical_address: "50 6B 4B 8C F7 61"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "4294967295"
+  legacyTextParameters:
+    StatusInformation: "Up"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 5.36870911875E8
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 0
+    hw.network.io{direction="receive"}: 2237936810
+    hw.network.io{direction="transmit"}: 1768028650
+    hw.network.packets{direction="receive"}: 10185940
+    hw.network.packets{direction="transmit"}: 2887839043
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 13.623599479298553
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2Router_network_99:
+  attributes:
+    __display_id: "Eth1/13"
+    connector_id: "MIB2Router"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "Eth1/13"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "99"
+    name: "Eth1/13 (Ethernet)"
+    physical_address: "50 6B 4B 8C F7 62"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "4294967295"
+  legacyTextParameters:
+    StatusInformation: "Up"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 5.36870911875E8
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 30975792
+    hw.network.io{direction="receive"}: 1429814433
+    hw.network.io{direction="transmit"}: 2266672798
+    hw.network.packets{direction="receive"}: 3515582957
+    hw.network.packets{direction="transmit"}: 4145204086
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 13.623599479298553
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+temperature/MIB2Router_temperature_200110011:
+  attributes:
+    __display_id: "MGMT/CPU Core Sensor/T1"
+    __is_cpu_sensor: "false"
+    connector_id: "MIB2Router"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "200110011"
+    name: "MGMT/CPU Core Sensor/T1"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.status{hw.type="temperature"}: "ok"
+    hw.temperature: 19
+temperature/MIB2Router_temperature_200110012:
+  attributes:
+    __display_id: "MGMT/CPU Core Sensor/T2"
+    __is_cpu_sensor: "false"
+    connector_id: "MIB2Router"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "200110012"
+    name: "MGMT/CPU Core Sensor/T2"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.status{hw.type="temperature"}: "ok"
+    hw.temperature: 19
+temperature/MIB2Router_temperature_200110013:
+  attributes:
+    __display_id: "MGMT/CPU Core Sensor/T3"
+    __is_cpu_sensor: "false"
+    connector_id: "MIB2Router"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "200110013"
+    name: "MGMT/CPU Core Sensor/T3"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.status{hw.type="temperature"}: "ok"
+    hw.temperature: 19
+temperature/MIB2Router_temperature_200110014:
+  attributes:
+    __display_id: "MGMT/CPU Core Sensor/T4"
+    __is_cpu_sensor: "false"
+    connector_id: "MIB2Router"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "200110014"
+    name: "MGMT/CPU Core Sensor/T4"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.status{hw.type="temperature"}: "ok"
+    hw.temperature: 19
+temperature/MIB2Router_temperature_200220011:
+  attributes:
+    __display_id: "MGMT/Board AMB temp/T1"
+    __is_cpu_sensor: "false"
+    connector_id: "MIB2Router"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "200220011"
+    name: "MGMT/Board AMB temp/T1"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.status{hw.type="temperature"}: "ok"
+    hw.temperature: 24.5
+temperature/MIB2Router_temperature_200230011:
+  attributes:
+    __display_id: "MGMT/Ports AMB temp/T1"
+    __is_cpu_sensor: "false"
+    connector_id: "MIB2Router"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "200230011"
+    name: "MGMT/Ports AMB temp/T1"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.status{hw.type="temperature"}: "ok"
+    hw.temperature: 24
+temperature/MIB2Router_temperature_200370011:
+  attributes:
+    __display_id: "MGMT/SPC/T1"
+    __is_cpu_sensor: "false"
+    connector_id: "MIB2Router"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "200370011"
+    name: "MGMT/SPC/T1"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.status{hw.type="temperature"}: "ok"
+    hw.temperature: 37
+voltage/MIB2Router_voltage_200011050:
+  attributes:
+    __display_id: "MGMT/PS1/VOLTAGE"
+    connector_id: "MIB2Router"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "200011050"
+    name: "MGMT/PS1/VOLTAGE (MGMT/PS1/VOLTAGE)"
+    sensor_location: "MGMT/PS1/VOLTAGE"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.status{hw.type="voltage"}: "ok"
+    hw.voltage: 12
+voltage/MIB2Router_voltage_200012050:
+  attributes:
+    __display_id: "MGMT/PS2/VOLTAGE"
+    connector_id: "MIB2Router"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "200012050"
+    name: "MGMT/PS2/VOLTAGE (MGMT/PS2/VOLTAGE)"
+    sensor_location: "MGMT/PS2/VOLTAGE"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.status{hw.type="voltage"}: "ok"
+    hw.voltage: 0
+voltage/MIB2Router_voltage_200292080:
+  attributes:
+    __display_id: "MGMT/acdc-monitor2/CONSUMER_VOLTAGE"
+    connector_id: "MIB2Router"
+    hw.parent.id: "Router"
+    hw.parent.type: "enclosure"
+    id: "200292080"
+    name: "MGMT/acdc-monitor2/CONSUMER_VOLTAGE (MGMT/acdc-monitor2/CONSUMER_VOLTAGE)"
+    sensor_location: "MGMT/acdc-monitor2/CONSUMER_VOLTAGE"
+  legacyTextParameters:
+    StatusInformation: ""
+  metrics:
+    hw.status{hw.type="voltage"}: "ok"
+    hw.voltage: 12

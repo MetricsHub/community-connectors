@@ -8,7 +8,7 @@ Use this guide when creating, reviewing, or fixing connectors. This file, [RULES
 - Connector Developer Guide: `src/site/markdown/develop/` (start with `index.md`; online: <https://metricshub.org/community-connectors/develop/quick-start.html>). Read the page for a directive before using it.
 - Connectors: `src/main/connector/<family>/<ConnectorId>/<ConnectorId>.yaml`, where `<family>` is `hardware`, `system`, or `database`. Embedded files that the connector executes (`.awk`, headers, scripts) stay in the same connector folder.
 - `src/main/connector/semconv/` (`Hardware`, `System`, `Storage`, `Database`, `K8s`) contains metric metadata dictionaries. Connectors inherit them (for example, `extends: [ ../../semconv/Hardware ]`) and declare a local `metrics:` entry only when no dictionary defines the metric; see the [Semconv Reuse Strategy](src/site/markdown/develop/mapping-metrics-semconv.md#semconv-reuse-strategy). Enterprise connectors import these dictionaries, so changes affect both editions.
-- Integration tests use `src/it/resources/<ConnectorId>/` and `src/it/java/org/metricshub/connector/it/<ConnectorId>IT.java`; see [Integration Testing](src/site/markdown/develop/integration-testing.md).
+- Integration tests use `src/it/resources/<ConnectorId>/`, which `ConnectorReplayIT` replays; see [Integration Testing](src/site/markdown/develop/integration-testing.md).
 
 ## Non-Negotiable Rules
 
@@ -50,7 +50,7 @@ MetricsHub is not a raw metric exporter. It is a **semantic normalization layer*
 2. Implement the YAML change.
 3. Implement or update an emulator/script when needed.
 4. Run `metricshub` against the emulator or device with `-c +<ConnectorId>` to force the connector while developing.
-5. Run it again with bare `-c <ConnectorId>`: forcing skips the `appliesTo`, `connectionTypes`, `disableAutoDetection`, `supersedes`, and `onLastResort` filters, so only the bare run proves that automatic detection selects the connector on its own. For a connector with `disableAutoDetection: true`, which runs only when forced with `+`, the bare run must select nothing.
+5. Run it again with bare `-c <ConnectorId>`: forcing skips the `appliesTo`, `connectionTypes`, `supersedes`, and `onLastResort` filters, so only the bare run proves that the detection selects the connector where it must. A bare name ignores `disableAutoDetection`: such a connector is tested like the others.
 6. Verify:
    - `metricshub.connector.status` is `ok`
    - discovered topology is coherent (no self-parenting, no fake IDs)
@@ -58,11 +58,12 @@ MetricsHub is not a raw metric exporter. It is a **semantic normalization layer*
 7. Freeze the behavior in a replay IT as described in [Integration Testing](src/site/markdown/develop/integration-testing.md):
    - `src/it/resources/<ConnectorId>/config/metricshub.yaml`, with `patchDirectory: src/main/connector`
    - `src/it/resources/<ConnectorId>/emulation/<protocol>/`, recorded with `metricshub ... --record` (SNMP uses `.walk` files captured with `snmpcli --walk`)
-   - `src/it/resources/<ConnectorId>/expected/expected.json`
-   - `src/it/java/org/metricshub/connector/it/<ConnectorId>IT.java`, extending `AbstractConnectorReplayIT`
+   - `src/it/resources/<ConnectorId>/expected/expected.yaml`
 
-   Generate `expected.json` only for a new connector with the documented `writeExpectedJson` workflow; review and rename `expected-gen.json`, then remove the temporary generation method. For an existing connector, edit `expected.json` by hand and limit the diff to the intended behavior.
-8. Run `mvn verify -DfailIfNoTests=false -Dit.test=<ConnectorId>IT`, then the full `mvn verify` validation that CI runs, including `ConnectorLibraryIT` and `ConnectorToolsIT`.
+   `ConnectorReplayIT` replays every folder that has an `expected.yaml`: a connector needs no Java class. Write one, named `<ConnectorId>IT`, only for what `expected.yaml` cannot express.
+
+   Generate `expected.yaml` with `mvn verify -DwriteExpected -Dit.test=ConnectorReplayIT -Dfixture=<ConnectorId>`, for a new connector as well as after a change to an existing one. Review its diff line by line: every changed line must be an intended behavior.
+8. Run `mvn verify -Dit.test=ConnectorReplayIT -Dfixture=<ConnectorId>`, then the full `mvn verify` validation that CI runs, including `ConnectorLibraryIT` and `ConnectorToolsIT`.
 
 Name every source after what it holds, never `source(n)`: see Source Names in `src/site/markdown/develop/design-principles.md`. The build rejects a `source(n)` key.
 
@@ -71,7 +72,7 @@ Name every source after what it holds, never `source(n)`: see Source Names in `s
 The replay ITs (`src/it/java`, run by failsafe) load the engine bundled in the `metricshub-agent` fat jar of the local Maven repository. To check an engine change without installing it, replace the MetricsHub jars on the IT classpath with the `target/classes` folders of the metricshub-community working tree. The fat jar and the extension jars of that version stay last on the classpath, only for the third-party libraries (an extension jar holds the libraries it shades, such as snmp-java or H2): their own MetricsHub classes are hidden by the working tree's. The other third-party libraries (jflat, Jawk...) come from the engine snapshot of the local repository, not from the working tree. Nothing is installed, so other work that uses the local repository keeps its engine.
 
 1. In the metricshub-community working tree, compile: `mvn -o compile` the first time, then only the changed modules (`mvn -o compile -pl metricshub-engine`).
-2. In this repository, run only the ITs you need (`-Dit.test`), never the whole suite.
+2. In this repository, run only the ITs you need (`-Dit.test`, and `-Dfixture` with the folders to replay), never the whole suite.
 
 PowerShell (quote every `-D`, or PowerShell splits it):
 
@@ -80,7 +81,7 @@ $engine = 'C:\path\to\metricshub-community'
 $repo = mvn help:evaluate "-Dexpression=settings.localRepository" -q -DforceStdout
 $version = mvn help:evaluate "-Dexpression=metricshub-community.version" -q -DforceStdout
 $cp = @(Get-ChildItem "$engine\metricshub-*\target\classes" -Directory | ForEach-Object FullName) + "$engine\metricshub-it-common\target\test-classes" + "$repo\org\metricshub\metricshub-agent\$version\metricshub-agent-$version.jar" + @(Get-ChildItem "$repo\org\metricshub\metricshub-*-extension\$version\metricshub-*-extension-$version.jar" | ForEach-Object FullName)
-mvn -o verify "-Dmaven.site.skip" "-Dmaven.javadoc.skip" "-Dit.test=FirstIT,SecondIT" "-Dtest=NoSuchTest" "-Dsurefire.failIfNoSpecifiedTests=false" "-Dmaven.test.dependency.excludes=org.metricshub:metricshub-*" "-Dmaven.test.additionalClasspath=$($cp -join ',')"
+mvn -o verify "-Dmaven.site.skip" "-Dmaven.javadoc.skip" "-Dit.test=ConnectorReplayIT" "-Dfixture=First,Second" "-Dtest=NoSuchTest" "-Dsurefire.failIfNoSpecifiedTests=false" "-Dmaven.test.dependency.excludes=org.metricshub:metricshub-*" "-Dmaven.test.additionalClasspath=$($cp -join ',')"
 ```
 
 Bash:
@@ -90,7 +91,7 @@ engine=/path/to/metricshub-community
 repo=$(mvn help:evaluate -Dexpression=settings.localRepository -q -DforceStdout)
 version=$(mvn help:evaluate -Dexpression=metricshub-community.version -q -DforceStdout)
 cp="$(ls -d "$engine"/metricshub-*/target/classes | paste -sd,),$engine/metricshub-it-common/target/test-classes,$repo/org/metricshub/metricshub-agent/$version/metricshub-agent-$version.jar,$(ls "$repo"/org/metricshub/metricshub-*-extension/$version/metricshub-*-extension-$version.jar | paste -sd,)"
-mvn -o verify -Dmaven.site.skip -Dmaven.javadoc.skip -Dit.test=FirstIT,SecondIT -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false "-Dmaven.test.dependency.excludes=org.metricshub:metricshub-*" "-Dmaven.test.additionalClasspath=$cp"
+mvn -o verify -Dmaven.site.skip -Dmaven.javadoc.skip -Dit.test=ConnectorReplayIT -Dfixture=First,Second -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false "-Dmaven.test.dependency.excludes=org.metricshub:metricshub-*" "-Dmaven.test.additionalClasspath=$cp"
 ```
 
 - The fat jar, the extension jars and the libraries of the engine snapshot must be in the local repository, and as recent as the working tree: run `mvn -U dependency:resolve` (without `-o`) in this repository the first time, and again after updating the engine working tree from `main`. With an older snapshot, the working-tree engine runs with the libraries it had: a `NoSuchMethodError` or `NoClassDefFoundError` in the engine log, and monitors missing from the replays (on 2026-12-10, jflat 1.2.00 instead of 1.3.01: every `json2Table` failed).
@@ -179,7 +180,7 @@ Because the host is `localhost`, MetricsHub runs `commandLine` sources locally a
 
 Follow the complete [Review Checklist](src/site/markdown/develop/contributing.md#review-checklist). In particular:
 
-- Detection is deterministic, follows the documented cheap-first order, and passes without `+` forcing (unless `disableAutoDetection: true`).
+- Detection is deterministic, follows the documented cheap-first order, and passes without `+` forcing.
 - Translation tables resolve, and `hw.status` produces only its declared state set: `ok`, `degraded`, or `failed` (a translation (typically its `default:`) may give `UNKNOWN` for a vendor value that reports no health, which reports no state; never `critical`); map vendor critical/non-recoverable states to `failed`. `state="present"` and `state="predicted_failure"` are separate boolean (`0`/`1`) series, not translated health values, and a new mapping does not map `state="present"` because MetricsHub supplies it.
 - `hw.type` appears on generic metrics shared by component types (`hw.status`, `hw.errors`, `hw.energy`, `hw.power`, `hw.power.limit`, `hw.power_state`), and a new mapping never puts it on type-specific metrics such as `hw.temperature`, `hw.fan.speed`, or `hw.voltage` (the existing Enterprise `hw.gpu.clock{hw.type=...}` signatures are kept; see [RULES_FOR_METRICS.md](RULES_FOR_METRICS.md) section 4).
 - Vendor string and metric naming align with existing or superseded connectors unless a deliberate migration is documented.
@@ -195,7 +196,7 @@ Follow the complete [Review Checklist](src/site/markdown/develop/contributing.md
 
 ## Commit and PR Hygiene
 
-- Commit connector YAML, its IT resources and test class, and any emulator/script together.
+- Commit connector YAML, its IT resources (and test class, if any), and any emulator/script together.
 - Keep commit messages explicit about behavior changes (detection, auth, units, labels, topology).
 - In PR description, include:
   - what changed

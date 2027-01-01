@@ -1,0 +1,141 @@
+connector/connector_MIB2NT:
+  attributes:
+    applies_to_os: "windows"
+    connector_id: "MIB2NT"
+    filename: "MIB2NT.yaml"
+    id: "MIB2NT"
+    name: "MIB-2 Standard SNMP Agent - Network Interfaces - Windows"
+    parent.id: "localhost"
+  metrics:
+    metricshub.connector.status: "ok"
+host/endpoint_host_localhost:
+  endpoint: true
+  attributes:
+    host.name: "localhost"
+    host.type: "compute"
+    os.type: "windows"
+  metrics:
+    hw.host.power{quality="estimated"}: 50
+    metricshub.host.configured: 1
+    metricshub.host.observed: 1
+    metricshub.host.up{protocol="emulation", check="connectivity"}: 1
+network/MIB2NT_network_1:
+  attributes:
+    __display_id: "Microsoft Hyper-V Network Adapter"
+    connector_id: "MIB2NT"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "Microsoft Hyper-V Network Adapter"
+    hw.parent.type: "enclosure"
+    id: "1"
+    model: "Microsoft Hyper-V Network Adapter"
+    name: "Microsoft Hyper-V Network Adapter (Ethernet - Microsoft Hyper-V Network Adapter)"
+    physical_address: "02 00 00 00 00 01"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "1000000000"
+  legacyTextParameters:
+    StatusInformation: "Up"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 125000000
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 0
+    hw.network.io{direction="receive"}: 1000
+    hw.network.io{direction="transmit"}: 2000
+    hw.network.packets{direction="receive"}: 100
+    hw.network.packets{direction="transmit"}: 200
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 11.25
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2NT_network_12:
+  attributes:
+    __display_id: "Example Gigabit Network Connection"
+    connector_id: "MIB2NT"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "Example Gigabit Network Connection"
+    hw.parent.type: "enclosure"
+    id: "12"
+    model: "Example Gigabit Network Connection"
+    name: "Example Gigabit Network Connection (Ethernet - Example Gigabit Network Connection)"
+    physical_address: "02 00 00 00 00 0C"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "1000000000"
+  legacyTextParameters:
+    StatusInformation: "Up"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 125000000
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 0
+    hw.network.io{direction="receive"}: 12000
+    hw.network.io{direction="transmit"}: 24000
+    hw.network.packets{direction="receive"}: 1200
+    hw.network.packets{direction="transmit"}: 2400
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 11.25
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2NT_network_2:
+  attributes:
+    __display_id: "Microsoft Hyper-V Network Adapter #2"
+    connector_id: "MIB2NT"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "Microsoft Hyper-V Network Adapter #2"
+    hw.parent.type: "enclosure"
+    id: "2"
+    model: "Microsoft Hyper-V Network Adapter #2"
+    name: "Microsoft Hyper-V Network Adapter #2 (Ethernet - Microsoft Hyper-V Network Adapter #2)"
+    physical_address: "02 00 00 00 00 02"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "1000000000"
+  legacyTextParameters:
+    StatusInformation: "Up"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 125000000
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 0
+    hw.network.io{direction="receive"}: 2000
+    hw.network.io{direction="transmit"}: 4000
+    hw.network.packets{direction="receive"}: 200
+    hw.network.packets{direction="transmit"}: 400
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 11.25
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"
+network/MIB2NT_network_9:
+  attributes:
+    __display_id: "43 61 72 74 65 20 72 E9 73 65 61 75 20 4D 69 63 72 6F 73 6F 66 74 20 48 79 70 65 72 2D 56"
+    connector_id: "MIB2NT"
+    device_type: "Ethernet"
+    hw.network.alias: ""
+    hw.network.name: "43 61 72 74 65 20 72 E9 73 65 61 75 20 4D 69 63 72 6F 73 6F 66 74 20 48 79 70 65 72 2D 56"
+    hw.parent.type: "enclosure"
+    id: "9"
+    model: "43 61 72 74 65 20 72 E9 73 65 61 75 20 4D 69 63 72 6F 73 6F 66 74 20 48 79 70 65 72 2D 56"
+    name: "43 61 72 74 65 20 72 E9 73 65 61 75 20 4D 69 63 72 6F 73 6F 66 74 20 48 79 70 65 72 2D 56 (Ethernet - 43 61 72 74 65 20 72 E9 73 65 61 75 20 4D 69 63 72 6F 73 6F 66 74 20 48 79 70 65 72 2D 56)"
+    physical_address: "02 00 00 00 00 09"
+    physical_address_type: "MAC"
+  conditionalCollection:
+    hw.network.bandwidth.limit: "1000000000"
+  legacyTextParameters:
+    StatusInformation: "Up"
+  metrics:
+    hw.errors{hw.type="network"}: 0
+    hw.network.bandwidth.limit: 125000000
+    hw.network.dropped{network.io.direction="receive"}: 0
+    hw.network.dropped{network.io.direction="transmit"}: 0
+    hw.network.io{direction="receive"}: 9000
+    hw.network.io{direction="transmit"}: 18000
+    hw.network.packets{direction="receive"}: 900
+    hw.network.packets{direction="transmit"}: 1800
+    hw.network.up: 1
+    hw.power{hw.type="network"}: 11.25
+    hw.status{hw.type="network", state="present"}: 1
+    hw.status{hw.type="network"}: "ok"

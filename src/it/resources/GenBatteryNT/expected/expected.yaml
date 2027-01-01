@@ -1,0 +1,51 @@
+battery/GenBatteryNT_battery_BAT0:
+  attributes:
+    chemistry: "Lithium-ion"
+    connector_id: "GenBatteryNT"
+    hw.parent.type: "enclosure"
+    id: "BAT0"
+    model: "Example A"
+    name: "BAT0 ( Example A)"
+    vendor: ""
+  legacyTextParameters:
+    StatusInformation: "On AC"
+  metrics:
+    hw.battery.charge: 1
+    hw.status{hw.type="battery", state="present"}: 1
+    hw.status{hw.type="battery"}: "ok"
+battery/GenBatteryNT_battery_BAT1:
+  attributes:
+    chemistry: "Lithium-ion"
+    connector_id: "GenBatteryNT"
+    hw.parent.type: "enclosure"
+    id: "BAT1"
+    model: "Example B"
+    name: "BAT1 ( Example B)"
+    vendor: ""
+  legacyTextParameters:
+    StatusInformation: "Predicted Failure Discharging"
+  metrics:
+    hw.battery.charge: 0.6
+    hw.battery.time_left: 5400
+    hw.status{hw.type="battery", state="present"}: 1
+    hw.status{hw.type="battery"}: "degraded"
+connector/connector_GenBatteryNT:
+  attributes:
+    applies_to_os: "windows"
+    connector_id: "GenBatteryNT"
+    filename: "GenBatteryNT.yaml"
+    id: "GenBatteryNT"
+    name: "WMI - Battery"
+    parent.id: "localhost"
+  metrics:
+    metricshub.connector.status: "ok"
+host/endpoint_host_localhost:
+  endpoint: true
+  attributes:
+    host.name: "localhost"
+    host.type: "compute"
+    os.type: "windows"
+  metrics:
+    metricshub.host.configured: 1
+    metricshub.host.observed: 1
+    metricshub.host.up{protocol="emulation", check="connectivity"}: 1
