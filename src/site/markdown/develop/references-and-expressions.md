@@ -471,7 +471,7 @@ sources:
 
 ## Runtime Credential Macros (`%{...}`)
 
-`%{...}` macros inject the resource's configured credentials at **execution time**. They work in HTTP sources and criteria (`url`, `path`, `header`, `body`, `authenticationToken`) and in command lines. In a command line, their values are those of the protocol that runs the command; for a command that runs on the machine of MetricsHub, those of [`osCommand`](sources/command-line.html#commands-with-executelocally):
+`%{...}` macros inject the resource's configured credentials at **execution time**. They work in HTTP sources and criteria (`url`, `path`, `header`, `body`, `authenticationToken`) and in command lines. In a command line, their values are those of the protocol that runs the command; for a command that runs on the machine of MetricsHub, those of [`localCommand`](sources/command-line.html#commands-with-executelocally):
 
 | Macro | Resolves to |
 | --- | --- |

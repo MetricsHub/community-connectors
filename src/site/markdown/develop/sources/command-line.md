@@ -38,7 +38,7 @@ sources:
 | `type` | Yes | None | `commandLine`. |
 | `commandLine` | Yes | None | Command to execute. |
 | `timeout` | No | Connector/runtime default | Command timeout in seconds. |
-| `executeLocally` | No | `false` | Run on the machine running MetricsHub instead of the monitored host. The user must configure `osCommand`: see [Commands with executeLocally](#commands-with-executelocally). |
+| `executeLocally` | No | `false` | Run on the machine running MetricsHub instead of the monitored host. The user must configure `localCommand`: see [Commands with executeLocally](#commands-with-executelocally). |
 | `beginAtLineNumber` | No | None | Number of lines to skip at the beginning of the output: `1` drops a header line. |
 | `endAtLineNumber` | No | None | Number of lines to drop at the end of the output. |
 | `keep` | No | None | Case-insensitive [Java regular expression](../references-and-expressions.html#regular-expressions); only the lines in which it is found are kept. Start it with `(?-i)` to make it case-sensitive. |
@@ -57,16 +57,16 @@ The protocols that the user configures for the resource decide who runs its comm
 
 | Monitored resource | Default | With `executeLocally: true` |
 | --- | --- | --- |
-| Remote Windows host | On the host, through `winrm`, otherwise `wmi`, otherwise `ssh` | On the machine running MetricsHub, with `osCommand` |
-| Other remote host | On the host, through `ssh` | On the machine running MetricsHub, with `osCommand` |
-| The machine running MetricsHub (localhost) | On this machine, as the user of the MetricsHub agent, with `osCommand`, `ssh` or `wmi`. With `winrm` and neither `osCommand` nor `ssh`: through WinRM, as the user configured in `winrm` | On this machine, as the user of the MetricsHub agent, with `osCommand`, `ssh`, `wmi` or `winrm` |
+| Remote Windows host | On the host, through `winrm`, otherwise `wmi`, otherwise `ssh` | On the machine running MetricsHub, with `localCommand` |
+| Other remote host | On the host, through `ssh` | On the machine running MetricsHub, with `localCommand` |
+| The machine running MetricsHub (localhost) | On this machine, as the user of the MetricsHub agent, with `localCommand`, `ssh` or `wmi`. With `winrm` and neither `localCommand` nor `ssh`: through WinRM, as the user configured in `winrm` | On this machine, as the user of the MetricsHub agent, with `localCommand`, `ssh`, `wmi` or `winrm` |
 
-- `osCommand` never runs a command on a remote host: a remote resource with `osCommand` only runs the commands with `executeLocally: true`, and the others fail.
+- `localCommand` never runs a command on a remote host: a remote resource with `localCommand` only runs the commands with `executeLocally: true`, and the others fail.
 - Without any of these protocols, no command runs, even on localhost: automatic detection does not test the connectors that collect with `commandLine` sources only.
 
 ### Commands with executeLocally
 
-`executeLocally: true` is for a utility installed on the machine running MetricsHub, which connects to the monitored system itself. Tell the users of the connector, in its [documentation](../documentation.html), to install this utility there and to add `osCommand` to the protocols of the resource, with the account of the monitored system if the command needs one:
+`executeLocally: true` is for a utility installed on the machine running MetricsHub, which connects to the monitored system itself. Tell the users of the connector, in its [documentation](../documentation.html), to install this utility there and to add `localCommand` to the protocols of the resource, with the account of the monitored system if the command needs one:
 
 ```yaml
 resources:
@@ -75,17 +75,17 @@ resources:
       host.name: my-array
       host.type: storage
     protocols:
-      osCommand:
+      localCommand:
         username: monitoring
         password: encryptedPassword
 ```
 
 - `username` and `password` are the values of `%{USERNAME}` and `%{PASSWORD}` in the command line. The command itself runs as the user of the MetricsHub agent.
-- `%{HOSTNAME}` is the `hostname` of `osCommand` if it is set, otherwise the hostname of the resource.
-- When `osCommand` has no `username` and the resource also has `ssh`, the three values come from `ssh`. They always come from the same protocol.
+- `%{HOSTNAME}` is the `hostname` of `localCommand` if it is set, otherwise the hostname of the resource.
+- When `localCommand` has no `username` and the resource also has `ssh`, the three values come from `ssh`. They always come from the same protocol.
 
 > [!IMPORTANT]
-> `osCommand` has a `username` and a `password` since MetricsHub 4.0.00. A remote resource with `ssh` and without `osCommand` still runs these commands in 4.0.00, with the credentials of `ssh` and a warning in the log. MetricsHub 5.0.00 will require `osCommand`.
+> `localCommand` is the name of `osCommand` since MetricsHub 4.0.00, where it also has a `username` and a `password`. A remote resource with `ssh` and without `localCommand` still runs these commands in 4.0.00, with the credentials of `ssh` and a warning in the log. MetricsHub 5.0.00 will require `localCommand`.
 
 ## Recommended Pattern
 
@@ -98,7 +98,7 @@ resources:
 
 - Parsing human-readable command output that changes by locale.
 - Missing timeout on long-running commands.
-- Using `executeLocally: true` without telling the users to configure `osCommand`.
+- Using `executeLocally: true` without telling the users to configure `localCommand`.
 - Relying on column positions that are not stable across OS versions.
 - Splitting with weak separators and then compensating with fragile AWK.
 

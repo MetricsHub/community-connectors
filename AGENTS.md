@@ -171,15 +171,15 @@ Keep scripts deterministic and return realistic stdout/stderr and exit codes.
 To test locally without a real SSH remote, use:
 
 ```bash
-metricshub localhost -t linux --oscommand -pd src/main/connector -c +<ConnectorId> -vvv
+metricshub localhost -t linux --localcommand -pd src/main/connector -c +<ConnectorId> -vvv
 ```
 
 Because the host is `localhost`, MetricsHub runs `commandLine` sources locally as the current user, with no connection and no credentials (`--ssh -u useless -p useless` still does the same). The commands use the development machine's shell, so test a Linux/UNIX connector this way only on a matching OS. Otherwise, replay recorded outputs with `--emulate-ssh <dir>`; see [Run and Debug Locally](src/site/markdown/develop/run-and-debug.md).
 
-A connector with `executeLocally: true` runs its commands on the machine running MetricsHub, against another host. Its `<ConnectorId>.md` must tell the user to configure `osCommand`, with the username and password that the commands send to the device: `ssh` alone still works in MetricsHub 4.0.00, with a warning, and will not in 5.0.00. Test it with:
+A connector with `executeLocally: true` runs its commands on the machine running MetricsHub, against another host. Its `<ConnectorId>.md` must tell the user to configure `localCommand`, with the username and password that the commands send to the device: `ssh` alone still works in MetricsHub 4.0.00, with a warning, and will not in 5.0.00. Test it with:
 
 ```bash
-metricshub <host> -t <type> --oscommand --oscommand-username <user> -pd src/main/connector -c +<ConnectorId> -vvv
+metricshub <host> -t <type> --localcommand --localcommand-username <user> -pd src/main/connector -c +<ConnectorId> -vvv
 ```
 
 See [Where the Command Runs](src/site/markdown/develop/sources/command-line.md#where-the-command-runs).

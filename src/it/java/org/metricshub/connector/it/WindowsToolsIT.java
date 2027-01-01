@@ -27,9 +27,9 @@ import org.metricshub.engine.telemetry.MonitorFactory;
 import org.metricshub.engine.telemetry.TelemetryManager;
 import org.metricshub.extension.emulation.EmulationConfiguration;
 import org.metricshub.extension.emulation.EmulationExtension;
-import org.metricshub.extension.emulation.oscommand.OsCommandEmulationConfig;
+import org.metricshub.extension.emulation.command.LocalCommandEmulationConfig;
 import org.metricshub.extension.emulation.wmi.WmiEmulationConfig;
-import org.metricshub.extension.oscommand.OsCommandConfiguration;
+import org.metricshub.extension.localcommand.LocalCommandConfiguration;
 import org.metricshub.extension.wmi.WmiConfiguration;
 
 /**
@@ -107,7 +107,7 @@ class WindowsToolsIT {
 		final EmulationConfiguration configuration = EmulationConfiguration.builder()
 			.hostname(host)
 			.wmi(new WmiEmulationConfig(WmiConfiguration.builder().build(), directory + "/wmi"))
-			.oscommand(new OsCommandEmulationConfig(OsCommandConfiguration.builder().build(), directory + "/command"))
+			.localcommand(new LocalCommandEmulationConfig(LocalCommandConfiguration.builder().build(), directory + "/command"))
 			.build();
 		final TelemetryManager telemetryManager = TelemetryManager.builder()
 			.connectorStore(connectorStore)

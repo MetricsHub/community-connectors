@@ -91,7 +91,7 @@ resources:
 
 For protocol-specific emulation directories, configure each protocol under the `emulation` section:
 - `http`: for HTTP/HTTPS API calls
-- `ssh`: for command execution, including the commands with `executeLocally: true`: the replay runs no command, and needs no `osCommand`
+- `ssh`: for command execution, including the commands with `executeLocally: true`: the replay runs no command, and needs no `localCommand`
 - `snmp`: for SNMP queries
 - `wbem`: for WBEM/CIM operations
 - `jdbc`: for database connections

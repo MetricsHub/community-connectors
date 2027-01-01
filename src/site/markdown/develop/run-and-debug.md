@@ -21,7 +21,7 @@ metricshub <hostname> -t <type> <protocol flags> [-u <user> [-p <password>]] [op
 
 - `<hostname>` — the resource to monitor (`localhost` works, see below).
 - `-t` / `--type` — the resource type. Accepted tokens include `linux` (`lin`), `windows` (`win`), `network` (`switch`), `storage` (`san`, `array`), `management` (`mgmt`, `oob`), `aix`, `hpux`, `solaris`, `tru64`, `vms`, `other`. Abbreviations like `sto` or `net` are **not** accepted.
-- Protocol flags enable and configure each protocol: `--snmp [1|2]` (`--community`, `--snmp-port`), `--snmpv3`, `--http`/`--https` (`--http-port`), `--ssh`, `--oscommand` (commands on the machine running the CLI), `--wmi`, `--winrm`, `--wbem`, `--ipmi`, `--jdbc`, `--jmx` — each with its own `--<protocol>-username`/`--<protocol>-password`/`--<protocol>-timeout` variants. At least one protocol is required.
+- Protocol flags enable and configure each protocol: `--snmp [1|2]` (`--community`, `--snmp-port`), `--snmpv3`, `--http`/`--https` (`--http-port`), `--ssh`, `--localcommand` (commands on the machine running the CLI), `--wmi`, `--winrm`, `--wbem`, `--ipmi`, `--jdbc`, `--jmx` — each with its own `--<protocol>-username`/`--<protocol>-password`/`--<protocol>-timeout` variants. At least one protocol is required.
 - `-u`/`--username` and `-p`/`--password` set the global credentials; `-p` with no value prompts interactively.
 
 ## Developer Essentials
@@ -65,13 +65,13 @@ If detection fails, run with `-vvv` and read the criteria evaluation: each crite
 
 ### Command-Line Connectors: the `localhost` Trick
 
-When the target host is `localhost`, `--oscommand` makes MetricsHub execute `commandLine` sources **locally as the current user**, without any connection nor credentials:
+When the target host is `localhost`, `--localcommand` makes MetricsHub execute `commandLine` sources **locally as the current user**, without any connection nor credentials:
 
 ```bash
-metricshub localhost -t linux --oscommand -pd src/main/connector -c +MyConnector
+metricshub localhost -t linux --localcommand -pd src/main/connector -c +MyConnector
 ```
 
-To elevate the [`${sudo::command}`](reuse-and-configuration.html#elevated-commands) of the connector, list the commands with `--oscommand-usesudo-commands`.
+To elevate the [`${sudo::command}`](reuse-and-configuration.html#elevated-commands) of the connector, list the commands with `--localcommand-usesudo-commands`.
 
 The former `--ssh -u any -p any` still works on `localhost`: the commands also run locally, and the credentials are not checked.
 
@@ -82,11 +82,11 @@ To emulate a device, put stub scripts that print realistic output (and exit code
 A connector that uses [`executeLocally: true`](sources/command-line.html#commands-with-executelocally) runs a utility on your machine against the device. Name the device, and give the account that the utility sends to it:
 
 ```bash
-metricshub my-array -t storage --oscommand --oscommand-username monitoring \
+metricshub my-array -t storage --localcommand --localcommand-username monitoring \
   -pd src/main/connector -c +MyConnector -vvv
 ```
 
-The CLI asks for the password (or use `--oscommand-password`). Without `--oscommand-username`, the account is the one of `-u` and `-p`. `--oscommand-hostname` replaces the value of `%{HOSTNAME}`, and `--oscommand-timeout` sets the default timeout of the commands.
+The CLI asks for the password (or use `--localcommand-password`). Without `--localcommand-username`, the account is the one of `-u` and `-p`. `--localcommand-hostname` replaces the value of `%{HOSTNAME}`, and `--localcommand-timeout` sets the default timeout of the commands.
 
 ### SNMP Connectors: snmpsim
 
