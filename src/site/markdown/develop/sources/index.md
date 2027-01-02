@@ -7,11 +7,13 @@ description: How source execution works in MetricsHub connectors and full source
 
 ## What A Source Produces
 
-In MetricsHub connectors, a source produces a **table** or a text (`commandLine`, `http`, `readFile`, `ipmi`, `textUnion`, and `snmpGet` and `awk` without `output: table`, see the [content types](../computes/index.html#content-types)). A text is turned into a table by its computes where a table is read; a `${source::...}` reference in a string field (a value of a simple mapping, for instance) is replaced by the text. Internally, a table is a list of rows, where each row is a list of strings.
+In MetricsHub connectors, a source produces a **table**, a text (`commandLine`, `http`, `readFile`, `ipmi`, `textUnion`, and `snmpGet` and `awk` without `output: table`, see the [content types](../computes/index.html#content-types)), or an [object](../objects.html): the JSON or XML document of an `http` source with `output: object`. A text is turned into a table by its computes where a table is read; a `${source::...}` reference in a string field (a value of a simple mapping, for instance) is replaced by the text. Internally, a table is a list of rows, where each row is a list of strings.
 
 Most compute operations modify one table column at a time, which is why they usually require `column:`.
 
 The `forEachRowOf` of a mapping is a reference to a source that ends in a table (anything else does not load, `NOT_A_REFERENCE`: a bare source name is not a reference, and a hard-coded table belongs in a [static](./static.html) source), and **each row creates one monitor instance** exported as one OpenTelemetry Resource (a mapping without `forEachRowOf` reads no table and maps a single instance, see [The Simple Mapping](../monitors-and-jobs.html#the-simple-mapping)):
+
+The entries of an object are mapped the same way with [`forEachEntryOf`](../objects.html#map-the-entries-foreachentryof).
 
 - Row cells are mapped to attributes and metrics with `$1`, `$2`, `$3`, and so on.
 - If your table has 20 rows, you get 20 instances for a `multiInstance` monitor.
@@ -25,7 +27,7 @@ Example logical table:
 
 ## Serialization Details You Must Know
 
-A source result is either text or a table (see the [content types](../computes/index.html#content-types)). A text has LF line endings, whatever produced it: a CRLF becomes LF. A table stays a table from one step to the next: it becomes a text only where a text is expected, and is then written one line per row, the cells joined with `;`:
+A source result is a text, a table or an [object](../objects.html) (see the [content types](../computes/index.html#content-types)). A text has LF line endings, whatever produced it: a CRLF becomes LF. A table stays a table from one step to the next: it becomes a text only where a text is expected, and is then written one line per row, the cells joined with `;`:
 
 ```text
 psu01;PSU 1;ok;
@@ -61,7 +63,7 @@ Within each source, source-level options are applied and then `computes` run in 
 
 ## Source Ordering Within a Job
 
-Sources inside one job run **sequentially, never in parallel**. Their order is derived automatically from the `${source::...}` references between them: a source always runs after the sources it references. The sources that reference no other source of the job run first, then those that reference only these, and so on; within each of these levels, the sources run in the order in which they are declared. The same applies within `beforeAll` and `afterAll`.
+Sources inside one job run **sequentially, never in parallel**. Their order is derived automatically from the `${source::...}` references between them: a source always runs after the sources it references, and after those that the expressions of its `forEach` and of its `toMap` read by name. The sources that reference no other source of the job run first, then those that reference only these, and so on; within each of these levels, the sources run in the order in which they are declared. The same applies within `beforeAll` and `afterAll`.
 
 When the reference graph cannot express a required order (e.g. an implicit dependency on device state), force it with `executionOrder` on the job:
 
@@ -80,7 +82,12 @@ collect:
 
 ## Fan-Out with `executeForEachEntryOf`
 
-Any source can be executed **once per row of another source's table**. This is the standard pattern for REST APIs where a collection endpoint returns links that must each be fetched:
+Any source can be executed **once per row of another source's table**.
+
+> [!TIP]
+> For a REST API, use [`forEach`](../objects.html#run-a-source-for-each-entry-foreach) instead: it also runs over the entries of an object, its expressions read the entry by name (`path: ${= server["uri"]}/disks`), and the answers stay objects.
+
+Here, a collection endpoint returns links that must each be fetched:
 
 ```yaml
 sources:
@@ -124,8 +131,6 @@ With `list`, the result has the type of the source, or the type its [computes of
 
 > [!NOTE]
 > With [`continueOnFailure: true`](#continueonfailure), a failed entry adds nothing to the result (without it, a failed entry makes the source fail): `list` keeps the rows of the other entries, and `json_array` / `json_array_extended` still wrap the other results in `[ ... ]`. The source then counts as not answered, so the jobs that read it do not remove the instances of the failed entity (see [When Instances Are Removed](../monitors-and-jobs.html#when-instances-are-removed)).
-
-See [Redfish](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/Redfish/Redfish.yaml) for extensive real usage of `json_array` and `json_array_extended`.
 
 ### Computes of Each Entry
 
@@ -172,7 +177,7 @@ A source **fails** when its request is not executed:
 
 A source also fails when the script of an [`awk` source](./awk.html#exit-codes), or of one of its [`awk` computes](../computes/awk.html#exit-codes), ends with `exit` and a code other than 0, or when a request of an `awk` source [fails](./awk.html#when-a-request-fails).
 
-An answer is not a failure, even an empty one: a command that prints nothing, an empty table, an `snmpGet` whose OID has no value, a command that exits with a non-zero code. A source that reads a failed source (a `copy`, a `tableJoin`, a `tableUnion`, a `${source::...}` reference) fails as well, until the failed source answers again: a collect source that reads a discovery source fails until the next discovery. The error says what failed and why, and is logged.
+An answer is not a failure, even an empty one: a command that prints nothing, an empty table, an `snmpGet` whose OID has no value, a command that exits with a non-zero code. A source that reads a failed source (a `copy`, a `tableJoin`, a `tableUnion`, a `${source::...}` reference, an expression of a [`forEach`](../objects.html#run-a-source-for-each-entry-foreach) that reads it by name) fails as well, until the failed source answers again: a collect source that reads a discovery source fails until the next discovery. The error says what failed and why, and is logged.
 
 An interrupted job (its timeout, a shutdown) is not a failure: its remaining sources and its mapping are skipped, whatever `continueOnFailure` says.
 
@@ -181,8 +186,8 @@ Two sources that read each other across runs (a job reading a source of a later 
 - **`false` (default):** a failure interrupts the processing.
   - In a monitor job (`discovery`, `collect`, `simple`), the computes of the source, the next sources of the job and the mapping are skipped. Discovery keeps the existing instances; collect leaves their metrics unset for this cycle.
   - In a [tool](../tools.html), the tool stops, and its result is the error, which the LLM receives.
-  - With `executeForEachEntryOf`, a failed entry makes the source fail.
-- **`true`:** the source gives the empty result of its type (an empty text for a text source, an empty table otherwise), its computes run (an `awk` runs its `BEGIN` and `END` blocks), and the job goes on. With `executeForEachEntryOf`, a failed entry adds nothing to the result. Either way, the source counts as not answered: the jobs that read it do not remove instances.
+  - With `executeForEachEntryOf` or `forEach`, a failed entry makes the source fail.
+- **`true`:** the source gives the empty result of its type (an empty text for a text source, an empty object for an object, an empty table otherwise), its computes run (an `awk` runs its `BEGIN` and `END` blocks), and the job goes on. With `executeForEachEntryOf`, a failed entry adds nothing to the result. With a `forEach` whose answers are objects, it stays in the result without its `value` (see [The Answers](../objects.html#the-answers)). Either way, the source counts as not answered: the jobs that read it do not remove instances.
 
 Set `continueOnFailure: true` on a source whose failure is part of the design, and on the sources of its job that it reads (their failure stops the job before it runs):
 
@@ -191,37 +196,6 @@ Set `continueOnFailure: true` on a source whose failure is part of the design, a
 - the source only feeds other jobs (a source of the `enclosure` discovery that the other monitors read): the mapping of its job does not read it, directly or through other sources of the job, and its failure would skip that mapping for nothing.
 
 Never set it on a source read, directly or through other sources, by an `awk` that prints a row on an empty input (a total of `0`, an `ok` status, a fallback instance from its `BEGIN` or `END` block): that row is right for an empty answer (no LUN: 0 bytes subscribed), not for a failure. Without the flag, a failure stops the job before the `awk` runs.
-
-## `keyColumns`
-
-Every source accepts `keyColumns`, a list of column numbers, 1-based like the `column` of a compute and the `leftKeyColumn` of a [`tableJoin`](./table-join.html). It keys the table that the computes of the source end in: in AWK, the name of the source is then a **map** of its rows by their key, instead of an array of rows (see [Keyed Sources](../references-and-expressions.html#keyed-sources)).
-
-```yaml
-monitors:
-  mariadb:
-    simple:
-      sources:
-        status:
-          # Variable_name;Value, one row per status variable: Uptime;86400
-          type: sql
-          query: SHOW GLOBAL STATUS
-          keyColumns: [ 1 ]
-      mapping:
-        metrics:
-          db.server.uptime: = status["Uptime"]
-          db.server.mariadb.commands{db.mariadb.command.type="select"}: = status["Com_select"]
-```
-
-- The key of a row is its cells in the key columns, in the order of `keyColumns`, joined with `SUBSEP`, as AWK joins the subscripts of `name[k1, k2]`: `status["Uptime"]` with `keyColumns: [ 1 ]`, `stats["master", "CACHE_SIZE"]` with `keyColumns: [ 1, 2 ]`.
-- The element is the cell of the one column besides the key columns, when the table has exactly one (the widest row gives the number of columns): `status["Uptime"]` is `86400`, and the empty text for a row that lacks that cell. With any other number of columns, the element is the row, indexed from 0, key columns included: with the rows `disk1;SSD;500`, `disks["disk1"][1]` is `SSD`. The key replaces the row number.
-- Of two rows with the same key, the last one wins. A row that lacks one of the key columns is left out. An empty key cell is a key (`""`).
-- The key is exact: `Disk0` does not find `DISK0`. A [`tableJoin`](./table-join.html#how-the-join-works) matches keys whatever their case, keeps the first row of a key, and leaves out the rows whose key is empty.
-- The map is built once per run of the source, and every reader of the job reads the same: the `=` values of the mapping, its `prepare` script, the `awk` sources and computes.
-- Only the name in AWK changes. The source still produces its table, which the readers of a source get as it is: a `${source::...}` reference, `forEachRowOf`, a `tableJoin`, a `tableUnion`, a `copy` and the result of a [tool](../tools.html).
-- An empty list keys nothing: the name is an array of rows, as without `keyColumns`. A column number below 1 does not load: the connector file cannot be read (`keyColumns: the column numbers start at 1.`).
-- A source that ends in a text does not load (`TEXT_FEEDS_TABLE` at `keyColumns`, see [Strict Content Types](../design-principles.html#strict-content-types)): end it with a `toTable`, or declare `output: table` on an `awk` or `snmpGet` source.
-
-Key the sources that list values by name (a status report, `key=value` lines, the MBeans of a wildcard ObjectName by their `keyProperties`) and read them by name, see [Read Named Values by Name](../design-principles.html#10-read-named-values-by-name). Key a source by the id of an entity to read it from the rows of another, without a `tableJoin`, see [A Keyed Source Read from the Rows](../mapping-metrics-semconv.html#a-keyed-source-read-from-the-rows).
 
 ## Minimal End-To-End Example
 

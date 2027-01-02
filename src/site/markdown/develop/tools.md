@@ -55,7 +55,7 @@ tools:
 | `<toolName>.sources` | Yes | None | Named sources with their computes, like a monitor job's `sources`. |
 | `<toolName>.executionOrder` | No | Dependency order | Explicit source order, like a monitor job's. |
 | `<toolName>.result.source` | Yes | None | Reference of the source whose result is returned, e.g. `${source::processes}`. Anything else does not load (`NOT_A_REFERENCE`): a hard-coded table belongs in a [static](sources/static.html) source. |
-| `<toolName>.result.columns` | No | None | Names of the table columns, in order, so that the rows read as records. Without `columns`, a result source that ends in text (a command output, a free-form `awk`, or a [`textUnion`](sources/text-union.html) of such outputs) is returned as text; one that ends in a table is returned as rows. With `columns`, the result source must end in a table (a `toTable`, an `awk` with `output: table`, ...): a text there is rejected when the connector loads (`TEXT_FEEDS_TABLE`, see [Strict Content Types](design-principles.html#strict-content-types)). A result source with [`keyColumns`](sources/index.html#keycolumns) still returns its table: `keyColumns` changes only its name in AWK, and its numbers (from 1) point at the columns that `columns` names. |
+| `<toolName>.result.columns` | No | None | Names of the table columns, in order, so that the rows read as records. Without `columns`, a result source that ends in text (a command output, a free-form `awk`, or a [`textUnion`](sources/text-union.html) of such outputs) is returned as text; one that ends in a table is returned as rows. With `columns`, the result source must end in a table (a `toTable`, an `awk` with `output: table`, ...): a text there is rejected when the connector loads (`TEXT_FEEDS_TABLE`, see [Strict Content Types](design-principles.html#strict-content-types)). A result source that ends in an [object](objects.html) is returned as its JSON text: it takes no `columns` (`OBJECT_FEEDS_TABLE`). |
 
 ### Parameters
 
@@ -144,7 +144,7 @@ A tool creates no monitor and its tables do not reach the monitor jobs: `mapping
 
 ## How the Assistant Calls It
 
-The agent adds two parameters to every tool: `hostname`, a list of configured hosts to run it on (**required**), and `poolSize`, the number of hosts run concurrently. For each host, the tool returns a table (the `columns` declared in `result` and the rows of the result source), a text (when the tool declares no columns and the result source ends in text), or an error: the error of a source that failed stops the tool (see [`continueOnFailure`](sources/index.html#continueonfailure)).
+The agent adds two parameters to every tool: `hostname`, a list of configured hosts to run it on (**required**), and `poolSize`, the number of hosts run concurrently. For each host, the tool returns a table (the `columns` declared in `result` and the rows of the result source), a text (when the tool declares no columns and the result source ends in text, or in an [object](objects.html), written as JSON), or an error: the error of a source that failed stops the tool (see [`continueOnFailure`](sources/index.html#continueonfailure)).
 
 The agent's MCP server answers with one text per host, in the order of `hostname`. Each starts with `## <hostname>`, followed by the table in Markdown, the text as it is, or `Error: <message>`. In the Markdown table, a column without a name is headed `Column N`, and in a cell a `|` is written `\|` and a line break `<br>`:
 

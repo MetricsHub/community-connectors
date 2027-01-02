@@ -57,7 +57,9 @@ monitors:
           # Identifier, Name, HardwareType
           type: copy
           from: ${source::monitors.enclosure.discovery.sources.hardware}
-          keyColumns: [ 1 ]
+          computes:
+          - type: toMap
+            keyColumns: [ 1 ]
         sensors:
           # Source 1 = Voltage Sensor
           # Identifier, Name, SensorType, Parent, SensorValue
@@ -233,7 +235,9 @@ monitors:
           # Identifier, Name, HardwareType
           type: copy
           from: ${source::monitors.enclosure.discovery.sources.hardware}
-          keyColumns: [ 1 ]
+          computes:
+          - type: toMap
+            keyColumns: [ 1 ]
         sensors:
           # Source 1 = Fan Sensor
           # Identifier, Name, Parent
@@ -485,7 +489,9 @@ monitors:
           continueOnFailure: true
           query: SELECT Parent, Name, Value FROM Sensor WHERE Name = 'GPU Memory Total'
           namespace: root\LibreHardwareMonitor
-          keyColumns: [ 1 ]
+          computes:
+          - type: toMap
+            keyColumns: [ 1 ]
       mapping:
         # Instance table
         # Identifier, Name, Vendor

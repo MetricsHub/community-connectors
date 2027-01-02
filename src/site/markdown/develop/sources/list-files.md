@@ -38,10 +38,10 @@ sources:
 | `maxDepth` | No | `5` | With `recursive: true`, the depth of the deepest file: `1` for the files of the directory itself. |
 | `modifiedSince` | No | None | Only the files modified since this duration before the poll (`30m`, `12h`, `2d`), measured on the clock of the host, with the clock offset that MetricsHub measures through its protocols. Until it is measured (the first poll), or when no protocol reads the time of the host, the limit is on the clock of MetricsHub: leave a generous margin (`2d` rather than `1h`). Or `lastPoll`: only the files modified since the previous poll of the source (see [Files Modified Since the Last Poll](#files-modified-since-the-last-poll)). `""` and `0` mean all the files, so that a connector variable can leave it unset. |
 | `executeForEachEntryOf` | No | None | Fan-out execution context (see [executeForEachEntryOf](./index.html#fan-out-with-executeforeachentryof)). |
+| `forEach` | No | None | Run once per entry of an object, or per row of a table, with `${= ... }` expressions in the fields (see [forEach](../objects.html#run-a-source-for-each-entry-foreach)). |
 | `computes` | No | `[]` | Post-processing computes. |
 | `forceSerialization` | No | `false` | Serialize execution via a per-connector, per-host lock (see the Sources overview). Default `false`. |
 | `continueOnFailure` | No | `false` | `true` to go on with the empty result of the source when it fails, instead of stopping the job or the tool (see [continueOnFailure](./index.html#continueonfailure)). |
-| `keyColumns` | No | None | The column numbers, 1-based, that key the table of the source: its name in AWK is then a map of its rows by these columns (see [keyColumns](./index.html#keycolumns)). |
 
 ## Result
 

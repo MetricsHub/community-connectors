@@ -33,19 +33,19 @@ After translation/replace, mapping consumes the transformed table.
 
 ## Content Types
 
-A source result, and the result of each compute, is either **text** (lines) or a **table** (rows of cells), never both:
+A source result, and the result of each compute, is a **text** (lines), a **table** (rows of cells) or an **object** (the maps, lists and values of a JSON or XML document, see [Objects](../objects.html)):
 
-- `commandLine`, `http`, `readFile`, `ipmi`, and the `snmpGet` and `awk` sources with the default `output: text` produce text (`commandLine` after its own `keep`, `exclude`, `separators` and `selectColumns`), and so does a source with `executeForEachEntryOf` and a `json_array`, `json_array_extended` or custom `concatMethod`; every other source produces a table (`sql`, `wmi`, `snmpTable`, `static`, the `snmpGet` and `awk` sources with `output: table`, ...); a `copy` produces what the chain of the source it copies ends in, a [textUnion](../sources/text-union.html) is a text, and a [tableUnion](../sources/table-union.html) is always a table;
-- `awk` reads its input as it is (a text the traditional way, a table structured, see [awk](./awk.html#table-input-and-output)) and writes text unless it declares `output: table`; `json2Table`, `json2List`, `xml2Csv` and `toTable` read text and write a table; `toText` reads a table and writes text; `append`, `prepend`, `replace` and `substring` keep the type they are fed, a text or a table (see [append](./append.html#on-a-text)); every other compute reads and writes a table.
+- `commandLine`, `http`, `readFile`, `ipmi`, and the `snmpGet` and `awk` sources with the default `output: text` produce text (`commandLine` after its own `keep`, `exclude`, `separators` and `selectColumns`), and so does a source with `executeForEachEntryOf` and a `json_array`, `json_array_extended` or custom `concatMethod`; every other source produces a table (`sql`, `wmi`, `snmpTable`, `static`, the `snmpGet` and `awk` sources with `output: table`, ...); a `copy` produces what the chain of the source it copies ends in, an `http` source with `output: object` produces an object, a [textUnion](../sources/text-union.html) is a text, and a [tableUnion](../sources/table-union.html) is always a table;
+- `awk` reads its input as it is (a text the traditional way, a table structured, see [awk](./awk.html#table-input-and-output)) and writes text unless it declares `output: table`; `toObject` reads text and writes an object; `toMap` reads a table or an object and writes an object; `json2Table` and `json2List` read text or an object and write a table; `xml2Csv` and `toTable` read text and write a table; `toText` reads a table or an object and writes text; `append`, `prepend`, `replace` and `substring` keep the type they are fed, a text or a table (see [append](./append.html#on-a-text)); every other compute reads and writes a table.
 
 Convert with [toTable](./to-table.html) and [toText](./to-text.html) when a compute does not read what the previous step produced. MetricsHub inserts no conversion: it checks every chain when it loads a connector, and a connector with a step that reads the wrong type does not load (see [Strict Content Types](../design-principles.html#strict-content-types)). Write:
 
-- a `toTable` (one row per line, cells split on `;` by default) after the text of a `commandLine` source, an `awk` source or an `awk` compute, or declare `output: table` on the `awk` (on an `snmpGet` source, declare `output: table`, which keeps the value in one cell): before the next table compute, and at the end of the source when the `mapping`, a `tableJoin`, a `tableUnion`, a tool with `columns`, an `awk` variable, `executeForEachEntryOf` or an `internalDbQuery` reads it as a table, or when the source declares [`keyColumns`](../sources/index.html#keycolumns). A source that only `copy` sources and text unions read, or that a tool without columns returns, keeps its text at the end: a copy that needs a table writes its own `toTable`, and the tool returns the text;
+- a `toTable` (one row per line, cells split on `;` by default) after the text of a `commandLine` source, an `awk` source or an `awk` compute, or declare `output: table` on the `awk` (on an `snmpGet` source, declare `output: table`, which keeps the value in one cell): before the next table compute, and at the end of the source when the `mapping`, a `tableJoin`, a `tableUnion`, a tool with `columns`, an `awk` variable, `executeForEachEntryOf` or an `internalDbQuery` reads it as a table, or a [`toMap`](./to-map.html) follows. A source that only `copy` sources and text unions read, or that a tool without columns returns, keeps its text at the end: a copy that needs a table writes its own `toTable`, and the tool returns the text;
 - a `toTable` before a table compute that follows a `toText`.
 
 An `awk` compute reads the text or the table it receives. Write a `toText` before an `awk` whose script parses a table as `;`-separated lines.
 
-Convert the text of `http`, `readFile` or `ipmi`, of a source with `executeForEachEntryOf` and a `json_array`, `json_array_extended` or custom `concatMethod`, or of a text union, with `json2Table`, `json2List`, `xml2Csv`, `toTable` or `awk` (with `output: table`) before a table compute or the `mapping` reads it.
+Write `output: object` on an `http` source whose response is JSON or XML, and a [`toObject`](./to-object.html) after any other JSON or XML text. Convert the other texts of `http`, `readFile` or `ipmi`, of a source with `executeForEachEntryOf` and a `json_array`, `json_array_extended` or custom `concatMethod`, or of a text union, with `json2Table`, `json2List`, `xml2Csv`, `toTable` or `awk` (with `output: table`) before a table compute or the `mapping` reads it.
 
 A source that returns nothing gives an empty result of its own type, and its computes run: an `awk` compute runs its `BEGIN` and `END` blocks. A source that fails skips its computes, unless it declares [`continueOnFailure: true`](../sources/index.html#continueonfailure).
 
@@ -56,7 +56,7 @@ One compute that does what the source needs stays a compute. When a source needs
 These stay computes, and end the run: the computes before them and after them are written as separate scripts.
 
 - `translate`, `arrayTranslate` and `perBitTranslation`, with their translation tables;
-- the conversions (`convert`, `extract`, `extractPropertyFromWbemPath`, `json2Table`, `json2List`, `xml2Csv`, `toTable`, `toText`, `encode`, `decode`), `and` (AWK has no bitwise AND), `sort` and `tail`;
+- the conversions (`convert`, `extract`, `extractPropertyFromWbemPath`, `json2Table`, `json2List`, `xml2Csv`, `toMap`, `toObject`, `toTable`, `toText`, `encode`, `decode`), `and` (AWK has no bitwise AND), `sort` and `tail`;
 - a compute whose value is a `${source::...}` reference;
 - the line filters, `keepOnlyMatchingLines` and `excludeMatchingLines`: write the filter before the `awk`, so that the script reads only the rows it keeps, and after it only when the filter reads a column that the script produces.
 
@@ -139,11 +139,13 @@ The script takes care of what the computes do on their own:
 
 | Compute | Purpose |
 | --- | --- |
+| [toObject](./to-object.html) | Parse a JSON or XML text into an object, read by name. |
+| [toMap](./to-map.html) | Index the rows of a table, or the entries of an object, by key: `status["Uptime"]`. |
 | [json2Table](./json2table.html) | Flatten a JSON payload into table rows (prepends an entry column). |
 | [json2List](./json2list.html) | List every value of a JSON document as a row: its key path and the value. |
 | [xml2Csv](./xml2csv.html) | Flatten an XML payload into table rows. |
 | [toTable](./to-table.html) | Turn a text result into a table (one row per line, split on a separator). |
-| [toText](./to-text.html) | Turn a table into text, one line per row, for an `awk` script that parses lines. |
+| [toText](./to-text.html) | Turn a table into text, one line per row, for an `awk` script that parses lines, or an object into JSON. |
 | [encode](./encode.html) | Encode a column as `base64` or `url`. |
 | [decode](./decode.html) | Decode a `base64` or `url` column. |
 

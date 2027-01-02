@@ -271,7 +271,9 @@ monitors:
           - Count
           keyProperties:
           - scope
-          keyColumns: [ 1 ]
+          computes:
+          - type: toMap
+            keyColumns: [ 1 ]
 
         # Cache Misses
         # scope;Misses
@@ -283,7 +285,9 @@ monitors:
           - Count
           keyProperties:
           - scope
-          keyColumns: [ 1 ]
+          computes:
+          - type: toMap
+            keyColumns: [ 1 ]
 
         # Cache Requests
         # scope;Requests
@@ -295,7 +299,9 @@ monitors:
           - Count
           keyProperties:
           - scope
-          keyColumns: [ 1 ]
+          computes:
+          - type: toMap
+            keyColumns: [ 1 ]
 
       mapping:
         # Mapping for cache metrics
@@ -338,7 +344,9 @@ monitors:
           keyProperties:
           - scope
           - path
-          keyColumns: [ 1 ]
+          computes:
+          - type: toMap
+            keyColumns: [ 1 ]
         # scope;path;CurrentlyBlockedTasks
         currentlyBlockedTasks:
           type: jmx
@@ -349,7 +357,9 @@ monitors:
           keyProperties:
           - scope
           - path
-          keyColumns: [ 1 ]
+          computes:
+          - type: toMap
+            keyColumns: [ 1 ]
       mapping:
         # Mapping for thread metrics
         # scope;path;PendingTasks

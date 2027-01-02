@@ -46,10 +46,10 @@ sources:
 | `separators` | No | whitespace/tab | Input split regex used before `selectColumns`. |
 | `selectColumns` | No | None | YAML list of column numbers and ranges, e.g. `[ 1, 2, 4-6, 8- ]` (`8-` means from column 8 to the last one). |
 | `executeForEachEntryOf` | No | None | Run once per row of another source table. |
+| `forEach` | No | None | Run once per entry of an object, or per row of a table, with `${= ... }` expressions in the fields (see [forEach](../objects.html#run-a-source-for-each-entry-foreach)). |
 | `computes` | No | `[]` | Post-processing pipeline. |
 | `forceSerialization` | No | `false` | Serialize execution via a per-connector, per-host lock (see the Sources overview). Default `false`. |
 | `continueOnFailure` | No | `false` | `true` to go on with the empty result of the source when it fails, instead of stopping the job or the tool (see [continueOnFailure](./index.html#continueonfailure)). |
-| `keyColumns` | No | None | The column numbers, 1-based, that key the table of the source: its name in AWK is then a map of its rows by these columns (see [keyColumns](./index.html#keycolumns)). |
 
 ## Recommended Pattern
 

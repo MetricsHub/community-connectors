@@ -43,6 +43,12 @@ Parents are merged in list order, then the child is merged last — **the child 
 
 One exception, in a `mapping`: `forEachRowOf` and the legacy `source` are two spellings of the same property. The one that the child writes replaces the one it inherits (see [Legacy Spelling](mapping-metrics-semconv.html#legacy-spelling)).
 
+The same holds for what a mapping or a source iterates:
+
+- in a `mapping`, `forEachRowOf` and [`forEachEntryOf`](mapping-metrics-semconv.html#foreachentryof) replace each other, and drop the `where` that was written for the other;
+- in a source, [`forEach`](objects.html#run-a-source-for-each-entry-foreach) and `executeForEachEntryOf` replace each other;
+- a `forEach` whose `in` differs from the inherited one drops the inherited `entries`, `entryAs` and `where`.
+
 > [!WARNING]
 > Arrays of objects are **appended, never replaced**: if a parent source defines `computes`, your child's `computes` run *in addition to* the parent's — you cannot remove or reorder inherited criteria or computes, only add after them. If you need a genuinely different pipeline, do not inherit that subtree.
 

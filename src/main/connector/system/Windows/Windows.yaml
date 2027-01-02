@@ -44,7 +44,6 @@ monitors:
           # Name;MHz
           type: wmi
           continueOnFailure: true
-          keyColumns: [ 1 ]
           namespace: root\CIMv2
           query: SELECT Name,PercentProcessorPerformance,PercentProcessorPerformance_Base,Timestamp_Sys100NS FROM Win32_PerfRawData_Counters_ProcessorInformation
           computes:
@@ -61,6 +60,8 @@ monitors:
                 }
                 performance[$1] = $2; base[$1] = $3; time[$1] = $4
               }
+          - type: toMap
+            keyColumns: [ 1 ]
         processorInformation:
           # cpuId;user;system;idle;MHz
           type: wmi
@@ -1593,7 +1594,9 @@ tools:
         continueOnFailure: true
         namespace: root\CIMv2
         query: SELECT DeviceID, DriverDate FROM Win32_PnPSignedDriver
-        keyColumns: [ 1 ]
+        computes:
+        - type: toMap
+          keyColumns: [ 1 ]
       devices:
         type: wmi
         namespace: root\CIMv2
@@ -1784,7 +1787,9 @@ tools:
         type: wmi
         namespace: root\Microsoft\Windows\Defender
         query: SELECT ThreatID, ThreatName, SeverityID FROM MSFT_MpThreat
-        keyColumns: [ 1 ]
+        computes:
+        - type: toMap
+          keyColumns: [ 1 ]
         executeForEachEntryOf:
           source: ${source::defender}
           concatMethod: list
@@ -2055,7 +2060,9 @@ tools:
         type: wmi
         namespace: root\StandardCimv2
         query: SELECT InstanceID, Protocol, LocalPort FROM MSFT_NetProtocolPortFilter
-        keyColumns: [ 1 ]
+        computes:
+        - type: toMap
+          keyColumns: [ 1 ]
         executeForEachEntryOf:
           source: ${source::current}
           concatMethod: list
@@ -2063,7 +2070,9 @@ tools:
         type: wmi
         namespace: root\StandardCimv2
         query: SELECT InstanceID, RemoteAddress FROM MSFT_NetAddressFilter
-        keyColumns: [ 1 ]
+        computes:
+        - type: toMap
+          keyColumns: [ 1 ]
         executeForEachEntryOf:
           source: ${source::current}
           concatMethod: list
@@ -2071,7 +2080,9 @@ tools:
         type: wmi
         namespace: root\StandardCimv2
         query: SELECT InstanceID, AppPath, Package FROM MSFT_NetApplicationFilter
-        keyColumns: [ 1 ]
+        computes:
+        - type: toMap
+          keyColumns: [ 1 ]
         executeForEachEntryOf:
           source: ${source::current}
           concatMethod: list
@@ -2079,7 +2090,9 @@ tools:
         type: wmi
         namespace: root\StandardCimv2
         query: SELECT InstanceID, ServiceName FROM MSFT_NetServiceFilter
-        keyColumns: [ 1 ]
+        computes:
+        - type: toMap
+          keyColumns: [ 1 ]
         executeForEachEntryOf:
           source: ${source::current}
           concatMethod: list
@@ -2088,7 +2101,9 @@ tools:
         type: wmi
         namespace: root\StandardCimv2
         query: SELECT InstanceID, DisplayName FROM MSFT_NetFirewallRule
-        keyColumns: [ 1 ]
+        computes:
+        - type: toMap
+          keyColumns: [ 1 ]
         executeForEachEntryOf:
           source: ${source::current}
           concatMethod: list

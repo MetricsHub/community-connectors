@@ -9,6 +9,8 @@ description: Replaces each value in a column with its translation from a transla
 
 Use `translate` to map raw values in one column to normalized values through a lookup table. The typical case is converting vendor-specific status codes (SNMP enumerations, WMI integers, CLI keywords) into the state names your monitor's metrics expect, such as `ok`, `degraded`, and `failed`.
 
+In a mapping expression, [`translate("Table", value)`](../objects.html#translate-a-value) does the same without a compute.
+
 Matching is **case-insensitive**: translation table keys are lower-cased when the connector is loaded, and the cell value is lower-cased before lookup. If a value is not found, the special `default` entry is used; if there is no `default` entry either, the cell is left unchanged (with a warning in the logs).
 
 ## Syntax

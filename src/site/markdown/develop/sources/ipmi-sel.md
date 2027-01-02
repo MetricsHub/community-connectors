@@ -27,10 +27,10 @@ sources:
 | `type` | Yes | None | `ipmiSel`. |
 | `maxEventsPerPoll` | No | `50` | Maximum entries returned by one poll; the entries left out come with the next poll. Use `-1` for unlimited. |
 | `executeForEachEntryOf` | No | None | Execute with fan-out context from another source. |
+| `forEach` | No | None | Run once per entry of an object, or per row of a table, with `${= ... }` expressions in the fields (see [forEach](../objects.html#run-a-source-for-each-entry-foreach)). |
 | `computes` | No | `[]` | Post-processing computes. |
 | `forceSerialization` | No | `true` | Always on: the IPMI requests of a connector to a host are serialized whatever the value, since a BMC accepts few simultaneous sessions. |
 | `continueOnFailure` | No | `false` | `true` to go on with the empty result of the source when it fails, instead of stopping the job or the tool (see [continueOnFailure](./index.html#continueonfailure)). |
-| `keyColumns` | No | None | The column numbers, 1-based, that key the table of the source: its name in AWK is then a map of its rows by these columns (see [keyColumns](./index.html#keycolumns)). |
 
 ## Output
 
