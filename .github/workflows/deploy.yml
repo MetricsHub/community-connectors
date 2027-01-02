@@ -13,4 +13,6 @@ jobs:
     uses: metricshub/workflows/.github/workflows/maven-metricshub-deploy.yml@v10
     with:
       jdkVersion: "25"
+      # -U: the Maven cache of the workflow would hide an engine snapshot published today
+      mavenOptions: "-U"
     secrets: inherit

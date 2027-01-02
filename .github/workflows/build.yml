@@ -32,6 +32,8 @@ jobs:
     uses: metricshub/workflows/.github/workflows/maven-metricshub-build.yml@v10
     with:
       jdkVersion: "25"
+      # -U: the Maven cache of the workflow would hide an engine snapshot published today
+      mavenPhases: "verify site -U"
       debug: ${{ github.event_name == 'workflow_dispatch' && inputs.debug }}
       ssh: ${{ github.event_name == 'workflow_dispatch' && inputs.ssh }}
     secrets: inherit
