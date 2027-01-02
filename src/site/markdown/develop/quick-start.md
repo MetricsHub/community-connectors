@@ -62,7 +62,7 @@ Monitor jobs within a phase can run in parallel; the sources inside one job run 
 
 ## Connectors Are Table Pipelines
 
-Most connector logic is table-oriented:
+Most connector logic is table-oriented, except for REST APIs, whose JSON and XML documents stay [objects](objects.html) read by name, as in the skeleton below:
 
 - most sources output a **table**
 - most computes transform a **table**
@@ -161,27 +161,24 @@ monitors:
           type: http
           method: GET
           path: /api/enclosure
-          # Post-processing of the HTTP data source:
-          # Convert the JSON body into a table
-          computes:
-          - type: json2Table
-            entryKey: /records
-            properties: [ /id, /name, /model, /serial, /status ]
-      # Mapping: one enclosure instance per row in ${source::inventory}
+          # The JSON body, read by name
+          output: object
+      # Mapping: one enclosure instance per element of "records" in the document
       # Each enclosure instance is exported as an OpenTelemetry Resource
       mapping:
-        forEachRowOf: ${source::inventory}
+        forEachEntryOf: ${source::inventory}
+        entries: /records
+        entryAs: enclosure
         # Attributes attached to each resource
-        # (json2Table prepends an entry column, so the first property is $2)
-        # A value that starts with = is an AWK expression, evaluated for each row
+        # A value that starts with = is an AWK expression, evaluated for each entry
         attributes:
-          id: = $2
-          name: = $3
-          model: = $4
-          serial_number: = $5
+          id: = enclosure["id"]
+          name: = enclosure["name"]
+          model: = enclosure["model"]
+          serial_number: = enclosure["serial"]
         # Metrics attached to the resource
         metrics:
-          hw.status{hw.type="enclosure"}: = $6
+          hw.status{hw.type="enclosure"}: = enclosure["status"]
 
 # This is executed after monitor jobs in a discovery or collect cycle
 # Useful for session close and cleanup

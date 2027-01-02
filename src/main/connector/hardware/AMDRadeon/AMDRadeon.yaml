@@ -48,7 +48,9 @@ monitors:
         conciseInfo:
           type: copy
           from: ${source::monitors.enclosure.simple.sources.conciseInfo}
-          keyColumns: [ 1 ]
+          computes:
+          - type: toMap
+            keyColumns: [ 1 ]
       mapping:
         forEachRowOf: ${source::monitors.enclosure.simple.sources.gpus}
         attributes:

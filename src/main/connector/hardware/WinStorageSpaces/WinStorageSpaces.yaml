@@ -279,7 +279,8 @@ monitors:
             script: |
               $3 != "" { $3 = 100 - $3 }
               { print $1, $2 + $4, $3, $4 }
-          keyColumns: [ 1 ]
+          - type: toMap
+            keyColumns: [ 1 ]
       mapping:
         # __PATH;DeviceId;Status;StatusInformation;PredictedFailure
         forEachRowOf: ${source::physicalDisks}

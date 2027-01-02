@@ -294,7 +294,8 @@ monitors:
               /^##[A-Z_]+##$/ { if (insec) exit; next }
               insec { if ($2 == "" || ($2 + 0) == -1) print $1; else print $1, $2 * 125000 }
             output: table
-          keyColumns: [ 1 ]
+          - type: toMap
+            keyColumns: [ 1 ]
 
         # Keep the physical interfaces only
         networkTempJoin:

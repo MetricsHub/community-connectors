@@ -1,4 +1,4 @@
-keywords: mapping, forEachRowOf, prepare, metrics, semconv, attributes, helper functions
+keywords: mapping, forEachRowOf, forEachEntryOf, prepare, metrics, semconv, attributes, helper functions
 description: Learn how to map source data to attributes/metrics, reuse semantic conventions, and apply mapping helper functions consistently.
 
 # Mapping, Metrics, and Semconv
@@ -26,7 +26,7 @@ mapping:
 
 A value that starts with `=` is an AWK expression, evaluated for each row: `= $1` is the first column. Any other value is a text, used as written (`enclosure`, `0`). See [Mapping Expressions](references-and-expressions.html#mapping-expressions).
 
-[`forEachRowOf`](#foreachrowof) names the table of the mapping: the mapping is evaluated on each row of that source. A mapping without `forEachRowOf` is a simple mapping: it reads no table and is evaluated once, and its values read no column: constants, `${source::...}` references to sources that end in a text, and expressions on names (a text source, a keyed table source, the variables of `prepare`). See [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping).
+[`forEachRowOf`](#foreachrowof) names the table of the mapping: the mapping is evaluated on each row of that source. [`forEachEntryOf`](#foreachentryof) does the same for the entries of an [object](objects.html), the document of a REST API: `= disk["serialNumber"]`. A mapping without `forEachRowOf` nor `forEachEntryOf` is a simple mapping: it reads no table and is evaluated once, and its values read no column: constants, `${source::...}` references to sources that end in a text, and expressions on names (a text source, an object, the variables of `prepare`). See [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping).
 
 A mapping can run an AWK program before its values, on a text or a table, and read in its values the variables that the program sets: see [`prepare`](#prepare).
 
@@ -43,7 +43,7 @@ For a `multiInstance` monitor, each row of that table is treated as one instance
 ## One Row = One Monitor Instance
 
 `forEachRowOf` must reference a source that ends in a table.
-For multi-instance jobs, **each row creates one instance** of the monitor, and that instance is exported as one OpenTelemetry Resource. A mapping without `forEachRowOf` reads no table: it is evaluated once, and maps a single instance in a `simple` or `discovery` job (see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping)).
+For multi-instance jobs, **each row creates one instance** of the monitor, and that instance is exported as one OpenTelemetry Resource. A mapping without `forEachRowOf` nor `forEachEntryOf` reads no table: it is evaluated once, and maps a single instance in a `simple` or `discovery` job (see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping)).
 
 Example input table:
 
@@ -80,7 +80,9 @@ The converse also holds: when a trusted run of a `discovery` or `simple` job no 
 
 | Property | Purpose |
 | --- | --- |
-| `forEachRowOf` | The reference of a source that ends in a table (`${source::sensors}`). The mapping is evaluated on each row: one instance per row. Without it, the mapping is simple: it reads no table and is evaluated once. See [`forEachRowOf`](#foreachrowof). |
+| `forEachRowOf` | The reference of a source that ends in a table (`${source::sensors}`). The mapping is evaluated on each row: one instance per row. Without it nor `forEachEntryOf`, the mapping is simple: it reads no table and is evaluated once. See [`forEachRowOf`](#foreachrowof). |
+| `forEachEntryOf` | The reference of a source that ends in an [object](objects.html). The mapping is evaluated on each of its entries: one instance per entry. With `entries` and `entryAs`, see [`forEachEntryOf`](#foreachentryof). |
+| `where` | An expression, with `forEachRowOf` or `forEachEntryOf`: the rows or the entries for which it is false are skipped (`where: = $3 != "Absent"`). |
 | `prepare` | An AWK program (`script`) that runs before the values, on an optional `input`. The values read the variables it sets. See [`prepare`](#prepare). |
 | `attributes` | Resource attributes exported on the OpenTelemetry Resource. |
 | `metrics` | Metric expressions and values attached to that Resource. |
@@ -106,11 +108,31 @@ mapping:
 - A bare name (`forEachRowOf: disks`) does not load (`NOT_A_REFERENCE`). A source is read by its bare name only in AWK: an `=` value, the `prepare` script, an `awk` source or compute.
 - A reference to a source that ends in a text does not load (`TEXT_FEEDS_TABLE`): end that source with a `toTable`, declare `output: table` on an `awk` or `snmpGet` source, or write no `forEachRowOf` and read the text in the values.
 - A reference to a source the connector does not have does not load (`UNRESOLVED_REFERENCE`).
-- A mapping without `forEachRowOf` is a simple mapping: it reads no table and is evaluated once. In a `simple` or `discovery` job, it makes the monitor type a singleton. See [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping).
+- A mapping without `forEachRowOf` nor `forEachEntryOf` is a simple mapping: it reads no table and is evaluated once. In a `simple` or `discovery` job, it makes the monitor type a singleton. See [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping).
+
+### `forEachEntryOf`
+
+`forEachEntryOf` is the reference of a source that ends in an object: an `http` source with `output: object`, for instance. The mapping is evaluated on each of its entries.
+
+```yaml
+mapping:
+  forEachEntryOf: ${source::enclosures}
+  entries: /members/fanBays            # the fans of every member
+  entryAs: fan
+  where: = fan["devicePresence"] != "Absent"
+  attributes:
+    id: = fan["serialNumber"]
+    hw.parent.type: enclosure
+    hw.parent.id: = parents[0]["name"] # the member that holds the fan
+  metrics:
+    hw.status{hw.type="fan"}: = translate("FanStatus", fan["status"])
+```
+
+See [Map the Entries](objects.html#map-the-entries-foreachentryof) for its properties, the variables of an entry and `translate()`.
 
 ### A Keyed Source Read from the Rows
 
-A source that declares [`keyColumns`](sources/index.html#keycolumns) is a map in AWK: a value reads it with a cell of the row, `= serials[$1]`. This joins sources without a `tableJoin`: the table of `forEachRowOf` stays the inventory, one row per disk, and each keyed source adds what it knows of that disk.
+A source that ends in a [`toMap`](computes/to-map.html) is a map in AWK: a value reads it with a cell of the row, `= serials[$1]`, or with a member of the entry, `= serials[disk["id"]]`. This joins sources without a `tableJoin`: the table of `forEachRowOf` stays the inventory, one row per disk, and each keyed source adds what it knows of that disk.
 
 ```yaml
 monitors:
@@ -129,14 +151,16 @@ monitors:
           commandLine: /opt/acme/bin/acmecli disk serials
           computes:
           - type: toTable
-          keyColumns: [ 1 ]
+          - type: toMap
+            keyColumns: [ 1 ]
         health:
           # id;status;errors: disk1;ok;0
           type: commandLine
           commandLine: /opt/acme/bin/acmecli disk health
           computes:
           - type: toTable
-          keyColumns: [ 1 ]
+          - type: toMap
+            keyColumns: [ 1 ]
       mapping:
         forEachRowOf: ${source::disks}
         attributes:
@@ -166,7 +190,7 @@ monitors:
 - `type` only confirms what the mapping is. `type: table` without a table does not load (`TABLE_MAPPING_WITHOUT_SOURCE`), and neither does `type: simple` with a table (`SOURCE_IN_SIMPLE_MAPPING`).
 - A mapping that writes both `forEachRowOf` and `source` is not read: the connector fails to parse (`... sets both forEachRowOf and source: write forEachRowOf alone`).
 - With [`extends`](reuse-and-configuration.html#merge-rules), the spelling that the extending connector writes for a mapping replaces the one it inherits: its `forEachRowOf` drops an inherited `source`, and its `source` an inherited `forEachRowOf`.
-- Only the `source` directly under `mapping` changes. The `source` of a tool `result`, of an `executeForEachEntryOf` and of a table of an `internalDbQuery` keep their name, and so does the `from` of a `copy`.
+- The `source` of a tool `result`, of an `executeForEachEntryOf` and of a table of an `internalDbQuery` keep their name, and so does the `from` of a `copy`.
 - For the `monitors` of the resources in `metricshub.yaml`, the agent logs one warning each time it loads the configuration. A connector gets no warning.
 
   ```text
@@ -251,7 +275,8 @@ monitors:
           computes:
           - type: toTable
             separator: "="
-          keyColumns: [ 1 ]
+          - type: toMap
+            keyColumns: [ 1 ]
       mapping:
         prepare:
           script: |
@@ -271,7 +296,7 @@ monitors:
 
 | Property | Description |
 | --- | --- |
-| `input` | Optional. Exactly one `${source::...}` reference, as in `forEachRowOf`: a bare name does not load (`NOT_A_REFERENCE`), nor does a source the connector does not have (`UNRESOLVED_REFERENCE`). The source ends in a text or in a table. The script reads a text line by line, its fields split as in any AWK script. It reads a table row by row: the cells are `$1`...`$NF`, whatever they hold, as an `awk` source or compute reads a table (see [Table Input And Output](computes/awk.html#table-input-and-output)). Without `input`, the script has only its `BEGIN` and `END` rules. |
+| `input` | Optional. Exactly one `${source::...}` reference, as in `forEachRowOf`: a bare name does not load (`NOT_A_REFERENCE`), nor does a source the connector does not have (`UNRESOLVED_REFERENCE`). The source ends in a text or in a table: an object is read by its name, without `input`. The script reads a text line by line, its fields split as in any AWK script. It reads a table row by row: the cells are `$1`...`$NF`, whatever they hold, as an `awk` source or compute reads a table (see [Table Input And Output](computes/awk.html#table-input-and-output)). Without `input`, the script has only its `BEGIN` and `END` rules. |
 | `script` | An AWK program, written in the mapping or in an embedded file (`${file::prepare.awk}`). |
 | `persistent` | Optional, `false` by default. `true` to start the script with the global variables and the arrays that it left at its last successful run, as an [`awk` compute](computes/awk.html#persistent-variables) does. See [When It Runs](#when-it-runs). |
 
@@ -284,7 +309,7 @@ With `persistent: true`, each run of the script starts with the variables and th
 ### What the Values Read
 
 - The global variables and the arrays that the script leaves are variables of every `=` value of the mapping: `= name`, `= temp[$1]`.
-- An array filled from one source and read with a cell of the row joins two sources without a `tableJoin`. A table source does it without a script: declare its [`keyColumns`](sources/index.html#keycolumns).
+- An array filled from one source and read with a cell of the row joins two sources without a `tableJoin`. A table source does it without a script: end it with a [`toMap`](computes/to-map.html).
 - A keyed source is a map in the script as in the values: `for (k in counters)` iterates its keys.
 - The script and the values share their variables as the statements of one AWK program do: a value reads what the script set, as a later statement of a script reads what an earlier one set. Only their numbers differ (see [Numbers](#numbers)).
 - What the script prints (`print`, `printf`) goes nowhere.
@@ -307,7 +332,7 @@ mapping:
 
 ### Names
 
-- The constants, the connector variables and the sources of the job are variables of the script, read by their name, as in an `=` value and as in an `awk` source or compute: a text source is a text, a table source is an array of rows, or a map when it declares [`keyColumns`](sources/index.html#keycolumns). See [Connector Values in AWK](references-and-expressions.html#connector-values-in-awk).
+- The constants, the connector variables and the sources of the job are variables of the script, read by their name, as in an `=` value and as in an `awk` source or compute: a text source is a text, a table source is an array of rows, and an [object](objects.html#read-an-object-in-awk) its maps and lists. See [Connector Values in AWK](references-and-expressions.html#connector-values-in-awk).
 - A connector value is the initial value of its variable: what the script assigns stays, and the values read it.
 - A function of the script cannot have the name of a constant, a connector variable or a source that a value of the mapping reads: the script fails.
 
@@ -381,7 +406,7 @@ MetricsHub does not check the script when it loads the connector: a script that 
 
 ### When to Use It
 
-- Several values come out of one text that is not one name and value per line (a command output of mixed formats, such as the `sensor show` example above), and a table would have to be built only to be read once. In a `monoInstance` collect, this is one text per instance. A report of one `key: value` per line takes a `toTable` (`separator: ": "`) and `keyColumns: [ 1 ]` instead, read with `= report["key"]`.
+- Several values come out of one text that is not one name and value per line (a command output of mixed formats, such as the `sensor show` example above), and a table would have to be built only to be read once. In a `monoInstance` collect, this is one text per instance. A report of one `key: value` per line takes a `toTable` (`separator: ": "`) and a [`toMap`](computes/to-map.html) instead, read with `= report["key"]`.
 - A second source, a text, is joined to the rows by a key. A table is keyed instead, with no script.
 - A value is computed from several rows of a keyed source: a total, a count, a maximum.
 
@@ -504,5 +529,5 @@ The full naming rules — domains, attribute-driven dimensions, vendor handling 
 - writing a bare source name in `forEachRowOf` or in `prepare.input` instead of a `${source::...}` reference (`NOT_A_REFERENCE`)
 - calling a mapping function (`rate`, `fakeCounter`...) in a `prepare` script: it does not compile, call it in the value
 - arithmetic in a `prepare` script on a field that may not be a number, where its 0 is a wrong value (a mean, a temperature): the text counts as 0, and the value reports it. Guard that rule only (see [Numbers](#numbers))
-- a `prepare` script that copies a table source into an array (`{ serial[$1] = $2 }`), or a `tableJoin` that only brings a column to the rows: declare `keyColumns` on that source and read it by key, once its keys match the rows exactly, case included (see [A Keyed Source Read from the Rows](#a-keyed-source-read-from-the-rows))
+- a `prepare` script that copies a table source into an array (`{ serial[$1] = $2 }`), or a `tableJoin` that only brings a column to the rows: end that source with a [`toMap`](computes/to-map.html) and read it by key, once its keys match the rows exactly, case included (see [A Keyed Source Read from the Rows](#a-keyed-source-read-from-the-rows))
 - reading a key that the device may not report without testing it with `in` first (see [Keyed Sources](references-and-expressions.html#keyed-sources))

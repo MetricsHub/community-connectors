@@ -37,7 +37,9 @@ monitors:
         status:
           type: sql
           query: SHOW GLOBAL STATUS
-          keyColumns: [ 1 ]
+          computes:
+          - type: toMap
+            keyColumns: [ 1 ]
       mapping:
         attributes:
           db.system.name: mysql

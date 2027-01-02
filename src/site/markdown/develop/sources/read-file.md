@@ -36,10 +36,10 @@ sources:
 | `encoding` | No | `auto` | `auto` reads the byte order mark at the start of the file: UTF-8, UTF-16LE or UTF-16BE, and UTF-8 without one. Otherwise the name of a Java charset: `ISO-8859-1`, `windows-1252`, `UTF-16` (the byte order mark, big-endian without). A charset that Java does not know makes the source fail. Invalid bytes are replaced with `�`. |
 | `maxSize` | No | `5MB` | The most bytes read from the file by one poll, with its unit: `100b`, `512KB`, `5MB`, `1GB` (`1KB` is 1,024 bytes, `1MB` is 1,048,576 bytes). A plain number is in megabytes: `5` is `5MB`, never 5 bytes. `unlimited` or `-1` for no limit. `0` and `""` mean the default. |
 | `executeForEachEntryOf` | No | None | Fan-out execution context (see [executeForEachEntryOf](./index.html#fan-out-with-executeforeachentryof)). |
+| `forEach` | No | None | Run once per entry of an object, or per row of a table, with `${= ... }` expressions in the fields (see [forEach](../objects.html#run-a-source-for-each-entry-foreach)). |
 | `computes` | No | `[]` | Post-processing computes. |
 | `forceSerialization` | No | `false` | Serialize execution via a per-connector, per-host lock (see the Sources overview). Default `false`. |
 | `continueOnFailure` | No | `false` | `true` to go on with the empty result of the source when it fails, instead of stopping the job or the tool (see [continueOnFailure](./index.html#continueonfailure)). |
-| `keyColumns` | No | None | The column numbers, 1-based, that key the table of the source: its name in AWK is then a map of its rows by these columns (see [keyColumns](./index.html#keycolumns)). |
 
 ## Result
 

@@ -127,11 +127,11 @@ See [Monitors and Jobs](monitors-and-jobs.html) for the complete job model: `dis
 
 ## Table Data Model (Important)
 
-Connector pipelines are table-based end to end.
+Connector pipelines are table-based, except for JSON and XML: the document of a REST API stays an [object](objects.html), read by name, and each of its entries becomes an instance as a row does.
 
 - A source typically outputs rows and columns. Some sources (`commandLine`, `http`, `readFile`, `ipmi`, and `snmpGet` and `awk` without `output: table`) output text, which a compute turns into a table (see the [content types](computes/index.html#content-types)).
 - Computes generally transform rows/columns.
-- Mapping expects a table and uses column references (`$1`, `$2`, ...). The exception is the simple mapping, a mapping without `forEachRowOf`: it is evaluated once, and its values read no column (see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping)).
+- Mapping expects a table (or the entries of an [object](objects.html)) and uses column references (`$1`, `$2`, ...). The exception is the simple mapping, a mapping without `forEachRowOf` nor `forEachEntryOf`: it is evaluated once, and its values read no column (see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping)).
 
 Internally, a table is represented as `List<List<String>>`. The example below shows the same data in its internal form and as a logical table:
 
@@ -157,7 +157,7 @@ Where a text is expected, a table is written as described in [Serialization Deta
 
 ## `mapping` Block Inside Jobs
 
-`mapping` is the bridge between a source table and exported telemetry. `forEachRowOf` references the table: each of its rows represents one monitor instance. A mapping without `forEachRowOf` is simple: it reads no table and, in a `simple` or `discovery` job, represents the single instance of its monitor type (see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping)). That instance is exported as one OpenTelemetry Resource, with attributes from `attributes` and metrics from `metrics`.
+`mapping` is the bridge between a source table and exported telemetry. `forEachRowOf` references the table: each of its rows represents one monitor instance. `forEachEntryOf` does the same for the entries of an [object](objects.html). A mapping without them is simple: it reads no table and, in a `simple` or `discovery` job, represents the single instance of its monitor type (see [The Simple Mapping](monitors-and-jobs.html#the-simple-mapping)). That instance is exported as one OpenTelemetry Resource, with attributes from `attributes` and metrics from `metrics`.
 
 ```yaml
 mapping:

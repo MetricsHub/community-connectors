@@ -9,6 +9,8 @@ description: json2List turns a JSON document into a two-column table, one row pe
 
 Use `json2List` to pick a few values out of a JSON document, such as an authentication token, an identifier to put in a URL or a header value. Each value in the document gets its own row with two cells: its key path and the value. A following [`awk`](./awk.html) compute can then select the rows it needs.
 
+To read a few values by name, [an object](../objects.html) is simpler: `output: object` on the `http` source, and `= health["data"]["status"]`. Use `json2List` when the names are not known, or to read every value of a document.
+
 To get one row per entry of an array, with one column per property, use [json2Table](./json2table.html) instead.
 
 ## Syntax
@@ -78,7 +80,7 @@ The `awk` compute reads the table one row per record: `$1` is the key path and `
 
 - Set `resultContent: body` on the HTTP source and put `json2List` first in its `computes`.
 - Select the values with an `awk` compute on `$1` (the key path), and print `$2`.
-- When the mapping reads several values of the document, end the source with `json2List`, with no `awk` after it, declare `keyColumns: [ 1 ]`, and read each value by its key path (see [keyColumns](../sources/index.html#keycolumns)):
+- When the mapping reads several values of the document, read them from an [object](../objects.html). To read them by their key path instead, end the source with a [`toMap`](./to-map.html):
 
   ```yaml
   health:
@@ -87,7 +89,8 @@ The `awk` compute reads the table one row per record: `$1` is the key path and `
     path: /api/health
     computes:
     - type: json2List
-    keyColumns: [ 1 ]
+    - type: toMap
+      keyColumns: [ 1 ]
   ```
 
   The mapping reads `= health["/data/expires"]` and `= health["/data/status"]`.

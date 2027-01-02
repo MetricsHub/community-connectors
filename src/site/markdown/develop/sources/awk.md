@@ -36,14 +36,14 @@ Here `inventoryRaw` is a table: each of its rows is a record whose cells are `$1
 | `script` | Yes | None | Inline AWK script or `${file::...}` reference. No other reference is replaced in a script: pass values through `variables`, see [Compilation](#compilation). |
 | `input` | No | Empty | Input text, or a single source reference such as `${source::beforeAll.inventoryRaw}`: the script reads that source as it is at run time, a table structured (each row is a record whose cells are `$1..$NF`, and `$0`, synthesized only when the script reads it, is the cells joined with `FS`, as in the [`awk` compute](../computes/awk.html#table-input-and-output)), a text the traditional way (lines split on `FS`). A reference inside a longer text (a template such as `MODE;${source::raw}`) is replaced by the source's text: it must reference a text, a table there is rejected (`TABLE_INTERPOLATED`, see [Strict Content Types](../design-principles.html#strict-content-types)). |
 | `output` | No | `text` | What the script produces: `text` (the printed lines as they are: write a `toTable` in `computes` to split them on `;` where they are read as a table, see the [content types](../computes/index.html#content-types)) or `table` (each `print a, b, c` is one row; a `print` without argument is one row of the record's fields `$1..$NF`, while `print $0` writes `$0` in one cell; `printf` text is split into rows on `ORS` and into cells on `OFS`, so a `printf` row sets `OFS = SUBSEP`). See the [`awk` compute](../computes/awk.html#table-input-and-output). |
-| `variables` | No | `{}` | Map of AWK variable names to values. Source references become arrays of rows, lists and maps become arrays, other values become scalars. See [Variables](#variables). |
+| `variables` | No | `{}` | Map of AWK variable names to values. Source references become arrays of rows, or the [object](../objects.html#read-an-object-in-awk) itself, lists and maps become arrays, other values become scalars. See [Variables](#variables). |
 | `exitCodes` | No | `{}` | Map of exit codes to error messages: the error of the source when the script ends with `exit` and that code. See [Exit Codes](#exit-codes). |
 | `persistent` | No | `false` | `true` to keep the global variables and arrays of the script from one run to the next, as in the [`awk` compute](../computes/awk.html#persistent-variables). The entries of an `executeForEachEntryOf` share one state, one entry at a time. A persistent source that returns nothing after it returned data is retried with the state it had before the run. |
 | `executeForEachEntryOf` | No | None | Run once per row from another source table. |
+| `forEach` | No | None | Run once per entry of an object, or per row of a table, with `${= ... }` expressions in the fields (see [forEach](../objects.html#run-a-source-for-each-entry-foreach)). |
 | `computes` | No | `[]` | Optional post-processing computes. |
 | `forceSerialization` | No | `false` | Serialize execution via a per-connector, per-host lock (see the Sources overview). Default `false`. |
 | `continueOnFailure` | No | `false` | `true` to go on with the empty result of the source when it fails, instead of stopping the job or the tool (see [continueOnFailure](./index.html#continueonfailure)). |
-| `keyColumns` | No | None | The column numbers, 1-based, that key the table of the source: its name in AWK is then a map of its rows by these columns (see [keyColumns](./index.html#keycolumns)). |
 
 > [!NOTE]
 > An `awk` source does not filter or split what its script prints: filter in the script, and declare `output: table` to write columns. A connector that sets `separators` or `inputFormat` on an `awk` source does not load (`DEPRECATED_SYNTAX`, see [Legacy and Compatibility](../legacy-and-compatibility.html)).
@@ -61,7 +61,7 @@ Both AWK sources and [AWK computes](../computes/awk.html#variables) accept a `va
 | A YAML list | An array indexed from 0: `aList[0]`, `length(aList)`. See [Lists And Maps](#lists-and-maps). |
 | A YAML map | An array indexed by its keys: `aMap["key"]`, `for (key in aMap)`. See [Lists And Maps](#lists-and-maps). |
 
-The constants, the connector variables and the sources of the job that ran before the script are variables too, read by their name without a `variables` entry: a text source as its text, a table source as an array of rows, like a source reference above, or a map when it declares [`keyColumns`](./index.html#keycolumns). See [Connector Values in AWK](../references-and-expressions.html#connector-values-in-awk), and review the script against the [AWK Review Checklist](../references-and-expressions.html#awk-review-checklist).
+The constants, the connector variables and the sources of the job that ran before the script are variables too, read by their name without a `variables` entry: a text source as its text, a table source as an array of rows, like a source reference above, and an [object](../objects.html#read-an-object-in-awk) as its maps and lists. See [Connector Values in AWK](../references-and-expressions.html#connector-values-in-awk), and review the script against the [AWK Review Checklist](../references-and-expressions.html#awk-review-checklist).
 
 ### Read A Source Table
 
@@ -86,7 +86,7 @@ sources:
 
 For a row `disk0`, `SSD`, `100` and hostname `server01`, the script writes the row `disk0`, `100`, `server01`, `730.5`. No `input` is needed here: the `BEGIN` block reads the table variable directly. By contrast, `input: ${source::...}` feeds that source to the script's normal record processing: its rows as records for a table, its lines for a text.
 
-A referenced source must produce a table: a source that ends in text is rejected (`TEXT_FEEDS_TABLE`). End it with a [toTable](../computes/to-table.html), or declare `output: table` on an `awk` or an [snmpGet](./snmp-get.html). An empty or unavailable source becomes an empty array (`length(aTable) == 0`); an unavailable source also logs an error. A variable declared without a value is exposed as an empty scalar.
+A referenced source must produce a table or an [object](../objects.html#read-an-object-in-awk): a source that ends in text is rejected (`TEXT_FEEDS_TABLE`). End it with a [toTable](../computes/to-table.html), or declare `output: table` on an `awk` or an [snmpGet](./snmp-get.html). An empty or unavailable source becomes an empty array (`length(aTable) == 0`); an unavailable source also logs an error. A variable declared without a value is exposed as an empty scalar.
 
 ### Lists And Maps
 
@@ -135,6 +135,7 @@ These functions are available to the `awk` source, to the [`awk` compute](../com
 | `megaHertz2HumanFormat(megahertz)` | The frequency with a unit: `3.20 GHz` for `3200`. |
 | `join(separator, a, b, ...)` | The values joined with the separator. |
 | `base64Encode(text)` | The text encoded in Base64. |
+| `esc(type, value)` | The value escaped for the place where it is written, `esc("url", $1)`, with the types of the [runtime credential macros](../references-and-expressions.html): `json`, `xml`, `url`, `bash`, `sql`... |
 | `asorti(source, destination)` | Fills `destination[1..n]` with the sorted keys of `source` and returns `n`. |
 | `sleep(seconds)` | Pauses the script and returns 0. The duration can have a fractional part (`sleep(0.1)` is 100 ms), and one call pauses for 60 seconds at most. |
 

@@ -99,9 +99,11 @@ For the input row `disk0`, `100` (a table row, or the text line `disk0 100`) and
 
 To access the table of another source of the job that ran before the script, read it by its name: the source `raw` is the array `raw[row][column]`, `raw[0][0]` for its first cell and `length(raw)` for its row count. A source of another job, such as a `beforeAll` source, takes a variable: `aTable: ${source::beforeAll.raw}`. The compute still receives its current source result as normal AWK input; the other sources provide additional data. See the [source-table example and empty-source behavior](../sources/awk.html#variables).
 
+When the current result is an [object](../objects.html), the script reads it as the array `input` (`BEGIN { print input["token"] }`). There is no line to read: write the script in its `BEGIN` block, as its other rules run once, on an empty line.
+
 In the computes of each entry of an [`executeForEachEntryOf`](../sources/index.html#computes-of-each-entry) source, the array `entry` is the entry, indexed from 0 like a row of such a table: `entry[0]` is its first column.
 
-The constants, the connector variables and the sources of the job that ran before the script are variables too, read by their name without a `variables` entry: a text source as its text, a table source as an array of rows, or a map when it declares [`keyColumns`](../sources/index.html#keycolumns). See [Connector Values in AWK](../references-and-expressions.html#connector-values-in-awk), and review the script against the [AWK Review Checklist](../references-and-expressions.html#awk-review-checklist).
+The constants, the connector variables and the sources of the job that ran before the script are variables too, read by their name without a `variables` entry: a text source as its text, a table source as an array of rows, and an [object](../objects.html#read-an-object-in-awk) as its maps and lists. See [Connector Values in AWK](../references-and-expressions.html#connector-values-in-awk), and review the script against the [AWK Review Checklist](../references-and-expressions.html#awk-review-checklist).
 
 ## Persistent Variables
 
@@ -158,6 +160,7 @@ Besides the POSIX AWK functions (`length`, `substr`, `split`, `sprintf`, `tolowe
 | --- | --- |
 | `join(separator, value, ...)` | The values joined with the separator: `join(" ", $2, $3)`. |
 | `base64Encode(text)` | The Base64 encoding of the UTF-8 text. |
+| `esc(type, value)` | The value escaped for the place where it is written: `esc("url", $1)`, `esc("bash", $2)` (see [In Every Script](../sources/awk.html#in-every-script)). |
 | `bytes2HumanFormatBase2(bytes)`, `bytes2HumanFormatBase10(bytes)` | A size in bytes as text with 2 decimals and a binary (`1.00 GiB`) or decimal (`1.00 GB`) unit. |
 | `mebiBytes2HumanFormat(mebibytes)` | A size in MiB as text: `1.00 TiB`. |
 | `megaHertz2HumanFormat(megahertz)` | A frequency in MHz as text: `4.00 GHz`. |
@@ -171,7 +174,7 @@ Besides the POSIX AWK functions (`length`, `substr`, `split`, `sprintf`, `tolowe
 | `typeof(x)`, `isarray(x)`, `mkbool(x)` | The type of a value, whether it is an array, and a boolean value. |
 | `bindtextdomain`, `dcgettext`, `dcngettext` | gawk's message translation functions. With no message catalog, they return the text untranslated. |
 
-The names of the gawk functions are reserved: a script cannot name a variable or a function `asort`, `asorti`, `gensub`, `patsplit`, `strtonum`, `systime`, `mktime`, `strftime`, `typeof`, `isarray`, `mkbool`, `bindtextdomain`, `dcgettext` or `dcngettext`.
+The names of all the functions of this table and of [those of every script](../sources/awk.html#in-every-script) are reserved: a script cannot name a variable or a function `join`, `sleep`, `esc`, `hostTime`, `asort`, `asorti`, `gensub`, `patsplit`, `strtonum`, `systime`, `mktime`, `strftime`, `typeof`, `isarray`, `mkbool`, `bindtextdomain`, `dcgettext` or `dcngettext`.
 
 An [`awk` source](../sources/awk.html) can also run sources and convert JSON: `executeHttpRequest`, `json2Table(json, entryKey, properties, rows)`...
 

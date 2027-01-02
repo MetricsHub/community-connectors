@@ -7,7 +7,10 @@ description: json2Table flattens a JSON payload into a table, producing one row 
 
 ## When To Use
 
-Use `json2Table` to turn a raw JSON payload — typically the `body` of an [`http`](../sources/http.html) source — into the tabular form that mapping and other computes expect. Point `entryKey` at the JSON array (or object) holding the entries, and list in `properties` the values to extract from each entry: the compute emits one row per entry, one column per property.
+> [!TIP]
+> To map the entries of a JSON document, read them as an [object](../objects.html) instead: `output: object` on the `http` source, and `forEachEntryOf` in the mapping. See [From `json2Table` to Objects](../objects.html#from-json2table-to-objects). Use `json2Table` when the rows must be a table: a `tableUnion` of several lists, an `internalDbQuery`.
+
+Use `json2Table` to turn a raw JSON payload — typically the `body` of an [`http`](../sources/http.html) source — into a table. It also reads an [object](../objects.html). Point `entryKey` at the JSON array (or object) holding the entries, and list in `properties` the values to extract from each entry: the compute emits one row per entry, one column per property.
 
 This is almost always the **first** compute in an HTTP source pipeline: parse the payload into a table immediately, then filter and reshape with regular table computes.
 
@@ -98,9 +101,3 @@ Some documents cannot be read as events and are loaded as a tree whatever their 
 - Leaving `entryKey` pointing at a single object when the payload nests the records one level deeper, which yields a single mostly-empty row instead of one row per record.
 - Placing `json2Table` after a compute that already produced a table: there is nothing to parse, and the connector does not load (`TABLE_FEEDS_TEXT`). A payload that does not parse gives an empty table.
 - Rejoining rows or cells of `json2Table` in a following `awk`: a value with a line feed or a `;` never cuts its row, and an `awk` that follows reads each cell as is. A `toText` before the `awk` turns a `;` in a cell into `,` and a line feed into a space: drop it rather than repairing the cells.
-
-## Community Examples
-
-- [Redfish](https://github.com/metricshub/community-connectors/blob/main/src/main/connector/hardware/Redfish/Redfish.yaml)
-
-<!-- MACRO{snippet|id=json2CsvCompute|file=src/main/connector/hardware/Redfish/Redfish.yaml} -->

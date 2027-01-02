@@ -7,6 +7,9 @@ description: xml2Csv flattens an XML payload into a table, producing one row per
 
 ## When To Use
 
+> [!TIP]
+> To map the elements of an XML document, read them as an [object](../objects.html) instead: `output: object` on the `http` source, and `forEachEntryOf` in the mapping.
+
 Use `xml2Csv` to turn a raw XML payload — typically the `body` of an [`http`](../sources/http.html) source that queries an XML API — into the tabular form that mapping and other computes expect. `recordTag` locates the repeating record elements in the document, and `properties` lists the values (child elements or attributes) to capture from each record: the compute emits one row per record, one column per property.
 
 Like `json2Table` for JSON payloads, it is almost always the **first** compute in the pipeline: convert to a table immediately, then reshape with regular table computes.
