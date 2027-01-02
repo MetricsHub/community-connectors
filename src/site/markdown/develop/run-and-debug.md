@@ -86,7 +86,7 @@ metricshub my-array -t storage --localcommand --localcommand-username monitoring
   -pd src/main/connector -c +MyConnector -vvv
 ```
 
-The CLI asks for the password (or use `--localcommand-password`). Without `--localcommand-username`, the account is the one of `-u` and `-p`. `--localcommand-hostname` replaces the value of `%{HOSTNAME}`, and `--localcommand-timeout` sets the default timeout of the commands.
+The CLI asks for the password (or use `--localcommand-password`). Without `--localcommand-username`, the account is the one of `-u` and `-p`. `--localcommand-hostname` replaces the value of `${HOSTNAME}`, and `--localcommand-timeout` sets the default timeout of the commands.
 
 ### SNMP Connectors: snmpsim
 
@@ -137,7 +137,7 @@ Keep emulators deterministic, and commit them with the connector's integration-t
 
 Once the connector works, capture the real protocol exchanges so they can replay forever without the device:
 
-- `metricshub ... -rec` (`--record`) writes every source and criterion result as YAML into protocol subfolders (`http/`, `ssh/`, `wmi/`, ...) under the MetricsHub logs directory.
+- `metricshub ... -rec` (`--record`) writes every source and criterion result as YAML into protocol subfolders (`http/`, `command/`, `wmi/`, ...) under the MetricsHub logs directory.
 - Replay one protocol directory with its protocol-specific option: `--emulate-http`, `--emulate-snmp`, `--emulate-ssh`, `--emulate-wbem`, `--emulate-jdbc`, `--emulate-ipmi`, `--emulate-jmx`, or `--emulate-wmi`. For example: `metricshub localhost -t network --emulate-snmp src/it/resources/MIB2/emulation/snmp -pd src/main/connector -c +MIB2 -vvv`. Do not also pass the live protocol flag. `--emulate-ssh` replays all the commands, including those with `executeLocally: true`.
 - MetricsHub SNMP walk fixtures are captured with `snmpcli --walk <oid> -rec`, not with `metricshub --record`.
 

@@ -16,7 +16,7 @@ When a connector is parsed, the engine resolves its building blocks in this orde
 3. `${source::...}` and other references are resolved to absolute paths
 4. `${constant::name}` — constants are inlined, then the `constants` section is dropped
 
-All of the above happens **once, at load time**. Runtime credential macros (`%{USERNAME}`, `%{PASSWORD}`, ...) are different: they are resolved at execution time, per request — see [References and Expressions](references-and-expressions.html).
+All of the above happens **once, at load time**. Runtime credential macros (`${USERNAME}`, `${PASSWORD}`, ...) are different: they are resolved at execution time, per request — see [References and Expressions](references-and-expressions.html).
 
 ## `extends`: Connector Inheritance
 

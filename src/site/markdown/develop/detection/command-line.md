@@ -76,9 +76,9 @@ With `executeLocally: true`, you can use the following macros in the command lin
 
 | Macro | Description |
 |-------|-------------|
-| `${HOSTNAME}` or `%{HOSTNAME}` | Will be replaced by the hostname configured with the `localCommand` protocol if any, otherwise by the hostname of the resource. |
-| `${USERNAME}` or `%{USERNAME}`| Will be replaced by the username configured with the `localCommand` protocol in the MetricsHub configuration. |
-| `${PASSWORD}` or `%{PASSWORD}`| Will be replaced by the password configured with the `localCommand` protocol in the MetricsHub configuration. |
+| `${HOSTNAME}` | Will be replaced by the hostname configured with the `localCommand` protocol if any, otherwise by the hostname of the resource. |
+| `${USERNAME}` | Will be replaced by the username configured with the `localCommand` protocol in the MetricsHub configuration. |
+| `${PASSWORD}` | Will be replaced by the password configured with the `localCommand` protocol in the MetricsHub configuration. |
 
 When `localCommand` has no username and the resource also has `ssh`, the three values come from `ssh`.
 

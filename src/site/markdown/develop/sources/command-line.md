@@ -80,8 +80,8 @@ resources:
         password: encryptedPassword
 ```
 
-- `username` and `password` are the values of `%{USERNAME}` and `%{PASSWORD}` in the command line. The command itself runs as the user of the MetricsHub agent.
-- `%{HOSTNAME}` is the `hostname` of `localCommand` if it is set, otherwise the hostname of the resource.
+- `username` and `password` are the values of `${USERNAME}` and `${PASSWORD}` in the command line. The command itself runs as the user of the MetricsHub agent.
+- `${HOSTNAME}` is the `hostname` of `localCommand` if it is set, otherwise the hostname of the resource.
 - When `localCommand` has no `username` and the resource also has `ssh`, the three values come from `ssh`. They always come from the same protocol.
 
 > [!IMPORTANT]
