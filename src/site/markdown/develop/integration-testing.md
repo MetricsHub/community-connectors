@@ -40,7 +40,7 @@ Recorded protocol files are generated in protocol-specific folders under the Met
 
 Each protocol folder contains an `image.yaml` index file plus response/data files.
 
-Supported protocol folders include: `http`, `snmp`, `ssh`, `wbem`, `jdbc`, `ipmi`, `jmx`, `wmi`
+Supported protocol folders include: `http`, `snmp`, `command`, `wbem`, `jdbc`, `ipmi`, `jmx`, `wmi`
 
 ### Special Case for SNMP Connectors
 
@@ -54,14 +54,14 @@ You may generate **multiple `.walk` files** (e.g., for different OIDs or compone
 
 ### Organize Emulation Files
 
-Copy the recorded protocol folders (e.g., `http`, `ssh`, `snmp`, etc.) into the connector's `src/it/resources/<MyConnectorId>/emulation` folder, organizing them by protocol:
+Copy the recorded protocol folders (e.g., `http`, `command`, `snmp`, etc.) into the connector's `src/it/resources/<MyConnectorId>/emulation` folder, organizing them by protocol:
 
 ```
 src/it/resources/<MyConnectorId>/emulation/
 ├── http/
 │   ├── image.yaml
 │   └── response files...
-├── ssh/
+├── command/
 │   ├── image.yaml
 │   └── response files...
 └── snmp/
@@ -85,19 +85,22 @@ resources:
     protocols:
       emulation:
         ssh:
-          directory: src/it/resources/Linux/emulation/ssh
+          directory: src/it/resources/Linux/emulation/command
     connectors: [ +Linux ]
 ```
 
 For protocol-specific emulation directories, configure each protocol under the `emulation` section:
 - `http`: for HTTP/HTTPS API calls
-- `ssh`: for SSH command execution
+- `ssh`: for the commands that run on the monitored host
+- `localcommand` (all in lower case): for the commands that run on the machine of MetricsHub (`executeLocally: true`)
 - `snmp`: for SNMP queries
 - `wbem`: for WBEM/CIM operations
 - `jdbc`: for database connections
 - `ipmi`: for IPMI commands
 - `jmx`: for JMX queries
 - `wmi`: for WMI queries
+
+All the commands are recorded in the same `command` folder, and the replay runs none of them. For a connector with both kinds of commands, configure only one of `ssh` and `localcommand`: it replays them all.
 
 > [!IMPORTANT]
 > Make sure to set the `patchDirectory` to the location of your connector source code (e.g., `src/main/connector`) so that the connector code is used during the IT.
@@ -173,7 +176,7 @@ resources:
     protocols:
       emulation:
         ssh:
-          directory: src/it/resources/Linux/emulation/ssh
+          directory: src/it/resources/Linux/emulation/command
     connectors: [ +Linux ]
 ```
 

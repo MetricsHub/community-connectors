@@ -61,7 +61,7 @@ beforeAll:
     type: http
     method: post
     path: /api/login
-    body: '{ "user": "%{esc(json)::USERNAME}", "password": "%{esc(json)::PASSWORD}" }'
+    body: '{ "user": "${esc(json)::USERNAME}", "password": "${esc(json)::PASSWORD}" }'
     computes:
     # {"token":"abc123"} gives abc123
     - type: json2List

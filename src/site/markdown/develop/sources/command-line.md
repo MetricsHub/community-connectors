@@ -7,7 +7,7 @@ description: Full reference for the commandLine source with parsing, filtering, 
 
 ## When To Use
 
-Use `commandLine` when the target data is easiest to obtain from a command line, shell script, or batch. When relying on command lines, the connector requires the user to configure a protocol in MetricsHub that supports remote command line execution, like SSH or WMI and WinRM for Windows systems.
+Use `commandLine` when the target data is easiest to obtain from a command line, shell script, or batch. When relying on command lines, the connector requires the user to configure a protocol in MetricsHub that runs commands: see [Where the Command Runs](#where-the-command-runs).
 
 It is often preferred to use actual APIs, like REST APIs or SNMP, to extract metrics from a system. But command line utilities remain a strong source of data, especially on Linux-based systems.
 
@@ -38,7 +38,7 @@ sources:
 | `type` | Yes | None | `commandLine`. |
 | `commandLine` | Yes | None | Command to execute. |
 | `timeout` | No | Connector/runtime default | Command timeout in seconds. |
-| `executeLocally` | No | `false` | Run on local agent instead of remote target. |
+| `executeLocally` | No | `false` | Run on the machine running MetricsHub instead of the monitored host. The user must configure `localCommand`: see [Commands with executeLocally](#commands-with-executelocally). |
 | `beginAtLineNumber` | No | None | Number of lines to skip at the beginning of the output: `1` drops a header line. |
 | `endAtLineNumber` | No | None | Number of lines to drop at the end of the output. |
 | `keep` | No | None | Case-insensitive [Java regular expression](../references-and-expressions.html#regular-expressions); only the lines in which it is found are kept. Start it with `(?-i)` to make it case-sensitive. |
@@ -51,6 +51,42 @@ sources:
 | `continueOnFailure` | No | `false` | `true` to go on with the empty result of the source when it fails, instead of stopping the job or the tool (see [continueOnFailure](./index.html#continueonfailure)). |
 | `keyColumns` | No | None | The column numbers, 1-based, that key the table of the source: its name in AWK is then a map of its rows by these columns (see [keyColumns](./index.html#keycolumns)). |
 
+## Where the Command Runs
+
+The protocols that the user configures for the resource decide who runs its commands:
+
+| Monitored resource | Default | With `executeLocally: true` |
+| --- | --- | --- |
+| Remote Windows host | On the host, through `winrm`, otherwise `wmi`, otherwise `ssh` | On the machine running MetricsHub, with `localCommand` |
+| Other remote host | On the host, through `ssh` | On the machine running MetricsHub, with `localCommand` |
+| The machine running MetricsHub (localhost) | On this machine, as the user of the MetricsHub agent, with `localCommand`, `ssh` or `wmi`. With `winrm` and neither `localCommand` nor `ssh`: through WinRM, as the user configured in `winrm` | On this machine, as the user of the MetricsHub agent, with `localCommand`, `ssh`, `wmi` or `winrm` |
+
+- `localCommand` never runs a command on a remote host: a remote resource with `localCommand` only runs the commands with `executeLocally: true`, and the others fail.
+- Without any of these protocols, no command runs, even on localhost: automatic detection does not test the connectors that collect with `commandLine` sources only.
+
+### Commands with executeLocally
+
+`executeLocally: true` is for a utility installed on the machine running MetricsHub, which connects to the monitored system itself. Tell the users of the connector, in its [documentation](../documentation.html), to install this utility there and to add `localCommand` to the protocols of the resource, with the account of the monitored system if the command needs one:
+
+```yaml
+resources:
+  my-array:
+    attributes:
+      host.name: my-array
+      host.type: storage
+    protocols:
+      localCommand:
+        username: monitoring
+        password: encryptedPassword
+```
+
+- `username` and `password` are the values of `${USERNAME}` and `${PASSWORD}` in the command line. The command itself runs as the user of the MetricsHub agent.
+- `${HOSTNAME}` is the `hostname` of `localCommand` if it is set, otherwise the hostname of the resource.
+- When `localCommand` has no `username` and the resource also has `ssh`, the three values come from `ssh`. They always come from the same protocol.
+
+> [!IMPORTANT]
+> `localCommand` is the name of `osCommand` since MetricsHub 4.0.00, where it also has a `username` and a `password`. A remote resource with `ssh` and without `localCommand` still runs these commands in 4.0.00, with the credentials of `ssh` and a warning in the log. MetricsHub 5.0.00 will require `localCommand`.
+
 ## Recommended Pattern
 
 - Return the smallest possible dataset from the command.
@@ -62,6 +98,7 @@ sources:
 
 - Parsing human-readable command output that changes by locale.
 - Missing timeout on long-running commands.
+- Using `executeLocally: true` without telling the users to configure `localCommand`.
 - Relying on column positions that are not stable across OS versions.
 - Splitting with weak separators and then compensating with fragile AWK.
 

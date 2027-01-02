@@ -10,7 +10,7 @@ description: encode applies Base64 or URL encoding to the value of one column in
 Use `encode` to apply `base64` or `url` encoding to a single column, row by row, leaving the other columns untouched. The typical use is URL-encoding a device-provided identifier before injecting it into a request `path` (for example through `executeForEachEntryOf` and a `$1` placeholder), or Base64-encoding a value the target API expects in encoded form.
 
 > [!IMPORTANT]
-> For HTTP Basic authentication, do **not** build the credential with `encode`: use the [`%{BASIC_AUTH_BASE64}` runtime macro](../references-and-expressions.html) directly in the `Authorization` header. Credential macros (`%{USERNAME}`, `%{PASSWORD}`, ...) are resolved only in protocol fields (HTTP `url`/`path`/`header`/`body`, command lines) — a `static` source does **not** expand them, so encoding one would Base64 the literal macro text.
+> For HTTP Basic authentication, do **not** build the credential with `encode`: use the [`${BASIC_AUTH_BASE64}` runtime macro](../references-and-expressions.html) directly in the `Authorization` header. Credential macros (`${USERNAME}`, `${PASSWORD}`, ...) are resolved only in protocol fields (HTTP `url`/`path`/`header`/`body`, command lines) — a `static` source does **not** expand them, so encoding one would Base64 the literal macro text.
 
 ## Syntax
 

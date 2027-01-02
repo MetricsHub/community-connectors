@@ -19,7 +19,7 @@ connector:
     - type: http
       method: GET
       path: /redfish/v1/Systems
-      header: "Authorization: Basic %{BASIC_AUTH_BASE64}"
+      header: "Authorization: Basic ${BASIC_AUTH_BASE64}"
       resultContent: body
       expectedResult: redfish
       errorMessage: Invalid credentials / not a redfish system
@@ -100,7 +100,7 @@ The flag does not change whether the criterion passes. Each time the flagged cri
 - **Identity first.** In automatic detection, the criteria after the first failed criterion of a connector are not sent, whatever their protocol, and the engine never reorders the criteria. Put an anonymous identity criterion before the flagged one, as Redfish does: the credentials then reach only the devices that the connector matches. Forced connectors (`+<ConnectorId>`) and re-validation still run every criterion.
 - **Health checks.** At each collect, the re-validation of a connector runs its `healthChecks` instead of its detection criteria (see [Connector Structure](../connector-structure.html#healthchecks-object)). The series is refreshed at each detection, and at each collect only when a health check is flagged. With the flag on a detection criterion only, the value of the last detection is exported at each collect: after a password change on the device, it can stay at `1` until the next detection.
 - **Lifetime.** A connector that automatic detection detected keeps its series, a `0` included, when a later detection drops it, for example after a password change. A candidate that no detection ever detected has no series. When a flagged criterion of such a candidate gets a `401` or a `403` and no connector of the host uses HTTP, MetricsHub reports `metricshub.host.up{protocol="http", check="authentication"}` = `0`, without `connector_id`. An interrupted run (job timeout, reload) keeps the previous value.
-- **Hidden answer.** The answer of a login is a session token: when the flagged criterion passes, the `StatusInformation` of the connector does not show its answer. A failed one still shows it. The request is shown with its macros, such as `%{PASSWORD}`, never with their values.
+- **Hidden answer.** The answer of a login is a session token: when the flagged criterion passes, the `StatusInformation` of the connector does not show its answer. A failed one still shows it. The request is shown with its macros, such as `${PASSWORD}`, never with their values.
 - **Emulation.** A replay gives `1` for a passing criterion, `0` for a failing one or a recording of a `401` or `403`, and no value when no recording matches the request.
 - **Compatibility.** MetricsHub versions without this feature ignore the field.
 

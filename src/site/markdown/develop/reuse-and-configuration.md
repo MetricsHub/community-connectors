@@ -16,7 +16,7 @@ When a connector is parsed, the engine resolves its building blocks in this orde
 3. `${source::...}` and other references are resolved to absolute paths
 4. `${constant::name}` — constants are inlined, then the `constants` section is dropped
 
-All of the above happens **once, at load time**. Runtime credential macros (`%{USERNAME}`, `%{PASSWORD}`, ...) are different: they are resolved at execution time, per request — see [References and Expressions](references-and-expressions.html).
+All of the above happens **once, at load time**. Runtime credential macros (`${USERNAME}`, `${PASSWORD}`, ...) are different: they are resolved at execution time, per request — see [References and Expressions](references-and-expressions.html).
 
 ## `extends`: Connector Inheritance
 
@@ -177,7 +177,9 @@ monitors:
           commandLine: "${sudo::/usr/bin/sensors}"
 ```
 
-At runtime, `${sudo::/usr/bin/sensors}` becomes `sudo /usr/bin/sensors` (the configured sudo command, a space and the command) **only if** the user enabled sudo in their `osCommand` or `ssh` configuration (`useSudo: true`) *and*, when the user lists commands in `useSudoCommands`, the command is one of them. Only file names are compared: `sensors`, `/usr/bin/sensors` or `/usr/local/bin/sensors` elevates `${sudo::/usr/bin/sensors}`, as any command named `sensors`. Otherwise it becomes `/usr/bin/sensors`, which runs without elevation. Through WMI and WinRM, it is always the command alone.
+At runtime, `${sudo::/usr/bin/sensors}` becomes `sudo /usr/bin/sensors` (the configured sudo command, a space and the command) **only if** the user enabled sudo in their `localCommand` or `ssh` configuration (`useSudo: true`) *and*, when the user lists commands in `useSudoCommands`, the command is one of them. Only file names are compared: `sensors`, `/usr/bin/sensors` or `/usr/local/bin/sensors` elevates `${sudo::/usr/bin/sensors}`, as any command named `sensors`. Otherwise it becomes `/usr/bin/sensors`, which runs without elevation. Through WMI and WinRM, it is always the command alone.
+
+A command that runs on the machine of MetricsHub (localhost, or `executeLocally: true`) follows the sudo settings of `localCommand` only: those of `ssh` do not apply to it. A command that runs over SSH follows those of `ssh` or, when `ssh` does not enable sudo, those of `localCommand`.
 
 The macro is the command itself, never a prefix: write `${sudo::/usr/bin/sensors} -u`, not `${sudo::/usr/bin/sensors} /usr/bin/sensors -u`. Name the command that runs, with the path that runs it, so the line that sudo needs in sudoers is that path. To test in a script whether sudo is enabled for a command, compare the macro with the command: `[ "${sudo::/usr/sbin/shutdown}" != /usr/sbin/shutdown ]`.
 

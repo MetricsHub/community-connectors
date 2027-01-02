@@ -14,7 +14,7 @@ Connectors use references to wire data across sections and runtime contexts.
 | Load-time substitutions | `${constant::}`, `${var::}` | Inlined once, when the connector is parsed and loaded. |
 | Job-time references | `${source::}`, `${file::}`, `${translation::}`, `$1`/`$2` column refs, `${attribute::}`, `${protocol::}`, `${resource.attribute::}` | Evaluated during job execution — e.g. `${source::...}` yields the referenced source's current output for that cycle. Relative `${source::}` paths are normalized to their absolute form at load time. |
 | No reference | An AWK script or a mapping expression (`= ...`) | MetricsHub replaces no `${source::}`, `${attribute::}`, `${constant::}` or other reference written there: both read the constants, connector variables and sources by name, see [Connector Values in AWK](#connector-values-in-awk). A `${file::}` written in a script does not give the text of the file: inside a script that is an embedded file, it stays as text; anywhere in an inline script, it makes MetricsHub run that file as the whole script instead of the inline text. Give the script a `${source::}`, `${attribute::}`, `${file::}` or other value through its `variables`, see [Compilation](sources/awk.html#compilation). |
-| Runtime credential macros | `%{USERNAME}`, `%{PASSWORD}`, `%{BASIC_AUTH_BASE64}`, ... | At execution time, per request, from the resource's configured credentials. |
+| Runtime credential macros | `${USERNAME}`, `${PASSWORD}`, `${BASIC_AUTH_BASE64}`, ... | At execution time, per request, from the resource's configured credentials. |
 
 ## Source References
 
@@ -113,7 +113,7 @@ header: "Authorization: Bearer ${resource.attribute::api.token}"
 
 The `<type>` is the protocol of the host's configuration: `snmp` for SNMP v1/v2c, `snmpv3` for SNMPv3, `http`, `jdbc`, `wmi`... A `${protocol::...}` reference that does not resolve (unknown property, protocol not configured for the host, value not set) is left as is, and the agent logs a warning naming it. The source runs with the literal reference, and fails or not on its own.
 
-A failed source quotes its request (command line, URL, query) in the agent's log and in the answer of a [tool](tools.html), with these references already replaced. Put a credential in a request with the runtime credential macros (`%{...}`, below), replaced only when the request is sent: the error shows `%{PASSWORD}`, not the password. A credential from `${protocol::...}` belongs in the `variables` of an AWK script, which no error quotes.
+A failed source quotes its request (command line, URL, query) in the agent's log and in the answer of a [tool](tools.html), with these references already replaced. Put a credential in a request with the [runtime credential macros](#runtime-credential-macros), replaced only when the request is sent: the error shows `${PASSWORD}`, not the password. A credential from `${protocol::...}` belongs in the `variables` of an AWK script, which no error quotes.
 
 ## Mono-Instance Attribute References
 
@@ -469,39 +469,41 @@ sources:
         valueList: [ "https://${resource.attribute::host.name}" ]
 ```
 
-## Runtime Credential Macros (`%{...}`)
+## Runtime Credential Macros
 
-`%{...}` macros inject the resource's configured credentials at **execution time**. They work in HTTP sources and criteria (`url`, `path`, `header`, `body`, `authenticationToken`) and in command lines (SSH/local/WMI):
+The macros below inject the resource's configured credentials at **execution time**. They work in HTTP sources and criteria (`url`, `path`, `header`, `body`, `authenticationToken`) and in command lines. In a command line, their values are those of the protocol that runs the command; for a command that runs on the machine of MetricsHub, those of [`localCommand`](sources/command-line.html#commands-with-executelocally):
 
 | Macro | Resolves to |
 | --- | --- |
-| `%{USERNAME}` | The configured username. |
-| `%{PASSWORD}` | The configured password. |
-| `%{HOSTNAME}` | The hostname of the resource being monitored. |
-| `%{AUTHENTICATIONTOKEN}` | The configured authentication token. |
-| `%{PASSWORD_BASE64}` | Base64-encoded password. |
-| `%{BASIC_AUTH_BASE64}` | Base64 of `username:password` — ready for `Authorization: Basic %{BASIC_AUTH_BASE64}`. |
-| `%{SHA256_AUTH}` | SHA-256 hex digest of the authentication token. |
+| `${USERNAME}` | The configured username. |
+| `${PASSWORD}` | The configured password. |
+| `${HOSTNAME}` | The hostname of the resource being monitored. |
+| `${AUTHENTICATIONTOKEN}` | The configured authentication token. |
+| `${PASSWORD_BASE64}` | Base64-encoded password. |
+| `${BASIC_AUTH_BASE64}` | Base64 of `username:password` — ready for `Authorization: Basic ${BASIC_AUTH_BASE64}`. |
+| `${SHA256_AUTH}` | SHA-256 hex digest of the authentication token. |
 
 ```yaml
-header: "Authorization: Basic %{BASIC_AUTH_BASE64}"
+header: "Authorization: Basic ${BASIC_AUTH_BASE64}"
 ```
 
-To escape the injected value for the surrounding syntax, wrap the macro as `%{esc(TYPE)::MACRO}` where `TYPE` is one of `json`, `xml`, `url`, `regex`, `windows`, `cmd`, `powershell`, `linux`, `bash`, `sql`, `wql`:
+Many connectors write these macros with a percent sign, `%{USERNAME}`: MetricsHub reads both forms the same way. Write the dollar form in new connectors.
+
+To escape the injected value for the surrounding syntax, wrap the macro as `${esc(TYPE)::MACRO}` where `TYPE` is one of `json`, `xml`, `url`, `regex`, `windows`, `cmd`, `powershell`, `linux`, `bash`, `sql`, `wql`:
 
 ```yaml
-body: '{ "user": "%{esc(json)::USERNAME}", "password": "%{esc(json)::PASSWORD}" }'
-commandLine: mytool --password '%{esc(bash)::PASSWORD}'
+body: '{ "user": "${esc(json)::USERNAME}", "password": "${esc(json)::PASSWORD}" }'
+commandLine: mytool --password '${esc(bash)::PASSWORD}'
 ```
 
-The same types escape the `${esc(TYPE)::...}` references to attributes and parameters, wherever these references are replaced. The credential macros, expanded in HTTP fields and command lines only, are not expanded in a SQL or WQL query nor in the regular expressions of a source: the `sql`, `wql` and `regex` types serve the references there.
+The same types escape the references to attributes and parameters (`${esc(TYPE)::attribute::...}`, `${esc(TYPE)::param::...}`), wherever these references are replaced. The credential macros, expanded in HTTP fields and command lines only, are not expanded in a SQL or WQL query nor in the regular expressions of a source: the `sql`, `wql` and `regex` types serve the references there.
 
 Most types escape the **inside** of a string of their syntax, the quotes being written in the connector:
 
 | Type | Write the macro | Escaping |
 | --- | --- | --- |
-| `bash` (or `linux`) | Between single quotes of a POSIX shell command: `--password '%{esc(bash)::PASSWORD}'` | `'` becomes `'\''`: nothing is expanded between single quotes |
-| `powershell` | Between single quotes, in a PowerShell command between double quotes: `-Command "... -Password '%{esc(powershell)::PASSWORD}'"` | `'` and the typographic quotes (‘ ’ ‚ ‛) doubled. A PowerShell command reaches PowerShell through `cmd.exe`, whose double quotes keep `& \| < > ^ ( )` literal, but not `"` and `%`: a value holding them is not protected |
+| `bash` (or `linux`) | Between single quotes of a POSIX shell command: `--password '${esc(bash)::PASSWORD}'` | `'` becomes `'\''`: nothing is expanded between single quotes |
+| `powershell` | Between single quotes, in a PowerShell command between double quotes: `-Command "... -Password '${esc(powershell)::PASSWORD}'"` | `'` and the typographic quotes (‘ ’ ‚ ‛) doubled. A PowerShell command reaches PowerShell through `cmd.exe`, whose double quotes keep `& \| < > ^ ( )` literal, but not `"` and `%`: a value holding them is not protected |
 | `cmd` (or `windows`) | Not as a general escape | `^` before `^ & \| < > ( ) % "`, which keeps a value from chaining commands outside of double quotes, but leaves its spaces splitting it into several arguments, and inside double quotes `cmd.exe` keeps the `^` and still expands `%VAR%`. Use a credential without spaces or quotes |
 | `sql` | Between single quotes of a SQL query (references only) | `\` and `'` doubled. Doubling backslashes suits a server reading `\` as an escape (MySQL and MariaDB by default); elsewhere (PostgreSQL with its default `standard_conforming_strings`, SQL Server, Oracle, MySQL or MariaDB in `NO_BACKSLASH_ESCAPES` mode) a value holding a `\` no longer matches: give such a parameter a `pattern` refusing `\` as well |
 | `wql` | Between single or double quotes of a WQL comparison (references only), not in a `LIKE` pattern, where WQL does not read `\` as an escape | `\`, `'` and `"` preceded with `\` |
@@ -513,7 +515,7 @@ Most types escape the **inside** of a string of their syntax, the quotes being w
 The [tools](tools.html#validation-and-review) section lists which escape each field of a tool takes, and what the review of a tool checks.
 
 > [!WARNING]
-> Macro names must be written in full and in uppercase. A misspelled or unknown macro (e.g. `%{BASICAUTH}`) is silently replaced with an **empty string**. Token-based macros (`%{AUTHENTICATIONTOKEN}`, `%{SHA256_AUTH}`) resolve to empty in command lines.
+> Macro names must be written in full and in uppercase. A misspelled or unknown macro (e.g. `${BASICAUTH}`) is silently replaced with an **empty string**. So is, in a command line, a shell variable in uppercase between braces: write `$HOME`, not `${HOME}`. Token-based macros (`${AUTHENTICATIONTOKEN}`, `${SHA256_AUTH}`) resolve to empty in command lines.
 
 The related `${sudo::command}` macro is the command, elevated when the user enables sudo for it (`useSudo` and `useSudoCommands`) — see [Reuse and Configuration](reuse-and-configuration.html#elevated-commands).
 
